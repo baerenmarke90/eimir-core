@@ -1,7 +1,7 @@
 ---
 document: privacy-policy
 locale: de-DE
-version: 2026-12-01.draft-23
+version: 2026-12-06.draft-24
 status: draft
 effective: null
 legal_review: pending
@@ -79,9 +79,9 @@ Diese Übersicht soll dir den Einstieg erleichtern. Die Einzelheiten stehen in d
 
 ## 7. Besonders schützenswerte Angaben
 
-1. Was ihr in eimir. festhaltet, kann viel über euch verraten, zum Beispiel über eure Gesundheit, euer Sexualleben, eure sexuelle Orientierung oder eure religiöse Überzeugung. Das gilt auch indirekt: Schon dass ihr gemeinsam einen Space nutzt, kann etwas über eure sexuelle Orientierung verraten, und euer „Gefühl für heute“ oder euer Akku etwas über eure Gesundheit. Die DSGVO schützt solche Angaben besonders (Art. 9 DSGVO).
-2. Wir verarbeiten sie nur, um eimir. für euch bereitzustellen, wie in diesen Hinweisen beschrieben. Wir durchsuchen eure Inhalte nicht gezielt nach solchen Angaben, leiten daraus keine Diagnosen, Bewertungen oder Persönlichkeitsmerkmale über euch ab und geben sie nicht für andere Zwecke weiter.
-3. Rechtsgrundlage für die Verarbeitung solcher Angaben ist [[SPECIAL_CATEGORY_LEGAL_BASIS]].
+1. Was ihr in eimir. festhaltet, kann viel über euch verraten, zum Beispiel über eure Gesundheit, euer Sexualleben, eure sexuelle Orientierung oder eure religiöse Überzeugung. Das gilt auch indirekt: Schon dass ihr gemeinsam einen Space nutzt, kann etwas über eure sexuelle Orientierung verraten. Die DSGVO schützt solche Angaben besonders (Art. 9 DSGVO).
+2. eimir. fragt nicht nach solchen Angaben, und keine Funktion setzt sie voraus. „Gefühl für heute“ und Akku sind Stimmungsangaben, die du frei wählst und für deinen Partner teilst; sie fragen nicht nach deiner Gesundheit. Wir werten sie nicht aus und löschen sie nach dem Tag (Abschnitt 4). Was ihr darüber hinaus in Texten, Fotos oder Sprachnachrichten festhaltet, bestimmt ihr selbst.
+3. Wir verarbeiten eure Inhalte, auch wenn sie solche Angaben enthalten, nur, um eimir. für euch bereitzustellen, wie in diesen Hinweisen beschrieben (Art. 6 Abs. 1 lit. b DSGVO). Wir durchsuchen sie nicht gezielt nach solchen Angaben, leiten daraus keine Diagnosen, Bewertungen oder Persönlichkeitsmerkmale über euch ab und geben sie nicht für andere Zwecke weiter. Was du nicht mehr in eimir. haben möchtest, kannst du jederzeit löschen (Abschnitt 22).
 
 ## 8. Angaben über andere Menschen
 
@@ -108,7 +108,7 @@ Diese Übersicht soll dir den Einstieg erleichtern. Die Einzelheiten stehen in d
 
 1. Du kannst deinen eigenen Immich-Server mit deinem Konto verbinden. Dafür gibst du die Adresse des Servers und einen API-Schlüssel an, den du dort angelegt hast. Beides speichern wir verschlüsselt und nur für dein Konto; dein Partner kann die Verbindung nicht nutzen. Unser Server ruft damit eine Übersicht deiner Fotos ab, damit du auswählen kannst, und kopiert nur die Fotos nach eimir., die du auswählst. Eine Auswahl verfällt nach zehn Minuten.
 2. Trennst du die Verbindung oder löschst du dein Konto, löschen wir Adresse und Schlüssel. Bereits übernommene Fotos sind Kopien und bleiben in eimir. erhalten. Für deinen Immich-Server ist sein Betreiber verantwortlich, in der Regel du selbst.
-3. Die Übernahme aus Google Fotos ist derzeit nicht verfügbar. Bieten wir sie an, gilt: Du meldest dich bei Google an und erlaubst eimir. nur, die Fotos zu lesen, die du in Google Fotos auswählst. Wir erhalten keinen dauerhaften Zugriff auf deine Mediathek. Für die Anmeldung setzen wir für höchstens zehn Minuten ein technisch notwendiges Cookie. Google verarbeitet die Daten deiner Anmeldung in eigener Verantwortung.
+3. Wird dir mit eimir. Pro die Übernahme aus Google Fotos angeboten und nutzt du sie, meldest du dich bei Google an und erlaubst eimir. nur, die Fotos zu lesen, die du in Google Fotos auswählst. Unser Server kopiert nur diese Fotos nach eimir. Wir erhalten keinen dauerhaften Zugriff auf deine Mediathek. Für die Anmeldung setzen wir für höchstens zehn Minuten ein technisch notwendiges Cookie. Google verarbeitet die Daten deiner Anmeldung in eigener Verantwortung.
 4. Verbindest du mit Pro einen CalDAV-Kalender oder, sofern angeboten, Google Kalender, kannst du einen Zielkalender für die Pläne eures Space auswählen. Wir lesen dazu die Liste verfügbarer Kalender. Beim Abgleich erhält der gewählte Kalender Titel, Datum oder Uhrzeit und, soweit vorhanden, Beschreibung, Ortsnamen und einen Link zum Plan. Bei diskreten Plänen senden wir nur den Listentitel und den Termin. Wer den Zielkalender lesen darf, kann diese Angaben sehen.
 5. Für die Verbindung speichern wir deine CalDAV-Serveradresse, deinen Benutzernamen und dein Kalenderpasswort oder bei Google einen Schlüssel für die weitere Synchronisation, jeweils verschlüsselt. Außerdem speichern wir den gewählten Kalender und technische Kennungen, um spätere Änderungen dem richtigen Termin zuzuordnen. Trennst du die Verbindung oder löschst du dein Konto, entfernen wir die Zugangsdaten aus eimir. Bereits übertragene Termine bleiben im externen Kalender, bis sie dort gelöscht werden. Googles Zugriffsfreigabe kannst du auch direkt in deinem Google-Konto widerrufen.
 6. Rechtsgrundlage für die von dir gewählte Fotoübernahme und den Kalenderabgleich ist Art. 6 Abs. 1 lit. b DSGVO.
@@ -156,7 +156,7 @@ Fügst du einen Link ein und lässt dir eine Vorschau anzeigen, ruft unser Serve
 
 1. Bei jedem Aufruf von eimir. fallen technische Daten an, zum Beispiel deine IP-Adresse, der Zeitpunkt, die aufgerufene Adresse, der Statuscode und Angaben zu deinem Browser. Unsere Server und die vorgelagerte Infrastruktur unseres Hosting-Anbieters verarbeiten sie, um eimir. auszuliefern, und halten einen Teil davon in Protokollen fest. Das Protokoll unserer Anwendung enthält nur Zeitpunkt, Art und Adresse der Anfrage, den Statuscode, die Dauer und eine Kennung der Anfrage, ohne IP-Adresse und ohne Inhalte. Die Adresse kann technische Kennungen enthalten, etwa die eures Space. Protokolle löschen wir nach 30 Tagen.
 2. Um Anmeldung und Registrierung vor Missbrauch zu schützen, begrenzen wir die Zahl der Versuche. Dafür speichern wir einen Prüfwert deiner E-Mail-Adresse oder deiner IP-Adresse, bei IPv6 deines Netzbereichs, mit dem Zeitpunkt des Versuchs und löschen ihn nach einem Tag.
-3. Wir sichern Datenbank und Medien regelmäßig, damit nach einem technischen Fehler nichts verloren geht. Die Sicherungen enthalten eure Inhalte in verschlüsselter Form und werden nach [[BACKUP_RETENTION]] gelöscht. Müssen wir eine Sicherung zurückspielen, löschen wir alle Konten, deren Löschung seitdem veranlasst wurde, erneut, bevor eimir. wieder erreichbar ist. Dafür führen wir ein Löschprotokoll mit der Kennung des Kontos, dem Zeitpunkt der Löschung und deiner Wahl zu gemeinsamen Inhalten, ohne E-Mail-Adresse und ohne Inhalte, so lange, wie ältere Sicherungen bestehen können.
+3. Damit nach einem technischen Fehler nichts verloren geht, sichern wir die Datenbank regelmäßig und können die Mediendateien zusätzlich auf einen zweiten Speicher spiegeln. Die Sicherungen liegen bei Hosting- oder Speicherdienstleistern in der EU (Abschnitt 20). Sie enthalten eure Inhalte in verschlüsselter Form und werden nach 14 Tagen gelöscht; was ihr löscht, verschwindet spätestens nach 14 Tagen auch aus den Sicherungen. Müssen wir eine Sicherung zurückspielen, löschen wir alle Konten, deren Löschung seitdem veranlasst wurde, erneut, bevor eimir. wieder erreichbar ist. Dafür führen wir ein Löschprotokoll mit der Kennung des Kontos, dem Zeitpunkt der Löschung und deiner Wahl zu gemeinsamen Inhalten, ohne E-Mail-Adresse und ohne Inhalte, so lange, wie ältere Sicherungen bestehen können.
 4. Rechtsgrundlage ist unser berechtigtes Interesse an einem sicheren, stabilen und vor Missbrauch geschützten Dienst (Art. 6 Abs. 1 lit. f DSGVO).
 
 ## 17. Kein Tracking, keine Werbung
@@ -190,7 +190,7 @@ Wir setzen in eimir. keine Analyse-, Tracking- oder Werbedienste ein, weder in d
 Deine Daten erhalten nur:
 
 - dein Partner, soweit ihr Inhalte teilt (Abschnitt 4) und soweit du deine Entfernung oder einen ungefähren Kartenbereich teilst (Abschnitt 9),
-- unsere Dienstleister, die in unserem Auftrag und nach unseren Weisungen handeln (Art. 28 DSGVO): die netcup GmbH, Karlsruhe, für Server, Datenbank, Speicher und Sicherungen sowie für den Mailserver, den wir dort selbst betreiben, und die Google Ireland Limited, Dublin (Irland), für die Zustellung von Push-Benachrichtigungen über Firebase Cloud Messaging (Abschnitt 12),
+- unsere Dienstleister, die in unserem Auftrag und nach unseren Weisungen handeln (Art. 28 DSGVO): die Hetzner Online GmbH, Gunzenhausen, für Server, Datenbank und Medienspeicher sowie für den Mailserver, den wir dort selbst betreiben, Hosting- und Speicherdienstleister in der EU für verschlüsselte Sicherungen (Abschnitt 16) und die Google Ireland Limited, Dublin (Irland), für die Zustellung von Push-Benachrichtigungen über Firebase Cloud Messaging (Abschnitt 12),
 - die komoot GmbH, Schönefeld, für Adresssuche und Ortsnamen (Abschnitt 9),
 - Hyperknot Software Kft. (OpenFreeMap, Ungarn), wenn du eine Karte oder danach ein Kapitel mit kleiner Karte öffnest (Abschnitt 9),
 - Dienste, die du selbst verbindest oder aufrufst, etwa dein Immich- oder CalDAV-Server, ein UnifiedPush-Dienst, Google für Anmeldung, Kalender, Fotos oder Maps sowie eine verlinkte Website (Abschnitte 3, 9, 10, 12 und 13),
@@ -198,11 +198,9 @@ Deine Daten erhalten nur:
 - GitHub und Personen mit Zugriff auf das jeweilige GitHub-Projekt, wenn unser Support dort ein technisches Ticket anlegt (Abschnitt 19),
 - Behörden und Gerichte, wenn wir gesetzlich dazu verpflichtet sind (Art. 6 Abs. 1 lit. c DSGVO).
 
-Für die Speicherung der verschlüsselten Mediendateien ist künftig Hetzner Object Storage als S3-kompatibler Dienst vorgesehen. Vor einer Umstellung informieren wir dich über den beauftragten Anbieter und den Speicherort.
-
 ## 21. Übermittlung in Länder außerhalb der EU
 
-1. Unsere App- und Datenbankserver stehen in Wien (Österreich). Die Region des geplanten externen Medienspeichers geben wir vor der Umstellung an (Abschnitt 20).
+1. Unsere App- und Datenbankserver und der Speicher für eure Mediendateien stehen in Nürnberg (Deutschland). Verschlüsselte Sicherungen speichern wir ebenfalls nur in der EU (Abschnitt 16).
 2. Google kann Daten für Push-Benachrichtigungen, die Google-Anmeldung, Google-Funktionen und Google Play auch in den USA verarbeiten. Für Übermittlungen an die zertifizierte Google LLC gilt der Angemessenheitsbeschluss der EU-Kommission zum EU-U.S. Data Privacy Framework (Art. 45 DSGVO). Einzelheiten findest du in [Googles Angaben zu internationalen Datenübermittlungen](https://policies.google.com/privacy/frameworks?hl=de).
 3. OpenFreeMap wird in Ungarn betrieben. Angaben zu den für die weltweite Auslieferung der Karten eingesetzten Diensten findest du in den [Datenschutzhinweisen von OpenFreeMap](https://openfreemap.org/privacy/).
 4. Wo Daten bei einem von dir gewählten Immich-Server, CalDAV-Kalender oder anderen verbundenen Dienst verarbeitet werden, hängt vom jeweiligen Betreiber ab. Angaben dazu findest du in dessen Datenschutzhinweisen.
@@ -228,7 +226,7 @@ Wir speichern deine Daten nur so lange, wie wir sie für die beschriebenen Zweck
 - **Auswahl aus anderen Fotodiensten:** zehn Minuten.
 - **Lokale Kopien gemeinsamer Ansichten und Entwürfe:** höchstens sieben Tage. **Bilddateien:** bis zu 2.000 Medieneinträge ohne feste Altersgrenze. Die Bereinigung bei Abmeldung, Konto- und Space-Wechsel ist in Abschnitt 15 beschrieben. **Nicht gesendete Meldungen:** bis du sie sendest oder verwirfst, dich abmeldest oder Konto oder Space wechselst. Einstellungen und Merker bleiben, bis du sie im Browser oder in der App löschst.
 - **Protokolle:** 30 Tage.
-- **Sicherungen:** [[BACKUP_RETENTION]]; das Löschprotokoll so lange, wie ältere Sicherungen bestehen können.
+- **Sicherungen:** 14 Tage; das Löschprotokoll so lange, wie ältere Sicherungen bestehen können.
 - **Kaufzuordnung und Abo-Status:** Wir speichern die technische Zuordnung zum Space, um Käufe abzugleichen, wiederherzustellen und eine doppelte Freischaltung zu vermeiden. Sie kann nach Aboende und nach Löschung des kaufenden Kontos beim Space erhalten bleiben. Mit der endgültigen Löschung des Space entfallen die dort gespeicherten Zuordnungen. Für gesetzlich aufzubewahrende Abrechnungsbelege gilt die jeweilige gesetzliche Frist. Für Bestellungen im Google-Konto gelten Googles eigene Aufbewahrungsregeln.
 
 ## 23. Deine Rechte

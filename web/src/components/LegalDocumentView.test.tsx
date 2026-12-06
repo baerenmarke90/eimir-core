@@ -92,13 +92,9 @@ describe('LegalDocumentView', () => {
     inRouter(<LegalDocumentView document={privacyPolicyDe} />);
 
     expect(privacyPolicyDe.status).toBe('draft');
-    expect(privacyPolicyDe.placeholders).toContain(
-      'SPECIAL_CATEGORY_LEGAL_BASIS',
-    );
+    expect(privacyPolicyDe.placeholders).toContain('EFFECTIVE_DATE');
     expect(
-      screen.getByText(
-        legal.placeholder.replace('{{name}}', 'SPECIAL_CATEGORY_LEGAL_BASIS'),
-      ),
+      screen.getByText(legal.placeholder.replace('{{name}}', 'EFFECTIVE_DATE')),
     ).toBeDefined();
   });
 });

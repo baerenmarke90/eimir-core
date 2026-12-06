@@ -4,14 +4,10 @@ import type { LegalDocument } from '../../../legal/legalDocument';
 export const privacyPolicyDe: LegalDocument = {
   document: 'privacy-policy',
   locale: 'de-DE',
-  version: '2026-12-01.draft-23',
+  version: '2026-12-06.draft-24',
   status: 'draft',
   title: 'Datenschutzhinweise für eimir.',
-  placeholders: [
-    'EFFECTIVE_DATE',
-    'SPECIAL_CATEGORY_LEGAL_BASIS',
-    'BACKUP_RETENTION',
-  ],
+  placeholders: ['EFFECTIVE_DATE'],
   blocks: [
     {
       kind: 'paragraph',
@@ -490,7 +486,7 @@ export const privacyPolicyDe: LegalDocument = {
           content: [
             {
               kind: 'text',
-              text: 'Was ihr in eimir. festhaltet, kann viel über euch verraten, zum Beispiel über eure Gesundheit, euer Sexualleben, eure sexuelle Orientierung oder eure religiöse Überzeugung. Das gilt auch indirekt: Schon dass ihr gemeinsam einen Space nutzt, kann etwas über eure sexuelle Orientierung verraten, und euer „Gefühl für heute“ oder euer Akku etwas über eure Gesundheit. Die DSGVO schützt solche Angaben besonders (Art. 9 DSGVO).',
+              text: 'Was ihr in eimir. festhaltet, kann viel über euch verraten, zum Beispiel über eure Gesundheit, euer Sexualleben, eure sexuelle Orientierung oder eure religiöse Überzeugung. Das gilt auch indirekt: Schon dass ihr gemeinsam einen Space nutzt, kann etwas über eure sexuelle Orientierung verraten. Die DSGVO schützt solche Angaben besonders (Art. 9 DSGVO).',
             },
           ],
           children: [],
@@ -499,7 +495,7 @@ export const privacyPolicyDe: LegalDocument = {
           content: [
             {
               kind: 'text',
-              text: 'Wir verarbeiten sie nur, um eimir. für euch bereitzustellen, wie in diesen Hinweisen beschrieben. Wir durchsuchen eure Inhalte nicht gezielt nach solchen Angaben, leiten daraus keine Diagnosen, Bewertungen oder Persönlichkeitsmerkmale über euch ab und geben sie nicht für andere Zwecke weiter.',
+              text: 'eimir. fragt nicht nach solchen Angaben, und keine Funktion setzt sie voraus. „Gefühl für heute“ und Akku sind Stimmungsangaben, die du frei wählst und für deinen Partner teilst; sie fragen nicht nach deiner Gesundheit. Wir werten sie nicht aus und löschen sie nach dem Tag (Abschnitt 4). Was ihr darüber hinaus in Texten, Fotos oder Sprachnachrichten festhaltet, bestimmt ihr selbst.',
             },
           ],
           children: [],
@@ -508,10 +504,8 @@ export const privacyPolicyDe: LegalDocument = {
           content: [
             {
               kind: 'text',
-              text: 'Rechtsgrundlage für die Verarbeitung solcher Angaben ist ',
+              text: 'Wir verarbeiten eure Inhalte, auch wenn sie solche Angaben enthalten, nur, um eimir. für euch bereitzustellen, wie in diesen Hinweisen beschrieben (Art. 6 Abs. 1 lit. b DSGVO). Wir durchsuchen sie nicht gezielt nach solchen Angaben, leiten daraus keine Diagnosen, Bewertungen oder Persönlichkeitsmerkmale über euch ab und geben sie nicht für andere Zwecke weiter. Was du nicht mehr in eimir. haben möchtest, kannst du jederzeit löschen (Abschnitt 22).',
             },
-            { kind: 'placeholder', name: 'SPECIAL_CATEGORY_LEGAL_BASIS' },
-            { kind: 'text', text: '.' },
           ],
           children: [],
         },
@@ -714,7 +708,7 @@ export const privacyPolicyDe: LegalDocument = {
           content: [
             {
               kind: 'text',
-              text: 'Die Übernahme aus Google Fotos ist derzeit nicht verfügbar. Bieten wir sie an, gilt: Du meldest dich bei Google an und erlaubst eimir. nur, die Fotos zu lesen, die du in Google Fotos auswählst. Wir erhalten keinen dauerhaften Zugriff auf deine Mediathek. Für die Anmeldung setzen wir für höchstens zehn Minuten ein technisch notwendiges Cookie. Google verarbeitet die Daten deiner Anmeldung in eigener Verantwortung.',
+              text: 'Wird dir mit eimir. Pro die Übernahme aus Google Fotos angeboten und nutzt du sie, meldest du dich bei Google an und erlaubst eimir. nur, die Fotos zu lesen, die du in Google Fotos auswählst. Unser Server kopiert nur diese Fotos nach eimir. Wir erhalten keinen dauerhaften Zugriff auf deine Mediathek. Für die Anmeldung setzen wir für höchstens zehn Minuten ein technisch notwendiges Cookie. Google verarbeitet die Daten deiner Anmeldung in eigener Verantwortung.',
             },
           ],
           children: [],
@@ -1028,12 +1022,7 @@ export const privacyPolicyDe: LegalDocument = {
           content: [
             {
               kind: 'text',
-              text: 'Wir sichern Datenbank und Medien regelmäßig, damit nach einem technischen Fehler nichts verloren geht. Die Sicherungen enthalten eure Inhalte in verschlüsselter Form und werden nach ',
-            },
-            { kind: 'placeholder', name: 'BACKUP_RETENTION' },
-            {
-              kind: 'text',
-              text: ' gelöscht. Müssen wir eine Sicherung zurückspielen, löschen wir alle Konten, deren Löschung seitdem veranlasst wurde, erneut, bevor eimir. wieder erreichbar ist. Dafür führen wir ein Löschprotokoll mit der Kennung des Kontos, dem Zeitpunkt der Löschung und deiner Wahl zu gemeinsamen Inhalten, ohne E-Mail-Adresse und ohne Inhalte, so lange, wie ältere Sicherungen bestehen können.',
+              text: 'Damit nach einem technischen Fehler nichts verloren geht, sichern wir die Datenbank regelmäßig und können die Mediendateien zusätzlich auf einen zweiten Speicher spiegeln. Die Sicherungen liegen bei Hosting- oder Speicherdienstleistern in der EU (Abschnitt 20). Sie enthalten eure Inhalte in verschlüsselter Form und werden nach 14 Tagen gelöscht; was ihr löscht, verschwindet spätestens nach 14 Tagen auch aus den Sicherungen. Müssen wir eine Sicherung zurückspielen, löschen wir alle Konten, deren Löschung seitdem veranlasst wurde, erneut, bevor eimir. wieder erreichbar ist. Dafür führen wir ein Löschprotokoll mit der Kennung des Kontos, dem Zeitpunkt der Löschung und deiner Wahl zu gemeinsamen Inhalten, ohne E-Mail-Adresse und ohne Inhalte, so lange, wie ältere Sicherungen bestehen können.',
             },
           ],
           children: [],
@@ -1261,7 +1250,7 @@ export const privacyPolicyDe: LegalDocument = {
           content: [
             {
               kind: 'text',
-              text: 'unsere Dienstleister, die in unserem Auftrag und nach unseren Weisungen handeln (Art. 28 DSGVO): die netcup GmbH, Karlsruhe, für Server, Datenbank, Speicher und Sicherungen sowie für den Mailserver, den wir dort selbst betreiben, und die Google Ireland Limited, Dublin (Irland), für die Zustellung von Push-Benachrichtigungen über Firebase Cloud Messaging (Abschnitt 12),',
+              text: 'unsere Dienstleister, die in unserem Auftrag und nach unseren Weisungen handeln (Art. 28 DSGVO): die Hetzner Online GmbH, Gunzenhausen, für Server, Datenbank und Medienspeicher sowie für den Mailserver, den wir dort selbst betreiben, Hosting- und Speicherdienstleister in der EU für verschlüsselte Sicherungen (Abschnitt 16) und die Google Ireland Limited, Dublin (Irland), für die Zustellung von Push-Benachrichtigungen über Firebase Cloud Messaging (Abschnitt 12),',
             },
           ],
           children: [],
@@ -1323,15 +1312,6 @@ export const privacyPolicyDe: LegalDocument = {
       ],
     },
     {
-      kind: 'paragraph',
-      content: [
-        {
-          kind: 'text',
-          text: 'Für die Speicherung der verschlüsselten Mediendateien ist künftig Hetzner Object Storage als S3-kompatibler Dienst vorgesehen. Vor einer Umstellung informieren wir dich über den beauftragten Anbieter und den Speicherort.',
-        },
-      ],
-    },
-    {
       kind: 'heading',
       id: '21-ubermittlung-in-lander-ausserhalb-der-eu',
       content: [
@@ -1346,7 +1326,7 @@ export const privacyPolicyDe: LegalDocument = {
           content: [
             {
               kind: 'text',
-              text: 'Unsere App- und Datenbankserver stehen in Wien (Österreich). Die Region des geplanten externen Medienspeichers geben wir vor der Umstellung an (Abschnitt 20).',
+              text: 'Unsere App- und Datenbankserver und der Speicher für eure Mediendateien stehen in Nürnberg (Deutschland). Verschlüsselte Sicherungen speichern wir ebenfalls nur in der EU (Abschnitt 16).',
             },
           ],
           children: [],
@@ -1589,11 +1569,9 @@ export const privacyPolicyDe: LegalDocument = {
         {
           content: [
             { kind: 'strong', text: 'Sicherungen:' },
-            { kind: 'text', text: ' ' },
-            { kind: 'placeholder', name: 'BACKUP_RETENTION' },
             {
               kind: 'text',
-              text: '; das Löschprotokoll so lange, wie ältere Sicherungen bestehen können.',
+              text: ' 14 Tage; das Löschprotokoll so lange, wie ältere Sicherungen bestehen können.',
             },
           ],
           children: [],
