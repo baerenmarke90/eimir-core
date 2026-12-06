@@ -1,0 +1,143 @@
+name: G2 Web E2E
+
+on:
+  pull_request:
+    paths:
+      - ".github/workflows/g2-e2e.yml"
+      - ".env.example"
+      - "compose.yaml"
+      - "scripts/build_self_hosted_source.py"
+      - "backend/Dockerfile"
+      - "backend/.python-version"
+      - "backend/pyproject.toml"
+      - "backend/uv.lock"
+      - "backend/openapi.json"
+      - "backend/alembic.ini"
+      - "backend/alembic/**"
+      - "backend/src/**"
+      - "backend/pro/pyproject.toml"
+      - "backend/pro/src/**"
+      - "backend/admin/pyproject.toml"
+      - "backend/admin/src/**"
+      - "backend/demo_assets/**"
+      - "backend/scripts/__init__.py"
+      - "backend/scripts/demo_space.py"
+      - "web/Dockerfile"
+      - "web/nginx.conf"
+      - "web/docker-entrypoint.d/**"
+      - "web/package.json"
+      - "web/package-lock.json"
+      - "web/tsconfig*.json"
+      - "web/vite.config.*"
+      - "web/vitest.config.*"
+      - "web/src/client/referenceFlow.ts"
+      - "web/src/client/referenceFlow.e2e.test.ts"
+      - "web/src/api/generated/**"
+  schedule:
+    - cron: '41 4 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: g2-web-e2e-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  G2_E2E_ENABLED: "1"
+  G2_E2E_API_BASE: http://127.0.0.1:8000
+  G2_E2E_EMAIL: g2-e2e@example.invalid
+  G2_E2E_PASSWORD: g2-e2e-password-only
+  G2_E2E_BOOTSTRAP_TOKEN: g2-e2e-bootstrap-token-for-ci-only-0001
+
+jobs:
+  real-client-flow:
+    name: Real Web client flow
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - name: Reuse self-hosted stack for the gate harness
+        run: |
+          set -euo pipefail
+          cp .env.example .env
+          sed -i 's/^POSTGRES_PASSWORD=.*/POSTGRES_PASSWORD=g2-e2e-db-only/' .env
+          printf '\nEIMIR_BOOTSTRAP_TOKEN=%s\n' "$G2_E2E_BOOTSTRAP_TOKEN" >> .env
+          docker compose config --quiet
+          python3 scripts/build_self_hosted_source.py --env-file .env
+
+      - name: Start real API, worker, PostgreSQL and LocalMediaStore
+        run: docker compose up -d --wait --wait-timeout 300
+
+      - name: Bootstrap synthetic account and resolve its real space
+        run: |
+          payload=$(jq -nc \
+            --arg email "$G2_E2E_EMAIL" \
+            --arg password "$G2_E2E_PASSWORD" \
+            --arg bootstrap "$G2_E2E_BOOTSTRAP_TOKEN" \
+            '{displayName:"G2 E2E",email:$email,password:$password,bootstrapToken:$bootstrap,deviceName:"G2 setup",platform:"ci"}')
+
+          response=$(curl --fail-with-body --silent --show-error \
+            -H 'Content-Type: application/json' \
+            -d "$payload" \
+            "$G2_E2E_API_BASE/api/v1/auth/register")
+          account_id=$(jq -r '.account.id // empty' <<< "$response")
+          test -n "$account_id" || { echo "Bootstrap returned no account.id."; exit 1; }
+
+          space_id=$(docker compose exec -T postgres \
+            psql -U eimir -d eimir -Atc \
+            "select space_id from memberships where account_id = '$account_id' and status = 'ACTIVE' limit 1;")
+          test -n "$space_id" || { echo "No active Space found for the synthetic account."; exit 1; }
+
+          echo "G2_E2E_SPACE_ID=$space_id" >> "$GITHUB_ENV"
+          echo "Synthetic G2 Space is ready."
+
+      - name: Web uses production S8/OpenAPI path against the real stack
+        run: |
+          set -o pipefail
+          docker run --rm --network host \
+            -e CI=true \
+            -e VITE_G2_E2E_ENABLED=1 \
+            -e VITE_G2_E2E_API_BASE="$G2_E2E_API_BASE" \
+            -e VITE_G2_E2E_EMAIL="$G2_E2E_EMAIL" \
+            -e VITE_G2_E2E_PASSWORD="$G2_E2E_PASSWORD" \
+            -e VITE_G2_E2E_SPACE_ID="$G2_E2E_SPACE_ID" \
+            -v "$PWD/web:/work" -w /work \
+            -v "$PWD/design/tokens.json:/design/tokens.json:ro" \
+            -v "$PWD/design/designs:/design/designs:ro" \
+            -v "$PWD/legal:/legal:ro" \
+            node:26.13.1-bookworm-slim@sha256:0042e17d232a87a2cd485be1da7900fca4d10a4ad11b29e9285da1d2e54798c9 \
+            sh -c 'npm ci --ignore-scripts --no-audit --no-fund && npm test -- src/client/referenceFlow.e2e.test.ts --reporter=default' \
+            | tee web/g2-web-e2e.log
+
+      - name: Web E2E really ran and was not skipped
+        run: |
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+
+          report = Path("web/g2-web-e2e.log")
+          if not report.is_file():
+              raise SystemExit("Web E2E console output is missing.")
+          text = report.read_text(encoding="utf-8", errors="replace")
+          plain = re.sub(r"\x1b\[[0-?]*[ -/]*[@-~]", "", text)
+          if not re.search(r"Tests\s+1 passed", plain):
+              raise SystemExit("Web E2E output does not prove a successful test run.")
+          if re.search(r"Tests\s+.*skipped", plain, re.IGNORECASE):
+              raise SystemExit("Web E2E was skipped.")
+          print("Web E2E: 1 real test passed and was not skipped.")
+          PY
+
+      - name: Logs on failure
+        if: failure()
+        run: docker compose logs api worker postgres
+
+      - name: Tear down the isolated gate stack
+        if: always()
+        run: |
+          rm -f web/g2-web-e2e.log
+          docker compose down -v

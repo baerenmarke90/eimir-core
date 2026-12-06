@@ -1,0 +1,334 @@
+.memory-product-page {
+  display: grid;
+  --page-stack-gap: var(--space-4);
+  gap: var(--page-stack-gap);
+}
+
+/* Keep the existing editor and confirmation within their page at large text. */
+.product-editor-page:has(.memory-form) {
+  grid-template-columns: minmax(0, 1fr);
+  overflow-wrap: anywhere;
+}
+
+.memory-form,
+.memory-form .field-group,
+.memory-delete-confirmation {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+@container product-content (max-width: 17.5rem) {
+  .product-editor-page:has(.memory-form) > .product-sheet {
+    padding: var(--space-3);
+  }
+
+  .memory-delete-confirmation {
+    padding: var(--space-2);
+  }
+
+  .memory-form button:not(.add-action),
+  .memory-form .button-link:not(.add-action),
+  .memory-delete-confirmation button {
+    padding-inline: var(--space-2);
+  }
+
+  .memory-form .file-picker {
+    flex-wrap: wrap;
+  }
+}
+
+.memory-product-page .page-heading {
+  margin-bottom: 0;
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+.memory-product-page .page-heading h1,
+.memory-product-page .page-heading-title-container {
+  margin-bottom: 0;
+}
+
+.memory-detail-card {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.memory-media-context {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3);
+}
+.memory-media-context:empty {
+  display: none;
+}
+.memory-product-page .page-heading h1 {
+  font: var(--font-memory-detail-heading);
+  letter-spacing: var(--tracking-memory-detail-heading);
+}
+
+body:has(.memory-product-page:not(.page-composer-detail)) {
+  background: var(--memory-detail-background);
+}
+.product-shell:has(.memory-product-page:not(.page-composer-detail)) {
+  --color-background: var(--memory-detail-background);
+}
+.memory-product-page .comments-panel {
+  padding-block-start: var(--space-3);
+  border-top: 1px solid var(--color-border-subtle);
+}
+.memory-product-page .comment-compose-trigger {
+  padding-inline: var(--space-1);
+  font-weight: 400;
+}
+.memory-product-page .page-heading p:not(.eyebrow) {
+  margin-block: var(--space-2) 0;
+  color: var(--color-text-secondary);
+  font: var(--font-supporting-copy);
+}
+
+.memory-meta-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: var(--space-4);
+  margin: 0;
+}
+
+.memory-meta-grid > div {
+  border-radius: var(--radius-medium);
+  padding: var(--space-4);
+  background: var(--color-surface-subtle);
+}
+
+.memory-meta-grid dt {
+  margin-bottom: var(--space-1);
+  color: var(--color-text-muted);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.memory-meta-grid dd {
+  margin: 0;
+  color: var(--color-text);
+  font-weight: 650;
+}
+
+.memory-detail-card .memory-detail-body {
+  max-width: var(--reading-max);
+  margin: 0;
+  white-space: pre-wrap;
+  font: var(--font-reading-body);
+  line-height: 1.75;
+  overflow-wrap: anywhere;
+}
+
+/* Restore the original inline editorial initial without floating or altering stored prose. */
+.memory-detail-card .drop-cap-letter {
+  color: var(--color-brand);
+  font-family: var(--font-display);
+  font-size: 1.3em;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+@media (min-width: 641px) {
+  .memory-detail-card .drop-cap-letter {
+    font-size: 1.6em;
+  }
+}
+
+.memory-section-head {
+  margin-bottom: var(--space-4);
+}
+
+.memory-gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: var(--space-4);
+}
+
+.memory-gallery .story-media-preview,
+.memory-gallery .story-media-skeleton,
+.memory-gallery .story-media-placeholder {
+  width: 100%;
+  min-height: 12rem;
+  margin: 0;
+  border-radius: var(--radius-large);
+  object-fit: cover;
+}
+
+.memory-existing-attachments {
+  display: grid;
+  gap: var(--space-3);
+  min-width: 0;
+  border: 0;
+  padding: 0;
+}
+
+.memory-existing-attachments legend,
+.memory-new-attachments-heading strong {
+  font-weight: 750;
+}
+
+.memory-edit-attachment-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.memory-edit-attachment {
+  display: grid;
+  gap: var(--space-2);
+  border: var(--border-surface-width) solid var(--color-border-subtle);
+  border-radius: var(--radius-large);
+  padding: var(--space-3);
+  background: var(--color-surface-subtle);
+}
+
+.memory-edit-attachment .story-media-preview,
+.memory-edit-attachment .story-media-skeleton,
+.memory-edit-attachment .story-media-placeholder {
+  width: 100%;
+  min-height: 9rem;
+  margin: 0;
+  border-radius: var(--radius-medium);
+  object-fit: cover;
+}
+
+.memory-edit-attachment-removed .story-media-preview {
+  opacity: 0.35;
+  filter: grayscale(1);
+}
+
+.memory-edit-attachment-actions,
+.memory-new-attachments-heading {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.memory-edit-attachment-actions span {
+  color: var(--color-error);
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.memory-edit-attachment-actions button {
+  justify-self: start;
+}
+
+.memory-detail-container {
+  max-width: var(--reading-max);
+  margin-inline: auto;
+  width: 100%;
+}
+
+.memory-danger-zone {
+  margin-top: var(--space-4);
+  padding-top: var(--space-4);
+  text-align: center;
+}
+
+.memory-delete-trigger {
+  margin-inline: auto;
+  display: inline-flex;
+}
+
+.memory-delete-confirmation {
+  display: grid;
+  gap: var(--space-4);
+  border: var(--border-surface-width) solid var(--color-border);
+  border-radius: var(--radius-large);
+  padding: var(--space-4);
+  background: var(--color-surface-subtle);
+}
+
+.memory-delete-confirmation h2 {
+  margin-bottom: var(--space-2);
+  font-size: 1.05rem;
+}
+
+.memory-delete-confirmation p {
+  margin-bottom: 0;
+  color: var(--color-text-secondary);
+}
+
+.memory-actions,
+.story-card-footer-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.story-card-footer-actions {
+  justify-content: flex-end;
+}
+
+.story-memory-link {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  color: var(--color-brand-strong);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+/* Keep create-surface variants scoped instead of reopening the shared
+ * text-input selector that changed on #791. */
+.form-field .immersive-create-title-multiline {
+  height: auto;
+  line-height: 1.2;
+  padding-block: var(--space-2);
+  resize: vertical;
+}
+
+.form-field .visibility-choice-heart {
+  justify-content: center;
+}
+
+@media (max-width: 640px) {
+  .memory-actions {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .memory-actions > button {
+    width: 100%;
+  }
+
+  .story-card-footer-actions {
+    width: 100%;
+    justify-content: space-between;
+  }
+}
+
+/* Reading uses a continuous page, with natural paragraphs and no empty photo gap. */
+.memory-diary-prose {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.memory-detail-card.coffee-table-layout {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  overflow: visible;
+}
+
+.memory-product-page.page-composer-detail .composer-header h1 {
+  font: var(--font-action-label);
+}
+.memory-product-page.page-composer-detail .memory-detail-body {
+  font: var(--font-composer-prose);
+}
+.memory-product-page.page-composer-detail .drop-cap-letter {
+  float: none;
+  color: var(--composer-accent);
+  font-size: 1.3em;
+  line-height: 1;
+  margin: 0;
+  padding: 0;
+}

@@ -1,0 +1,556 @@
+/*
+ * Web layout primitives.
+ *
+ * The Web client shares product semantics with the App but composes screens
+ * for a wide viewport. `docs/DESIGN-PRINCIPLES.md` section 3.3 bounds content
+ * at 1200 px and limits *reading text* — not whole screens — to 720 px, and
+ * section 5 allows up to two content zones on desktop.
+ *
+ * These classes are the shared vocabulary for that composition. Screens select
+ * a pattern here instead of defining their own desktop width and column logic.
+ */
+
+/* Page canvas ------------------------------------------------------------ */
+
+/*
+ * A page fills the bounded main region. `.product-main` already applies the
+ * 1200 px content bound and the responsive page margin, so a page does not
+ * repeat either value.
+ */
+.page {
+  width: 100%;
+  margin: 0 auto;
+}
+
+/* A page stack shares its row spacing with the secondary heading contract. */
+:where(.page) {
+  --page-stack-gap: 0px;
+  gap: var(--page-stack-gap);
+}
+
+/*
+ * Expanded: text and list pages that would otherwise run the full content
+ * width with their copy at the leading edge sit in a centered reading column.
+ */
+@media (min-width: 840px) {
+  .page.relationship-story-page,
+  .page.m4-product-page {
+    width: min(100%, var(--reading-max));
+    margin-inline: auto;
+  }
+}
+
+/*
+ * Long-form reading and single-intent editors stay in a reading column.
+ * Detail bodies, creation forms, and confirmation flows use this variant.
+ */
+.page-reading {
+  width: min(100%, var(--reading-max));
+}
+
+/* Two content zones ------------------------------------------------------ */
+
+/*
+ * Primary content plus a secondary context zone. Below the split breakpoint
+ * both zones stack in document order, which keeps focus order equal to the
+ * visible reading order in every viewport.
+ */
+.layout-split {
+  display: grid;
+  gap: var(--space-6);
+  align-items: start;
+}
+
+.layout-main {
+  min-width: 0;
+  display: grid;
+  gap: var(--space-6);
+  align-content: start;
+}
+
+.layout-rail {
+  min-width: 0;
+  display: grid;
+  gap: var(--space-4);
+  align-content: start;
+}
+
+@media (min-width: 1100px) {
+  .layout-split {
+    grid-template-columns: minmax(0, 1fr) var(--rail-width);
+  }
+
+  /*
+   * Screens whose context zone drives the primary content — filters, creation
+   * entry points — keep that zone first in the document so the stacked
+   * compact layout reads in the same order it is operated. On desktop the
+   * zone is placed in the trailing column, where it stays fully visible.
+   */
+  .layout-split-lead-rail .layout-main {
+    grid-area: 1 / 1;
+  }
+
+  .layout-split-lead-rail .layout-rail {
+    grid-area: 1 / 2;
+  }
+
+  .layout-rail-sticky {
+    position: sticky;
+    top: var(--space-6);
+  }
+}
+
+/* Overview grid ---------------------------------------------------------- */
+
+/*
+ * Peer sections of comparable weight. `--layout-column-min` lets a screen
+ * choose how dense its columns are without redefining the grid.
+ */
+.layout-columns {
+  display: grid;
+  grid-template-columns: repeat(
+      auto-fit,
+      minmax(min(100%, var(--layout-column-min, 22rem)), 1fr)
+    );
+  gap: var(--space-5);
+  align-items: start;
+}
+
+.layout-columns-dense {
+  --layout-column-min: 17rem;
+}
+
+.layout-columns-wide {
+  --layout-column-min: 27rem;
+}
+
+/* A section that outranks its peers and spans the full grid width. */
+.layout-span-all {
+  grid-column: 1 / -1;
+}
+
+/* Surfaces --------------------------------------------------------------- */
+
+/*
+ * The shared panel surface. A warm tint separates a panel from the page
+ * without adding a third depth level (`docs/DESIGN-PRINCIPLES.md` 3.4).
+ */
+.layout-panel {
+  min-width: 0;
+  display: grid;
+  gap: var(--space-4);
+  align-content: start;
+  border: var(--border-surface-width) solid var(--color-border-subtle);
+  border-radius: var(--radius-card);
+  padding: clamp(var(--space-5), 2.5vw, var(--space-6));
+  background: var(--color-surface-panel);
+  box-shadow: var(--shadow-soft);
+}
+
+.layout-panel-quiet {
+  background: var(--color-surface-subtle);
+  box-shadow: none;
+}
+
+/* Section head ----------------------------------------------------------- */
+
+.layout-section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.layout-section-head > div:first-child {
+  min-width: 0;
+}
+
+.layout-section-head h2,
+.layout-section-head h3 {
+  margin-bottom: 0;
+}
+
+.layout-section-head p {
+  max-width: var(--reading-max);
+  margin: var(--space-1) 0 0;
+  color: var(--color-text-secondary);
+  font-size: 0.92rem;
+}
+
+.layout-section-action {
+  flex: 0 0 auto;
+}
+
+/* Page header ------------------------------------------------------------ */
+
+/*
+ * The page header states where the user is and offers the single dominant
+ * action for the screen. On desktop the title block and the action sit on one
+ * row so the header costs one band of vertical space instead of a hero.
+ */
+.page-heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-6);
+  margin-bottom: var(--space-8);
+  padding-bottom: var(--space-5);
+}
+
+.page-heading > div:first-child {
+  min-width: 0;
+}
+
+.page-heading.content-overview-heading {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.page-heading.content-overview-heading > div:first-child {
+  flex: 0 1 auto;
+  min-inline-size: 0;
+}
+
+.content-overview-heading .page-heading-title-container {
+  margin-block-end: 0;
+}
+
+.page-heading.content-overview-heading .page-heading-action {
+  display: flex;
+  flex: 1 1 8rem;
+  justify-content: flex-end;
+  width: auto;
+  min-inline-size: min(100%, 8rem);
+  max-inline-size: 100%;
+  margin-inline-start: auto;
+}
+
+.content-overview-heading .page-heading-action > * {
+  max-inline-size: 100%;
+}
+
+.page-heading h1,
+.page-heading-title-container {
+  margin-bottom: var(--space-2);
+  /*
+   * The delivered display face, on the one heading every page has. This is the
+   * "editorial and Story moment" the design principles reserve it for; the
+   * scale is untouched, only the family changes.
+   */
+  font-family: var(--font-display);
+}
+
+.page-heading-title-container {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+
+.page-heading-title-container h1 {
+  margin: 0;
+}
+
+.page-heading-has-title-action > div:first-child {
+  flex: 1;
+}
+
+.page-heading-has-title-action .page-heading-title-container {
+  flex-wrap: nowrap;
+  align-items: flex-start;
+}
+
+.page-heading-has-title-action .page-heading-title-container h1 {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.page-heading > p:last-child,
+.page-heading > div > p:last-child {
+  max-width: var(--reading-max);
+  margin-bottom: 0;
+  color: var(--color-text-secondary);
+}
+
+.page-heading.page-heading-collection {
+  border-bottom: none;
+  padding-bottom: 0;
+  margin-bottom: var(--space-6);
+}
+
+.page-heading .eyebrow {
+  margin-bottom: var(--space-2);
+}
+
+/*
+ * Primary navigation destinations share one orientation rhythm. This variant
+ * keeps the same PageHeader semantics while giving all four destinations a
+ * single title scale and one header-to-content spacing contract.
+ */
+.page-heading-root {
+  align-items: center;
+  /* One header band for Wir, Momente, Planen and Mehr, so the title sits at the
+     same height and position whatever action or tabs follow it. */
+  min-block-size: var(--touch-target-comfortable);
+  margin-bottom: var(--space-section);
+  padding-bottom: 0;
+}
+
+@media (max-width: 839px) {
+  /* One taller band on Compact, shared by all root destinations. */
+  .page-heading-root {
+    min-block-size: calc(var(--touch-target-comfortable) + var(--space-1));
+  }
+}
+
+.page-heading-root .page-heading-title-container {
+  min-inline-size: 0;
+  max-width: 100%;
+  margin-bottom: 0;
+}
+
+.page-heading-root h1 {
+  min-inline-size: 0;
+  max-width: 100%;
+  font: var(--font-page-heading);
+  letter-spacing: var(--tracking-page-heading);
+  overflow-wrap: anywhere;
+}
+
+.page-heading-root > div > p:last-child {
+  margin: var(--space-2) 0 0;
+  font: var(--font-reading-body);
+  letter-spacing: var(--tracking-reading-body);
+}
+
+/* Metric strip ----------------------------------------------------------- */
+
+/*
+ * Compact contextual figures. Used where a screen would otherwise open with an
+ * empty band above its content.
+ */
+.layout-metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+}
+
+.layout-metric {
+  display: grid;
+  gap: var(--space-1);
+  border: var(--border-surface-width) solid var(--color-border-subtle);
+  border-radius: var(--radius-large);
+  padding: var(--space-4);
+  background: var(--color-surface);
+}
+
+.layout-metric dt {
+  color: var(--color-text-secondary);
+  font-size: 0.85rem;
+  font-weight: 650;
+}
+
+.layout-metric dd {
+  margin: 0;
+  color: var(--color-text);
+  font-size: 1.5rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+}
+
+/* Detail metadata --------------------------------------------------------- */
+
+/*
+ * Author, dates and visibility of a single entry. In the context rail these
+ * read as stacked label/value pairs rather than a row of boxes.
+ */
+.detail-meta-list {
+  display: grid;
+  gap: var(--space-4);
+  margin: 0;
+}
+
+.detail-meta-list > div {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.detail-meta-list dt {
+  color: var(--color-text-muted);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.detail-meta-list dd {
+  margin: 0;
+  color: var(--color-text);
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+
+/* Rail contents ---------------------------------------------------------- */
+
+/*
+ * A rail panel titles itself at Title level: it is a peer of the main content,
+ * not a competing section heading.
+ */
+.rail-heading {
+  margin: 0;
+  font-size: 1.05rem;
+}
+
+.rail-note {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: 0.9rem;
+}
+
+/* Rail actions ----------------------------------------------------------- */
+
+.layout-action-list {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.layout-action-list > a,
+.layout-action-list > button {
+  width: 100%;
+  justify-content: flex-start;
+  text-align: left;
+}
+
+@media (max-width: 599px) {
+  .page-heading {
+    align-items: stretch;
+    flex-direction: column;
+    gap: var(--space-4);
+  }
+
+  .layout-section-head {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .layout-section-action,
+  .layout-section-action > .button-link:not(.add-action),
+  .layout-section-action > button:not(.add-action) {
+    width: 100%;
+  }
+
+  .layout-section-action > .button-link {
+    justify-content: center;
+  }
+
+  .layout-action-list > a,
+  .layout-action-list > button {
+    justify-content: center;
+    text-align: center;
+  }
+}
+
+/*
+ * The root tabs Momente, Planen and Mehr drop their visible page
+ * title, like Wir. The bottom bar names the place and the view switch directly below
+ * names the content. The heading stays in the accessibility tree; the
+ * floating create action in the header is unaffected.
+ */
+.story-page-unified
+  > .page-heading-root.content-overview-heading
+  .page-heading-title-container,
+.planen-overview
+  > .page-heading-root.content-overview-heading
+  .page-heading-title-container,
+.more-page
+  > .page-heading-root.content-overview-heading
+  .page-heading-title-container,
+.memory-map-page
+  > .page-heading-root.content-overview-heading
+  .page-heading-title-container,
+.shared-root-page
+  > .page-heading-root.content-overview-heading
+  .page-heading-title-container {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.story-page-unified > .page-heading-root.content-overview-heading,
+.planen-overview > .page-heading-root.content-overview-heading,
+.more-page > .page-heading-root.content-overview-heading,
+.memory-map-page > .page-heading-root.content-overview-heading,
+.shared-root-page > .page-heading-root.content-overview-heading {
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+}
+
+/*
+ * From Expanded on, the add action sits in the Momente header instead of
+ * floating. The map view has no such action but shares the view switch, so
+ * its header reserves the same row and the switch does not jump between views.
+ */
+@media (min-width: 840px) {
+  .memory-map-page > .page-heading-root.content-overview-heading {
+    min-height: var(--touch-target-comfortable);
+  }
+}
+
+/*
+ * Momente, Planen, Listen and Mehr open with Enter `module`, the one module
+ * entrance of every page (Motion Contract 4.1, also the Wir modules), once
+ * per tab and app start: an Enter `stage` on the motion layer
+ * (`useRootTabIntro`). The layer sets
+ * `data-motion-stage="playing"` on the page only while the entrance runs, so
+ * a kept tab that is shown again never replays it (M4). The header is left
+ * out because it holds the floating create action, which must stay fixed to
+ * the viewport. Members after the stagger cap start with the last one.
+ * Detail pages arrive with the shell's `navigate` transition instead
+ * (`useNavigationMotion`).
+ */
+.page[data-motion-stage="playing"] > :not(.page-heading) {
+  --motion-stage-rise: var(--motion-module-rise);
+  animation: eimir-motion-root-rise var(--duration-module-enter)
+    var(--easing-enter)
+    var(--root-intro-delay, calc(var(--duration-stagger-item) * 0)) both;
+}
+
+.page[data-motion-stage="playing"] > :nth-child(2) {
+  --root-intro-delay: var(--duration-stagger-item);
+}
+
+.page[data-motion-stage="playing"] > :nth-child(3) {
+  --root-intro-delay: calc(var(--duration-stagger-item) * 2);
+}
+
+.page[data-motion-stage="playing"] > :nth-child(n + 4) {
+  --root-intro-delay: calc(var(--duration-stagger-item) * 3);
+}
+
+/*
+ * A segment panel (Planen, Momente) fades in on its own when its segment is
+ * chosen (`PlanningReference.css`). During the entrance it keeps that fade in
+ * its animation list, under the rise. When the entrance ends, the fade is
+ * already finished and stays in the list, so it does not start again: a
+ * restart showed the whole content blinking once at the end of the first
+ * opening after start.
+ */
+.page[data-motion-stage="playing"]
+  > :is(.planen-panel, [role="tabpanel"]):not([hidden]) {
+  animation:
+    eimir-motion-enter-fade var(--duration-transition) var(--easing-enter),
+    eimir-motion-root-rise var(--duration-module-enter) var(--easing-enter)
+    var(--root-intro-delay, calc(var(--duration-stagger-item) * 0)) both;
+}

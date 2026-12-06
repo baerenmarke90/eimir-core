@@ -1,0 +1,27 @@
+/*
+ * Small finds in the shared garden (#1907 H3 follow-up). The book lists
+ * finds with the herbarium layout.
+ */
+
+.garden-keepsake-icon {
+  width: 2.25rem;
+  height: 2.25rem;
+  overflow: visible;
+}
+
+/* The line about a new find, below the visitors' status line. */
+.garden-keepsake-note {
+  flex-basis: 100%;
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: 0.875rem;
+}
+
+.garden-keepsakes {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.garden-keepsakes .garden-hint {
+  margin: 0;
+}

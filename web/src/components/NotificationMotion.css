@@ -1,0 +1,24 @@
+/*
+ * Motion for the plain notification surface (system and owner-only kinds).
+ * Partner-caused notices use the calm receipt badge instead. The glyph beats
+ * (`eimir-motion-notice-*`) are in the layer's src/motion/moments.css.
+ */
+.notification-motion {
+  display: grid;
+  place-items: center;
+  isolation: isolate;
+}
+
+.notification-motion > span {
+  display: grid;
+  grid-area: 1 / 1;
+  place-items: center;
+  transform-origin: center;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .notification-motion > span {
+    animation: var(--notification-animation, none)
+      var(--duration-gesture-moment) var(--easing-enter) both;
+  }
+}

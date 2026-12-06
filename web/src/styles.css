@@ -1,0 +1,1416 @@
+/*
+ * Self-hosted typography:
+ *
+ * Literata carries editorial, relationship, and emotional storytelling moments.
+ * Instrument Sans is the primary UI face across controls, navigation, and content.
+ * Both fonts are self-hosted without runtime external dependencies or CDN calls.
+ * See `docs/decisions/0005-typography-delivery.md`.
+ */
+@font-face {
+  font-family: "Literata";
+  font-style: normal;
+  font-weight: 200 900;
+  font-display: swap;
+  src: url("/fonts/literata-latin-variable.woff2") format("woff2");
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6,
+    U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+2074, U+20AC,
+    U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "Instrument Sans";
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("/fonts/instrument-sans-latin-variable.woff2") format("woff2");
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6,
+    U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+2074, U+20AC,
+    U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/*
+ * Metric-matched fallbacks: until the self-hosted faces above arrive (they
+ * swap in), text is set in a local font scaled to the same advance width,
+ * ascent and descent. Without them every line, button and `ch` width
+ * changed size at the swap and moved the page (layout shift). Values are
+ * computed with Capsize from the shipped woff2 files and each local font's
+ * metrics; re-compute them when a font file changes. Liberation Sans/Arimo
+ * and Gelasio are metric-compatible with Arial and Georgia.
+ */
+@font-face {
+  font-family: "Instrument Sans Fallback";
+  src:
+    local("Arial"), local("ArialMT"), local("Liberation Sans"),
+    local("LiberationSans"), local("Arimo");
+  ascent-override: 94.4163%;
+  descent-override: 24.3341%;
+  line-gap-override: 0%;
+  size-adjust: 102.7365%;
+}
+
+@font-face {
+  font-family: "Instrument Sans Fallback Roboto";
+  src: local("Roboto"), local("Roboto Regular"), local("Roboto-Regular");
+  ascent-override: 94.2095%;
+  descent-override: 24.2808%;
+  line-gap-override: 0%;
+  size-adjust: 102.962%;
+}
+
+@font-face {
+  font-family: "Literata Fallback";
+  src: local("Georgia"), local("Gelasio");
+  ascent-override: 109.0868%;
+  descent-override: 28.5461%;
+  line-gap-override: 0%;
+  size-adjust: 107.8957%;
+}
+
+@font-face {
+  font-family: "Literata Fallback Noto";
+  src:
+    local("Noto Serif"), local("Noto Serif Regular"), local("NotoSerif-Regular");
+  ascent-override: 117.7%;
+  descent-override: 30.8%;
+  line-gap-override: 0%;
+}
+
+:root {
+  font-family: var(--font-ui);
+  color: var(--color-text);
+  background: var(--color-background);
+  font-synthesis: none;
+  --font-ui:
+    "Instrument Sans", "Instrument Sans Fallback",
+    "Instrument Sans Fallback Roboto", Inter, ui-sans-serif, system-ui,
+    -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-display:
+    Literata, "Literata Fallback", "Literata Fallback Noto", Georgia, serif;
+  --color-background: #e6ebfa;
+  --color-surface: #f3f5fc;
+  --color-surface-subtle: #d6e1f7;
+  --color-text: #19233e;
+  --color-text-secondary: #58627b;
+  --color-text-muted: #58627b;
+  --color-border: #bbc9e5;
+  --color-border-subtle: #bbc9e5;
+  --color-brand: #4c6ed0;
+  --color-brand-strong: #3055b8;
+  --color-brand-surface: #f9eaf4;
+  --color-surface-panel: #f3f5fc;
+  --color-surface-panel-tint: #d6e1f7;
+  --color-page-tint-brand: #f9eaf4;
+  --color-page-tint-shared: #d6e1f7;
+  --color-shared: #3055b8;
+  --color-shared-accent: #5685d1;
+  --color-shared-surface: #d6e1f7;
+  --color-success: #226a57;
+  --color-private: #aa4c86;
+  --color-discovery: #87561b;
+  --color-discovery-surface: #fff3dd;
+  --color-error: #a83f51;
+  --color-error-surface: #fdebf0;
+  --color-focus: #335dca;
+  --content-max: 1200px;
+  --reading-max: 720px;
+  --rail-width: 21rem;
+  /* Width of the hanging Polaroid on the rediscovery cards (Wir and Momente).
+     On a phone it fills the card like a diary entry does. */
+  --polaroid-width: 22rem;
+  --topbar-height: 72px;
+  --safe-area-inset-top: env(safe-area-inset-top, 0px);
+  /* Full-screen photo viewer: near-opaque, so nothing shows through. */
+  --color-media-viewer-backdrop: color-mix(in srgb, #000000 94%, transparent);
+  /* Backdrop behind the system status bar once the page scrolls (#2063). */
+  --color-status-bar-scrim: color-mix(
+    in srgb,
+    var(--color-background) 94%,
+    transparent
+  );
+  --safe-area-inset-bottom: env(safe-area-inset-bottom, 0px);
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+  --radius-small: 10px;
+  --radius-medium: 14px;
+  --radius-large: 20px;
+  --radius-card: 24px;
+  --radius-sheet: 28px;
+  --radius-pill: 999px;
+  --shadow-card: 0 20px 60px var(--color-shadow-card);
+  --shadow-soft: 0 12px 32px var(--color-shadow-soft);
+  /*
+   * Close, tactile elevation for a raised content surface.
+   *
+   * `--shadow-card` and `--shadow-soft` are wide ambient shadows: they make a
+   * surface float above the page, which is right for sheets and overlays but
+   * reads as haze under a small in-page tile. This is the third step of the
+   * same scale - a short contact shadow plus a tight ambient one - so a tile
+   * can feel physically lifted off the canvas without the page turning into a
+   * field of glowing rectangles (`docs/PARTNER-APP-EXPERIENCE-STANDARD.md`
+   * section 5, warmth and materiality).
+   */
+  --shadow-raised:
+    0 1px 2px var(--color-shadow-card), 0 6px 16px var(--color-shadow-soft);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+:target {
+  scroll-margin-top: var(--space-4);
+}
+
+html {
+  background: var(--color-background);
+  /* No font inflation after a rotation to landscape on iOS. */
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  background: var(--color-background);
+}
+
+/* The native app draws edge to edge under the status bar (Capacitor
+   `insetsHandling: 'css'`). Without a backdrop, scrolled headings ran under the
+   clock and status icons (#2063). The strip is as tall as the top inset, so it
+   is absent in browsers, and only appears once the page has scrolled, leaving
+   the hero gradients untouched at the top. Sheets and dialogs stack above. */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 52;
+  height: var(--safe-area-inset-top);
+  background: var(--color-status-bar-scrim);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--duration-transition) var(--easing-standard);
+}
+
+:root[data-page-scrolled] body::after {
+  opacity: 1;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+/* Product feedback follows the control's shape; keyboard focus stays visible. */
+:where(button, a[href], summary, [role="button"], .file-picker) {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+/* A long press on a control must not select its label or open the
+   copy/share callout. Links stay out: they sit inside running text, which
+   must remain selectable and copyable. */
+:where(button, summary, [role="button"], .file-picker) {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+:where(summary, [role="button"], .file-picker) {
+  transition:
+    scale var(--duration-feedback) var(--easing-standard),
+    filter var(--duration-feedback) var(--easing-standard);
+}
+
+button,
+.button-link {
+  min-height: 44px;
+  border: 0;
+  border-radius: var(--radius-medium);
+  padding: 0.7rem 1.1rem;
+  background: var(--color-brand-strong);
+  color: var(--color-on-accent);
+  font-weight: 700;
+  line-height: 1.2;
+  cursor: pointer;
+  transition:
+    scale var(--duration-feedback) var(--easing-standard),
+    transform var(--duration-feedback) var(--easing-standard),
+    box-shadow var(--duration-feedback) var(--easing-standard),
+    filter var(--duration-feedback) var(--easing-standard);
+}
+
+.button-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+}
+
+/* Primary actions use the design's action colour (Verbunden: the canonical blue)
+   and keep it inside contextual colour worlds. */
+.button-link.button-link-primary {
+  background: var(--color-action-primary);
+  color: var(--color-on-action-primary);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  button:hover:not(:disabled),
+  .button-link:hover {
+    filter: brightness(0.96);
+  }
+}
+
+button:is(:active, [data-control-pressed]):not(:disabled),
+.button-link:is(:active, [data-control-pressed]),
+:where(summary, [role="button"], .file-picker):is(
+  :active,
+  [data-control-pressed]
+):not([aria-disabled="true"]) {
+  scale: var(--control-pressed-scale);
+  filter: brightness(var(--control-pressed-brightness));
+}
+
+/* Link cards and rows. Their only feedback used to be :hover, which now
+   applies to fine pointers only, so touch gets the shared press feedback
+   (Motion Contract 4.3 Feedback `press`). The transition sits in :where() so
+   a component's own transition list still wins. More and the settings index
+   stay out: a finger that scrolls those lists starts on a row, so they show no
+   press on touch contact (Product Owner, 2026-12-01, #2450). */
+:where(
+  .couple-experience-row,
+  .couple-experience-card,
+  .games-entry-link,
+  .home-dialog-entry,
+  .home-destination,
+  .planen-next-link,
+  .planen-agenda-link,
+  .planen-undated-link,
+  .planen-wish-link,
+  .today-living-action,
+  .today-monthly-tile,
+  .chapter-entry,
+  .wish-selection-entry,
+  .story-film-card,
+  .story-year-link,
+  .story-month-film,
+  .planning-relation-target,
+  .memory-planning-destination,
+  .private-area-card-clickable,
+  .shared-album-story-link
+) {
+  transition:
+    scale var(--duration-feedback) var(--easing-standard),
+    filter var(--duration-feedback) var(--easing-standard);
+}
+
+:is(
+  .couple-experience-row,
+  .couple-experience-card,
+  .games-entry-link,
+  .home-dialog-entry,
+  .home-destination,
+  .planen-next-link,
+  .planen-agenda-link,
+  .planen-undated-link,
+  .planen-wish-link,
+  .today-living-action,
+  .today-monthly-tile,
+  .chapter-entry,
+  .wish-selection-entry,
+  .story-film-card,
+  .story-year-link,
+  .story-month-film,
+  .planning-relation-target,
+  .memory-planning-destination,
+  .private-area-card-clickable,
+  .shared-album-story-link
+):is(:active, [data-control-pressed]) {
+  scale: var(--control-pressed-scale);
+  filter: brightness(var(--control-pressed-brightness));
+}
+
+button.secondary,
+.secondary-link {
+  background: var(--color-surface);
+  color: var(--color-brand-text);
+  border: var(--border-surface-width) solid var(--color-border);
+}
+
+button.tertiary {
+  background: transparent;
+  color: var(--color-text-secondary);
+  border: var(--border-surface-width) solid transparent;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  button.tertiary:hover {
+    background: var(--color-surface-subtle);
+  }
+}
+
+button:disabled {
+  background: var(--color-border-subtle);
+  color: var(--color-text-muted);
+  cursor: wait;
+  filter: none;
+}
+
+button:focus-visible,
+.button-link:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+summary:focus-visible,
+.file-picker:focus-within {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+:is(
+  input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"]),
+  textarea
+):focus-visible {
+  outline-width: 2px;
+  outline-offset: var(--border-divider-width);
+}
+
+/*
+ * Text-entry controls share one surface. A native select otherwise renders at
+ * its own size and reads as a different control class next to text inputs.
+ * Filled fields and persistent labels identify inputs without a decorative
+ * outline. Keyboard focus and forced-colors boundaries remain visible.
+ * Checkboxes and radios are sized separately; they are not full-width fields.
+ */
+input:not([type="checkbox"], [type="radio"]),
+select,
+textarea {
+  width: 100%;
+  min-height: 48px;
+  border: var(--border-control-width) solid var(--color-text-secondary);
+  border-radius: var(--radius-medium);
+  padding: 0.8rem 0.9rem;
+  background: var(--color-surface-subtle);
+  color: var(--color-text);
+  transition:
+    border-color var(--duration-feedback) var(--easing-standard),
+    box-shadow var(--duration-feedback) var(--easing-standard),
+    background var(--duration-feedback) var(--easing-standard);
+}
+
+select {
+  appearance: none;
+  padding-right: var(--space-10);
+  background-image:
+    linear-gradient(
+      45deg,
+      transparent 50%,
+      currentcolor 50%,
+      currentcolor 58%,
+      transparent 58%
+    ),
+    linear-gradient(
+      -45deg,
+      transparent 50%,
+      currentcolor 50%,
+      currentcolor 58%,
+      transparent 58%
+    );
+  background-position:
+    right 1.35rem center,
+    right 1rem center;
+  background-size: 0.4rem 0.4rem;
+  background-repeat: no-repeat;
+  cursor: pointer;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  input:not([type="checkbox"], [type="radio"]):hover,
+  select:hover,
+  textarea:hover {
+    border-color: var(--color-text-muted);
+  }
+}
+
+input[type="checkbox"],
+input[type="radio"] {
+  width: 1.25rem;
+  height: 1.25rem;
+  flex: 0 0 auto;
+  accent-color: var(--color-brand-strong);
+}
+
+textarea {
+  resize: vertical;
+  line-height: 1.5;
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: var(--color-text-muted);
+  opacity: 1;
+}
+
+h1,
+h2,
+h3,
+h4,
+p {
+  margin-top: 0;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  color: var(--color-text);
+}
+
+h1 {
+  margin-bottom: 0.65rem;
+  font-size: clamp(1.75rem, 2.6vw, 2.25rem);
+  line-height: 1.22;
+  letter-spacing: -0.022em;
+}
+
+h2 {
+  margin-bottom: 0.35rem;
+  font-size: clamp(1.35rem, 1.9vw, 1.75rem);
+  line-height: 1.28;
+  letter-spacing: -0.015em;
+}
+
+h3 {
+  font-size: 1.15rem;
+  line-height: 1.3;
+}
+
+p {
+  line-height: 1.55;
+}
+
+code {
+  border-radius: 0.3rem;
+  padding: 0.08rem 0.35rem;
+  background: var(--color-surface-subtle);
+}
+
+.sr-only,
+.visually-hidden-input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.eyebrow,
+.section-kicker {
+  margin-bottom: 0.5rem;
+  color: var(--color-brand-strong);
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.muted,
+.field-help {
+  color: var(--color-text-muted);
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 44px;
+  color: var(--color-text);
+  font-size: 1.05rem;
+  letter-spacing: -0.02em;
+  text-decoration: none;
+}
+
+.brand-static {
+  min-height: auto;
+}
+
+.brand-mark {
+  display: inline-grid;
+  width: 2.55rem;
+  height: 2.55rem;
+  place-items: center;
+  flex: 0 0 auto;
+  border-radius: 0.9rem;
+  background: linear-gradient(
+    135deg,
+    var(--color-brand),
+    var(--color-brand-strong)
+  );
+  color: var(--color-on-accent);
+  box-shadow: 0 10px 28px var(--color-shadow-brand);
+}
+
+.brand-mark svg {
+  width: 1.65rem;
+  height: 1.65rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.1;
+}
+
+.brand-name {
+  display: grid;
+  gap: 0.05rem;
+  line-height: 1;
+}
+
+.brand-name strong {
+  font-weight: 800;
+  letter-spacing: -0.035em;
+}
+
+.brand-dot {
+  color: var(--color-brand);
+}
+
+.brand-inverse {
+  color: var(--color-on-accent);
+}
+
+.brand-inverse .brand-dot {
+  color: var(--color-on-accent);
+}
+
+.brand-inverse .brand-mark {
+  background: var(--color-entry-mark-surface);
+  box-shadow: inset 0 0 0 var(--border-surface-width)
+    var(--color-entry-mark-border);
+}
+
+.setup-shell {
+  position: relative;
+  overflow: hidden;
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: var(--space-5);
+  background: var(--color-entry-panel);
+}
+
+.entry-aura {
+  position: absolute;
+  width: min(36rem, 80vw);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  filter: blur(1px);
+  opacity: 0.72;
+}
+
+.entry-aura-start {
+  top: -20rem;
+  left: -14rem;
+  background: var(--color-entry-aura-brand);
+}
+
+.entry-aura-end {
+  right: -16rem;
+  bottom: -22rem;
+  background: var(--color-entry-aura-shared);
+}
+
+.setup-card {
+  position: relative;
+  z-index: 1;
+  width: min(100%, 40rem);
+  border: var(--border-surface-width) solid var(--color-border-subtle);
+  border-radius: var(--radius-sheet);
+  padding: clamp(var(--space-6), 5vw, var(--space-12));
+  background: var(--color-surface-overlay);
+  box-shadow: var(--shadow-card);
+  backdrop-filter: blur(20px);
+}
+
+.setup-card .brand {
+  margin-bottom: clamp(var(--space-12), 8vw, var(--space-16));
+}
+
+.card-warm {
+  background: var(--color-surface);
+  border: var(--border-surface-width) solid var(--color-border-subtle);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-soft);
+  padding: var(--space-5);
+  transition:
+    transform var(--duration-feedback) var(--easing-standard),
+    box-shadow var(--duration-feedback) var(--easing-standard),
+    border-color var(--duration-feedback) var(--easing-standard);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .card-warm:hover {
+    border-color: var(--color-border);
+    box-shadow: var(--shadow-card);
+  }
+}
+
+.surface-elevated {
+  background: var(--color-surface);
+  border-radius: var(--radius-large);
+  box-shadow: var(--shadow-soft);
+  border: var(--border-surface-width) solid var(--color-border-subtle);
+}
+
+.setup-content {
+  max-width: 34rem;
+}
+
+.setup-symbol {
+  width: 3.25rem;
+  height: 3.25rem;
+  display: grid;
+  place-items: center;
+  margin-bottom: var(--space-5);
+  border-radius: var(--radius-large);
+  background: var(--color-brand-surface);
+}
+
+.setup-symbol > span {
+  width: 1.35rem;
+  height: 1.35rem;
+  border: 2px solid var(--color-brand-text);
+  border-radius: 50%;
+  box-shadow:
+    0.55rem 0 0 -0.1rem var(--color-brand-surface),
+    0.55rem 0 0 0.03rem var(--color-brand-text);
+}
+
+.operator-note {
+  margin-top: 2rem;
+  border-top: 1px solid var(--color-border-subtle);
+  padding-top: 1rem;
+  color: var(--color-text-secondary);
+}
+
+.operator-note summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  color: var(--color-text);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.operator-note p {
+  margin: 0.5rem 0 0;
+}
+
+.login-assurance {
+  margin: var(--space-6) 0 0;
+  border-top: 1px solid var(--color-border-subtle);
+  padding-top: var(--space-5);
+  color: var(--color-text-muted);
+  font-size: 0.8rem;
+  text-align: center;
+}
+
+.login-legal {
+  margin: var(--space-2) 0 0;
+  font-size: 0.8rem;
+  text-align: center;
+}
+
+.login-legal a {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  color: var(--color-text-muted);
+}
+
+.app-shell {
+  min-height: 100dvh;
+}
+
+.app-header {
+  position: relative;
+  z-index: 40;
+  width: 100%;
+  min-height: var(--shell-topbar-min-height);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: calc(0.75rem + var(--shell-header-safe-top, 0px))
+    max(1.25rem, calc((100vw - var(--content-max)) / 2)) 0.75rem;
+  background: transparent;
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.shared-context {
+  display: inline-flex;
+  min-height: 36px;
+  align-items: center;
+  gap: 0.45rem;
+  border-radius: var(--radius-pill);
+  padding: 0.4rem 0.75rem;
+  background: var(--color-shared-surface);
+  color: var(--color-shared);
+  font-size: 0.84rem;
+  font-weight: 700;
+}
+
+.app-main {
+  width: min(var(--content-max), calc(100% - 2.5rem));
+  margin: 0 auto;
+  padding: clamp(2rem, 5vw, 4.5rem) 0 5rem;
+}
+
+.primary-action {
+  flex: 0 0 auto;
+}
+
+.story-surface,
+.form-card {
+  border: var(--border-surface-width) solid var(--color-border-subtle);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-soft);
+}
+
+.story-surface {
+  padding: clamp(1.1rem, 4vw, 1.5rem);
+}
+
+.section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.75rem;
+}
+
+.section-head h2,
+.section-kicker {
+  margin-bottom: 0;
+}
+
+.section-kicker {
+  margin-bottom: 0.25rem;
+  color: var(--color-text-muted);
+}
+
+.compact-action {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+}
+
+.button-icon {
+  width: 1.25rem;
+  height: 1.25rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex-shrink: 0;
+  pointer-events: none;
+}
+
+.inline-message {
+  display: grid;
+  gap: 0.25rem;
+  margin-bottom: 1.5rem;
+  border: var(--border-surface-width) solid var(--color-border-subtle);
+  border-radius: var(--radius-large);
+  padding: 1rem 1.1rem;
+  background: var(--color-surface);
+  color: var(--color-text-secondary);
+}
+
+.inline-message strong {
+  color: var(--color-text);
+}
+
+.inline-message-success {
+  border-color: var(--color-shared-border);
+  background: var(--color-shared-surface);
+}
+
+.inline-message-success strong {
+  color: var(--color-shared);
+}
+
+.inline-message-error {
+  border-color: var(--color-error-border);
+  background: var(--color-error-surface);
+}
+
+.inline-message-error strong {
+  color: var(--color-error);
+}
+
+.inline-message .secondary {
+  width: max-content;
+  margin-top: 0.65rem;
+}
+
+.story-timeline {
+  display: grid;
+  gap: 2rem;
+}
+
+.story-month {
+  position: relative;
+}
+
+.month-heading {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  margin-bottom: 0.8rem;
+}
+
+.month-heading h3 {
+  margin: 0;
+  text-transform: capitalize;
+}
+
+.month-dot {
+  width: 0.65rem;
+  height: 0.65rem;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  background: var(--color-brand);
+  box-shadow: 0 0 0 5px var(--color-brand-surface);
+}
+
+.story-card h4 {
+  margin-bottom: 0.4rem;
+  font-size: 1.08rem;
+  line-height: 1.35;
+}
+
+.story-preview {
+  margin-bottom: 0.65rem;
+  color: var(--color-text-secondary);
+  font-size: 0.9rem;
+}
+
+/* Attachment-count meta (e.g. "2 Fotos") reads as quiet secondary metadata,
+   matching the muted date/author text beside it (#791 second follow-up) -
+   the brand-colored, bold treatment made the count look like an emphasized
+   display number rather than plain metadata. Typography is still set
+   explicitly in `.story-card-link .story-card-footer .media-label`
+   (StoryListPolish.css) so the count and the neighbouring `time` state the
+   same muted role side by side. Since #795 that is a deliberate distinction
+   from the footer base rather than a workaround: the base now has a single
+   owner in StoryProductPages.css. */
+.media-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3em;
+  white-space: nowrap;
+}
+
+.story-empty {
+  display: grid;
+  place-items: center;
+  padding: 3.5rem 1rem;
+  text-align: center;
+}
+
+.story-empty-mark {
+  width: 3.25rem;
+  height: 3.25rem;
+  display: grid;
+  place-items: center;
+  margin-bottom: 1rem;
+  border-radius: 50%;
+  background: var(--color-brand-surface);
+  color: var(--color-brand-strong);
+  font-size: 1.25rem;
+}
+
+.story-empty h3 {
+  margin-bottom: 0.35rem;
+}
+
+.story-empty p {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+.back-link {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  margin-bottom: 1.1rem;
+  color: var(--color-brand-strong);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.form-card {
+  padding: clamp(1.25rem, 5vw, 2rem);
+}
+
+.form-grid,
+.memory-form {
+  display: grid;
+  gap: 1.25rem;
+}
+
+/* Inline field problem in the app's own voice (#2063), shared by forms that
+   intercept the browser's native validation bubble. */
+.field-error {
+  margin: var(--space-1) 0 0;
+  color: var(--color-error);
+  font-weight: 700;
+}
+
+.login-card .form-grid {
+  margin-top: var(--space-8);
+  gap: 0.7rem;
+}
+
+.form-grid > label:not(.choice-row),
+.field-group > label:first-child:not(.choice-row) {
+  display: block;
+  margin-bottom: 0.45rem;
+  color: var(--color-text);
+  font-size: 0.88rem;
+  font-weight: 700;
+}
+
+.field-help {
+  margin: 0.45rem 0 0;
+  font-size: 0.8rem;
+}
+
+.file-picker {
+  min-height: 74px;
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  border: var(--border-surface-width) dashed var(--color-border);
+  border-radius: var(--radius-large);
+  padding: 0.8rem;
+  background: var(--color-background);
+  cursor: pointer;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .file-picker:hover {
+    border-color: var(--color-brand);
+    background: var(--color-brand-surface);
+  }
+}
+
+.file-picker-icon {
+  width: 2.7rem;
+  height: 2.7rem;
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  border-radius: var(--radius-medium);
+  background: var(--color-brand-surface);
+  color: var(--color-brand-strong);
+  font-size: 1.35rem;
+  font-weight: 500;
+}
+
+.file-picker strong,
+.file-picker small {
+  display: block;
+}
+
+.file-picker small {
+  max-width: 31rem;
+  overflow: hidden;
+  margin-top: 0.2rem;
+  color: var(--color-text-muted);
+  font-size: 0.78rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sharing-note {
+  display: flex;
+  gap: 0.8rem;
+  border-radius: var(--radius-large);
+  padding: 1rem;
+  background: var(--color-shared-surface);
+  color: var(--color-text-secondary);
+}
+
+.sharing-note strong {
+  color: var(--color-shared);
+}
+
+.sharing-note p {
+  margin: 0.2rem 0 0;
+  font-size: 0.84rem;
+}
+
+.sharing-icon {
+  width: 2rem;
+  height: 2rem;
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  background: var(--color-surface-raised);
+  color: var(--color-shared);
+}
+
+.form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  padding-top: 0.25rem;
+}
+
+.form-error,
+.status {
+  margin-top: 1rem;
+  margin-bottom: 0;
+}
+
+.status {
+  min-height: 1.5rem;
+  color: var(--color-text-secondary);
+}
+
+.status-error {
+  color: var(--color-error);
+}
+
+@media (max-width: 599px) {
+  .app-header {
+    min-height: calc(64px + var(--shell-header-safe-top, 0px));
+    padding: calc(0.55rem + var(--shell-header-safe-top, 0px)) 1rem 0.55rem;
+  }
+
+  .brand {
+    font-size: 1rem;
+  }
+
+  .brand-mark {
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 0.7rem;
+  }
+
+  .brand-mark svg {
+    width: 1.4rem;
+    height: 1.4rem;
+  }
+
+  .app-header .brand-name {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+  }
+
+  .login-intro {
+    padding-inline: var(--space-5);
+  }
+
+  .login-intro .brand {
+    left: var(--space-5);
+  }
+
+  .login-intro h1 {
+    font-size: clamp(2.25rem, 9.5vw, 2.8rem);
+  }
+
+  .login-card {
+    width: 100%;
+  }
+
+  .setup-shell {
+    align-items: start;
+    padding: var(--space-4);
+  }
+
+  .setup-card {
+    margin-top: var(--space-8);
+  }
+
+  .shared-context {
+    display: none;
+  }
+
+  .app-main {
+    width: min(100% - 2rem, var(--reading-max));
+    padding: 2rem 0 4rem;
+  }
+
+  .primary-action {
+    width: 100%;
+  }
+
+  .section-head {
+    align-items: flex-start;
+  }
+
+  .compact-action {
+    min-height: 44px;
+    padding-inline: 0.75rem;
+    font-size: 0.82rem;
+  }
+
+  .story-surface {
+    padding: 1rem;
+  }
+
+  .story-list {
+    padding-left: 1.25rem;
+  }
+
+  .form-actions {
+    align-items: stretch;
+    flex-direction: column-reverse;
+  }
+
+  .form-actions > * {
+    width: 100%;
+  }
+
+  .file-picker small {
+    max-width: 13rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  button,
+  .button-link,
+  :where(summary, [role="button"], .file-picker),
+  input,
+  textarea,
+  .story-card {
+    transition: none;
+  }
+
+  button:is(:active, [data-control-pressed]):not(:disabled),
+  .button-link:is(:active, [data-control-pressed]),
+  :where(summary, [role="button"], .file-picker):is(
+    :active,
+    [data-control-pressed]
+  ) {
+    scale: none;
+  }
+
+  :is(
+    .couple-experience-row,
+    .couple-experience-card,
+    .games-entry-link,
+    .home-dialog-entry,
+    .home-destination,
+    .planen-next-link,
+    .planen-agenda-link,
+    .planen-undated-link,
+    .planen-wish-link,
+    .today-living-action,
+    .today-monthly-tile,
+    .chapter-entry,
+    .wish-selection-entry,
+    .story-film-card,
+    .story-year-link,
+    .story-month-film,
+    .planning-relation-target,
+    .memory-planning-destination,
+    .private-area-card-clickable,
+    .shared-album-story-link
+  ):is(:active, [data-control-pressed]) {
+    scale: none;
+  }
+}
+
+/* The shared motion utilities (`.eimir-motion-disclosure`, `-lift`,
+   `-success`, `-pulse`) live in src/motion/utilities.css, and the create
+   entry uses the catalogue's Enter keyframes in src/motion/motion.css
+   (#2075). */
+
+/* Immersive Creation Canvas (Direction B Sanctuary) */
+.immersive-create-card {
+  max-width: 680px;
+  margin: var(--space-4) auto;
+  background: var(--color-surface);
+  border-radius: var(--radius-card);
+  padding: var(--space-8);
+  box-shadow: 0 16px 48px var(--color-shadow-card);
+  border: var(--border-surface-width) solid var(--color-border-subtle);
+}
+
+.immersive-create-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+.immersive-sharing-note {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-5);
+  background: var(--color-shared-surface);
+  border: var(--border-surface-width) solid var(--color-shared);
+  border-radius: var(--radius-pill);
+  color: var(--color-shared);
+  margin-bottom: var(--space-2);
+}
+
+.immersive-sharing-note .sharing-icon {
+  flex-shrink: 0;
+}
+
+.immersive-sharing-note strong {
+  font-size: 0.9rem;
+  margin-right: var(--space-2);
+}
+
+.immersive-sharing-note p {
+  margin: 0;
+  display: inline;
+  font-size: 0.85rem;
+  opacity: 0.9;
+}
+
+.immersive-create-hero {
+  position: relative;
+}
+
+.immersive-create-title {
+  width: 100%;
+  border: none;
+  border-bottom: 2px solid var(--color-border-subtle);
+  background: transparent;
+  font-family: var(--font-display);
+  font-size: clamp(1.45rem, 3.5vw, 1.85rem);
+  font-weight: 750;
+  color: var(--color-text);
+  padding: var(--space-2) 0;
+  transition: border-color var(--duration-feedback) var(--easing-standard);
+}
+
+.immersive-create-title::placeholder {
+  color: var(--color-text-muted);
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-style: italic;
+  opacity: 0.6;
+}
+
+.immersive-create-title:focus {
+  outline: none;
+  border-bottom-color: var(--color-brand);
+}
+
+.immersive-create-media {
+  background: var(--color-brand-surface);
+  border-radius: var(--radius-large);
+  padding: var(--space-5);
+  border: var(--border-surface-width) dashed var(--color-brand);
+  transition: border-color var(--duration-feedback) var(--easing-standard);
+}
+
+.immersive-create-details {
+  border: var(--border-surface-width) solid var(--color-border-subtle);
+  border-radius: var(--radius-card);
+  padding: var(--space-4);
+  background: var(--color-surface-subtle);
+}
+
+.immersive-create-details summary {
+  font-weight: 700;
+  cursor: pointer;
+  color: var(--color-text-secondary);
+  list-style: none;
+}
+
+.immersive-create-details summary::-webkit-details-marker {
+  display: none;
+}
+
+.immersive-create-details-content {
+  margin-top: var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+/* A saved read remains understandable while authoritative data refreshes.
+   The notice appears with an Enter `fade` at its full height (Replace
+   `disclose` option 1), and eases closed with the one bounded row
+   transition (option 3, Motion Contract 4.2) when live data replaces the
+   saved read, so the list below follows instead of jumping. */
+.overview-cache-notice-slot {
+  display: grid;
+  grid-template-rows: 1fr;
+  opacity: 1;
+  transition:
+    grid-template-rows var(--duration-context) var(--easing-standard),
+    opacity var(--duration-context) var(--easing-standard);
+}
+
+.overview-cache-notice-slot[data-open="true"] {
+  animation: eimir-motion-enter-fade var(--duration-context)
+    var(--easing-standard) backwards;
+}
+
+.overview-cache-notice-slot[data-open="false"] {
+  grid-template-rows: 0fr;
+  opacity: 0;
+}
+
+.overview-cache-notice-clip {
+  min-height: 0;
+  overflow: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .overview-cache-notice-slot,
+  .overview-cache-notice-slot[data-open="true"] {
+    animation: none;
+    transition: none;
+  }
+}
+
+.overview-cache-notice {
+  margin-block: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-medium);
+  background: var(--color-surface-subtle);
+  color: var(--color-text-secondary);
+  font: var(--font-supporting-copy);
+}

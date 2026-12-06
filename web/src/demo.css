@@ -1,0 +1,65 @@
+.demo-instance-banner {
+  position: relative;
+  z-index: 50;
+  min-height: calc(
+    40px +
+    var(--safe-area-inset-top, env(safe-area-inset-top, 0px))
+  );
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  border-bottom: 1px solid var(--color-brand-glow);
+  padding: calc(
+      var(--space-2) +
+      var(--safe-area-inset-top, env(safe-area-inset-top, 0px))
+    )
+    var(--space-4) var(--space-2);
+  background: var(--color-brand-surface);
+  color: var(--color-brand-text);
+  font-size: 0.88rem;
+  line-height: 1.35;
+  text-align: center;
+}
+
+.demo-instance-banner strong {
+  flex: 0 0 auto;
+  font-weight: 800;
+  color: var(--color-brand-strong);
+}
+
+:root[data-theme="dark"] .demo-instance-banner {
+  background: #2a1b24;
+  border-bottom-color: rgba(255, 101, 142, 0.25);
+  color: #ffb8ca;
+}
+
+:root[data-theme="dark"] .demo-instance-banner strong {
+  color: #ff658e;
+}
+
+/* Quiet invitation inside the login card, before anyone registers. */
+.login-demo-link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.75rem;
+  margin-top: var(--space-4);
+  color: var(--color-brand-text);
+  font-weight: 650;
+  text-align: center;
+  text-decoration: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .login-demo-link:hover {
+    text-decoration: underline;
+  }
+}
+
+@media (max-width: 720px) {
+  .demo-instance-banner {
+    flex-direction: column;
+    gap: 0.1rem;
+  }
+}

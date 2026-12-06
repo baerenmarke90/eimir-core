@@ -1,0 +1,30 @@
+const photoPlaces = {
+  removeSelection: 'Ortsauswahl entfernen',
+  saveSharedPlace: 'Ort für euch beide speichern',
+  sharedCreateHint:
+    'Der Ort bleibt unter Orte für euch beide sichtbar, auch wenn du diesen Eintrag nicht speicherst.',
+  offline:
+    'Du bist offline. Änderungen sind wieder möglich, sobald du verbunden bist.',
+  title: 'Orte',
+  showAll: 'Alle Orte anzeigen: {{names}}',
+  add: 'Ort hinzufügen',
+  added: 'Ort hinzugefügt',
+  savedSearch: 'In geladenen Orten suchen',
+  createdHelp:
+    '„{{name}}“ wurde gespeichert. Falls die Zuordnung noch fehlt, könnt ihr sie erneut versuchen.',
+  retryLink: 'Gespeicherten Ort zuordnen',
+  initialName: 'Foto-Ort',
+  placesLoading: 'Orte werden geladen …',
+  more: 'Weitere Orte laden',
+  actions: 'Aktionen für {{name}}',
+  edit: 'Ort ansehen',
+  maps: 'In Google Maps öffnen (extern)',
+  mapAddress: '{{address}} – auf eurer Karte ansehen',
+  viewMap: 'Auf Karte ansehen',
+  locationFallback: 'Aufnahmeort',
+  remove: 'Zuordnung entfernen',
+  removeHint:
+    'Der Ort bleibt gespeichert. Nur seine Zuordnung zu diesem Moment wird für euch beide entfernt.',
+  removed: 'Zuordnung entfernt',
+};
+export default photoPlaces;

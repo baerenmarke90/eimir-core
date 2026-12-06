@@ -1,0 +1,23 @@
+/*
+ * The first item of an area that was empty arrives like every module (Enter
+ * `module`, Motion Contract 4.1) and then shows one soft glow (#1907 I1).
+ * Reduced motion shows it immediately; focus and content are the same either
+ * way.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  .first-content-settle {
+    --motion-enter-from: 0 var(--motion-module-rise);
+    --motion-enter-from-scale: 1;
+    border-radius: var(--radius-content);
+    animation:
+      eimir-motion-enter-arrive var(--duration-module-enter) var(--easing-enter)
+      both,
+      eimir-motion-feedback-glow var(--duration-gesture-moment)
+      var(--easing-standard) var(--duration-module-enter) both;
+  }
+}
+
+/* The empty area's one action keeps the shared filled presentation. */
+.first-step-action {
+  margin-block-start: var(--space-2);
+}

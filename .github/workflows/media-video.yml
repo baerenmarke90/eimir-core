@@ -1,0 +1,213 @@
+name: Media Video
+
+on:
+  # Pull requests run this heavy workflow only when ready for review and labelled
+  # ci:full, or from a release/ branch (#2096); otherwise every job is skipped at
+  # no runner cost and the nightly regression on main covers it.
+  # Pull requests run the restricted-codec acceptance only when the code it
+  # exercises changes. Ordinary Backend changes are covered by the regular
+  # Backend Integration suite, whose codec-dependent cases skip without the
+  # pinned binaries. The nightly regression dispatches this workflow completely
+  # on main, and the immutable release publisher waits for that result (#2096).
+  pull_request:
+    paths:
+      # Media storage, attachment, processing-job and API surfaces, plus the
+      # exact security/database modules the media path imports. The model
+      # registry and field-encryption tooling stay out: every feature edits them.
+      - "backend/src/eimir/media/**"
+      - "backend/src/eimir/attachments/**"
+      - "backend/src/eimir/jobs/**"
+      - "backend/pro/src/eimir_pro/video_processing/**"
+      - "backend/src/eimir/heart_moments/**"
+      - "backend/src/eimir/memories/models.py"
+      - "backend/src/eimir/memories/service.py"
+      - "backend/src/eimir/security/errors.py"
+      - "backend/src/eimir/security/keyring.py"
+      - "backend/src/eimir/security/runtime.py"
+      - "backend/src/eimir/security/lifecycle.py"
+      - "backend/src/eimir/db/base.py"
+      - "backend/src/eimir/db/locks.py"
+      - "backend/src/eimir/db/mixins.py"
+      - "backend/src/eimir/db/protected_payload.py"
+      - "backend/src/eimir/db/session.py"
+      - "backend/src/eimir/api/v1/attachments.py"
+      - "backend/src/eimir/api/v1/memories.py"
+      - "backend/src/eimir/api/v1/heart_moments.py"
+      - "backend/src/eimir/api/v1/video.py"
+      - "backend/src/eimir/config.py"
+      - "backend/src/eimir/main.py"
+      # Build inputs of the backend and optional media images.
+      - "backend/pyproject.toml"
+      - "backend/uv.lock"
+      - "backend/.python-version"
+      - "backend/Dockerfile"
+      - "backend/Dockerfile.media"
+      # The acceptance tests, their fixtures and the test support they import.
+      - "backend/tests/support/video.py"
+      - "backend/tests/support/s3_reads.py"
+      - "backend/tests/fixtures/media/**"
+      - "backend/tests/media/**"
+      - "backend/tests/unit/test_video_*.py"
+      - "backend/tests/unit/test_audio_*.py"
+      - "backend/tests/unit/test_media_*.py"
+      - "backend/tests/unit/test_codec_*.py"
+      - "backend/tests/integration/test_video_*.py"
+      - "backend/pro/pro_tests/unit/test_video_*.py"
+      - "backend/pro/pro_tests/integration/test_video_*.py"
+      - "backend/tests/integration/test_heart_voice_notes.py"
+      - "backend/tests/integration/test_heart_moments.py"
+      - "tools/media/**"
+      - "compose.yaml"
+      - "web/e2e/tests/video-attachments.spec.ts"
+      - "web/src/components/Video*.tsx"
+      - "web/src/components/MediaGallery*"
+      - "web/src/client/video*"
+      - "web/src/client/compressVideo.ts"
+      - "web/src/client/backgroundVideoUploads.ts"
+      - "web/src/client/memoryAttachmentDraft.ts"
+      - ".github/workflows/media-video.yml"
+    types: [opened, synchronize, reopened, ready_for_review, labeled]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}${{ github.event.action == 'labeled' && github.event.label.name != 'ci:full' && format('-ignored-label-{0}', github.run_id) || '' }}
+  cancel-in-progress: true
+
+jobs:
+  processing:
+    if: github.event_name != 'pull_request' || ((startsWith(github.head_ref, 'release/') || (github.event.pull_request.draft == false && contains(github.event.pull_request.labels.*.name, 'ci:full'))) && (github.event.action != 'labeled' || github.event.label.name == 'ci:full'))
+    name: Restricted codec and video lifecycle
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:17-alpine
+        ports: ["5432:5432"]
+        env:
+          POSTGRES_USER: eimir
+          POSTGRES_PASSWORD: eimir
+          POSTGRES_DB: eimir_test
+        options: >-
+          --health-cmd "pg_isready -U eimir -d eimir_test"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      EIMIR_ENVIRONMENT: test
+      EIMIR_DATABASE_URL: postgresql+psycopg://eimir:eimir@localhost:5432/eimir_test
+      EIMIR_TEST_DATABASE_URL: postgresql+psycopg://eimir:eimir@localhost:5432/eimir_test
+      EIMIR_TEST_FFMPEG: /tmp/eimir-codecs/bin/ffmpeg
+      EIMIR_TEST_FFPROBE: /tmp/eimir-codecs/bin/ffprobe
+      EIMIR_PLUGINS: pro
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Select plugins for this tree
+        # Decision 0019 (#2183): eimir-core has no Pro tree and runs Core only.
+        run: |
+          if [ ! -f backend/pro/pyproject.toml ]; then
+            echo "EIMIR_PLUGINS=" >> "$GITHUB_ENV"
+            echo "EIMIR_CORE_ONLY_TREE=true" >> "$GITHUB_ENV"
+            echo "No Pro tree: Core only; Pro tests skip with the Core-only reason."
+          fi
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.15.2"
+      - name: Build the pinned restricted codec
+        run: |
+          sudo apt-get update
+          # The system encoder generates synthetic test input only. Acceptance
+          # still uses the separately built, pinned and patched restricted codec.
+          sudo apt-get install -y --no-install-recommends nasm autoconf automake libtool pkg-config ffmpeg
+          python3 tools/media/generate-video-quality-fixtures.py backend/tests/fixtures/media
+          bash tools/media/build-video-dependencies.sh /tmp/eimir-codec-dependencies /tmp/eimir-codecs
+          curl --fail --location --proto '=https' --tlsv1.2 \
+            https://github.com/FFmpeg/FFmpeg/archive/946fcce07b6dcd0331c8cc609192aeff5e1924f8.tar.gz \
+            --output /tmp/ffmpeg.tar.gz
+          echo "0aa2b1de2a5698b20a23e93d539a9a8e82ca0117496c5bdf05d198805f42bb3b  /tmp/ffmpeg.tar.gz" | sha256sum --check
+          mkdir /tmp/ffmpeg-source
+          tar -xzf /tmp/ffmpeg.tar.gz --strip-components=1 -C /tmp/ffmpeg-source
+          bash tools/media/build-ffmpeg.sh /tmp/ffmpeg-source /tmp/eimir-codecs
+      - name: Verify the recorded build inventory against the real build
+        run: python3 tools/media/build-inventory.py /tmp/ffmpeg-source --check tools/media/built-sources.txt
+      - name: Locked dependencies and migrations
+        working-directory: backend
+        run: |
+          python -m pip install "uv==0.12.15"
+          uv sync --locked --all-packages
+          uv run --frozen alembic upgrade head
+      - name: Real codec, ranges, streaming and database lifecycle
+        working-directory: backend
+        run: |
+          tests=(
+            tests/unit/test_audio_processing.py tests/unit/test_media_content.py
+            tests/unit/test_media_streaming.py tests/unit/test_codec_advisories.py
+            tests/integration/test_video_playback.py tests/integration/test_heart_voice_notes.py
+          )
+          # Video processing is Pro (Decision 0019): eimir-core runs the Core part only.
+          if [ -f pro/pyproject.toml ]; then
+            tests+=(
+              pro/pro_tests/unit/test_video_processing.py
+              pro/pro_tests/integration/test_video_lifecycle.py
+              tests/media/acceptance_video_lifecycle.py
+            )
+          fi
+          uv run --frozen pytest -q --junitxml=/tmp/video-results.xml "${tests[@]}"
+          python - <<'PY'
+          import os
+          import xml.etree.ElementTree as ET
+          core_only_reason = "Core-only configuration"
+          core_only = os.environ.get("EIMIR_CORE_ONLY_TREE") == "true"
+          cases = ET.parse("/tmp/video-results.xml").findall(".//testcase")
+          unexpected = [
+              case for case in cases
+              if case.find("skipped") is not None
+              and not (core_only and core_only_reason in (case.find("skipped").get("message") or ""))
+          ]
+          if not cases or unexpected:
+              raise SystemExit("Video acceptance must execute without skips.")
+          PY
+
+  image:
+    if: github.event_name != 'pull_request' || ((startsWith(github.head_ref, 'release/') || (github.event.pull_request.draft == false && contains(github.event.pull_request.labels.*.name, 'ci:full'))) && (github.event.action != 'labeled' || github.event.label.name == 'ci:full'))
+    name: Optional media image
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Build the same-revision backend and optional derivative
+        run: |
+          docker build -t eimir-backend:video-ci --build-arg EIMIR_BUILD_REVISION="$GITHUB_SHA" backend
+          docker build -f backend/Dockerfile.media --build-arg EIMIR_BACKEND_IMAGE=eimir-backend:video-ci -t eimir-media:video-ci .
+          docker run --rm --entrypoint /opt/eimir-media/bin/ffmpeg eimir-media:video-ci -version
+          docker run --rm --entrypoint /opt/eimir-media/bin/ffprobe eimir-media:video-ci -version
+          docker compose --env-file .env.example --profile self-hosted --profile video config --quiet
+
+  browser:
+    if: github.event_name != 'pull_request' || ((startsWith(github.head_ref, 'release/') || (github.event.pull_request.draft == false && contains(github.event.pull_request.labels.*.name, 'ci:full'))) && (github.event.action != 'labeled' || github.event.label.name == 'ci:full'))
+    name: Video browser acceptance
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    container: node:26.13.1-bookworm-slim@sha256:0042e17d232a87a2cd485be1da7900fca4d10a4ad11b29e9285da1d2e54798c9
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Locked Web and browser dependencies
+        run: |
+          npm --prefix web ci --ignore-scripts --no-audit --no-fund
+          npm --prefix web/e2e ci --ignore-scripts --no-audit --no-fund
+      - name: Install the pinned browser
+        working-directory: web/e2e
+        run: ./node_modules/.bin/playwright install --with-deps chromium
+      - name: Video journeys without automatic retries
+        working-directory: web/e2e
+        run: |
+          npm run test:inventory
+          ./node_modules/.bin/playwright test tests/video-attachments.spec.ts --workers=1 --retries=0
+      - name: Visual evidence and failure diagnostics
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: video-browser-${{ github.sha }}-attempt-${{ github.run_attempt }}
+          path: web/e2e/test-results/
+          if-no-files-found: error
+          retention-days: 7

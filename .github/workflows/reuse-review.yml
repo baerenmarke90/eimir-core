@@ -1,0 +1,187 @@
+name: Reuse Review
+
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened, ready_for_review]
+
+permissions:
+  contents: read
+  issues: read
+  pull-requests: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  reuse-review:
+    name: Reuse Review
+    runs-on: ubuntu-latest
+    env:
+      PR_BODY: ${{ github.event.pull_request.body }}
+      PR_AUTHOR: ${{ github.event.pull_request.user.login }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Test status drift logic
+        run: python3 tools/ci/test_status_drift.py
+
+      - name: Check living status against GitHub
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          # Optional repository variable; unset or empty means this repository.
+          # The workflow token reads Issues of this repository (or a public one).
+          EIMIR_STATUS_TRACKER_REPOSITORY: ${{ vars.EIMIR_STATUS_TRACKER_REPOSITORY }}
+        run: python3 tools/ci/status_drift.py --online
+
+      # Automated version bumps do not make a new reuse decision. The component
+      # has already been selected; docs/REUSE-BEFORE-BUILD.md requires the
+      # review for newly introduced substantial dependencies, not routine
+      # maintenance. Dependabot also cannot provide the repository-specific PR
+      # body, so enforcing this gate for it would create a permanent false fail.
+      - name: Exempt automated dependency updates
+        id: exemption
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          if [ "${PR_AUTHOR:-}" = "dependabot[bot]" ]; then
+            echo "Automated dependency update from ${PR_AUTHOR}."
+            echo "Reuse-before-build is not reviewed again."
+            echo "exempt=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "exempt=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Verify documented reuse decision
+        if: steps.exemption.outputs.exempt != 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          body=${PR_BODY:-}
+
+          relevant='- [x] Reuse review relevant'
+          not_relevant='- [x] Reuse review not relevant'
+
+          relevant_count=0
+          not_relevant_count=0
+
+          if grep -Fqi -- "$relevant" <<< "$body"; then
+            relevant_count=1
+          fi
+
+          if grep -Fqi -- "$not_relevant" <<< "$body"; then
+            not_relevant_count=1
+          fi
+
+          if [ $((relevant_count + not_relevant_count)) -ne 1 ]; then
+            echo "The PR must select exactly one reuse-before-build decision."
+            echo "Expected one of these lines:"
+            echo "  - [x] Reuse review relevant"
+            echo "  - [x] Reuse review not relevant"
+            exit 1
+          fi
+
+          echo "Reuse-before-build decision is present."
+
+      - name: Verify reuse documentation sections
+        if: steps.exemption.outputs.exempt != 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          body=${PR_BODY:-}
+
+          grep -Fq '## Reuse-before-build' <<< "$body" || {
+            echo "Section '## Reuse-before-build' is missing."
+            exit 1
+          }
+
+          if grep -Fqi -- '- [x] Reuse review relevant' <<< "$body"; then
+            grep -Fq '**Alternatives considered**' <<< "$body" || {
+              echo "Relevant reuse review is missing 'Alternatives considered'."
+              exit 1
+            }
+            grep -Fq '**Decision and rationale**' <<< "$body" || {
+              echo "Relevant reuse review is missing 'Decision and rationale'."
+              exit 1
+            }
+            grep -Fq '**Third-party components/providers**' <<< "$body" || {
+              echo "Relevant reuse review is missing 'Third-party components/providers'."
+              exit 1
+            }
+          else
+            grep -Fq '**Rationale**' <<< "$body" || {
+              echo "A 'not relevant' reuse decision requires a rationale."
+              exit 1
+            }
+          fi
+
+          echo "Required reuse documentation sections are present."
+
+      # The design review shares this job. Its steps also run after a failed reuse
+      # step, so one run reports both results.
+      - name: Verify classifier unit tests
+        if: ${{ !cancelled() }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m unittest scripts.test_classify_product_design_paths
+
+      - name: Verify product design review gate unit tests
+        if: ${{ !cancelled() }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m unittest scripts.test_verify_product_design_review
+
+      - name: Detect client UI changes
+        id: ui
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          REPOSITORY: ${{ github.repository }}
+        if: ${{ !cancelled() }}
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          files="$(gh api --paginate "repos/${REPOSITORY}/pulls/${PR_NUMBER}/files" --jq '.[].filename')"
+          printf '%s\n' "$files"
+
+          # Presentation and runtime design sources classified according to the
+          # Web-first Product Reference: design/**, web/public/**, web/index.html,
+          # and web/src/** (excluding web/src/api/generated/**). Capacitor wrapper
+          # and native capability paths are not a second product-UI surface.
+          ui_files="$(python3 scripts/classify_product_design_paths.py <<< "$files")"
+
+          if [ -n "$ui_files" ]; then
+            printf 'User-facing client paths changed:\n%s\n' "$ui_files"
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "No user-facing client path changed."
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Verify Product Design / UX declarations
+        if: ${{ !cancelled() && steps.ui.outcome == 'success' }}
+        shell: bash
+        env:
+          UI_CHANGED: ${{ steps.ui.outputs.changed }}
+          PR_AUTHOR: ${{ github.event.pull_request.user.login }}
+        run: |
+          set -euo pipefail
+          python3 scripts/verify_product_design_review.py
+
+  # The Android release gate requires a check with this name on release/ branches.
+  product-design-review:
+    name: Product Design Review
+    needs: reuse-review
+    if: startsWith(github.head_ref, 'release/')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - run: echo "Reuse Review includes the Product Design review and passed."

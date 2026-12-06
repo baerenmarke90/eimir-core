@@ -1,0 +1,364 @@
+/*
+ * Growth and life of the shared garden (#1907 H3, PR 3). Like the core garden
+ * palette, these illustration roles only mean something inside the scene, so
+ * they live here at the token boundary as local `--garden-*` roles with Light
+ * and Dark values (docs/DESIGN-TOKEN-POLICY.md, local literals).
+ */
+.garden-game-page {
+  /* The visitors' reactions overshoot a little, like a living thing. */
+  --garden-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --garden-path: #e6d3ad;
+  --garden-stone: #cdbd9f;
+  --garden-water: #9fcbe8;
+  --garden-water-highlight: #e8f5ff;
+  --garden-tree: #6f9f5f;
+  --garden-shade: #1f3524;
+  --garden-house: #f2dcc2;
+  --garden-fur: #b99b80;
+  --garden-tail: #f6efe6;
+  --garden-squirrel: #c4703a;
+  --garden-deer: #b27a48;
+  --garden-hedgehog: #8f735c;
+  --garden-spike: #5f4a3a;
+  --garden-face: #d9c1a6;
+  --garden-snail: #dccaa8;
+  --garden-shell: #c98d5e;
+  --garden-duck: #fbf8ef;
+  --garden-plane: #ffffff;
+  --garden-banner: #fffdf5;
+  --garden-contrail: #ffffffcc;
+  --garden-moon-petal: #fbf8ff;
+  --garden-moon-glow: #fff6c433;
+  --garden-petal-shade: #d98b3a;
+  --garden-berry: #d8473c;
+  --garden-berry-blossom: #fffaf0;
+  --garden-firefly-opacity: 0;
+}
+
+:root[data-theme="dark"] .garden-game-page {
+  --garden-path: #6b5c48;
+  --garden-stone: #7d725f;
+  --garden-water: #3f5f86;
+  --garden-water-highlight: #9fbfe6;
+  --garden-tree: #3f6a47;
+  --garden-shade: #0b120d;
+  --garden-house: #8a7460;
+  --garden-fur: #a28a74;
+  --garden-tail: #e6ddd2;
+  --garden-squirrel: #b0663a;
+  --garden-deer: #9c6d45;
+  --garden-hedgehog: #7d6550;
+  --garden-spike: #4b3b2f;
+  --garden-face: #bba48c;
+  --garden-snail: #c4b494;
+  --garden-shell: #a8764f;
+  --garden-duck: #e9e5da;
+  --garden-plane: #e9ecf8;
+  --garden-banner: #f2efe2;
+  --garden-contrail: #ffffff33;
+  --garden-moon-petal: #f4f1ff;
+  --garden-moon-glow: #fff6c466;
+  --garden-petal-shade: #b8742f;
+  --garden-berry: #c0443a;
+  --garden-berry-blossom: #ede8d8;
+  --garden-firefly-opacity: 1;
+}
+
+/* Cards ---------------------------------------------------------------------- */
+
+.garden-eyebrow {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.garden-card h3 {
+  margin: 0;
+  color: var(--color-text);
+  font-size: 1rem;
+}
+
+.garden-card-actions,
+.garden-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.garden-card-actions > button,
+.garden-tools > button {
+  flex: 1 1 9rem;
+  min-height: 2.75rem;
+}
+
+.garden-hint {
+  font-size: 0.875rem;
+}
+
+/* Finds: tinted fill only, never an outline (chips carry no borders). */
+.garden-finds {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.garden-find {
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-subtle);
+  color: var(--color-text);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.garden-find.is-unknown {
+  background: var(--color-surface);
+  color: var(--color-text-secondary);
+  font-weight: 500;
+}
+
+.garden-news .garden-find-new {
+  animation: eimir-motion-garden-pop var(--duration-context) var(--easing-enter)
+    both;
+}
+
+.garden-herbarium {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(4.5rem, 1fr));
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.garden-herbarium li {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: var(--space-1);
+  padding: var(--space-2);
+  border-radius: var(--radius-medium);
+  background: var(--color-surface-subtle);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  text-align: center;
+  overflow-wrap: break-word;
+  hyphens: auto;
+}
+
+.garden-herbarium li.is-unknown {
+  background: var(--color-surface);
+  color: var(--color-text-secondary);
+  font-weight: 500;
+}
+
+.garden-herbarium-unknown {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: var(--radius-medium);
+  background: var(--color-surface-subtle);
+  font-weight: 700;
+}
+
+.garden-book-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.garden-book-head h2 {
+  flex: 1;
+}
+
+.garden-rename {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.garden-rename label {
+  font-weight: 600;
+}
+
+.garden-rename input {
+  min-height: 2.75rem;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-medium);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+}
+
+/* Eure Besucher: portrait, name and one quiet text action per visitor. */
+.garden-visitors {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.garden-visitor-list {
+  display: grid;
+  margin: 0;
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-medium);
+  background: var(--color-surface-subtle);
+  list-style: none;
+}
+
+.garden-visitor {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-2) 0;
+}
+
+.garden-visitor + .garden-visitor {
+  border-top: var(--border-surface-width) solid var(--color-border-subtle);
+}
+
+.garden-visitor-row {
+  display: grid;
+  grid-template-columns: 3rem minmax(0, 1fr) auto;
+  gap: var(--space-2) var(--space-3);
+  align-items: center;
+}
+
+.garden-visitor-portrait {
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+}
+
+.garden-visitor-portrait svg {
+  width: 2.5rem;
+  height: 2.25rem;
+  overflow: visible;
+}
+
+.garden-visitor-text {
+  display: grid;
+  min-width: 0;
+}
+
+.garden-visitor-name {
+  color: var(--color-text);
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.25;
+  overflow-wrap: break-word;
+  hyphens: auto;
+}
+
+.garden-visitor-name.is-named {
+  animation: eimir-motion-garden-pop var(--duration-context)
+    var(--garden-spring) both;
+}
+
+.garden-visitor-sub {
+  color: var(--color-text-secondary);
+  font-size: 0.8125rem;
+}
+
+.garden-visitor.is-unknown .garden-visitor-sub {
+  font-weight: 500;
+}
+
+button.garden-visitor-action,
+button.garden-status-ask {
+  padding-inline: var(--space-2);
+  color: var(--color-link-text);
+  font-size: 0.875rem;
+}
+
+button.garden-visitor-action {
+  max-width: 7.5rem;
+  text-align: end;
+}
+
+.garden-visitor-editor {
+  padding-bottom: var(--space-2);
+  animation: eimir-motion-garden-unfold var(--duration-context)
+    var(--easing-standard) both;
+  transform-origin: 50% 0;
+}
+
+.garden-visitor-suggestions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.garden-visitor-editor-row {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-3);
+}
+
+.garden-visitor-editor-row .garden-hint {
+  margin: 0;
+}
+
+.garden-visitor-counter {
+  margin-left: auto;
+  color: var(--color-text-secondary);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.garden-visitor-error {
+  margin: 0;
+  color: var(--color-error);
+  font-size: 0.875rem;
+}
+
+.garden-status-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: var(--space-2);
+}
+
+.garden-bouquet-preview {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.garden-bouquet-card .garden-arrival > div {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.garden-bouquet-art {
+  flex: none;
+  overflow: visible;
+}
+
+.garden-plane-note .garden-folded-action {
+  white-space: nowrap;
+}
+
+/* Scene ---------------------------------------------------------------------- */
+
+.garden-animal-target {
+  cursor: pointer;
+  outline: none;
+}
+
+.garden-animal-target:focus-visible rect {
+  stroke: var(--color-focus);
+  stroke-width: 2;
+}

@@ -1,0 +1,100 @@
+.profile-identity-hero-card {
+  padding: 0 0 var(--space-8);
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.profile-identity-hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: var(--space-5);
+}
+
+@media (min-width: 36rem) {
+  .profile-identity-hero {
+    flex-direction: row;
+    align-items: center;
+    text-align: left;
+    gap: var(--space-6);
+  }
+}
+
+.profile-identity-avatar-col {
+  flex-shrink: 0;
+}
+
+.profile-identity-avatar-col .person-identity-avatar-large {
+  box-shadow: 0 8px 28px var(--color-shadow-soft);
+}
+
+.profile-identity-details {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.profile-identity-edit-entry {
+  display: flex;
+  justify-content: center;
+  margin-top: var(--space-1);
+}
+
+.profile-identity-edit-entry .compact-action {
+  min-height: 44px;
+}
+
+@media (min-width: 36rem) {
+  .profile-identity-edit-entry {
+    justify-content: flex-start;
+  }
+}
+
+.profile-identity-actions-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-1);
+}
+
+.profile-identity-actions-row .compact-action {
+  min-height: 44px;
+}
+
+.profile-identity-status {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: 0.85rem;
+}
+
+/* One form for name and birthday, beside (or below) the photo actions. */
+.profile-identity-edit-form {
+  width: 100%;
+  text-align: start;
+}
+
+.profile-identity-edit-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.profile-identity-avatar-col {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-3);
+}
+
+.profile-identity-avatar-col .profile-identity-actions-row {
+  justify-content: center;
+}
+
+.profile-identity-hero.is-couple > .profile-identity-details:empty {
+  display: none;
+}

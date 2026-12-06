@@ -1,0 +1,1356 @@
+/*
+ * R4 keeps the top of the first smartphone viewport relationship-first.
+ *
+ * The blank band above the relationship hero was never one bad margin. It was
+ * a stack: the shell's own content padding, then this page's padding, then the
+ * hero card's padding, then the hero's internal gaps - each individually
+ * defensible, together roughly 150 px of nothing before the couple appeared.
+ *
+ * The page now contributes no top gap at all and the hero opens almost
+ * immediately under the shell padding, which is the only breathing room the
+ * composition still pays for up here. The calm comes from the hero's internal
+ * rhythm and its ambient tint instead of from stacked empty space.
+ */
+.today-page {
+  position: relative;
+  padding-top: 0;
+}
+
+/* Keep the full-bleed backdrop on the page so a pager preview and the active
+   tab paint the same glow, at the same reading position. The other palettes
+   already paint a backdrop on the page. */
+.today-page:not(
+  [data-wir-layout="open"],
+  [data-wir-layout="rows"],
+  [data-wir-layout="names"],
+  [data-wir-layout="note"]
+)::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset-block-start: calc(
+    -1 *
+    (var(--shell-content-top-inset) + var(--shell-main-padding-top))
+  );
+  left: 50%;
+  width: var(--shell-inline-size);
+  height: 24rem;
+  transform: translateX(-50%);
+  background: radial-gradient(
+    120% 24rem at 30% 0%,
+    var(--design-backdrop-glow),
+    transparent 70%
+  );
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* A tap may reveal the backdrop with the route entry. The swipe already
+     reveals it under the finger and skips that entry animation. */
+  .product-main[data-navigation-slide]
+    > .primary-tab-panel
+    > .today-page::before {
+    /* Enter `fade` from the motion catalogue (src/motion/motion.css). */
+    animation: eimir-motion-enter-fade var(--duration-transition)
+      var(--easing-standard);
+  }
+}
+
+.today-hero.couple-presence-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  margin-bottom: var(--space-section);
+  border: none;
+  border-radius: 0;
+  padding: var(--space-4) 0 var(--space-4);
+  background: transparent;
+  box-shadow: none;
+  gap: var(--space-3);
+}
+
+@media (min-width: 768px) {
+  .today-hero.couple-presence-card {
+    flex-direction: column;
+    align-items: center;
+    padding: var(--space-6) 0;
+  }
+}
+
+/* Reuse the shared avatar primitive: only the Wir hero uses larger overlapping
+   portraits, quiet surface rings and a soft shadow. */
+.today-hero .partner-avatar-pair {
+  border-radius: var(--radius-pill);
+}
+
+.today-hero .partner-avatar-pair-hero .partner-avatar {
+  width: min(clamp(6.75rem, 32vw, 8.25rem), 37vw);
+  height: min(clamp(6.75rem, 32vw, 8.25rem), 37vw);
+  font-size: clamp(1.9rem, 7vw, 2.5rem);
+  box-shadow:
+    0 0 0 3px var(--color-surface),
+    0 12px 28px var(--color-shadow-card);
+}
+
+.today-hero .partner-avatar-pair-hero .partner-avatar-secondary,
+.today-hero .partner-avatar-pair-hero .partner-avatar-waiting {
+  margin-left: -1.65rem;
+}
+
+@media (min-width: 768px) {
+  .today-hero .partner-avatar-pair-hero .partner-avatar {
+    width: 9rem;
+    height: 9rem;
+    font-size: 2.65rem;
+  }
+}
+
+/* Energy owns the lower avatar edge. Keep both presence marker variants away
+   from the battery when Energy is available. */
+.today-hero .couple-presence-avatar-anchor.has-adornment .partner-presence-pip,
+.today-hero
+  .couple-presence-avatar-anchor.has-adornment
+  .partner-presence-avatar-state {
+  top: 3px;
+  right: 3px;
+  bottom: auto;
+}
+
+.today-hero .couple-presence-title {
+  color: var(--color-text);
+  font-family: var(--font-display);
+  font-size: clamp(1.95rem, 5vw, 3rem);
+  font-weight: 700;
+  line-height: 1.13;
+  letter-spacing: -0.03em;
+}
+
+.today-hero-duration-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  gap: var(--space-1);
+  color: var(--color-text-secondary);
+  font-weight: 600;
+  text-decoration: none;
+  transition: color var(--duration-feedback) var(--easing-standard);
+}
+
+/*
+ * On narrow phones center status and duration on separate lines rather
+ * than letting a separator strand itself at the end of a wrapping row.
+ * The linked duration keeps its existing 44px touch target.
+ */
+@container product-content (max-width: 30rem) {
+  .today-hero .couple-presence-meta {
+    flex-direction: column;
+    align-items: center;
+    gap: 0;
+  }
+
+  .today-hero .couple-presence-separator {
+    display: none;
+  }
+}
+
+.today-hero-duration-link:focus-visible {
+  color: var(--color-brand-strong);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .today-hero-duration-link:hover {
+    color: var(--color-brand-strong);
+  }
+}
+
+.today-hero-pill-icon {
+  display: inline-flex;
+  align-items: center;
+  color: var(--color-brand);
+}
+
+.today-hero-pill-icon svg {
+  display: block;
+}
+
+.retrospective-badge-icon {
+  display: inline-flex;
+  margin-right: 0.35rem;
+  vertical-align: -1px;
+}
+
+.today-hero-action-container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+@media (min-width: 768px) {
+  .today-hero-action-container {
+    justify-content: flex-end;
+  }
+}
+
+.today-hero-action {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 44px;
+  border: var(--border-surface-width) solid var(--color-border-subtle);
+  border-radius: var(--radius-pill);
+  padding: var(--space-2) var(--space-4);
+  background: var(--color-surface);
+  color: var(--color-brand-text);
+  box-shadow: none;
+  font-size: 0.95rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition:
+    transform var(--duration-feedback) var(--easing-standard),
+    border-color var(--duration-feedback) var(--easing-standard),
+    box-shadow var(--duration-feedback) var(--easing-standard),
+    background var(--duration-feedback) var(--easing-standard);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .today-hero-action:hover {
+    transform: translateY(-1px);
+    border-color: var(--color-brand);
+    box-shadow: var(--shadow-soft);
+  }
+}
+
+.today-hero-action.active {
+  background: linear-gradient(
+    135deg,
+    var(--color-brand),
+    var(--color-brand-strong)
+  );
+  color: var(--color-on-accent);
+  border-color: transparent;
+}
+
+.today-section {
+  margin-bottom: var(--space-section);
+}
+
+/* A pinned checklist is intentionally a focused Today utility, not a
+   desktop-width form. Reuse the page's established quiet content measure so
+   Compact still fills the available width while Expanded stays glanceable. */
+.today-section-pinned-collection {
+  max-width: 45rem;
+}
+
+/*
+ * Personal content is distinguished by its image/prose composition rather
+ * than an exceptional whitespace island. Keep the same section rhythm as the
+ * rest of the root product surfaces.
+ */
+.today-section-moment {
+  margin-bottom: var(--space-section);
+}
+
+/* Title and "see all" link share one line; the link ends at the right edge of
+   the content column in every Wir module. Long text wraps inside its own box
+   (zoom-safe) instead of pushing the link onto a second line. */
+.today-section-header {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-bottom: var(--space-3);
+}
+
+.today-section-header > * {
+  min-width: 0;
+}
+
+.today-section-header > :first-child {
+  flex: 1 1 auto;
+}
+
+.today-section-action {
+  flex: 0 1 auto;
+  max-inline-size: 60%;
+  margin-inline-start: auto;
+  text-align: end;
+}
+
+/*
+ * A section's "see everything" affordance is a quiet trailing link, not a
+ * button: it must stay clearly subordinate to the content it sits above.
+ */
+.today-section-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  max-width: 100%;
+  flex: 0 1 auto;
+  font-size: 0.84rem;
+  font-weight: 700;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  color: var(--color-text-secondary);
+  text-decoration: none;
+  transition: color var(--duration-feedback) var(--easing-standard);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .today-section-link:hover {
+    color: var(--color-brand-text);
+  }
+}
+
+.today-section-link:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+  border-radius: var(--radius-small);
+}
+
+.today-section-kicker {
+  display: block;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-brand-text);
+  margin-bottom: var(--space-1);
+}
+
+.today-section-title {
+  margin: 0;
+  color: var(--color-text);
+  font-family: var(--font-heading-family);
+  font-size: 1.25rem;
+  font-weight: 750;
+  letter-spacing: -0.01em;
+}
+
+/* Shared Planning Horizon (#790/#791 follow-up): a full-width bordered row
+   is still a table row once the container is wider than its content - the
+   title sits far left, the date far right, and nearly all of the box is
+   empty. Each item is instead a compact tile (icon + stacked title/date,
+   like the Momente archive entries' icon + copy convention) that wraps into
+   as many columns as the available width allows, instead of stretching one
+   item across the whole row.
+   Compact real-device follow-up (#858): a lone item is still one plain
+   card, but two or three stacked full-width cards under the fold read as a
+   scrolling list, not a short shared horizon glanced at once. Below the
+   tablet breakpoint they become a native horizontal swipe carousel instead
+   - `overflow-x` + `scroll-snap`, no drag library - sized so the next card
+   always peeks in at the edge as an invitation to swipe. A single item has
+   nothing to peek at, so `:has()` keeps it the plain, non-scrolling card. */
+.today-agenda-list {
+  display: flex;
+  flex-direction: row;
+  gap: var(--space-3);
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: var(--space-4);
+  -webkit-overflow-scrolling: touch;
+}
+
+.today-agenda-row {
+  scroll-snap-align: start;
+  flex: 1 1 100%;
+  max-width: 100%;
+}
+
+.today-agenda-list:has(> .today-agenda-row:nth-child(2)) > .today-agenda-row {
+  /* Most of the current card, plus a deliberate sliver of the next one. */
+  flex: 0 0 85%;
+  max-width: 85%;
+}
+
+@media (min-width: 640px) {
+  .today-agenda-list,
+  .today-agenda-list:has(> .today-agenda-row:nth-child(2)) {
+    flex-flow: row wrap;
+    gap: var(--space-3);
+    overflow-x: visible;
+    scroll-snap-type: none;
+  }
+
+  .today-agenda-row,
+  .today-agenda-list:has(> .today-agenda-row:nth-child(2)) > .today-agenda-row {
+    flex: 1 1 220px;
+    max-width: 18rem;
+  }
+}
+
+/* Keep rounded agenda cards flat inside the Compact horizontal scroller. */
+.today-agenda-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  overflow: hidden;
+  border: var(--border-surface-width) solid var(--color-border-subtle);
+  border-radius: var(--radius-large);
+  background: var(--color-surface-raised);
+  box-shadow: none;
+  color: inherit;
+  text-decoration: none;
+  box-sizing: border-box;
+}
+
+@media (min-width: 640px) {
+  .today-agenda-row {
+    flex: 1 1 220px;
+    max-width: 18rem;
+  }
+}
+
+.today-agenda-row-link {
+  transition:
+    border-color var(--duration-feedback) var(--easing-standard),
+    scale var(--duration-feedback) var(--easing-standard);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .today-agenda-row-link:hover {
+    border-color: var(--color-border);
+  }
+}
+
+.today-agenda-row-link:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+/* A warm tinted plate rather than a bare glyph: the icon is the tile's
+   material accent, and it is what tells plans apart from dates at a glance. */
+.today-agenda-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: var(--radius-medium);
+  background: var(--color-brand-surface);
+  color: var(--color-brand-text);
+}
+
+.today-agenda-copy {
+  min-width: 0;
+  display: grid;
+  gap: 0.15rem;
+}
+
+.today-agenda-title {
+  font-family: var(--font-ui);
+  font-size: 1rem;
+  font-weight: 650;
+  color: var(--color-text);
+  overflow-wrap: anywhere;
+}
+
+.today-agenda-date {
+  font-family: var(--font-ui);
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--color-text-secondary);
+}
+
+/*
+ * The secondary trace keeps a compact tinted surface without a surrounding
+ * frame. Fill, padding and typography distinguish it from the flat agenda.
+ */
+.today-recent-tile {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border: var(--border-surface-width) solid var(--color-border-subtle);
+  border-radius: var(--radius-medium);
+  background: var(--color-surface-subtle);
+  color: inherit;
+  text-decoration: none;
+  box-sizing: border-box;
+  transition:
+    transform var(--duration-feedback) var(--easing-standard),
+    box-shadow var(--duration-feedback) var(--easing-standard),
+    border-color var(--duration-feedback) var(--easing-standard),
+    scale var(--duration-feedback) var(--easing-standard);
+}
+
+.today-recent-tile-static {
+  cursor: default;
+}
+
+@media (min-width: 640px) {
+  .today-recent-tile {
+    flex: 1 1 220px;
+    max-width: 18rem;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .today-recent-tile:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-soft);
+    border-color: var(--color-border);
+  }
+}
+
+.today-recent-tile:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.recent-type-icon {
+  width: 1rem;
+  height: 1rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.today-agenda-icon .recent-type-icon {
+  width: 1.15rem;
+  height: 1.15rem;
+}
+
+/* Type is still conveyed (the icon shape differs per kind), just not as its
+   own bold, brand-colored badge - that redundant field next to an
+   already-typed icon is what made this read as structured record metadata
+   instead of a quiet personal trace. A muted (not brand-accent) icon color
+   keeps these tiles visually quieter than the Shared Planning Horizon's. */
+.today-recent-tile-icon {
+  display: inline-flex;
+  align-items: center;
+  margin-top: 0.1rem;
+  flex: 0 0 auto;
+  color: var(--color-text-secondary);
+}
+
+.today-recent-tile-icon .recent-type-icon {
+  width: 0.85rem;
+  height: 0.85rem;
+}
+
+.today-recent-tile-copy {
+  min-width: 0;
+  display: grid;
+  gap: 0.15rem;
+}
+
+.today-recent-tile-title {
+  font-family: var(--font-ui);
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--color-text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.today-recent-tile-date {
+  font-size: 0.78rem;
+  color: var(--color-text-secondary);
+}
+
+.today-section-subline {
+  margin: var(--space-1) 0 0;
+  color: var(--color-text-secondary);
+  font-size: 0.92rem;
+  line-height: 1.4;
+}
+
+.new-space-experience {
+  margin-top: var(--space-8);
+  max-width: 45rem;
+  padding: var(--space-6) 0 var(--space-8);
+  text-align: left;
+}
+
+@media (min-width: 840px) {
+  /* Align Wir with the Planen reading column while the backdrop can bleed. */
+  .today-page > :is(.today-content, .ui-state, .overview-cache-notice-slot) {
+    max-inline-size: var(--reading-max);
+    margin-inline: auto;
+  }
+
+  /* Expanded: the sparse welcome sits under the centered hero, not at the edge. */
+  .new-space-experience {
+    margin-inline: auto;
+    text-align: center;
+  }
+}
+
+.new-space-title {
+  margin: 0;
+  color: var(--color-text);
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 4vw, 2.2rem);
+}
+
+.new-space-body {
+  margin: var(--space-3) 0 var(--space-5);
+  color: var(--color-text-secondary);
+  font-size: 1rem;
+}
+
+/*
+ * The guided start (WirGuidedStart.css) takes the place of the empty Wir's
+ * welcome: the heading, then its steps.
+ */
+.today-page .new-space-experience {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-3);
+}
+
+@media (min-width: 840px) {
+  .today-page .new-space-experience {
+    justify-items: center;
+  }
+}
+
+/*
+ * #1907 I1: Wir rises like the other roots, once per app start (the root-tab
+ * entrance in layout.css, `useRootTabIntro`). The header keeps the floating
+ * create action fixed. Where the Wir opening (`wir.stage`) owns the page
+ * content (`data-motion-stage-scope`), the quote and the modules are on its
+ * one clock instead, so this second entrance does not run beside it (#2147).
+ */
+.today-content[data-motion-stage="playing"]:not([data-motion-stage-scope])
+  > :not(.page-heading, :nth-child(-n + 2)) {
+  --motion-stage-rise: 0.9rem;
+  animation: eimir-motion-root-rise var(--duration-wir-content-rise)
+    var(--easing-enter)
+    var(--root-intro-delay, calc(var(--duration-stagger-item) * 0)) both;
+}
+
+.today-content[data-motion-stage="playing"] > :nth-child(4) {
+  --root-intro-delay: var(--duration-stagger-item);
+}
+
+.today-content[data-motion-stage="playing"] > :nth-child(5) {
+  --root-intro-delay: calc(var(--duration-stagger-item) * 2);
+}
+
+.today-content[data-motion-stage="playing"] > :nth-child(n + 6) {
+  --root-intro-delay: calc(var(--duration-stagger-item) * 3);
+}
+
+@media (max-width: 599px) {
+  /*
+   * Compact is the normative R4 composition. The page owns no top gap of
+   * its own here: the shell already provides the only breathing room the
+   * first viewport can afford before relationship content starts.
+   */
+  .today-page {
+    padding-top: 0;
+  }
+}
+
+@media (max-width: 839px) {
+  /* Keep the photo's reveal control clear of the floating create action. */
+  .today-moment-media
+    .sensitive-media-preview
+    > .sensitive-media-preview-control {
+    inset-inline: var(--space-2) auto;
+  }
+}
+
+/* Euer Moment — the page's dominant emotional anchor ----------------------
+ *
+ * No card, no badge row, no metadata strip: the photograph carries its own
+ * frame and the title and date sit on it under a legibility scrim. That is
+ * what keeps this the strongest surface on the page while still being the
+ * one with the least chrome.
+ */
+.today-moment {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+}
+
+.today-moment-figure {
+  position: relative;
+  margin: 0;
+  border-radius: var(--radius-card);
+  overflow: hidden;
+  background: var(--color-surface-subtle);
+  box-shadow: var(--shadow-raised);
+  transition:
+    transform var(--duration-feedback) var(--easing-standard),
+    box-shadow var(--duration-feedback) var(--easing-standard),
+    scale var(--duration-feedback) var(--easing-standard);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .today-moment-link:hover .today-moment-figure {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-soft);
+  }
+}
+
+.today-moment-link:focus-visible {
+  outline: none;
+}
+
+.today-moment-link:focus-visible .today-moment-figure {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 3px;
+}
+
+.today-moment-media {
+  display: block;
+}
+
+.today-moment-media .story-media-preview,
+.today-moment-media .story-media-skeleton,
+.today-moment-media .story-media-placeholder {
+  aspect-ratio: 4 / 3;
+  margin: 0;
+  border-radius: 0;
+}
+
+.today-moment-caption {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-8) var(--space-4) var(--space-4);
+  background: linear-gradient(
+    to top,
+    var(--color-media-scrim-strong),
+    var(--color-media-scrim-mid) 55%,
+    var(--color-media-scrim-clear)
+  );
+  color: var(--color-text-inverse);
+}
+
+.today-moment-title {
+  font-family: var(--font-display);
+  font-size: clamp(1.25rem, 5.2vw, 1.6rem);
+  font-weight: 650;
+  line-height: 1.25;
+  color: var(--color-text-inverse);
+}
+
+.today-moment-date {
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: var(--color-text-inverse-muted);
+}
+
+/* Wider viewports get a taller frame instead of a wider one, so the photo
+   stays a portrait-friendly editorial surface rather than a letterbox. */
+@container product-content (min-width: 47.5rem) {
+  .today-moment-media .story-media-preview,
+  .today-moment-media .story-media-skeleton,
+  .today-moment-media .story-media-placeholder {
+    aspect-ratio: 21 / 9;
+  }
+
+  .today-moment-caption {
+    padding: var(--space-10) var(--space-6) var(--space-6);
+  }
+}
+
+/* No eligible photo changes the composition to authored text. The surface is
+   sized by the real words and never simulates a missing media frame. */
+.today-moment-text {
+  display: grid;
+  gap: var(--space-3);
+  padding: clamp(var(--space-5), 7vw, var(--space-10));
+  border: var(--border-surface-width) solid var(--color-border-subtle);
+  border-radius: var(--radius-card);
+  background: var(--color-surface-subtle);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .today-moment-link:hover .today-moment-text {
+    border-color: var(--color-border);
+    background: var(--color-surface);
+  }
+}
+
+.today-moment-link:focus-visible .today-moment-text {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 3px;
+}
+
+.today-moment-text-context {
+  color: var(--color-brand-text);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.today-moment-text-content {
+  margin: 0;
+  max-width: 42rem;
+  color: var(--color-text);
+  font-family: var(--font-display);
+  font-size: clamp(1.35rem, 5vw, 2rem);
+  font-weight: 550;
+  line-height: 1.4;
+}
+
+.today-moment-text-date {
+  color: var(--color-text-secondary);
+  font-size: 0.85rem;
+}
+
+.today-partial-error {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin: calc(-1 * var(--space-2)) 0 var(--space-6);
+  padding: var(--space-3) var(--space-4);
+  border-left: 3px solid var(--color-error);
+  background: var(--color-error-surface);
+  color: var(--color-text);
+  font-size: 0.9rem;
+}
+
+.today-partial-error-action {
+  min-height: 44px;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: var(--color-brand-text);
+  font: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.today-partial-error-action:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 3px;
+}
+
+/* Gerade bei euch — the one contextual relationship module ----------------
+ *
+ * Its own physical language: a warm tinted panel with an accent edge, so it
+ * cannot be mistaken for the raised agenda tiles above it or the flat trace
+ * below it. There is only ever one of these on the page.
+ */
+.today-living {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+  padding: var(--space-4) var(--space-4) var(--space-4) var(--space-5);
+  border: var(--border-surface-width) solid var(--color-brand-glow);
+  border-left: 3px solid var(--color-brand);
+  border-radius: var(--radius-large);
+  background: linear-gradient(
+    135deg,
+    var(--color-brand-surface),
+    var(--color-surface-raised) 78%
+  );
+  box-shadow: var(--shadow-raised);
+  overflow: hidden;
+}
+
+.today-living-has-media {
+  padding: 0;
+  border-left-width: var(--border-surface-width);
+}
+
+.today-living-media {
+  width: 100%;
+}
+
+.today-living-media .story-media-preview,
+.today-living-media .story-media-skeleton,
+.today-living-media .story-media-placeholder {
+  aspect-ratio: 21 / 9;
+  margin: 0;
+  border-radius: 0;
+}
+
+.today-living-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+  width: 100%;
+}
+
+.today-living-label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: 0.72rem;
+  font-weight: 750;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--color-brand-text);
+}
+
+.today-living-avatar .person-identity-avatar-small {
+  width: 1.4rem;
+  height: 1.4rem;
+  font-size: 0.6rem;
+  border: 1.5px solid var(--color-surface);
+  box-shadow: 0 1px 4px var(--color-shadow-soft);
+}
+
+.today-living-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--color-text);
+}
+
+.today-living-meta {
+  font-size: 0.82rem;
+  color: var(--color-text-secondary);
+}
+
+/*
+ * The accent surface pairs with `--color-brand-strong`, not `--color-brand`.
+ * `--color-brand` lightens in Dark (#ff6b85), where white copy on it falls to
+ * 2.7:1 and fails WCAG 2.2 SC 1.4.3 - the same reason the shared button
+ * primitive uses `--color-brand-strong` for filled actions in both themes.
+ */
+.today-living-action {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-top: var(--space-1);
+  padding: 0 var(--space-4);
+  border-radius: var(--radius-pill);
+  background: var(--color-brand-strong);
+  color: var(--color-on-accent);
+  font-size: 0.88rem;
+  font-weight: 700;
+  text-decoration: none;
+  transition:
+    filter var(--duration-feedback) var(--easing-standard),
+    transform var(--duration-feedback) var(--easing-standard);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .today-living-action:hover {
+    filter: brightness(1.08);
+    transform: translateX(2px);
+  }
+}
+
+.today-living-action:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.today-living-has-media .today-living-body {
+  padding: var(--space-4) var(--space-4) 0;
+}
+
+.today-living-has-media .today-living-action {
+  margin: 0 var(--space-4) var(--space-4);
+}
+
+/* #452 retrospective — one editorial paper-photo treatment inside the
+   existing contextual slot, not an additional dashboard card or new feed.
+   The paper frame is applied only to a real READY authorized image. Text-only
+   anniversaries have generous reading space without a fake photo area. */
+.today-living-retrospective {
+  gap: var(--space-3);
+  padding: var(--space-4);
+  overflow: visible;
+  border: var(--border-surface-width) solid var(--color-border-subtle);
+  background: var(--color-surface-raised);
+  box-shadow: var(--shadow-raised);
+}
+
+.today-retrospective-dismiss {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  margin-left: auto;
+  padding: 0 var(--space-2);
+  border: 0;
+  border-radius: var(--radius-small);
+  background: transparent;
+  color: var(--color-text-secondary);
+  font: inherit;
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+  text-align: end;
+  overflow-wrap: anywhere;
+}
+
+/* In a section header it ends at the same right edge as the other links. */
+.today-section-action .today-retrospective-dismiss {
+  padding-inline: 0;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .today-retrospective-dismiss:hover {
+    color: var(--color-brand-text);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+}
+
+.today-retrospective-dismiss:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 3px;
+}
+
+.today-retrospective-photo {
+  display: grid;
+  gap: var(--space-3);
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  transform: rotate(-0.35deg);
+}
+
+.today-retrospective-media {
+  position: relative;
+  min-width: 0;
+  overflow: visible;
+  border: var(--border-surface-width) solid var(--color-surface);
+  border-radius: var(--radius-small);
+  background: var(--color-surface);
+}
+
+/* The tiny tape detail is purely decorative and does not enter the DOM or
+   replace/overlay the user's image with a manufactured memory. */
+.today-retrospective-media::after {
+  content: "";
+  position: absolute;
+  top: calc(-1 * var(--space-3));
+  left: 50%;
+  width: var(--space-10);
+  height: var(--space-4);
+  transform: translateX(-50%) rotate(-6deg);
+  border-radius: var(--radius-small);
+  background: var(--color-discovery-surface);
+  opacity: 0.84;
+  pointer-events: none;
+}
+
+.today-retrospective-media .story-media-preview,
+.today-retrospective-media .story-media-skeleton,
+.today-retrospective-media .story-media-placeholder {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  margin: 0;
+  border-radius: var(--radius-small);
+}
+
+.today-retrospective-caption {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0;
+  padding: 0 var(--space-1);
+}
+
+.today-retrospective-text-only {
+  padding: var(--space-3) var(--space-1);
+}
+
+.today-retrospective-title {
+  font-family: var(--font-display);
+  font-size: clamp(1.12rem, 3vw, 1.42rem);
+  font-weight: 650;
+  line-height: 1.3;
+  color: var(--color-text);
+  overflow-wrap: anywhere;
+}
+
+.today-retrospective-date {
+  color: var(--color-text-secondary);
+  font-size: 0.86rem;
+  line-height: 1.5;
+}
+
+.today-retrospective-action {
+  align-self: flex-start;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+/* Monthly photos keep the approved one-, two- and three-photo composition. */
+.today-section-monthly {
+  max-width: var(--reading-max);
+}
+.today-section-monthly .today-section-link {
+  color: var(--color-story-memory);
+}
+.today-monthly-strip {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: 13.75rem;
+  gap: var(--space-media-mosaic-gap);
+  border-radius: var(--radius-sheet-top);
+  overflow: hidden;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  max-width: var(--reading-max);
+}
+.today-monthly-strip-2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: 12.5rem;
+}
+.today-monthly-strip-3 {
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  grid-template-rows: 8.125rem 8.125rem;
+}
+.today-monthly-strip-3 .today-monthly-item:first-child {
+  grid-row: 1 / span 2;
+}
+.today-monthly-item {
+  min-width: 0;
+  min-height: 0;
+}
+.today-monthly-tile {
+  position: relative;
+  display: block;
+  height: 100%;
+  overflow: hidden;
+  color: var(--media-overlay-foreground);
+  text-decoration: none;
+  background: var(--color-surface-subtle);
+}
+.today-monthly-tile::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to bottom,
+    var(--color-media-scrim-clear) 45%,
+    var(--color-media-scrim-strong) 100%
+  );
+  pointer-events: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .today-monthly-tile:hover {
+    text-decoration: none;
+  }
+}
+.today-monthly-tile:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: -3px;
+  z-index: 1;
+}
+.today-monthly-tile-media {
+  position: absolute;
+  inset: 0;
+  display: block;
+  transition: transform var(--duration-transition) var(--easing-standard);
+}
+@media (hover: hover) and (pointer: fine) {
+  .today-monthly-tile:hover .today-monthly-tile-media {
+    transform: scale(1.04);
+  }
+}
+.today-monthly-tile-media .story-media-preview,
+.today-monthly-tile-media .story-media-skeleton,
+.today-monthly-tile-media .story-media-placeholder {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-height: none;
+  aspect-ratio: auto;
+  object-fit: cover;
+  margin: 0;
+  border-radius: 0;
+}
+.today-monthly-tile-media .sensitive-media-cover {
+  height: 100%;
+}
+.today-monthly-sensitive-label {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: var(--space-2);
+  color: var(--media-overlay-foreground);
+  background: var(--media-overlay-surface);
+  padding-block-end: calc(4 * var(--space-story-category-gap));
+  font: var(--font-media-caption);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+/* Expanded adaptation ------------------------------------------------------
+ *
+ * Expanded is an adaptation of the accepted Compact composition, not a second
+ * design (`docs/PARTNER-APP-EXPERIENCE-STANDARD.md` section 0/11). The order,
+ * the weights and the grammars are identical; the extra width is spent on
+ * breathing room and on placing the two smallest modules beside each other,
+ * so neither `Gerade bei euch` nor a three-photo strip has to stretch to
+ * 1200 px to avoid leaving the canvas empty.
+ */
+@container product-content (min-width: 47.5rem) {
+  .today-section {
+    margin-bottom: var(--space-8);
+  }
+
+  .today-content:has(.today-section-living):has(.today-section-monthly) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--space-6);
+    align-items: start;
+  }
+
+  /* The placements need no `:has()`: outside the grid they have no effect,
+     and a `:has()` before a combinator makes Chromium restyle whole subtrees
+     when an ancestor's `:has()` state is checked. */
+  .today-content > * {
+    grid-column: 1 / -1;
+    min-width: 0;
+  }
+
+  .today-content > .today-section-living {
+    grid-column: 1 / 2;
+  }
+
+  .today-content > .today-section-monthly {
+    grid-column: 2 / -1;
+  }
+}
+
+/*
+ * Extremely narrow content columns stack the relationship identity below the
+ * avatars. Section headers do not depend on this breakpoint: their base flex
+ * contract below is intrinsically wrap-safe for browser text zoom.
+ */
+@container product-content (max-width: 14rem) {
+  .today-hero .couple-presence-main {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-2);
+  }
+
+  .today-hero .couple-presence-details,
+  .today-hero .couple-presence-actions {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .today-hero-action-container {
+    justify-content: flex-start;
+  }
+
+  .today-hero-action {
+    max-width: 100%;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    text-align: left;
+  }
+}
+
+/*
+ * Cache-to-live continuity. While the page shows its saved read, modules that
+ * only exist for live data keep their place so the authoritative arrival does
+ * not push the content below them down. Heights are estimates of the live
+ * module on a compact screen; they only need to be close.
+ */
+.today-module-placeholder {
+  margin-bottom: var(--space-section);
+  border-radius: var(--radius-medium);
+  background: var(--color-surface-subtle);
+}
+
+.today-module-placeholder[data-kind="shared-experience"] {
+  min-height: 11rem;
+}
+
+.today-module-placeholder[data-kind="pinned-collection"] {
+  min-height: 14rem;
+}
+
+.today-module-placeholder[data-kind="story-summary"] {
+  min-height: 7rem;
+}
+
+/* A module that only exists for live data eases in once when it replaces its
+   cached placeholder, with Enter `module` like every module (Motion Contract
+   4.1). */
+.today-module-reveal {
+  --motion-enter-rise: var(--motion-module-rise);
+  animation: eimir-motion-enter-rise var(--duration-module-enter)
+    var(--easing-enter) both;
+}
+
+/*
+ * Reduced motion, last in the file on purpose.
+ *
+ * `@media` adds no specificity, so this block only wins over the module
+ * grammars above it by coming after them in source order. Keep it at the end
+ * whenever a new transition is added.
+ */
+@media (prefers-reduced-motion: reduce) {
+  .today-module-reveal {
+    animation: none;
+  }
+
+  .today-hero-action,
+  .today-agenda-row-link,
+  .today-recent-tile,
+  .today-moment-figure,
+  .today-monthly-tile-media,
+  .today-living-action {
+    transition: none;
+  }
+
+  .today-retrospective-photo {
+    transform: none;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .today-moment-link:hover .today-moment-figure,
+    .today-monthly-tile:hover .today-monthly-tile-media,
+    .today-living-action:hover {
+      transform: none;
+    }
+  }
+}
+
+.today-monthly-caption {
+  position: absolute;
+  inset-inline: var(--space-story-category-gap);
+  bottom: var(--space-2);
+  z-index: 1;
+  color: var(--media-overlay-foreground);
+  font: var(--font-media-caption);
+  pointer-events: none;
+}
+.today-monthly-caption strong {
+  font-weight: inherit;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.today-monthly-notes {
+  display: grid;
+  gap: var(--space-3);
+  margin-top: var(--space-4);
+}
+
+@media (min-width: 840px) {
+  /* Keep tile widths consistent across modules with different item counts. */
+  .today-agenda-row,
+  .today-agenda-list:has(> .today-agenda-row:nth-child(2)) > .today-agenda-row {
+    flex: 0 1 18rem;
+  }
+}

@@ -1,0 +1,1339 @@
+import {
+  useInfiniteQuery,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from '@tanstack/react-query';
+import { type FormEvent, useEffect, useRef, useState } from 'react';
+import { Link, useNavigate, useParams } from 'react-router-dom';
+import type { PrivateAreaApi } from '../api/generated/apis/PrivateAreaApi';
+import type { PrivateCollectionDetail } from '../api/generated/models/PrivateCollectionDetail';
+import type { PrivateCollectionItemDetail } from '../api/generated/models/PrivateCollectionItemDetail';
+import { captureCollectionItemUpdate } from '../client/collectionItemUpdate';
+import { captureCollectionOrder } from '../client/collectionOrder';
+import { assertOnlineWrite, isClientOnline } from '../client/connectivity';
+import { useReturnTo } from '../client/historyEntries';
+import {
+  capturePrivateCreate,
+  capturePrivateDelete,
+  capturePrivateEdit,
+  PRIVATE_COLLECTIONS_PATH,
+  privateApiCall,
+  privateAreaQueryKeys,
+  privateCollectionPath,
+} from '../client/privateArea';
+import { clientProblemKind } from '../client/problemDetails';
+import { captureQueryIdentity } from '../client/queryIdentity';
+import { useTaskActivation } from '../client/useTaskActivation';
+import { useTaskEditorLifecycle } from '../client/useTaskEditorLifecycle';
+import { useTranslation } from '../i18n';
+import { AddActionButton, AddActionLink } from './AddAction';
+import { AutoLoadMore } from './AutoLoadMore';
+import { ListEntryIconButton, useListItemReorder } from './ListEntryActions';
+import { PageHeader } from './PageHeader';
+import { ProblemState } from './ProblemState';
+import { TaskBackButton } from './TaskBackButton';
+import './SharedPlanningPages.css';
+import {
+  PrivateAreaDetailBack,
+  PrivateEditorDiscardSheet,
+  PrivateItemLabel,
+  PrivateItemMenuSheets,
+  PrivateItemMenuTrigger,
+  PrivateItemPrivacy,
+  usePrivateItemMenu,
+  usePrivateTaskEditorLifecycle,
+} from './PrivateAreaLayout';
+import { UiState } from './UiState';
+import { useRequiredTitleValidation } from './useRequiredTitleValidation';
+import { useTransientFlag } from './useTransientFlag';
+
+const PAGE_SIZE = 20;
+
+type Props = {
+  api: PrivateAreaApi;
+  accountId: string;
+  spaceId: string;
+};
+
+function usePrivateCollection(
+  api: PrivateAreaApi,
+  accountId: string,
+  spaceId: string,
+) {
+  const { collectionId } = useParams();
+  const query = useQuery({
+    queryKey: privateAreaQueryKeys.collection(
+      accountId,
+      spaceId,
+      collectionId ?? 'missing',
+    ),
+    queryFn: () => {
+      if (!collectionId)
+        throw new Error('Missing private collection route parameter.');
+      return privateApiCall(() =>
+        api.getPrivateCollection({ spaceId, collectionId }),
+      );
+    },
+    enabled: Boolean(collectionId),
+    retry: false,
+  });
+  return { collectionId, query };
+}
+
+function CollectionFields({
+  collection,
+  titleValidation,
+}: {
+  collection?: PrivateCollectionDetail;
+  titleValidation: ReturnType<typeof useRequiredTitleValidation>;
+}) {
+  const { t } = useTranslation();
+  return (
+    <div className="field-group">
+      <label htmlFor="private-collection-title">{t('common.title')}</label>
+      <input
+        ref={titleValidation.inputRef}
+        id="private-collection-title"
+        name="title"
+        required
+        maxLength={200}
+        defaultValue={collection?.title ?? ''}
+        aria-invalid={titleValidation.invalid || undefined}
+        aria-describedby={
+          titleValidation.invalid ? 'private-collection-title-error' : undefined
+        }
+        onChange={(event) =>
+          titleValidation.handleChange(event.currentTarget.value)
+        }
+      />
+      {titleValidation.invalid ? (
+        <p
+          id="private-collection-title-error"
+          className="status status-error"
+          role="alert"
+        >
+          {t('privateArea.titleRequired')}
+        </p>
+      ) : null}
+    </div>
+  );
+}
+
+export function PrivateCollectionsListPage({ api, accountId, spaceId }: Props) {
+  const { t } = useTranslation();
+  const query = useInfiniteQuery({
+    queryKey: privateAreaQueryKeys.collections(accountId, spaceId),
+    queryFn: ({ pageParam }) =>
+      privateApiCall(() =>
+        api.listPrivateCollections({
+          spaceId,
+          cursor: pageParam,
+          limit: PAGE_SIZE,
+        }),
+      ),
+    initialPageParam: null as string | null,
+    getNextPageParam: (page) => (page.hasMore ? page.nextCursor : undefined),
+    retry: false,
+  });
+  const items = query.data?.pages.flatMap((page) => page.items) ?? [];
+
+  return (
+    <>
+      <PageHeader
+        eyebrow={t('privateArea.privacyLabel')}
+        title={t('privateArea.collections.title')}
+        action={
+          <AddActionLink
+            floating
+            label={t('privateArea.collections.add')}
+            icon="listen"
+            to={`${PRIVATE_COLLECTIONS_PATH}/new`}
+          />
+        }
+      />
+      {query.isLoading ? (
+        <UiState kind="loading" title={t('privateArea.collections.loading')} />
+      ) : null}
+      {query.error ? (
+        <ProblemState
+          error={query.error}
+          onRetry={() => void query.refetch()}
+        />
+      ) : null}
+      {query.data && items.length === 0 ? (
+        <UiState
+          kind="empty"
+          title={t('privateArea.collections.emptyTitle')}
+          body={t('privateArea.collections.emptyBody')}
+        />
+      ) : null}
+      {items.length > 0 ? (
+        <section className="private-area-section">
+          <ul className="private-area-list layout-columns layout-columns-dense">
+            {items.map((collection) => (
+              <li key={collection.id}>
+                <Link
+                  className="private-area-card private-area-card-clickable"
+                  to={privateCollectionPath(collection.id)}
+                >
+                  <div className="private-area-card-heading">
+                    <h2>{collection.title}</h2>
+                  </div>
+                </Link>
+              </li>
+            ))}
+          </ul>
+          <AutoLoadMore query={query} className="secondary">
+            {t('privateArea.loadMore')}
+          </AutoLoadMore>
+        </section>
+      ) : null}
+    </>
+  );
+}
+
+export function PrivateCollectionCreatePage({
+  api,
+  accountId,
+  spaceId,
+}: Props) {
+  const { t } = useTranslation();
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
+  const [dirty, setDirty] = useState(false);
+  const mutation = useMutation({
+    mutationFn: (title: string) =>
+      privateApiCall(() =>
+        api.createPrivateCollection({
+          spaceId,
+          privateCollectionCreate: { title },
+        }),
+      ),
+    onMutate: () =>
+      capturePrivateCreate(
+        queryClient,
+        privateAreaQueryKeys.collections(accountId, spaceId),
+        captureOwnership(),
+      ),
+    onSuccess: async (collection, _values, context) => {
+      await context?.refreshList();
+      if (!context?.isCurrentTask()) return;
+      closeTask(() => {
+        if (!context.isCurrentTask()) return;
+        navigate(privateCollectionPath(collection.id), {
+          replace: true,
+          state: navigationState,
+        });
+      });
+    },
+  });
+  const titleValidation = useRequiredTitleValidation(
+    mutation.error,
+    'PRIVATE_COLLECTION_TITLE_REQUIRED',
+    mutation.reset,
+  );
+  const {
+    captureOwnership,
+    fromOverview,
+    navigationState,
+    showDiscardConfirm,
+    keepEditing,
+    closeConfirmed: closeTask,
+    requestClose,
+  } = usePrivateTaskEditorLifecycle({
+    fallbackPath: PRIVATE_COLLECTIONS_PATH,
+    isDirty: dirty,
+    isCloseBlocked: mutation.isPending,
+  });
+
+  function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (mutation.isPending) return;
+    const data = new FormData(event.currentTarget);
+    const title = titleValidation.validate(String(data.get('title') || ''));
+    if (title === null) return;
+    mutation.mutate(title);
+  }
+
+  return (
+    <>
+      <PageHeader
+        before={
+          <TaskBackButton
+            type="button"
+            className="back-link tertiary"
+            onClick={requestClose}
+            aria-disabled={mutation.isPending}
+          >
+            {t(
+              fromOverview
+                ? 'privateArea.backToHub'
+                : 'privateArea.collections.detailBack',
+            )}
+          </TaskBackButton>
+        }
+        title={t('privateArea.collections.createTitle')}
+      />
+      <section className="form-card private-area-editor">
+        <form
+          className="form-grid"
+          onSubmit={submit}
+          onChange={() => setDirty(true)}
+        >
+          <CollectionFields titleValidation={titleValidation} />
+          <div className="form-actions">
+            <button
+              type="button"
+              className="button-link secondary-link"
+              onClick={requestClose}
+              disabled={mutation.isPending}
+            >
+              {t('common.cancel')}
+            </button>
+            <button type="submit" disabled={mutation.isPending}>
+              {mutation.isPending ? t('common.saving') : t('common.save')}
+            </button>
+          </div>
+        </form>
+        {mutation.error && !titleValidation.serverInvalid ? (
+          <ProblemState error={mutation.error} />
+        ) : null}
+      </section>
+      <PrivateEditorDiscardSheet
+        open={showDiscardConfirm}
+        onKeep={keepEditing}
+        onDiscard={() => closeTask()}
+      />
+    </>
+  );
+}
+
+function CollectionItems({
+  api,
+  accountId,
+  spaceId,
+  collection,
+  editing,
+  readBlocked = false,
+  onPendingChange,
+}: Props & {
+  collection: PrivateCollectionDetail;
+  editing: boolean;
+  readBlocked?: boolean;
+  onPendingChange?: (pending: boolean) => void;
+}) {
+  const { t } = useTranslation();
+  const queryClient = useQueryClient();
+  const itemUpdateInFlightRef = useRef(false);
+  const reorderInFlightRef = useRef(false);
+  const [pendingOrder, setPendingOrder] = useState<string[] | null>(null);
+  const [pendingToggle, setPendingToggle] = useState<{
+    itemId: string;
+    version: number;
+    completed: boolean;
+  } | null>(null);
+  const collectionKey = privateAreaQueryKeys.collection(
+    accountId,
+    spaceId,
+    collection.id,
+  );
+  const refresh = async () => {
+    await queryClient.invalidateQueries({ queryKey: collectionKey });
+    await queryClient.invalidateQueries({
+      queryKey: privateAreaQueryKeys.collections(accountId, spaceId),
+    });
+  };
+
+  const createMutation = useMutation({
+    mutationFn: (title: string) =>
+      privateApiCall(() =>
+        api.createPrivateCollectionItem({
+          spaceId,
+          collectionId: collection.id,
+          privateCollectionItemCreate: { title },
+        }),
+      ),
+    onSuccess: refresh,
+  });
+  const updateMutation = useMutation({
+    networkMode: 'always',
+    retry: false,
+    mutationFn: ({
+      item,
+      update,
+      scope,
+    }: {
+      item: PrivateCollectionItemDetail;
+      update: { title?: string; completed?: boolean };
+      scope: { accountId: string; spaceId: string; collectionId: string };
+    }) => {
+      assertOnlineWrite();
+      return privateApiCall(() =>
+        api.updatePrivateCollectionItem({
+          spaceId: scope.spaceId,
+          collectionId: scope.collectionId,
+          itemId: item.id,
+          ifMatch: String(item.version),
+          privateCollectionItemUpdate: update,
+        }),
+      );
+    },
+    onMutate: async ({ item, update, scope }) => {
+      const key = privateAreaQueryKeys.collection(
+        scope.accountId,
+        scope.spaceId,
+        scope.collectionId,
+      );
+      const listKey = privateAreaQueryKeys.collections(
+        scope.accountId,
+        scope.spaceId,
+      );
+      const isCurrentList = captureQueryIdentity(queryClient, listKey);
+      const patch = await captureCollectionItemUpdate<PrivateCollectionDetail>(
+        queryClient,
+        key,
+        item,
+        update,
+      );
+      if (update.completed !== undefined && patch.previousItem) {
+        setPendingToggle({
+          itemId: item.id,
+          version: item.version,
+          completed: update.completed,
+        });
+      }
+      return { ...patch, listKey, isCurrentList };
+    },
+    onError: async (error, _variables, context) => {
+      setPendingToggle(null);
+      if (!context?.isCurrentQuery()) return;
+      context.rollback();
+      if (
+        context &&
+        ['unauthorized', 'permission', 'notFound'].includes(
+          clientProblemKind(error),
+        )
+      ) {
+        await queryClient.resetQueries({ queryKey: context.key, exact: true });
+      }
+    },
+    onSuccess: (updatedItem, _variables, context) => {
+      context?.confirm(updatedItem);
+      setPendingToggle(null);
+    },
+    onSettled: async (_data, error, _variables, context) => {
+      if (context?.isCurrentQuery()) {
+        if (
+          !['unauthorized', 'permission', 'notFound'].includes(
+            clientProblemKind(error),
+          )
+        ) {
+          await queryClient.invalidateQueries({
+            queryKey: context.key,
+            exact: true,
+            refetchType: isClientOnline() ? 'active' : 'none',
+          });
+        }
+        if (context.isCurrentQuery() && context.isCurrentList()) {
+          await queryClient.invalidateQueries({
+            queryKey: context.listKey,
+            exact: true,
+            refetchType: isClientOnline() ? 'active' : 'none',
+          });
+        }
+      }
+      itemUpdateInFlightRef.current = false;
+    },
+  });
+  const deleteMutation = useMutation({
+    mutationFn: (item: PrivateCollectionItemDetail) =>
+      privateApiCall(() =>
+        api.deletePrivateCollectionItem({
+          spaceId,
+          collectionId: collection.id,
+          itemId: item.id,
+          ifMatch: String(item.version),
+        }),
+      ),
+    onSuccess: refresh,
+  });
+  const reorderMutation = useMutation({
+    networkMode: 'always',
+    retry: false,
+    mutationFn: ({
+      itemIds,
+      version,
+      scope,
+    }: {
+      itemIds: string[];
+      version: number;
+      scope: { accountId: string; spaceId: string; collectionId: string };
+    }) => {
+      assertOnlineWrite();
+      return privateApiCall(() =>
+        api.reorderPrivateCollectionItems({
+          spaceId: scope.spaceId,
+          collectionId: scope.collectionId,
+          ifMatch: String(version),
+          privateCollectionOrder: { itemIds },
+        }),
+      );
+    },
+    onMutate: async ({ itemIds, scope, version }) => {
+      const key = privateAreaQueryKeys.collection(
+        scope.accountId,
+        scope.spaceId,
+        scope.collectionId,
+      );
+      const listKey = privateAreaQueryKeys.collections(
+        scope.accountId,
+        scope.spaceId,
+      );
+      const isCurrentList = captureQueryIdentity(queryClient, listKey);
+      const order = await captureCollectionOrder<PrivateCollectionDetail>(
+        queryClient,
+        key,
+        version,
+        itemIds,
+      );
+      return { ...order, listKey, isCurrentList };
+    },
+    onError: async (error, _variables, context) => {
+      setPendingOrder(null);
+      if (!context?.isCurrentQuery()) return;
+      context.rollback();
+      if (
+        ['unauthorized', 'permission', 'notFound'].includes(
+          clientProblemKind(error),
+        )
+      ) {
+        await queryClient.resetQueries({ queryKey: context.key, exact: true });
+      }
+    },
+    onSuccess: (updated, _variables, context) => {
+      context?.confirm(updated);
+      setPendingOrder(null);
+    },
+    onSettled: async (_data, error, _variables, context) => {
+      if (context?.isCurrentQuery()) {
+        if (
+          !['unauthorized', 'permission', 'notFound'].includes(
+            clientProblemKind(error),
+          )
+        ) {
+          await queryClient.invalidateQueries({
+            queryKey: context.key,
+            exact: true,
+            refetchType: isClientOnline() ? 'active' : 'none',
+          });
+        }
+        if (context.isCurrentQuery() && context.isCurrentList()) {
+          await queryClient.invalidateQueries({
+            queryKey: context.listKey,
+            exact: true,
+            refetchType: isClientOnline() ? 'active' : 'none',
+          });
+        }
+      }
+      reorderInFlightRef.current = false;
+    },
+  });
+
+  const pending =
+    createMutation.isPending ||
+    updateMutation.isPending ||
+    deleteMutation.isPending ||
+    reorderMutation.isPending;
+  useEffect(() => {
+    onPendingChange?.(pending);
+  }, [onPendingChange, pending]);
+
+  const confirmedItems = [...collection.items].sort(
+    (left, right) => left.position - right.position,
+  );
+  const pendingPositions = new Map(
+    pendingOrder?.map((id, position) => [id, position]),
+  );
+  const baseItems = pendingOrder
+    ? [...confirmedItems].sort(
+        (left, right) =>
+          (pendingPositions.get(left.id) ?? pendingOrder.length) -
+          (pendingPositions.get(right.id) ?? pendingOrder.length),
+      )
+    : confirmedItems;
+  const reorder = useListItemReorder({
+    itemIds: baseItems.map((item) => item.id),
+    disabled:
+      !editing || !collection.capabilities.canEdit || pending || readBlocked,
+    animatePreview: true,
+    onReorder: (itemIds) => {
+      if (
+        reorderInFlightRef.current ||
+        itemUpdateInFlightRef.current ||
+        pending ||
+        readBlocked ||
+        !editing ||
+        !collection.capabilities.canEdit
+      )
+        return;
+      reorderInFlightRef.current = true;
+      setPendingOrder(itemIds);
+      reorderMutation.mutate({
+        itemIds,
+        version: collection.version,
+        scope: { accountId, spaceId, collectionId: collection.id },
+      });
+    },
+  });
+  const itemById = new Map(baseItems.map((item) => [item.id, item]));
+  const items = reorder.orderedItemIds
+    .map((itemId) => itemById.get(itemId))
+    .filter((item): item is PrivateCollectionItemDetail => Boolean(item));
+
+  function submitItem(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const data = new FormData(form);
+    const title = String(data.get('title') || '').trim();
+    if (
+      !title ||
+      pending ||
+      readBlocked ||
+      itemUpdateInFlightRef.current ||
+      reorderInFlightRef.current
+    )
+      return;
+    createMutation.mutate(title, { onSuccess: () => form.reset() });
+  }
+
+  function submitItemUpdate(
+    item: PrivateCollectionItemDetail,
+    update: { title?: string; completed?: boolean },
+  ) {
+    if (
+      itemUpdateInFlightRef.current ||
+      reorderInFlightRef.current ||
+      pending ||
+      readBlocked ||
+      !collection.capabilities.canEdit
+    )
+      return;
+    itemUpdateInFlightRef.current = true;
+    updateMutation.mutate({
+      item,
+      update,
+      scope: { accountId, spaceId, collectionId: collection.id },
+    });
+  }
+
+  function commitRename(
+    item: PrivateCollectionItemDetail,
+    rawTitle: string,
+    inputElement: HTMLInputElement,
+  ) {
+    const title = rawTitle.trim();
+    if (!title) {
+      inputElement.value = item.title;
+      return;
+    }
+    if (title === item.title) return;
+    submitItemUpdate(item, { title });
+  }
+
+  function renderChecklistItem(item: PrivateCollectionItemDetail) {
+    const isTogglePending =
+      pendingToggle?.itemId === item.id &&
+      pendingToggle.version === item.version &&
+      updateMutation.context?.isCurrentQuery();
+    const completed = isTogglePending
+      ? pendingToggle.completed
+      : item.completed;
+    const pendingId = `private-item-${item.id}-pending`;
+    return (
+      <li
+        key={item.id}
+        data-sortable-item-id={item.id}
+        className={[
+          completed ? 'planning-item-completed' : null,
+          reorder.activeItemId === item.id ? 'list-entry-dragging' : null,
+        ]
+          .filter(Boolean)
+          .join(' ')}
+      >
+        <button
+          type="button"
+          className="planning-check is-private"
+          aria-pressed={completed}
+          aria-describedby={isTogglePending ? pendingId : undefined}
+          aria-label={
+            completed
+              ? t('privateArea.collections.markOpen')
+              : t('privateArea.collections.markComplete')
+          }
+          onClick={() => submitItemUpdate(item, { completed: !completed })}
+          disabled={!collection.capabilities.canEdit || pending || readBlocked}
+        >
+          {completed ? '✓' : ''}
+        </button>
+        {editing ? (
+          <>
+            <div className="planning-item-title-form planning-collection-item-title-form">
+              <label className="sr-only" htmlFor={`private-item-${item.id}`}>
+                {t('privateArea.collections.rename')}
+              </label>
+              <input
+                id={`private-item-${item.id}`}
+                name="title"
+                className={`private-checklist-title-input${completed ? ' is-completed' : ''}`}
+                defaultValue={item.title}
+                required
+                maxLength={200}
+                disabled={
+                  !collection.capabilities.canEdit || pending || readBlocked
+                }
+                onBlur={(event) => {
+                  commitRename(
+                    item,
+                    event.currentTarget.value,
+                    event.currentTarget,
+                  );
+                }}
+                onKeyDown={(event) => {
+                  if (event.key === 'Enter') {
+                    event.preventDefault();
+                    event.currentTarget.blur();
+                  } else if (event.key === 'Escape') {
+                    event.currentTarget.value = item.title;
+                    event.currentTarget.blur();
+                  }
+                }}
+              />
+              {isTogglePending ? (
+                <small
+                  id={pendingId}
+                  className="planning-collection-item-pending"
+                  role="status"
+                >
+                  {t('common.saving')}
+                </small>
+              ) : null}
+            </div>
+            {collection.capabilities.canEdit ? (
+              <ListEntryIconButton
+                icon="reorder"
+                className="tertiary"
+                label={t('privateArea.collections.reorderItem')}
+                {...reorder.handleProps(item.id)}
+              />
+            ) : null}
+            {collection.capabilities.canEdit ? (
+              <ListEntryIconButton
+                icon="delete"
+                className="tertiary"
+                label={t('privateArea.collections.removeItem')}
+                onClick={() => {
+                  if (
+                    pending ||
+                    readBlocked ||
+                    itemUpdateInFlightRef.current ||
+                    reorderInFlightRef.current
+                  )
+                    return;
+                  deleteMutation.mutate(item);
+                }}
+                disabled={pending || readBlocked}
+              />
+            ) : null}
+          </>
+        ) : (
+          <div className="planning-item-title-form planning-collection-item-title-form">
+            <span
+              className={`private-collection-item-title${completed ? ' is-completed' : ''}`}
+            >
+              {item.title}
+            </span>
+            {isTogglePending ? (
+              <small
+                id={pendingId}
+                className="planning-collection-item-pending"
+                role="status"
+              >
+                {t('common.saving')}
+              </small>
+            ) : null}
+          </div>
+        )}
+      </li>
+    );
+  }
+
+  return (
+    <section
+      className="planning-subsection private-collection-items-section"
+      aria-labelledby="private-list-items-title"
+    >
+      <h2 id="private-list-items-title" className="sr-only">
+        {t('privateArea.collections.itemsTitle')}
+      </h2>
+
+      {editing && collection.capabilities.canEdit ? (
+        <form className="planning-inline-create" onSubmit={submitItem}>
+          <label className="sr-only" htmlFor="private-list-new-item">
+            {t('privateArea.collections.itemTitleLabel')}
+          </label>
+          <input
+            id="private-list-new-item"
+            name="title"
+            required
+            maxLength={200}
+            placeholder={t('privateArea.collections.itemTitleLabel')}
+            disabled={pending || readBlocked}
+          />
+          <AddActionButton
+            type="submit"
+            label={t('privateArea.collections.addItem')}
+            pending={createMutation.isPending}
+            pendingLabel={t('common.saving')}
+            disabled={pending || readBlocked}
+          />
+        </form>
+      ) : null}
+
+      {createMutation.error ? (
+        <ProblemState error={createMutation.error} />
+      ) : null}
+
+      {items.length > 0 ? (
+        <ol className="planning-collection-items private-collection-items">
+          {items.map(renderChecklistItem)}
+        </ol>
+      ) : (
+        <p className="planning-empty">{t('privateArea.collections.noItems')}</p>
+      )}
+
+      {reorderMutation.isPending ? (
+        <p role="status">{t('privateArea.collections.reordering')}</p>
+      ) : null}
+      {updateMutation.error && updateMutation.context?.isCurrentQuery() ? (
+        <ProblemState
+          error={updateMutation.error}
+          onRetry={async () => {
+            await queryClient.invalidateQueries({
+              queryKey: collectionKey,
+              exact: true,
+            });
+            updateMutation.reset();
+          }}
+        />
+      ) : null}
+      {deleteMutation.error ? (
+        <ProblemState error={deleteMutation.error} />
+      ) : null}
+      {reorderMutation.error &&
+      reorderMutation.context?.isCurrentQuery() &&
+      reorderMutation.variables?.scope.accountId === accountId &&
+      reorderMutation.variables?.scope.spaceId === spaceId &&
+      reorderMutation.variables?.scope.collectionId === collection.id ? (
+        <ProblemState
+          error={reorderMutation.error}
+          onRetry={async () => {
+            await queryClient.invalidateQueries({
+              queryKey: collectionKey,
+              exact: true,
+            });
+            reorderMutation.reset();
+          }}
+        />
+      ) : null}
+    </section>
+  );
+}
+
+export function PrivateCollectionDetailPage({
+  api,
+  accountId,
+  spaceId,
+}: Props) {
+  const { t } = useTranslation();
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
+  const { query } = usePrivateCollection(api, accountId, spaceId);
+  const menu = usePrivateItemMenu();
+  const captureDeleteOwnership = useTaskActivation(true);
+  const [isEditing, setIsEditing] = useState(false);
+  const [titleDraft, setTitleDraft] = useState('');
+  const [showTitleSaved, showTitleSavedForFeedbackWindow] =
+    useTransientFlag(2000);
+  const [itemOperationPending, setItemOperationPending] = useState(false);
+  const collectionOperationBlocked =
+    itemOperationPending || query.isFetching || Boolean(query.error);
+
+  const collection = query.data;
+
+  useEffect(() => {
+    if (collection?.title) {
+      setTitleDraft(collection.title);
+    }
+  }, [collection?.title]);
+
+  const updateCollectionMutation = useMutation({
+    mutationFn: ({
+      collection,
+      newTitle,
+    }: {
+      collection: PrivateCollectionDetail;
+      newTitle: string;
+    }) => {
+      return privateApiCall(() =>
+        api.updatePrivateCollection({
+          spaceId: collection.spaceId,
+          collectionId: collection.id,
+          ifMatch: String(collection.version),
+          privateCollectionUpdate: { title: newTitle },
+        }),
+      );
+    },
+    onMutate: ({ collection }) =>
+      capturePrivateEdit<PrivateCollectionDetail>(
+        queryClient,
+        privateAreaQueryKeys.collection(
+          collection.ownerId,
+          collection.spaceId,
+          collection.id,
+        ),
+        privateAreaQueryKeys.collections(
+          collection.ownerId,
+          collection.spaceId,
+        ),
+      ),
+    onSuccess: (updated, _variables, context) => {
+      if (!context?.reconcile(updated)) return;
+      void queryClient.invalidateQueries({ queryKey: context.listKey });
+      closeCollectionEdit(() => {
+        if (!context.isCurrent()) return;
+        const current = queryClient.getQueryData<PrivateCollectionDetail>(
+          context.key,
+        );
+        if (!current) return;
+        setIsEditing(false);
+        setTitleDraft(current.title);
+        showTitleSavedForFeedbackWindow();
+      });
+    },
+  });
+
+  const deleteMutation = useMutation({
+    mutationFn: (collectionToDelete: PrivateCollectionDetail) =>
+      privateApiCall(() =>
+        api.deletePrivateCollection({
+          spaceId: collectionToDelete.spaceId,
+          collectionId: collectionToDelete.id,
+          ifMatch: String(collectionToDelete.version),
+        }),
+      ),
+    onMutate: (target) =>
+      capturePrivateDelete(
+        queryClient,
+        privateAreaQueryKeys.collection(
+          target.ownerId,
+          target.spaceId,
+          target.id,
+        ),
+        privateAreaQueryKeys.collections(target.ownerId, target.spaceId),
+        captureDeleteOwnership(),
+      ),
+    onSuccess: async (_result, _target, context) => {
+      if (!context) return;
+      await context.refreshList();
+      if (!context.isCurrentTask()) {
+        context.remove();
+        return;
+      }
+      menu.deleteSheet.current?.closeForNavigation(() => {
+        const shouldNavigate = context.isCurrentTask();
+        if (context.remove() && shouldNavigate) {
+          navigate(PRIVATE_COLLECTIONS_PATH, { replace: true });
+        }
+      });
+    },
+  });
+
+  const hasTitleChanges = collection ? titleDraft !== collection.title : false;
+  const isTitleDirty = collection
+    ? titleDraft.trim().length > 0 && titleDraft.trim() !== collection.title
+    : false;
+  const {
+    showDiscardConfirm: showEditDiscard,
+    keepEditing: keepCollectionEditing,
+    closeConfirmed: closeCollectionEdit,
+    requestClose: requestCollectionEditClose,
+  } = useTaskEditorLifecycle({
+    isActive: isEditing && Boolean(collection),
+    isDirty: hasTitleChanges,
+    isCloseBlocked:
+      updateCollectionMutation.isPending ||
+      deleteMutation.isPending ||
+      itemOperationPending,
+    onClose: () => {
+      setIsEditing(false);
+      if (collection) setTitleDraft(collection.title);
+    },
+  });
+
+  if (query.isLoading) {
+    return (
+      <UiState kind="loading" title={t('privateArea.collections.loading')} />
+    );
+  }
+  if (
+    query.error &&
+    (!collection ||
+      ['unauthorized', 'permission', 'notFound'].includes(
+        clientProblemKind(query.error),
+      ))
+  ) {
+    return (
+      <ProblemState error={query.error} onRetry={() => void query.refetch()} />
+    );
+  }
+  if (!collection) return null;
+
+  function submitCollectionTitle(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    if (
+      !collection ||
+      !isTitleDirty ||
+      deleteMutation.isPending ||
+      updateCollectionMutation.isPending ||
+      collectionOperationBlocked
+    )
+      return;
+    updateCollectionMutation.mutate({
+      collection,
+      newTitle: titleDraft.trim(),
+    });
+  }
+
+  return (
+    <div className="page planning-page private-collection-page">
+      <PageHeader
+        className="page-heading-collection"
+        before={
+          isEditing ? (
+            <TaskBackButton
+              type="button"
+              className="back-link tertiary"
+              onClick={requestCollectionEditClose}
+              aria-disabled={
+                updateCollectionMutation.isPending ||
+                deleteMutation.isPending ||
+                itemOperationPending
+              }
+            >
+              {t('common.cancel')}
+            </TaskBackButton>
+          ) : (
+            <PrivateAreaDetailBack
+              fallbackPath={PRIVATE_COLLECTIONS_PATH}
+              fallbackLabel={t('privateArea.collections.detailBack')}
+            />
+          )
+        }
+        itemLabel={
+          <PrivateItemLabel>
+            {t('privateArea.collections.itemLabel')}
+          </PrivateItemLabel>
+        }
+        metadata={<PrivateItemPrivacy />}
+        title={
+          <span
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: 'var(--space-2)',
+            }}
+          >
+            {collection.title}
+            {showTitleSaved ? (
+              <span
+                className="planning-title-saved-hint"
+                role="status"
+                aria-live="polite"
+              >
+                ✓
+              </span>
+            ) : null}
+          </span>
+        }
+        titleAction={
+          (collection.capabilities.canEdit ||
+            collection.capabilities.canDelete) &&
+          !isEditing ? (
+            <PrivateItemMenuTrigger menu={menu} name={collection.title} />
+          ) : undefined
+        }
+        titleEditor={
+          isEditing ? (
+            <form
+              className="planning-collection-title-form"
+              onSubmit={(e) => {
+                submitCollectionTitle(e);
+              }}
+            >
+              <label
+                htmlFor="private-collection-edit-title"
+                className="sr-only"
+              >
+                {t('common.title')}
+              </label>
+              <div className="planning-collection-title-row">
+                <input
+                  id="private-collection-edit-title"
+                  name="title"
+                  required
+                  maxLength={200}
+                  value={titleDraft}
+                  onChange={(e) => setTitleDraft(e.target.value)}
+                  placeholder={t('common.title')}
+                  aria-label={t('common.title')}
+                />
+                <ListEntryIconButton
+                  type="submit"
+                  icon="save"
+                  className="tertiary"
+                  label={
+                    updateCollectionMutation.isPending
+                      ? t('common.saving')
+                      : t('m5s3.common.saveChanges')
+                  }
+                  disabled={
+                    !isTitleDirty ||
+                    updateCollectionMutation.isPending ||
+                    collectionOperationBlocked
+                  }
+                />
+                <button
+                  type="button"
+                  className="button-link secondary-link"
+                  onClick={requestCollectionEditClose}
+                  disabled={
+                    updateCollectionMutation.isPending ||
+                    deleteMutation.isPending
+                  }
+                >
+                  {t('common.cancel')}
+                </button>
+              </div>
+              {updateCollectionMutation.error ? (
+                <ProblemState
+                  error={updateCollectionMutation.error}
+                  onRetry={() => void query.refetch()}
+                />
+              ) : null}
+            </form>
+          ) : undefined
+        }
+        description={t('m5s3.collection.itemCount', {
+          count: collection.items.length,
+        })}
+      />
+
+      {query.error ? (
+        <ProblemState
+          error={query.error}
+          onRetry={() => void query.refetch()}
+        />
+      ) : null}
+      <CollectionItems
+        key={`${accountId}:${spaceId}:${collection.id}`}
+        api={api}
+        accountId={accountId}
+        spaceId={spaceId}
+        collection={collection}
+        editing={isEditing}
+        readBlocked={
+          query.isFetching ||
+          Boolean(query.error) ||
+          updateCollectionMutation.isPending ||
+          deleteMutation.isPending
+        }
+        onPendingChange={setItemOperationPending}
+      />
+
+      <PrivateItemMenuSheets
+        menu={menu}
+        title={collection.title}
+        canEdit={collection.capabilities.canEdit}
+        canDelete={collection.capabilities.canDelete}
+        onEdit={() => setIsEditing(true)}
+        disabled={collectionOperationBlocked}
+        deletePending={deleteMutation.isPending}
+        deleteError={deleteMutation.error}
+        onDeleteRequested={() => deleteMutation.reset()}
+        onConfirmDelete={() => deleteMutation.mutate(collection)}
+      />
+      <PrivateEditorDiscardSheet
+        open={showEditDiscard}
+        onKeep={keepCollectionEditing}
+        onDiscard={() => closeCollectionEdit()}
+      />
+    </div>
+  );
+}
+
+export function PrivateCollectionEditPage({ api, accountId, spaceId }: Props) {
+  const { t } = useTranslation();
+  const navigate = useNavigate();
+  const returnTo = useReturnTo();
+  const queryClient = useQueryClient();
+  const [dirty, setDirty] = useState(false);
+  const { collectionId, query } = usePrivateCollection(api, accountId, spaceId);
+  const mutation = useMutation({
+    mutationFn: ({
+      collection,
+      title,
+    }: {
+      collection: PrivateCollectionDetail;
+      title: string;
+    }) =>
+      privateApiCall(() =>
+        api.updatePrivateCollection({
+          spaceId: collection.spaceId,
+          collectionId: collection.id,
+          ifMatch: String(collection.version),
+          privateCollectionUpdate: { title },
+        }),
+      ),
+    onMutate: ({ collection }) =>
+      capturePrivateEdit<PrivateCollectionDetail>(
+        queryClient,
+        privateAreaQueryKeys.collection(
+          collection.ownerId,
+          collection.spaceId,
+          collection.id,
+        ),
+        privateAreaQueryKeys.collections(
+          collection.ownerId,
+          collection.spaceId,
+        ),
+      ),
+    onSuccess: async (collection, _variables, context) => {
+      if (!context?.reconcile(collection)) return;
+      await queryClient.invalidateQueries({ queryKey: context.listKey });
+      if (!context.isCurrent()) return;
+      closeTask(() => {
+        if (!context.isCurrent()) return;
+        returnTo(privateCollectionPath(collection.id), {
+          state: navigationState,
+        });
+      });
+    },
+  });
+  const titleValidation = useRequiredTitleValidation(
+    mutation.error,
+    'PRIVATE_COLLECTION_TITLE_REQUIRED',
+    mutation.reset,
+  );
+  const detailFallback = collectionId
+    ? privateCollectionPath(collectionId)
+    : PRIVATE_COLLECTIONS_PATH;
+  const {
+    navigationState,
+    showDiscardConfirm,
+    keepEditing,
+    closeConfirmed: closeTask,
+    requestClose,
+  } = usePrivateTaskEditorLifecycle({
+    fallbackPath: detailFallback,
+    isDirty: dirty,
+    isCloseBlocked: mutation.isPending,
+    closeToFallback: true,
+  });
+
+  if (query.isLoading) {
+    return (
+      <UiState kind="loading" title={t('privateArea.collections.loading')} />
+    );
+  }
+  if (query.error) {
+    return (
+      <ProblemState error={query.error} onRetry={() => void query.refetch()} />
+    );
+  }
+  const collection = query.data;
+  if (!collection) return null;
+  if (!collection.capabilities.canEdit) {
+    return (
+      <UiState
+        kind="permission"
+        title={t('states.permission.title')}
+        body={t('states.permission.body')}
+      />
+    );
+  }
+  const editableCollection: PrivateCollectionDetail = collection;
+
+  function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (mutation.isPending) return;
+    const data = new FormData(event.currentTarget);
+    const title = titleValidation.validate(String(data.get('title') || ''));
+    if (title === null) return;
+    mutation.mutate({
+      collection: editableCollection,
+      title,
+    });
+  }
+
+  return (
+    <>
+      <PageHeader
+        before={
+          <TaskBackButton
+            type="button"
+            className="back-link tertiary"
+            onClick={requestClose}
+            aria-disabled={mutation.isPending}
+          >
+            {t('privateArea.collections.detailBack')}
+          </TaskBackButton>
+        }
+        title={t('privateArea.collections.editTitle')}
+      />
+      <section className="form-card private-area-editor">
+        <form
+          className="form-grid"
+          onSubmit={submit}
+          onChange={() => setDirty(true)}
+        >
+          <CollectionFields
+            collection={collection}
+            titleValidation={titleValidation}
+          />
+          <div className="form-actions">
+            <button
+              type="button"
+              className="button-link secondary-link"
+              onClick={requestClose}
+              disabled={mutation.isPending}
+            >
+              {t('common.cancel')}
+            </button>
+            <button type="submit" disabled={mutation.isPending}>
+              {mutation.isPending ? t('common.saving') : t('common.save')}
+            </button>
+          </div>
+        </form>
+        {mutation.error && !titleValidation.serverInvalid ? (
+          <ProblemState error={mutation.error} />
+        ) : null}
+      </section>
+      <PrivateEditorDiscardSheet
+        open={showDiscardConfirm}
+        onKeep={keepEditing}
+        onDiscard={() => closeTask()}
+      />
+    </>
+  );
+}

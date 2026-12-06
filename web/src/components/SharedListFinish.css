@@ -1,0 +1,49 @@
+.shared-list-finish {
+  display: grid;
+  gap: var(--space-2);
+  justify-items: start;
+  min-width: 0;
+}
+.shared-list-finish > small {
+  color: var(--color-text-secondary);
+  font: var(--font-supporting-copy);
+}
+.shared-list-finish-failed {
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-medium);
+  background: var(--color-error-surface);
+  color: var(--color-error);
+  font: var(--font-supporting-copy);
+}
+.snackbar.shared-list-undo {
+  box-sizing: border-box;
+  inline-size: max-content;
+}
+.shared-list-undo > .snackbar-message {
+  flex: 1;
+}
+.shared-list-undo > .snackbar-action {
+  flex: none;
+}
+.shared-list-cart-entries + .shared-list-finish {
+  margin-block-start: var(--space-3);
+}
+.shared-list-trip-end {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-large);
+  background: var(--color-surface-subtle);
+  color: var(--color-text);
+}
+
+/* The celebration's action sits under both columns, aligned to the end. */
+.shared-list-trip-moment .shared-achievement-action {
+  grid-column: 1 / -1;
+  justify-content: flex-end;
+}

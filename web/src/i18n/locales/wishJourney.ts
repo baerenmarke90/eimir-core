@@ -1,0 +1,26 @@
+/** #1790 F2: the visible journey of a wish, derived from existing data. */
+const wishJourney = {
+  stages: {
+    wished: 'Gewünscht',
+    planned: 'Geplant',
+    experienced: 'Erlebt',
+    remembered: 'Erinnert',
+  },
+  pathLabel: 'Weg dieses Wunsches',
+  scopePlanned: 'Geplant',
+  plannedEmpty: 'Gerade ist kein Wunsch geplant.',
+  plannedUndated: 'Noch ohne Datum',
+  captureMoment: 'Moment festhalten',
+  openPlan: 'Zum Plan',
+  openPlanOn: 'Zum Plan · {{date}}',
+  planOrigin: 'Euer Wunsch wird wahr',
+  fromWish: 'Aus eurem Wunsch',
+  hintUnderway_one: 'Ein Wunsch von euch ist schon geplant',
+  hintUnderway_other: '{{count}} eurer Wünsche sind schon geplant',
+  hintAwaitingMemory_one: 'Ein Wunsch wartet auf eine Erinnerung',
+  hintAwaitingMemory_other: '{{count}} Wünsche warten auf eine Erinnerung',
+  fulfilledTitle: 'Wunsch erfüllt',
+  fulfilledBody: 'Ihr habt euch „{{title}}“ gewünscht – und es gemacht.',
+};
+
+export default wishJourney;

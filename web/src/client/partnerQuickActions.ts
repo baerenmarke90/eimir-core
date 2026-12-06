@@ -1,0 +1,4 @@
+export const PARTNER_QUICK_ACTIONS_CAPABILITY =
+  'partner.quick_actions.extended' as const;
+export const PARTNER_QUICK_ACTIONS_ENTITLEMENT_REQUIRED =
+  'PREMIUM_ENTITLEMENT_REQUIRED';

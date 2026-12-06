@@ -1,0 +1,379 @@
+/* Shared Notes (#1969): overview, reading page, editor notices and menu. */
+
+/* ---------- overview ---------- */
+.shared-notes-results {
+  display: grid;
+  gap: var(--space-3);
+  min-inline-size: 0;
+}
+.shared-note-section {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: var(--space-3) 0;
+  font: var(--font-section-heading);
+}
+.shared-note-section .eimir-icon {
+  inline-size: var(--space-5);
+  block-size: var(--space-5);
+  color: var(--color-shared);
+}
+.shared-note-count {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font: var(--font-supporting-copy);
+}
+/* Two columns like pinned paper; one when the text is so large that words would
+   break. The thresholds are in rem, so they follow the reader's text size. */
+.shared-note-columns {
+  container-type: inline-size;
+  min-inline-size: 0;
+}
+.shared-note-list {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.shared-note-list > li {
+  min-inline-size: 0;
+}
+@container (min-width: 17rem) {
+  .shared-note-list {
+    --note-columns: 2;
+    grid-template-columns: repeat(var(--note-columns), minmax(0, 1fr));
+    align-items: start;
+  }
+  .shared-note-list[data-measured] {
+    grid-auto-rows: 1px;
+    row-gap: 0;
+    grid-auto-flow: row dense;
+  }
+  .shared-note-list[data-measured] > li {
+    grid-row-end: span calc(var(--card-rows, 1) + 12);
+    grid-column: 1;
+  }
+  .shared-note-list[data-measured] > li:nth-child(2n) {
+    grid-column: 2;
+  }
+}
+@container (min-width: 44rem) {
+  .shared-note-list {
+    --note-columns: 3;
+  }
+  .shared-note-list[data-measured] > li:nth-child(n) {
+    grid-column: 1;
+  }
+  .shared-note-list[data-measured] > li:nth-child(3n + 2) {
+    grid-column: 2;
+  }
+  .shared-note-list[data-measured] > li:nth-child(3n) {
+    grid-column: 3;
+  }
+}
+.shared-note-card {
+  display: grid;
+  gap: var(--space-2);
+  min-inline-size: 0;
+  padding: var(--space-4);
+  border-radius: var(--radius-large);
+  background: var(--note-paper, var(--color-surface-raised));
+  color: var(--color-text);
+  text-decoration: none;
+  transition: transform var(--duration-feedback) var(--easing-standard);
+}
+.shared-note-card:active {
+  transform: scale(0.98);
+}
+.shared-note-card:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
+}
+.shared-note-card h3 {
+  margin: 0;
+  font: var(--font-content-heading);
+  font-size: 1.1875rem;
+  hyphens: auto;
+  overflow-wrap: anywhere;
+}
+.shared-note-excerpt {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 5;
+  line-clamp: 5;
+  margin: 0;
+  overflow: hidden;
+  font: var(--font-reading-body);
+  overflow-wrap: anywhere;
+}
+.shared-note-meta {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  color: var(--color-text-secondary);
+  font: var(--font-supporting-copy);
+}
+.shared-note-skeletons {
+  display: grid;
+  gap: var(--space-3);
+}
+/* The shared skeleton shimmer (story-media.css) supplies colour and motion,
+   including its reduced-motion rule; only the card proportions are set here. */
+.shared-note-skeletons .shared-note-skeleton {
+  aspect-ratio: auto;
+  margin: 0;
+  block-size: calc(var(--space-16) + var(--space-12));
+  border-radius: var(--radius-large);
+}
+
+.shared-note-boxes {
+  display: grid;
+  gap: var(--space-1);
+}
+.shared-note-box {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--space-2);
+  font: var(--font-reading-body);
+  overflow-wrap: anywhere;
+}
+.shared-note-box::before {
+  content: "";
+  inline-size: 0.9em;
+  block-size: 0.9em;
+  margin-block-start: 0.3em;
+  border: 2px solid var(--color-text-secondary);
+  border-radius: 0.25em;
+}
+.shared-note-box[data-checked="true"] {
+  color: var(--color-text-secondary);
+  text-decoration: line-through;
+}
+.shared-note-box[data-checked="true"]::before {
+  border-color: var(--color-action-primary);
+  background: var(--color-action-primary);
+}
+/* ---------- trash ---------- */
+.shared-note-trash {
+  max-inline-size: var(--reading-max);
+}
+.shared-note-trash-hint {
+  margin: 0 0 var(--space-4);
+  color: var(--color-text-secondary);
+}
+.shared-note-trash-list {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.shared-note-trash-list > li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border-radius: var(--radius-large);
+  background: var(--color-surface-raised);
+}
+.shared-note-trash-list > li > div {
+  flex: 1 1 8rem;
+  min-inline-size: 0;
+}
+.shared-note-trash-list h2 {
+  margin: 0;
+  font: var(--font-content-heading);
+  font-size: 1.1875rem;
+  overflow-wrap: anywhere;
+}
+.page.shared-note-trash .shared-note-trash-list > li > button.secondary {
+  max-inline-size: 100%;
+  padding-inline: var(--space-4);
+  background: var(--color-surface-subtle);
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.shared-note-trash .page-heading h1 {
+  overflow-wrap: anywhere;
+  hyphens: auto;
+}
+.shared-note-trash-list p {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font: var(--font-supporting-copy);
+}
+
+/* ---------- reading ---------- */
+/* The note's paper fills the screen behind the page, not only its column. */
+.shared-note-read[data-note-color]:not([data-note-color="WHITE"])::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: var(--note-paper);
+  pointer-events: none;
+}
+.shared-note-read {
+  display: grid;
+  --page-stack-gap: var(--space-4);
+  gap: var(--page-stack-gap);
+  max-inline-size: var(--reading-max);
+  min-inline-size: 0;
+  padding-block-end: var(--space-12);
+}
+.shared-note-read h1 {
+  margin: 0;
+  font: var(--font-content-heading);
+  overflow-wrap: anywhere;
+}
+/* The same fine line the editor draws under the title, so reading and writing
+   separate title and text alike. */
+.shared-note-read .shared-note-body {
+  padding-block-start: var(--space-3);
+  border-block-start: var(--border-divider-width) solid
+    var(--color-border-subtle);
+}
+.shared-note-authors {
+  display: grid;
+  gap: var(--space-2);
+  margin-block: var(--space-2);
+}
+.shared-note-live {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-medium);
+  background: var(--color-success-surface);
+  font: var(--font-supporting-copy);
+  font-weight: 600;
+}
+
+/* ---------- editor ---------- */
+.shared-note-editor[data-note-color]:not([data-note-color="WHITE"]) {
+  --composer-ground: var(--note-paper);
+}
+.shared-note-editor[data-note-color]:not([data-note-color="WHITE"])::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: var(--note-paper);
+  pointer-events: none;
+}
+/* Route stylesheets load in any order; the composer's blocks keep one spacing. */
+.page-composer.page-composer.shared-note-editor {
+  --page-stack-gap: 0px;
+  display: block;
+}
+/* Stronger than the authored surface of every composer, whatever the order the
+   stylesheets load in. */
+.page-composer.page-composer.shared-note-editor:not([data-note-color="WHITE"])
+  .page-composer-writing.composer-authored-surface {
+  padding: 0;
+  background: transparent;
+}
+.shared-note-tags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin-block-start: var(--space-4);
+}
+/* At 320 px with 200% text the shared composer header grid (auto columns) is
+   wider than the screen. Let the columns shrink below their content instead,
+   so the save action wraps its label and nothing overflows; at normal sizes the
+   columns resolve exactly as before. */
+.shared-note-editor.quiet-composer .composer-header.page-heading {
+  grid-template-columns: minmax(0, auto) minmax(0, 1fr) minmax(0, auto);
+}
+.shared-note-editor.quiet-composer
+  .composer-header
+  .page-heading-action
+  > button {
+  min-inline-size: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.shared-note-notice {
+  display: grid;
+  gap: var(--space-2);
+  margin-block: var(--space-3);
+  padding: var(--space-4);
+  border-radius: var(--radius-large);
+  background: var(--color-discovery-surface);
+  font: var(--font-reading-body);
+}
+.shared-note-notice[data-kind="error"] {
+  background: var(--color-error-surface);
+}
+.shared-note-notice p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.shared-note-notice-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  align-items: center;
+}
+.shared-note-theirs {
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-medium);
+  background: var(--color-surface);
+  font: var(--font-supporting-copy);
+  overflow-wrap: anywhere;
+}
+.shared-note-theirs-label {
+  color: var(--color-text-secondary);
+  font: var(--font-supporting-copy);
+  font-weight: 600;
+}
+.shared-note-editor .page-composer-writing {
+  padding: var(--space-4);
+  border-radius: var(--radius-large);
+  background: var(--color-surface);
+}
+
+.shared-note-choice-excerpt {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 1;
+  line-clamp: 1;
+  overflow: hidden;
+}
+
+/* ---------- plan preview sheet ---------- */
+.shared-note-preview {
+  display: grid;
+  gap: var(--space-4);
+}
+.shared-note-preview-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  justify-content: space-between;
+  align-items: center;
+}
+
+/* A tag keeps its words whole; only one wider than the page may break. */
+.shared-note-read .memory-tag-link {
+  overflow-wrap: break-word;
+}
+/* Tags on tinted paper sit on a veil of the text colour, whatever the tint. */
+.shared-note-read .memory-tag-summary li,
+.shared-note-tags .composer-chip {
+  background: color-mix(in srgb, var(--color-text) 8%, transparent);
+  color: var(--color-text);
+}
+
+/* A row of its own below the heading, at every text size. */
+.shared-note-editor > .visibility-badge {
+  display: flex;
+  margin-block-end: var(--space-3);
+}

@@ -1,0 +1,236 @@
+/* Secondary-page header row (COMPONENT-CONTRACTS 5.4, #1907 C4). */
+/* One gap from the heading's text to the next visible element. The page's own
+   row spacing, declared as `--page-stack-gap`, counts toward it. */
+.page-heading.page-heading-secondary[data-leads-to] {
+  --page-heading-gap: var(--space-subpage-content-gap);
+
+  margin-block-end: calc(var(--page-heading-gap) - var(--page-stack-gap, 0px));
+  padding-block-end: 0;
+}
+
+.page-heading.page-heading-secondary[data-leads-to="control"] {
+  --page-heading-gap: var(--space-subpage-control-gap);
+}
+
+.page-heading.page-heading-secondary[data-leads-to="section"] {
+  --page-heading-gap: var(--space-subpage-section-gap);
+}
+
+/* A view that brings its own heading, where the page also shows others. */
+.page-heading.page-heading-secondary:not([data-title-only]):has(
+  + [data-section-heading]
+) {
+  --page-heading-gap: var(--space-subpage-section-gap);
+}
+
+/* A loading, empty, offline or error state is content whatever it replaces. */
+.page-heading.page-heading-secondary[data-leads-to]:has(+ .ui-state) {
+  --page-heading-gap: var(--space-subpage-content-gap);
+}
+
+/* Back and the menu are taller than one title line. Their overhang below it
+   must not count as distance to the text or the content that follows. */
+.page-heading.page-heading-secondary
+  .page-heading-title-row
+  :is(.page-back-host, .item-menu-trigger) {
+  margin-block-end: min(
+    0px,
+    calc((var(--line-subpage-title) - var(--touch-target-web)) / 2)
+  );
+}
+
+/* An action beside the title is centred on Back and leaves no distance either;
+   an empty cell, whose action floats, takes no room from the title. */
+@media (min-width: 840px) {
+  .page-heading.page-heading-secondary.content-overview-heading[data-title-only]
+    > .page-heading-action {
+    align-self: flex-start;
+    margin-block: calc(
+        (var(--touch-target-web) - var(--touch-target-comfortable)) /
+        2
+      )
+      min(
+        0px,
+        calc((var(--line-subpage-title) - var(--touch-target-comfortable)) / 2)
+      );
+  }
+}
+
+@media (max-width: 839px) {
+  .page-heading.page-heading-secondary.content-overview-heading
+    > .page-heading-action:has([data-floating-create]) {
+    position: absolute;
+    inline-size: 0;
+    min-inline-size: 0;
+  }
+}
+
+/* Title and description read as one block. */
+.page-heading.page-heading-secondary
+  :is(.page-heading-title-row, .page-heading-title-container):has(+ p) {
+  margin-block-end: var(--space-subpage-description-gap);
+}
+
+/* Composer headers measure from the whole row, including Back and Save. */
+:where(.page, .quiet-composer):not(.page-composer-detail):has(
+  > .page-heading[data-title-only]:not([data-leads-to])
+) {
+  row-gap: var(--page-stack-gap, 0px);
+
+  & > .page-heading[data-title-only]:not([data-leads-to]) {
+    margin-block-end: calc(
+      var(--space-subpage-content-gap) -
+      var(--page-stack-gap, 0px)
+    );
+    padding-block-end: 0;
+  }
+
+  &
+    > .page-heading[data-title-only]:not([data-leads-to])
+    :is(.page-heading-title-row, .page-heading-title-container, h1) {
+    margin-block-end: 0;
+  }
+}
+
+.page-back-host {
+  display: flex;
+  flex: none;
+}
+
+.page-back-host:empty {
+  display: none;
+}
+
+.page-heading.page-heading-secondary .page-heading-title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  column-gap: var(--space-3);
+  row-gap: var(--space-2);
+  margin-block-end: 0;
+}
+
+/* The title takes the rest of the row and moves below Back only when it cannot
+   keep a readable measure beside it (320 px, 200 % text, one long word). */
+.page-heading.page-heading-secondary
+  .page-heading-title-row
+  > :not(.page-back-host) {
+  flex: 1 1 12rem;
+  min-inline-size: 0;
+  margin: 0;
+}
+
+.page-heading.page-heading-secondary .page-heading-title-container {
+  flex-wrap: nowrap;
+  align-items: flex-start;
+  margin-block-end: 0;
+}
+
+.page-heading.page-heading-secondary .page-heading-title-container > h1 {
+  flex: 0 1 auto;
+  min-inline-size: 0;
+}
+
+.page-heading.page-heading-secondary .page-heading-title-container > :not(h1) {
+  flex: none;
+  align-self: center;
+}
+
+/* The three-dot menu closes the title row at the right edge, as it does on the
+   item header, instead of trailing a short title. */
+.page-heading.page-heading-secondary
+  .page-heading-title-container
+  > .item-menu-trigger {
+  margin-inline-start: auto;
+}
+
+/* Page-scoped title fonts predate one secondary title role; the class keeps
+   this role ahead of them. */
+.page-heading.page-heading-secondary h1.page-heading-secondary-title {
+  margin: 0;
+  font: var(--font-subpage-title);
+  letter-spacing: var(--tracking-subpage-title);
+  /* Hyphenate where the language allows; never widen the page (320 px, 200 %). */
+  overflow-wrap: anywhere;
+  hyphens: auto;
+}
+
+/* Align the first title line with the centre of the Back control. */
+.page-heading.page-heading-secondary .page-heading-title-row h1 {
+  padding-block-start: max(0px, calc((var(--touch-target-web) - 1lh) / 2));
+}
+
+/* The type row spans the header; the name and any page action follow below. */
+.page-heading.page-heading-item {
+  flex-direction: column;
+  flex-wrap: nowrap;
+  align-items: stretch;
+}
+
+.page-heading-item-row {
+  display: grid;
+  flex: none;
+  grid-template-columns:
+    var(--touch-target-web) minmax(0, 1fr)
+    var(--touch-target-web);
+  align-items: center;
+  gap: var(--space-2);
+  margin-block-end: var(--space-3);
+}
+
+.page-heading-item-row:has(.task-back-label) {
+  grid-template-columns:
+    minmax(var(--touch-target-web), max-content) minmax(0, 1fr)
+    var(--touch-target-web);
+}
+
+.page-heading-item-row > .page-back-host:empty {
+  display: block;
+}
+
+.page-heading-item-label {
+  min-inline-size: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+  hyphens: auto;
+  color: var(--color-text-secondary);
+  font: var(--font-supporting-copy);
+  letter-spacing: 0.06em;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.page-heading-item-action {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.page-heading-item-action > :is(button, a) {
+  display: inline-grid;
+  place-items: center;
+  inline-size: var(--touch-target-web);
+  min-inline-size: var(--touch-target-web);
+  block-size: var(--touch-target-web);
+  min-block-size: var(--touch-target-web);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-raised);
+  color: var(--color-text);
+}
+
+/* Overview headers shrink their title column to its content; the title row
+   needs the full width so the title can sit beside Back. */
+.page-heading.page-heading-secondary
+  > div:first-child:not(.page-heading-item-row) {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+}
+
+.page-heading-item-label .private-item-lock-icon {
+  display: inline-block;
+  inline-size: 1em;
+  block-size: 1em;
+  margin-inline-end: var(--space-1);
+  vertical-align: -0.125em;
+}

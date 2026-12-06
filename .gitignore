@@ -1,0 +1,66 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+pytest-cache-files-*/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Node
+node_modules/
+node_modules
+dist/
+.vite/
+# Ausgabe von `tsc -b` (npm run lint). Der Build erzeugt sie neben den
+# Quellen; eingecheckt waeren sie ein zweiter, sofort veralteter Stand.
+*.tsbuildinfo
+web/vite.config.js
+web/vite.config.d.ts
+
+# Android (Capacitor wrapper)
+android/.gradle/
+android/local.properties
+android/**/build/
+android/app/src/main/assets/public/
+android/app/src/main/assets/capacitor.config.json
+android/app/src/main/assets/capacitor.plugins.json
+android/app/src/main/res/xml/config.xml
+*.apk
+# Release signing material, in every shape it usually takes. It is supplied by
+# the publishing environment and must never reach this repository.
+*.keystore
+*.jks
+keystore.properties
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p8
+
+# Lokale Medien und Daten.
+#
+# Mit Anker. Ohne fuehrenden Schraegstrich trifft ein Muster JEDES
+# Verzeichnis dieses Namens - "media/" hat das Quellpaket
+# backend/src/eimir/media/ verschluckt, und zwar lautlos: lokal lag
+# es auf der Platte, nur in der CI fehlte es.
+/backend/data/
+/backend/media/
+/data/
+/media/
+
+# Editors and OS
+.idea/
+.vscode/
+.DS_Store
+.openapi-check/
+android/app/src/androidTest/assets/video-preparation/
+backend/tests/fixtures/media/detail-motion-1080p-avc.mp4
+web/dist-preview/

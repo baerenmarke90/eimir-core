@@ -1,0 +1,115 @@
+.settings-index {
+  display: grid;
+  width: 100%;
+  gap: var(--space-5);
+}
+
+.settings-group {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.settings-group-title {
+  margin: 0 var(--space-1);
+  color: var(--color-text-secondary);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.settings-category-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--color-border-subtle);
+}
+
+.settings-category-link {
+  display: grid;
+  min-height: 64px;
+  grid-template-columns: 2.75rem minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--color-border-subtle);
+  color: var(--color-text);
+  text-decoration: none;
+  transition:
+    color var(--duration-feedback) var(--easing-standard),
+    background var(--duration-feedback) var(--easing-standard);
+}
+
+/* The group clips at its rounded edge, so the ring stays inside. */
+button.settings-category-link:focus-visible {
+  outline-offset: -3px;
+}
+
+button.settings-category-link {
+  inline-size: 100%;
+  border-inline: 0;
+  border-block-start: 0;
+  border-radius: 0;
+  background: none;
+  font: inherit;
+  text-align: start;
+}
+
+.settings-switch-row {
+  display: grid;
+  grid-template-columns: 2.75rem minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-1) var(--space-4);
+}
+
+.settings-category-link:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 3px;
+  border-radius: var(--radius-small);
+}
+
+.settings-category-copy {
+  display: grid;
+  min-width: 0;
+  gap: var(--space-1);
+}
+
+.settings-category-copy strong {
+  overflow-wrap: anywhere;
+  font-size: 1rem;
+}
+
+.settings-category-copy > span {
+  max-width: 62ch;
+  color: var(--color-text-secondary);
+  font-size: 0.9rem;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.settings-category-chevron {
+  color: var(--color-text-secondary);
+  font-size: 1.35rem;
+  line-height: 1;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .settings-category-link:hover {
+    color: var(--color-brand-text);
+    background: var(--color-surface-subtle);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .settings-category-link {
+    transition: none;
+  }
+}
+
+/* The eimir. Pro row with its quiet gift code entry below (#2328). */
+.pro-settings-block {
+  display: grid;
+  min-width: 0;
+  gap: var(--space-2);
+}

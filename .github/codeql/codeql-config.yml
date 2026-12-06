@@ -1,0 +1,15 @@
+name: eimir. CodeQL
+
+# The built-in default query suite is intentionally used. It is CodeQL's
+# high-precision security baseline; security-extended is not enabled for the
+# blocking gate because it trades precision for additional lower-severity
+# findings and can create avoidable false positives.
+paths-ignore:
+  - '**/node_modules/**'
+  - '**/dist/**'
+  - '**/build/**'
+  - 'web/src/api/generated/**'
+
+# Generated Web API clients and build output are not application-owned
+# security surfaces. Runtime backend and handwritten Web application code
+# remain the active CodeQL product surfaces.

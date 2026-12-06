@@ -1,0 +1,169 @@
+/*
+ * Wir comes alive, calmly: the arrival of the two of you and of what you share.
+ * Wir is the motion layer's reference surface (Motion Contract, #2074).
+ *
+ * Presentation only. Everything is in the document, focusable and correct
+ * from the first frame; nothing here delays navigation or replays when a
+ * query refetches. All durations and curves are the shared motion tokens and
+ * every keyframe is the layer's catalogue (src/motion/motion.css); reduced
+ * motion shows the final composition at once (every animated block is scoped
+ * to `no-preference`, and the tokens resolve to 0 ms in `reduce` anyway).
+ *
+ * One clock (#2147). The opening, identity `wir.stage`, scope `app-start`,
+ * runs on one clock for the hero and, through its scope (the page content),
+ * for the daily quote and the modules in view:
+ * 1. It waits briefly and invisibly for the data its members show (check-in,
+ *    place, quote, photos; `data-motion-stage="waiting"`, at most the stage
+ *    data hold), then plays once (`data-motion-stage="playing"`). `useStage`
+ *    removes the attribute on the opening's own clock, so a kept tab that is
+ *    shown again cannot restart it.
+ * 2. Data that arrives while it plays joins it (`data-motion-join`: in the
+ *    time that is left, ending with it); data that arrives later is simply
+ *    there. Nothing fades twice and nothing animates after the picture has
+ *    settled. Every slot below counts in the opening's beat; the slots are
+ *    listed in WIR_STAGE_BEATS (wirStageMotion.ts), which the unit test keeps
+ *    in step with these rules and inside the opening budget.
+ * 3. The modules further down arrive once, when they are first reached by
+ *    scrolling (useWirReveal). After the opening (and an important-day
+ *    Moment) the rings around the portraits breathe very slowly (Ambient
+ *    `breath`, opacity only, finite; wirStageMotion.ts), and nothing else
+ *    moves until you do.
+ *
+ * Only `translate` and `opacity` are animated here, one layer at a time: a
+ * member never fades inside another member that is still fading. Never
+ * `scale` on the 2 px rings (M7), and never a sideways move on the children
+ * of a horizontal strip: that would widen the strip for a moment and nudge it.
+ */
+
+/* One beat for the whole opening. It was 1.4x the shared beat (280 ms),
+   which finished the whole arrival in about 1.7 s and was too quick to notice
+   (Product Owner, 2026-11-19). At 2.2x (440 ms) every element takes about
+   1.6x as long. Everything in the stage below, the heart line in
+   WirHeroStage.css and the modules count in this beat. The one knob is
+   WIR_INTRO_PACE in wirStageMotion.ts, which sets `--wir-intro-pace` and
+   computes the opening's own clock from the same beats. */
+.today-content,
+.wir-stage {
+  --wir-intro-beat: calc(var(--duration-sequence-beat) * var(--wir-intro-pace));
+}
+
+/* While the opening waits for its data, the hero, the quote and the modules
+   are laid out but not painted, so a late value, quote or photo never moves
+   something that is already shown. This is a wait for data, not motion: it
+   applies with reduced motion too, and it ends after the stage data hold at
+   the latest. The page heading and its actions stay, and the page's
+   placeholder (WirPlaceholder) is shown over the hidden page meanwhile. */
+.today-content[data-motion-stage-scope="waiting"]
+  > :not(.content-overview-heading, .wir-placeholder),
+.wir-stage[data-motion-stage="waiting"] {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* ---- 1. The stage ---------------------------------------------------- */
+
+  /* Every step of the opening uses the same slow-in, slow-out curve. The shared
+     entrance curves are front-loaded: with them each step looked finished after
+     roughly a third of its time, so the opening seemed over in under a second
+     whatever its duration (watched in real time, 2026-11-19). */
+
+  /* Each person arrives in place, the partner a little later: the portrait,
+     its ring, the name and the marks fade in as one column. Opacity only, so
+     the thin ring keeps its edge (M7) and nothing inside fades a second
+     time. */
+  .wir-stage[data-motion-stage="playing"]
+    .today-hero
+    .partner-avatar-stack
+    > * {
+    animation: eimir-motion-stage-fade calc(var(--wir-intro-beat) * 1.6)
+      var(--easing-travel) both;
+  }
+
+  .wir-stage[data-motion-stage="playing"]
+    .today-hero
+    .partner-avatar-stack
+    > :nth-child(2) {
+    animation-delay: calc(var(--wir-intro-beat) * 0.3);
+  }
+
+  /* The day band follows once both portraits have landed, like a caption.
+     It joins the opening when it arrives late. */
+  .wir-stage[data-motion-stage="playing"]
+    .today-hero
+    .wir-day-band:not([data-placeholder]) {
+    animation: eimir-motion-stage-rise calc(var(--wir-intro-beat) * 1.2)
+      var(--easing-travel) calc(var(--wir-intro-beat) * 1.9) both;
+  }
+
+  /* What joins you: the time together settles in once the heart is on its
+     way (it starts at 1.2 beats, WirHeroStage.css). */
+  .wir-stage[data-motion-stage="playing"] .wir-bridge-lead,
+  .wir-stage[data-motion-stage="playing"] .wir-bridge-rest {
+    animation: eimir-motion-stage-rise calc(var(--wir-intro-beat) * 1.3)
+      var(--easing-travel) calc(var(--wir-intro-beat) * 1.8) both;
+  }
+
+  /* The daily quote below the hero fades in with the opening, already in its
+     final place: it never slides up (Product Owner, 2026-11-22). A quote that
+     arrives late replaces its loading line in place (DailyQuoteCard). */
+  .today-content[data-motion-stage-scope="playing"] .daily-quote-card {
+    --motion-stage-rise: 0px;
+
+    animation: eimir-motion-stage-rise calc(var(--wir-intro-beat) * 1.3)
+      var(--easing-travel) calc(var(--wir-intro-beat) * 2.2) both;
+  }
+
+  /* A changed value fades over instead of jumping. */
+  .wir-hero-distance-leaving {
+    display: block;
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: 0;
+    white-space: nowrap;
+    pointer-events: none;
+    animation: eimir-motion-value-leave var(--duration-feedback)
+      var(--easing-standard) both;
+  }
+
+  .wir-hero-distance-value > .is-arriving {
+    display: inline-block;
+    animation: eimir-motion-value-arrive var(--duration-value-arrive)
+      var(--easing-enter) both;
+  }
+
+  /* ---- 2. The modules --------------------------------------------------- */
+
+  /* Pending modules wait invisibly in their own place; the hook flips them
+     once, when they are reached. They are never display:none, so find-in-page,
+     focus order and layout do not change. Each module enters as one, with
+     Enter `module`, the one module entrance of every page (Motion Contract
+     4.1). In the opening, `--wir-reveal-delay` is the module's slot on the
+     opening's clock, and a module that joins late plays compressed by
+     `--wir-reveal-scale` into what is left. */
+  .today-section[data-wir-reveal="pending"] {
+    opacity: 0;
+    translate: 0 var(--motion-module-rise);
+  }
+
+  .today-section[data-wir-reveal="shown"] {
+    --motion-enter-rise: var(--motion-module-rise);
+    animation: eimir-motion-enter-rise
+      calc(var(--duration-module-enter) * var(--wir-reveal-scale, 1))
+      var(--easing-enter) var(--wir-reveal-delay) both;
+  }
+}
+
+/* ---- Touch: every tappable surface gives a little under the finger ------- */
+
+/* The tiles below already own a transition list (TodayPage.css), which now
+   includes `scale`; only the partner note card has none of its own. */
+.today-living {
+  transition: scale var(--duration-feedback) var(--easing-standard);
+}
+
+.today-moment-link:active .today-moment-figure,
+.today-living:has(a:active),
+.today-agenda-row-link:active,
+.today-recent-tile:active {
+  scale: var(--control-pressed-scale);
+}

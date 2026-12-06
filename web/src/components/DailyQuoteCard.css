@@ -1,0 +1,279 @@
+.daily-quote-card {
+  position: relative;
+  display: grid;
+  min-width: 0;
+  gap: var(--space-2);
+  margin-block: var(--space-5);
+  padding: 0;
+  border: 0;
+  color: var(--color-text);
+}
+
+/*
+ * The quote is a quiet reading line, not a card: bare text on the page,
+ * centred on the same axis as the couple hero so it continues that column
+ * instead of reading as an inserted block. It never outweighs the hero or
+ * the couple's own moments, wherever the module is ordered on Wir and in
+ * every Wir design.
+ */
+.daily-quote-content {
+  display: grid;
+  justify-items: center;
+  padding: 0 var(--space-3);
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--color-text);
+  text-align: center;
+}
+
+/* The glyph stays on the centre axis; the Beta pill sits to its right. */
+.daily-quote-head {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  column-gap: var(--space-2);
+  justify-self: stretch;
+}
+
+.daily-quote-head > .daily-quote-mark {
+  grid-column: 2;
+}
+
+.daily-quote-head > .daily-quote-beta {
+  grid-column: 3;
+  justify-self: start;
+}
+
+/* The quotation mark opens the block: it separates the quote from the
+   content above and says what this is, without a rule or extra space. */
+.daily-quote-mark {
+  width: 1.5rem;
+  height: 1.5rem;
+  color: color-mix(in srgb, var(--color-brand-text) 55%, transparent);
+}
+
+.daily-quote-block,
+.daily-quote-state {
+  justify-items: center;
+}
+
+.daily-quote-card > :not(.sr-only) {
+  position: relative;
+  z-index: 1;
+  min-width: 0;
+}
+
+.daily-quote-retry:focus-visible,
+.daily-quote-category:has(input:focus-visible) {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.daily-quote-block {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.daily-quote-block p {
+  max-width: 34ch;
+  margin: 0;
+  overflow-wrap: break-word;
+  font-family: var(--font-display);
+  font-size: clamp(1rem, 4.1vw, 1.12rem);
+  font-weight: 480;
+  line-height: 1.45;
+  letter-spacing: -0.01em;
+  hyphens: manual;
+}
+
+.daily-quote-block footer {
+  max-width: 38ch;
+  color: var(--color-text-secondary);
+  font-size: 0.8rem;
+  line-height: 1.4;
+  overflow-wrap: break-word;
+}
+
+.daily-quote-state {
+  display: grid;
+  align-content: center;
+  gap: var(--space-2);
+  padding-block: var(--space-2);
+}
+
+.daily-quote-state-title,
+.daily-quote-state-detail {
+  margin: 0;
+  overflow-wrap: break-word;
+}
+
+.daily-quote-state-title {
+  max-width: 28ch;
+  color: var(--color-text-secondary);
+  font-family: var(--font-display);
+  font-size: clamp(1rem, 4.1vw, 1.12rem);
+  line-height: 1.45;
+}
+
+.daily-quote-state-detail {
+  max-width: 38ch;
+  color: var(--color-text-secondary);
+  font-size: 0.82rem;
+  line-height: 1.45;
+}
+
+.daily-quote-state.is-loading {
+  opacity: 0.7;
+}
+
+.daily-quote-retry {
+  width: fit-content;
+  min-height: 44px;
+  margin-top: var(--space-1);
+  padding: var(--space-2) var(--space-4);
+  border: var(--border-surface-width) solid var(--color-border-subtle);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  font-weight: 650;
+}
+
+.daily-quote-preferences {
+  display: grid;
+  min-width: 0;
+  gap: var(--space-5);
+}
+
+.daily-quote-preferences-status {
+  margin: 0;
+  color: var(--color-text-secondary);
+  line-height: 1.45;
+}
+
+.daily-quote-choice-group {
+  display: grid;
+  min-width: 0;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.daily-quote-choice-group legend {
+  margin-bottom: var(--space-2);
+  padding: 0;
+  color: var(--color-text-secondary);
+  font-size: 0.74rem;
+  font-weight: 750;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.daily-quote-category-grid {
+  display: flex;
+  min-width: 0;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.daily-quote-category {
+  position: relative;
+  display: inline-flex;
+  min-height: 44px;
+  max-width: 100%;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 0.55rem 0.85rem;
+  border: var(--border-surface-width) solid var(--color-border-subtle);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  color: var(--color-text);
+  cursor: pointer;
+  overflow-wrap: break-word;
+}
+
+.daily-quote-category.is-selected {
+  border-color: color-mix(in srgb, var(--color-brand) 38%, transparent);
+  background: color-mix(in srgb, var(--color-brand) 15%, var(--color-surface));
+  color: var(--color-brand-text);
+  font-weight: 650;
+}
+
+.daily-quote-category input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.daily-quote-category-check {
+  display: inline-grid;
+  width: 1rem;
+  min-width: 1rem;
+  height: 1rem;
+  place-items: center;
+  font-size: 0.75rem;
+}
+
+.daily-quote-category:not(.is-selected) .daily-quote-category-check {
+  display: none;
+}
+
+.daily-quote-preference-error {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border-radius: var(--radius-small);
+  background: color-mix(in srgb, var(--color-error) 8%, var(--color-surface));
+}
+
+.daily-quote-preference-error p {
+  margin: 0;
+  color: var(--color-text);
+  line-height: 1.45;
+}
+
+@media (min-width: 840px) {
+  .daily-quote-card {
+    width: 100%;
+  }
+}
+
+/* The loading line keeps the place of a two-line quote with its attribution
+   (the quotation mark, two lines of the quote, one of the attribution), so
+   the quote replaces it in place without moving what follows (#2147). */
+.daily-quote-state.is-loading {
+  min-block-size: calc(
+    1.5rem +
+    var(--space-2) *
+    2 +
+    clamp(1rem, 4.1vw, 1.12rem) *
+    1.45 *
+    2 +
+    0.8rem *
+    1.4
+  );
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .daily-quote-category {
+    transition:
+      background var(--duration-feedback) var(--easing-standard),
+      border-color var(--duration-feedback) var(--easing-standard),
+      color var(--duration-feedback) var(--easing-standard);
+  }
+}
+
+@media (forced-colors: active) {
+  .daily-quote-content,
+  .daily-quote-category {
+    border: 1px solid CanvasText;
+  }
+}

@@ -1,0 +1,103 @@
+/* Shared horizontal media-swipe contract.
+ *
+ * Product surfaces can choose their own frame size, peek amount, alignment and
+ * navigation chrome, but image carousels share the browser-native gesture
+ * mechanics here so touch behavior cannot drift between Today and Story.
+ */
+.eimir-media-snap-track {
+  gap: var(--space-2);
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-x pan-y pinch-zoom;
+}
+
+.eimir-media-snap-track::-webkit-scrollbar {
+  display: none;
+}
+
+.eimir-media-snap-item {
+  scroll-snap-stop: always;
+}
+
+.eimir-media-snap-item-center {
+  scroll-snap-align: center;
+}
+
+.eimir-media-snap-item-start {
+  scroll-snap-align: start;
+}
+
+.story-media-preview,
+.story-media-skeleton,
+.story-media-placeholder {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  display: block;
+  margin-bottom: 0.9rem;
+  border-radius: 0.85rem;
+}
+
+.story-media-preview {
+  object-fit: cover;
+  background: var(--color-surface-subtle);
+}
+
+/* The calm skeleton fill. While it loads, the owner adds the Loading sweep
+   `.eimir-motion-loading-skeleton` from the motion layer
+   (src/motion/utilities.css). A deferred preview waits outside the viewport
+   until it comes near and keeps only this fill: a shimmer there kept an idle
+   page (Momente › Karte) painting every frame for previews nobody can see
+   (#2063). */
+.story-media-skeleton {
+  background: var(--color-shimmer-base, #f0ebe4);
+}
+
+.story-media-placeholder {
+  display: grid;
+  place-items: center;
+  border: var(--border-surface-width) dashed var(--color-border);
+  padding: 1rem;
+  background: var(--color-surface-subtle);
+  color: var(--color-text-muted);
+  text-align: center;
+  font-size: 0.82rem;
+}
+
+/* Keep hidden file inputs under the shared accessibility helper instead of
+ * inheriting visible text-control geometry from the global form selector. */
+input.visually-hidden-input {
+  width: 1px;
+  min-height: 0;
+  border: 0;
+  padding: 0;
+}
+
+/* The picker wrapper can be a grid item on edit surfaces. Let it shrink below
+ * its intrinsic copy width; the visible picker then owns truncation itself. */
+.attachment-draft-picker {
+  min-width: 0;
+}
+
+/* Allow the visible picker copy to shrink inside the flex row so its existing
+ * nowrap/ellipsis treatment owns long format text instead of widening the page. */
+.file-picker > span:not(.file-picker-icon) {
+  min-width: 0;
+}
+
+.visually-hidden-input:focus-visible + .file-picker {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+/* Decoded media fades in over its frame instead of popping in. */
+img[data-media-reveal] {
+  transition: opacity var(--duration-context) var(--easing-enter);
+}
+
+img[data-media-reveal="pending"] {
+  opacity: 0;
+}

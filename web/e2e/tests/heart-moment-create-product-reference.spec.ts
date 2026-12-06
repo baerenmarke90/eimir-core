@@ -1,0 +1,1522 @@
+import { readFile, writeFile } from 'node:fs/promises';
+import AxeBuilder from '../support/axe';
+import { expect, type Page, test } from '@playwright/test';
+import composer from '../../src/i18n/locales/composer';
+import contextTags from '../../src/i18n/locales/contextTags';
+import de from '../../src/i18n/locales/de';
+import momentEditor from '../../src/i18n/locales/momentEditor';
+import navigation from '../../src/i18n/locales/navigation';
+import photoSources from '../../src/i18n/locales/photoSources';
+import storyProducts from '../../src/i18n/locales/storyProducts';
+import taskBoundary from '../../src/i18n/locales/taskBoundary';
+import {
+  expectLabeledComposerTool,
+  expectNaturalTextReflow,
+} from '../support/addAction';
+import { fulfillDefaultAppIcon } from '../support/appIcon';
+import {
+  expectMediaIntakeAction,
+  openComposerMediaSources,
+} from '../support/mediaIntake';
+import {
+  closeComposerDate,
+  closeContextTags,
+  closeHeartAudience,
+  expectReadableComposerHeader,
+  openComposerPlace,
+  showComposerDate,
+  showContextSuggestions,
+  showContextTags,
+  showHeartAudience,
+} from '../support/memoryDiary';
+import {
+  fulfillEmptyMomentPlaces,
+  fulfillUnconfiguredPhotoSources,
+} from '../support/photoSources';
+import { fulfillDefaultProductContext } from '../support/productContext';
+import { captureScreenshot } from '../support/storyTimelineFixture';
+import { fulfillNoOccasionSources } from '../support/occasionSources';
+import { editViaMenu, itemMenuTrigger } from '../support/itemMenu';
+
+const ACCOUNT_ID = '11111111-1111-4111-8111-111111111111';
+const SPACE_ID = '22222222-2222-4222-8222-222222222222';
+const PROFILE_ID = '33333333-3333-4333-8333-333333333333';
+const ATTACHMENT_ID = '55555555-5555-4555-8555-555555555555';
+const TEST_NOW = '2026-09-11T10:00:00Z';
+const PHOTO = new URL(
+  '../../../backend/demo_assets/images/cabin-lake.jpg',
+  import.meta.url,
+);
+
+function localToday(): string {
+  const now = new Date();
+  const year = now.getFullYear();
+  const month = String(now.getMonth() + 1).padStart(2, '0');
+  const day = String(now.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+}
+
+async function expectNoHorizontalOverflow(page: Page): Promise<void> {
+  const dimensions = await page.evaluate(() => ({
+    clientWidth: document.documentElement.clientWidth,
+    scrollWidth: document.documentElement.scrollWidth,
+  }));
+  expect(dimensions.scrollWidth).toBeLessThanOrEqual(dimensions.clientWidth);
+}
+
+async function expectHeartDetailContainment(page: Page): Promise<void> {
+  const geometry = await page
+    .locator('.heart-moment-detail-container article')
+    .evaluate((card) => {
+      const bounds = card.getBoundingClientRect();
+      return [
+        ...card.children,
+        ...card.querySelectorAll('.heart-moment-provenance-footer > *'),
+      ]
+        .filter((element) => element.getClientRects().length > 0)
+        .map((element) => ({
+          left: element.getBoundingClientRect().left - bounds.left,
+          right: bounds.right - element.getBoundingClientRect().right,
+        }));
+    });
+  for (const item of geometry) {
+    expect(item.left).toBeGreaterThanOrEqual(0);
+    expect(item.right).toBeGreaterThanOrEqual(0);
+  }
+  const action = await page
+    .locator('.composer-audience > button')
+    .or(itemMenuTrigger(page))
+    .boundingBox();
+  expect(action?.width).toBeGreaterThanOrEqual(44);
+  expect(action?.height).toBeGreaterThanOrEqual(44);
+}
+
+async function installApiMocks(page: Page): Promise<string[]> {
+  const unexpectedRequests: string[] = [];
+  let savedMoment: Record<string, unknown> | null = null;
+  const photo = await readFile(PHOTO);
+  const attachment = {
+    id: ATTACHMENT_ID,
+    spaceId: SPACE_ID,
+    ownerId: ACCOUNT_ID,
+    version: 1,
+    status: 'READY',
+    mediaType: 'IMAGE',
+    mimeType: 'image/jpeg',
+    size: photo.length,
+    originalName: 'cabin-lake.jpg',
+    width: 1200,
+    height: 800,
+    hasThumbnail: true,
+    isSensitive: false,
+    createdAt: TEST_NOW,
+    updatedAt: TEST_NOW,
+    position: 0,
+  };
+  await page.route('**/api/v1/**', async (route) => {
+    if (await fulfillDefaultAppIcon(route)) return;
+    if (await fulfillDefaultProductContext(route)) return;
+    if (await fulfillUnconfiguredPhotoSources(route)) return;
+    if (await fulfillEmptyMomentPlaces(route)) return;
+    const request = route.request();
+    const method = request.method();
+    const pathname = new URL(request.url()).pathname;
+
+    const fulfillJson = async (body: unknown, status = 200) =>
+      route.fulfill({
+        status,
+        contentType: 'application/json',
+        body: JSON.stringify(body),
+      });
+
+    if (method === 'GET' && pathname === `/api/v1/spaces/${SPACE_ID}/recaps`) {
+      await fulfillJson({
+        canCompose: false,
+        editions: [],
+        periods: [],
+        hasMore: false,
+      });
+      return;
+    }
+
+    if (method === 'GET' && pathname === '/api/v1/instance/status') {
+      await fulfillJson({
+        maintenanceMode: false,
+        registrationAvailable: true,
+        registrationUnavailableReason: null,
+        auth: {
+          localPassword: true,
+          passkey: true,
+          magicLink: true,
+          oidc: false,
+        },
+      });
+      return;
+    }
+
+    if (method === 'POST' && pathname === '/api/v1/auth/sign-in') {
+      await fulfillJson({
+        account: { displayName: 'Anna', id: ACCOUNT_ID },
+        tokens: {
+          accessExpiresAt: new Date(Date.now() + 3600_000).toISOString(),
+          accessToken: 'browser-e2e-access-token',
+          refreshExpiresAt: new Date(Date.now() + 86400_000).toISOString(),
+          refreshToken: 'browser-e2e-refresh-token',
+        },
+      });
+      return;
+    }
+
+    if (method === 'GET' && pathname === '/api/v1/auth/me') {
+      await fulfillJson({ displayName: 'Anna', id: ACCOUNT_ID });
+      return;
+    }
+
+    if (method === 'GET' && pathname === '/api/v1/auth/capabilities') {
+      await fulfillJson({ serverAdmin: false });
+      return;
+    }
+    if (
+      method === 'POST' &&
+      pathname === `/api/v1/spaces/${SPACE_ID}/story-views`
+    ) {
+      await route.fulfill({ status: 204, body: '' });
+      return;
+    }
+    if (
+      method === 'GET' &&
+      pathname === `/api/v1/spaces/${SPACE_ID}/partner-nickname`
+    ) {
+      await fulfillJson({ partnerId: null, nickname: null, version: 0 });
+      return;
+    }
+    if (
+      method === 'GET' &&
+      pathname === `/api/v1/spaces/${SPACE_ID}/entitlements`
+    ) {
+      await fulfillJson({
+        spaceId: SPACE_ID,
+        status: 'FREE',
+        tier: 'FREE',
+        capabilities: [],
+        isInGracePeriod: false,
+      });
+      return;
+    }
+
+    if (method === 'GET' && pathname === '/api/v1/auth/memberships') {
+      await fulfillJson([
+        { role: 'MEMBER', spaceId: SPACE_ID, status: 'ACTIVE' },
+      ]);
+      return;
+    }
+
+    if (method === 'GET' && pathname === `/api/v1/spaces/${SPACE_ID}`) {
+      await fulfillJson({ id: SPACE_ID, createdAt: TEST_NOW, partners: [] });
+      return;
+    }
+
+    if (method === 'GET' && pathname === `/api/v1/spaces/${SPACE_ID}/profile`) {
+      await fulfillJson({
+        spaceId: SPACE_ID,
+        version: 1,
+        relationshipStartedOn: null,
+        showRelationshipDuration: false,
+      });
+      return;
+    }
+
+    if (
+      method === 'GET' &&
+      pathname === `/api/v1/spaces/${SPACE_ID}/profile-preferences`
+    ) {
+      await fulfillJson({ items: [] });
+      return;
+    }
+
+    if (
+      method === 'GET' &&
+      pathname === `/api/v1/spaces/${SPACE_ID}/dashboard`
+    ) {
+      await fulfillJson({
+        keepsake: null,
+        recentShared: [],
+        relationshipDuration: null,
+        retrospective: null,
+        sharedStorySummary: { heartMoments: 0, memories: 0, milestones: 0 },
+        space: { partner: null, spaceId: SPACE_ID },
+        thinkingOfYouAvailableAt: null,
+        upcoming: [],
+      });
+      return;
+    }
+
+    if (
+      method === 'GET' &&
+      pathname === `/api/v1/spaces/${SPACE_ID}/dashboard/preferences`
+    ) {
+      await fulfillJson({ items: [] });
+      return;
+    }
+
+    if (
+      method === 'GET' &&
+      pathname === `/api/v1/spaces/${SPACE_ID}/activity`
+    ) {
+      await fulfillJson({ hasMore: false, items: [], nextCursor: null });
+      return;
+    }
+
+    if (
+      method === 'GET' &&
+      pathname === `/api/v1/spaces/${SPACE_ID}/profiles/${ACCOUNT_ID}`
+    ) {
+      await fulfillJson({
+        accountId: ACCOUNT_ID,
+        createdAt: TEST_NOW,
+        displayName: 'Anna',
+        id: PROFILE_ID,
+        preferences: [],
+        profileAttachmentId: null,
+        updatedAt: TEST_NOW,
+        version: 1,
+      });
+      return;
+    }
+
+    if (
+      method === 'GET' &&
+      pathname === `/api/v1/spaces/${SPACE_ID}/notifications/unread-count`
+    ) {
+      await fulfillJson({ unreadCount: 0 });
+      return;
+    }
+
+    if (
+      method === 'POST' &&
+      pathname === `/api/v1/spaces/${SPACE_ID}/presence`
+    ) {
+      await fulfillJson({ state: null });
+      return;
+    }
+
+    if (
+      method === 'POST' &&
+      pathname === `/api/v1/spaces/${SPACE_ID}/attachments`
+    ) {
+      await fulfillJson(
+        {
+          attachment,
+          method: 'STREAM',
+          requiredHeaders: {},
+          uploadUrl: `/api/v1/spaces/${SPACE_ID}/attachments/${ATTACHMENT_ID}/bytes`,
+        },
+        201,
+      );
+      return;
+    }
+
+    if (
+      pathname ===
+      `/api/v1/spaces/${SPACE_ID}/attachments/${ATTACHMENT_ID}/bytes`
+    ) {
+      await route.fulfill(
+        method === 'PUT'
+          ? { status: 204 }
+          : { contentType: 'image/jpeg', body: photo },
+      );
+      return;
+    }
+
+    if (
+      pathname ===
+        `/api/v1/spaces/${SPACE_ID}/attachments/${ATTACHMENT_ID}/finalize` ||
+      pathname === `/api/v1/spaces/${SPACE_ID}/attachments/${ATTACHMENT_ID}`
+    ) {
+      await fulfillJson(attachment);
+      return;
+    }
+
+    if (
+      method === 'GET' &&
+      pathname ===
+        `/api/v1/spaces/${SPACE_ID}/attachments/${ATTACHMENT_ID}/content`
+    ) {
+      await route.fulfill({ contentType: 'image/jpeg', body: photo });
+      return;
+    }
+
+    if (
+      pathname ===
+      `/api/v1/spaces/${SPACE_ID}/attachments/${ATTACHMENT_ID}/read-access`
+    ) {
+      await fulfillJson({
+        method: 'STREAM',
+        url: `/api/v1/spaces/${SPACE_ID}/attachments/${ATTACHMENT_ID}/content`,
+      });
+      return;
+    }
+
+    if (
+      method === 'POST' &&
+      pathname === `/api/v1/spaces/${SPACE_ID}/heart-moments`
+    ) {
+      const submitted = request.postDataJSON();
+      savedMoment = {
+        ...submitted,
+        id: '44444444-4444-4444-8444-444444444444',
+        spaceId: SPACE_ID,
+        authorId: ACCOUNT_ID,
+        author: { id: ACCOUNT_ID, displayName: 'Anna' },
+        capabilities: { canEdit: true, canDelete: true, canComment: true },
+        attachment: submitted.attachments?.length ? attachment : null,
+        attachments: submitted.attachments?.length ? [attachment] : [],
+        createdAt: TEST_NOW,
+        updatedAt: TEST_NOW,
+        version: 1,
+      };
+      await fulfillJson(savedMoment, 201);
+      return;
+    }
+
+    if (
+      method === 'PATCH' &&
+      pathname ===
+        `/api/v1/spaces/${SPACE_ID}/heart-moments/44444444-4444-4444-8444-444444444444` &&
+      savedMoment
+    ) {
+      savedMoment = {
+        ...savedMoment,
+        ...request.postDataJSON(),
+        version: Number(savedMoment.version) + 1,
+      };
+      await fulfillJson(savedMoment);
+      return;
+    }
+
+    if (
+      method === 'GET' &&
+      pathname ===
+        `/api/v1/spaces/${SPACE_ID}/heart-moments/44444444-4444-4444-8444-444444444444` &&
+      savedMoment
+    ) {
+      await fulfillJson(savedMoment);
+      return;
+    }
+
+    if (
+      method === 'GET' &&
+      pathname ===
+        `/api/v1/spaces/${SPACE_ID}/heart-moments/44444444-4444-4444-8444-444444444444/comments`
+    ) {
+      await fulfillJson({ hasMore: false, items: [], nextCursor: null });
+      return;
+    }
+
+    if (await fulfillNoOccasionSources(route)) return;
+    unexpectedRequests.push(`${method} ${pathname}`);
+    await fulfillJson(
+      {
+        code: 'E2E_UNEXPECTED_REQUEST',
+        detail: `The browser test did not define this API request: ${method} ${pathname}.`,
+        status: 500,
+        title: 'Unexpected browser test request',
+      },
+      500,
+    );
+  });
+  return unexpectedRequests;
+}
+
+async function signIn(page: Page): Promise<void> {
+  await page.getByLabel(de.login.email).fill('anna@example.org');
+  await page.getByLabel(de.login.password).fill('a-long-enough-test-password');
+  await page.getByRole('button', { name: de.login.submit }).click();
+  await expect(page.getByLabel(de.login.email)).toHaveCount(0);
+}
+
+async function openHeartMomentCreate(
+  page: Page,
+  externalSources = false,
+): Promise<string[]> {
+  const unexpectedRequests = await installApiMocks(page);
+  if (externalSources) {
+    await page.route(`**/api/v1/spaces/${SPACE_ID}/photo-sources`, (route) =>
+      route.fulfill({
+        json: {
+          enabled: true,
+          googleAvailable: false,
+          immichConnected: false,
+          immichConnectionToken: 'fixture:immich:absent',
+          immichOrigin: null,
+          canImport: false,
+        },
+      }),
+    );
+  }
+  await page.goto('/today');
+  await signIn(page);
+  // The old create link opens the one moment editor with a feeling chosen.
+  await page.goto('/story/heart-moments/new');
+  await expect(
+    page.getByRole('heading', { level: 1, name: momentEditor.heading }),
+  ).toBeVisible();
+  return unexpectedRequests;
+}
+
+async function openVisibilityJourney(page: Page, failSecond = true) {
+  const unexpectedRequests = await openHeartMomentCreate(page);
+  await page
+    .locator('.moment-editor textarea#body')
+    .fill('A quiet afternoon together');
+  const created = page.waitForResponse(
+    (response) =>
+      response.request().method() === 'POST' &&
+      response.url().endsWith(`/spaces/${SPACE_ID}/heart-moments`),
+  );
+  await page.getByRole('button', { name: de.common.save, exact: true }).click();
+  let current = (await (await created).json()) as Record<string, unknown>;
+  await expect(page).toHaveURL(
+    /\/story\/heart-moments\/44444444-4444-4444-8444-444444444444$/,
+  );
+  await expect(
+    page.getByText('A quiet afternoon together', { exact: true }),
+  ).toBeVisible();
+  let releaseFirst = () => {};
+  const firstGate = new Promise<void>((resolve) => {
+    releaseFirst = resolve;
+  });
+  const patches: { ifMatch: string | null; body: unknown }[] = [];
+  const path = `/api/v1/spaces/${SPACE_ID}/heart-moments/44444444-4444-4444-8444-444444444444`;
+  // The moment editor writes the audience first, then the words (one save).
+  const updates: { ifMatch: string | null; body: Record<string, unknown> }[] =
+    [];
+  await page.route(`**${path}`, async (route) => {
+    const request = route.request();
+    if (request.method() === 'PATCH') {
+      const body = request.postDataJSON() as Record<string, unknown>;
+      updates.push({ ifMatch: request.headers()['if-match'] ?? null, body });
+      current = {
+        ...current,
+        ...body,
+        visibility: current.visibility,
+        version: Number(current.version) + 1,
+      };
+    } else expect(request.method()).toBe('GET');
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify(current),
+    });
+  });
+  await page.route(`**${path}/visibility`, async (route) => {
+    expect(route.request().method()).toBe('PATCH');
+    const request = route.request();
+    patches.push({
+      ifMatch: request.headers()['if-match'] ?? null,
+      body: request.postDataJSON(),
+    });
+    const index = patches.length;
+    if (index === 1) await firstGate;
+    if (index === 2 && failSecond) {
+      await route.fulfill({
+        status: 503,
+        contentType: 'application/problem+json',
+        body: JSON.stringify({
+          status: 503,
+          code: 'SERVICE_UNAVAILABLE',
+          title: 'Temporarily unavailable',
+          detail: 'Synthetic visibility failure',
+          type: 'about:blank',
+        }),
+      });
+      return;
+    }
+    current = {
+      ...current,
+      visibility: request.postDataJSON().visibility,
+      version: Number(current.version) + 1,
+    };
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify(current),
+    });
+  });
+  return { unexpectedRequests, patches, updates, releaseFirst };
+}
+
+/** ⋮ → Edit opens the one moment editor for the saved feeling. */
+async function openHeartEditor(page: Page) {
+  await editViaMenu(page, de.common.edit);
+  await expect(page).toHaveURL(/\/heart-moments\/[^/]+\/edit$/);
+  await expect(
+    page.getByLabel(momentEditor.bodyLabel, { exact: true }),
+  ).toBeVisible();
+}
+
+async function saveHeartEditor(page: Page) {
+  await page.getByRole('button', { name: de.common.save, exact: true }).click();
+}
+
+async function expectHeartDetail(page: Page) {
+  await expect(page).toHaveURL(/\/heart-moments\/[^/]+$/);
+  await expect(
+    page.getByText('A quiet afternoon together', { exact: true }),
+  ).toBeVisible();
+}
+
+async function chooseHeartAudience(
+  page: Page,
+  visibility: 'SHARED' | 'PRIVATE',
+) {
+  const sheet = await showHeartAudience(page);
+  const label =
+    visibility === 'PRIVATE'
+      ? storyProducts.heartMomentProduct.visibilityPrivate
+      : storyProducts.heartMomentProduct.visibilityShared;
+  // A successful choice closes its own modal before Playwright can re-check the radio.
+  await sheet.getByRole('radio', { name: label, exact: true }).click();
+  await expect(sheet).toHaveCount(0);
+}
+
+for (const exit of ['button', 'browser'] as const) {
+  test(`HeartMoment discard returns to its captured origin after ${exit} Back (#1719)`, async ({
+    page,
+  }, info) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    const unexpected = await installApiMocks(page);
+    await page.goto('/today');
+    await signIn(page);
+    await page
+      .getByRole('button', { name: navigation.quickCreateTitle, exact: true })
+      .click();
+    await page
+      .getByRole('link', {
+        name: navigation.quickCreateMoment,
+        exact: true,
+      })
+      .click();
+    const thought = page.locator('.moment-editor textarea#body');
+    await thought.fill('A thought worth keeping');
+    const close = () =>
+      exit === 'browser'
+        ? page.goBack()
+        : page
+            .getByRole('button', { name: de.common.close, exact: true })
+            .click();
+    await close();
+    const confirmation = page.getByRole('alertdialog', {
+      name: taskBoundary.discardTitle,
+    });
+    await expect(confirmation).toBeVisible();
+    await confirmation
+      .getByRole('button', { name: taskBoundary.keepEditing, exact: true })
+      .click();
+    await expect(confirmation).toHaveCount(0);
+    await expect(thought).toHaveValue('A thought worth keeping');
+    await close();
+    await page.screenshot({
+      path: info.outputPath(`shell-heart-discard-${exit}.png`),
+      fullPage: true,
+      animations: 'disabled',
+    });
+    await confirmation
+      .getByRole('button', { name: taskBoundary.discardConfirm, exact: true })
+      .click();
+    await expect(page).toHaveURL(/\/today$/);
+    await expect(page.locator('dialog[open]')).toHaveCount(0);
+    await expect(
+      page.getByRole('button', {
+        name: navigation.quickCreateTitle,
+        exact: true,
+      }),
+    ).toBeFocused();
+    await page.screenshot({
+      path: info.outputPath(`shell-heart-origin-${exit}.png`),
+      fullPage: true,
+    });
+    expect(unexpected).toEqual([]);
+  });
+}
+
+for (const viewport of [
+  { width: 390, theme: 'light', large: false },
+  { width: 430, theme: 'dark', large: false },
+  { width: 1440, theme: 'light', large: false },
+  { width: 1440, theme: 'dark', large: false },
+  { width: 320, theme: 'dark', large: true },
+] as const) {
+  test(`Heart Moment audience saves with the editor and a failed share keeps the draft for a deliberate retry at ${viewport.width}px ${viewport.theme}`, async ({
+    page,
+  }, info) => {
+    await page.setViewportSize({ width: viewport.width, height: 900 });
+    await page.emulateMedia({
+      colorScheme: viewport.theme,
+      reducedMotion: 'reduce',
+    });
+    await page.addInitScript(() =>
+      window.localStorage.setItem('eimir.theme', 'system'),
+    );
+    const state = await openVisibilityJourney(page);
+    if (viewport.large)
+      await page.locator('html').evaluate((element) => {
+        element.style.fontSize = '200%';
+      });
+    await openHeartEditor(page);
+    const audience = page.locator('.composer-audience > button');
+    const save = page.locator('.composer-save-action');
+    await expect(audience).toContainText(
+      storyProducts.heartMomentProduct.visibilityShared,
+    );
+    // Choosing an audience is a draft: nothing is written before Save.
+    await chooseHeartAudience(page, 'PRIVATE');
+    await expect(audience).toContainText(
+      storyProducts.heartMomentProduct.visibilityPrivate,
+    );
+    expect(state.patches).toHaveLength(0);
+    await saveHeartEditor(page);
+    await expect.poll(() => state.patches.length).toBe(1);
+    // The audience is written first; the save stays pending until it lands.
+    await expect(save).toBeDisabled();
+    expect(state.updates).toHaveLength(0);
+    const prefix = `heart-visibility-${viewport.width}-${viewport.theme}${viewport.large ? '-large' : ''}`;
+    await writeFile(
+      info.outputPath(`${prefix}-geometry.json`),
+      JSON.stringify(
+        await page.evaluate(() => ({
+          viewport: document.documentElement.clientWidth,
+          scroll: document.documentElement.scrollWidth,
+          scrollX: window.scrollX,
+        })),
+        null,
+        2,
+      ),
+    );
+    await page.screenshot({
+      path: info.outputPath(`${prefix}-pending.png`),
+      fullPage: true,
+    });
+    await expectNoHorizontalOverflow(page);
+    state.releaseFirst();
+    await expectHeartDetail(page);
+    // A private feeling has no conversation.
+    await expect(page.locator('.comments-panel')).toHaveCount(0);
+    await expectNoHorizontalOverflow(page);
+    await expectHeartDetailContainment(page);
+    expect(state.updates.map((update) => update.ifMatch)).toEqual(['2']);
+    await page.screenshot({
+      path: info.outputPath(`${prefix}-private.png`),
+      fullPage: true,
+    });
+    // Sharing a private feeling asks first; a failed share keeps the draft.
+    await openHeartEditor(page);
+    await expect(audience).toContainText(
+      storyProducts.heartMomentProduct.visibilityPrivate,
+    );
+    const sheet = await showHeartAudience(page);
+    await sheet
+      .getByRole('radio', {
+        name: storyProducts.heartMomentProduct.visibilityShared,
+        exact: true,
+      })
+      .click();
+    const ask = page.getByRole('alertdialog');
+    await expect(ask).toBeVisible();
+    await ask.getByRole('button', { name: momentEditor.share }).click();
+    await expect(ask).toHaveCount(0);
+    await closeHeartAudience(page);
+    await expect(audience).toContainText(
+      storyProducts.heartMomentProduct.visibilityShared,
+    );
+    await saveHeartEditor(page);
+    await expect(
+      page.getByText(de.states.server.title, { exact: true }),
+    ).toBeVisible();
+    await expect(page).toHaveURL(/\/edit$/);
+    await expect(audience).toContainText(
+      storyProducts.heartMomentProduct.visibilityShared,
+    );
+    await expect(
+      page.getByLabel(momentEditor.bodyLabel, { exact: true }),
+    ).toHaveValue('A quiet afternoon together');
+    await expectNoHorizontalOverflow(page);
+    await page.screenshot({
+      path: info.outputPath(`${prefix}-error.png`),
+      fullPage: true,
+    });
+    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+    await saveHeartEditor(page);
+    await expectHeartDetail(page);
+    await expect(page.locator('.comments-panel')).toBeVisible();
+    expect(state.patches).toEqual([
+      { ifMatch: '1', body: { visibility: 'PRIVATE' } },
+      { ifMatch: '3', body: { visibility: 'SHARED' } },
+      { ifMatch: '3', body: { visibility: 'SHARED' } },
+    ]);
+    expect(state.updates.map((update) => update.ifMatch)).toEqual(['2', '4']);
+    await page
+      .getByRole('link', { name: navigation.more, exact: true })
+      .click();
+    await expect(page).toHaveURL(/\/more$/);
+    await page.goBack();
+    await expectHeartDetail(page);
+    await openHeartEditor(page);
+    await expect(audience).toContainText(
+      storyProducts.heartMomentProduct.visibilityShared,
+    );
+    await expectNoHorizontalOverflow(page);
+    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+    for (let tabs = 0; tabs < 30; tabs += 1) {
+      if (
+        await audience.evaluate((element) => element === document.activeElement)
+      )
+        break;
+      await page.keyboard.press('Tab');
+    }
+    await expect(audience).toBeFocused();
+    await page.screenshot({
+      path: info.outputPath(`${prefix}-confirmed.png`),
+      fullPage: true,
+    });
+    expect(state.unexpectedRequests).toEqual([]);
+  });
+}
+
+for (const theme of ['light', 'dark'] as const) {
+  test(`Heart Moment audience saved offline does not replay on reconnect in ${theme}`, async ({
+    page,
+  }, info) => {
+    await page.setViewportSize({ width: 360, height: 800 });
+    await page.emulateMedia({ colorScheme: theme, reducedMotion: 'reduce' });
+    await page.addInitScript(() =>
+      window.localStorage.setItem('eimir.theme', 'system'),
+    );
+    const state = await openVisibilityJourney(page, false);
+    await openHeartEditor(page);
+    const action = page.locator('.composer-audience > button');
+    await chooseHeartAudience(page, 'PRIVATE');
+    await page.context().setOffline(true);
+    await saveHeartEditor(page);
+    await expect(
+      page.getByText(de.states.offline.title, { exact: true }),
+    ).toBeVisible();
+    await expect(page).toHaveURL(/\/edit$/);
+    await expect(action).toContainText(
+      storyProducts.heartMomentProduct.visibilityPrivate,
+    );
+    expect(state.patches).toHaveLength(0);
+    await page.screenshot({
+      path: info.outputPath(`heart-visibility-offline-360-${theme}.png`),
+      fullPage: true,
+    });
+    await page.context().setOffline(false);
+    // Reconnecting writes nothing by itself; only a deliberate save does.
+    await expect(page).toHaveURL(/\/edit$/);
+    expect(state.patches).toHaveLength(0);
+    await saveHeartEditor(page);
+    await expect.poll(() => state.patches.length).toBe(1);
+    state.releaseFirst();
+    await expectHeartDetail(page);
+    expect(state.patches).toHaveLength(1);
+    await expect(page.locator('.comments-panel')).toHaveCount(0);
+    expect(state.unexpectedRequests).toEqual([]);
+  });
+}
+
+for (const colorScheme of ['light', 'dark'] as const) {
+  test(`Heart Moment Create matches the approved #1730 Compact composition (${colorScheme})`, async ({
+    browser,
+  }, testInfo) => {
+    const context = await browser.newContext({
+      serviceWorkers: 'block',
+      hasTouch: true,
+      isMobile: true,
+      viewport: { width: 390, height: 844 },
+      colorScheme,
+    });
+    const page = await context.newPage();
+
+    try {
+      await openHeartMomentCreate(page, true);
+      await captureScreenshot(
+        page,
+        testInfo,
+        `quiet-heart-initial-390-${colorScheme}.png`,
+        { fullPage: true },
+      );
+
+      // The old create link opens the moment editor with a feeling chosen.
+      const form = page.locator('.immersive-create-form');
+      const words = page.locator('.moment-editor textarea#body');
+      const visibility = page.locator('.composer-audience');
+      const actions = page.locator('.composer-header .page-heading-action');
+      const sharedRadio = page.getByRole('radio', {
+        name: storyProducts.heartMomentProduct.visibilityShared,
+        exact: true,
+      });
+      const privateRadio = page.getByRole('radio', {
+        name: storyProducts.heartMomentProduct.visibilityPrivate,
+        exact: true,
+      });
+      const saveButton = page.getByRole('button', {
+        name: de.common.save,
+        exact: true,
+      });
+
+      await expect(form).toBeVisible();
+      await expect(words).toBeVisible();
+      await expect(visibility).toBeVisible();
+      await expect(actions).toBeVisible();
+
+      // Authored words precede optional media in the free composer.
+      const mediaTrigger = page
+        .locator('.composer-tool-row button')
+        .filter({ has: page.locator('.eimir-icon-foto') });
+      await expectLabeledComposerTool(mediaTrigger, 'foto');
+      await expect(page.locator('.photo-source-trigger')).toHaveCount(0);
+      const sourceSheet = await openComposerMediaSources(page);
+      const deviceChoice = sourceSheet.getByRole('button', {
+        name: photoSources.device,
+        exact: true,
+      });
+      await expectMediaIntakeAction(deviceChoice, 'foto');
+      await expect(
+        sourceSheet.getByRole('button', {
+          name: photoSources.immich,
+          exact: true,
+        }),
+      ).toBeVisible();
+      const nativeChooser = page.waitForEvent('filechooser');
+      await deviceChoice.click();
+      await (await nativeChooser).setFiles([]);
+      await expect(sourceSheet).toBeVisible();
+      await sourceSheet
+        .getByRole('button', { name: de.common.close, exact: true })
+        .last()
+        .click();
+      await expect(mediaTrigger).toBeFocused();
+
+      // A feeling is shared by default; the choice stays explicit.
+      await showHeartAudience(page);
+      await expect(sharedRadio).toBeChecked();
+      await expect(privateRadio).not.toBeChecked();
+      await closeHeartAudience(page);
+      await expect(
+        page.getByText(storyProducts.heartMomentProduct.sharedHelp),
+      ).toHaveCount(0);
+      await expect(
+        page.getByText(storyProducts.heartMomentProduct.privateHelp),
+      ).toHaveCount(0);
+
+      const emotion = page.locator('.moment-feeling-choice');
+      await expect(
+        emotion.getByRole('button', {
+          name: storyProducts.heartEmotion.LOVED,
+          exact: true,
+        }),
+      ).toHaveAttribute('aria-pressed', 'true');
+      await expect(emotion.getByRole('button')).toHaveCount(6);
+      const label = emotion.locator('legend');
+      const [surfaceBox, labelBox] = await Promise.all([
+        emotion.boundingBox(),
+        label.boundingBox(),
+      ]);
+      if (!surfaceBox || !labelBox)
+        throw new Error('Emotion group is missing.');
+      expect(labelBox.y).toBeGreaterThanOrEqual(surfaceBox.y);
+      expect(labelBox.y + labelBox.height).toBeLessThan(
+        surfaceBox.y + surfaceBox.height,
+      );
+
+      await showHeartAudience(page);
+      await privateRadio.click();
+      await expect(page.locator('dialog.composer-audience-sheet')).toHaveCount(
+        0,
+      );
+      await showHeartAudience(page);
+      await expect(privateRadio).toBeChecked();
+      await expect(sharedRadio).not.toBeChecked();
+      await privateRadio.focus();
+      await privateRadio.press('ArrowRight');
+      await expect(page.locator('dialog.composer-audience-sheet')).toHaveCount(
+        0,
+      );
+      await showHeartAudience(page);
+      await expect(sharedRadio).toBeChecked();
+      await closeHeartAudience(page);
+
+      const dateInput = await showComposerDate(page);
+      await expect(dateInput).toHaveValue(localToday());
+      await closeComposerDate(page);
+      const [dateBox, textBox, toolsBox, saveBox] = await Promise.all([
+        page.locator('.composer-date-trigger').boundingBox(),
+        words.boundingBox(),
+        mediaTrigger.boundingBox(),
+        saveButton.boundingBox(),
+      ]);
+      if (!dateBox || !textBox || !toolsBox || !saveBox)
+        throw new Error('The feeling composition did not render.');
+      // Save in the header, then the day, the words and their tools.
+      expect(saveBox.y + saveBox.height).toBeLessThanOrEqual(dateBox.y);
+      expect(dateBox.y).toBeLessThan(textBox.y);
+      expect(textBox.y + textBox.height).toBeLessThanOrEqual(toolsBox.y);
+      expect(saveBox.height).toBeGreaterThanOrEqual(48);
+      await expect(saveButton).toHaveCount(1);
+      await expect(saveButton).toBeInViewport();
+      await expect(saveButton).toHaveAttribute('type', 'submit');
+      expect(
+        await saveButton.evaluate(
+          (button: HTMLButtonElement) => button.form?.id,
+        ),
+      ).toBe(await form.getAttribute('id'));
+      await expect(page.locator('.photo-draft-gallery')).toHaveCount(0);
+
+      await expectNoHorizontalOverflow(page);
+
+      const axeResult = await new AxeBuilder({ page })
+        .include('.moment-editor')
+        .withTags([
+          'wcag2a',
+          'wcag2aa',
+          'wcag21a',
+          'wcag21aa',
+          'wcag22a',
+          'wcag22aa',
+        ])
+        .analyze();
+      expect(axeResult.violations).toEqual([]);
+
+      await page.locator('.composer-header h1').click();
+      await page.screenshot({
+        path: testInfo.outputPath(
+          `shell-heart-moment-create-reference-390-${colorScheme}.png`,
+        ),
+        fullPage: true,
+      });
+      await emotion.screenshot({
+        path: testInfo.outputPath(`heart-emotion-field-390-${colorScheme}.png`),
+      });
+      await page.locator('.heart-visibility-pill').screenshot({
+        path: testInfo.outputPath(`heart-audience-390-${colorScheme}.png`),
+      });
+    } finally {
+      await context.close();
+    }
+  });
+}
+
+test('Heart Moment Create reflows at 320px and large text without horizontal overflow (#862)', async ({
+  browser,
+}, testInfo) => {
+  const context = await browser.newContext({
+    serviceWorkers: 'block',
+    hasTouch: true,
+    isMobile: true,
+    viewport: { width: 320, height: 568 },
+  });
+  const page = await context.newPage();
+
+  try {
+    await openHeartMomentCreate(page);
+    await expectNoHorizontalOverflow(page);
+    await showHeartAudience(page);
+
+    for (const name of [
+      storyProducts.heartMomentProduct.visibilityPrivate,
+      storyProducts.heartMomentProduct.visibilityShared,
+    ])
+      await expect(
+        page.getByRole('radio', { name, exact: true }),
+      ).toBeVisible();
+    const visibilityGeometry = () =>
+      page
+        .locator('.heart-moment-create-visibility-option')
+        .evaluateAll((choices) =>
+          choices.map((choice) => {
+            const radio = choice.querySelector<HTMLInputElement>('input');
+            const bounds = choice.getBoundingClientRect();
+            return {
+              value: radio?.value,
+              x: bounds.x,
+              y: bounds.y,
+              width: bounds.width,
+              height: bounds.height,
+            };
+          }),
+        );
+    const boxes = await visibilityGeometry();
+    const privateBox = boxes.find((box) => box.value === 'PRIVATE');
+    const sharedBox = boxes.find((box) => box.value === 'SHARED');
+    if (!privateBox || !sharedBox) {
+      throw new Error('Visibility cards did not render at 320px.');
+    }
+    expect(
+      sharedBox.y >= privateBox.y + privateBox.height ||
+        sharedBox.x >= privateBox.x + privateBox.width,
+    ).toBe(true);
+    expect(sharedBox.height).toBeGreaterThanOrEqual(44);
+    expect(privateBox.height).toBeGreaterThanOrEqual(44);
+
+    await page.screenshot({
+      path: testInfo.outputPath('shell-heart-moment-create-reference-320.png'),
+      fullPage: true,
+    });
+
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.evaluate(() => {
+      document.documentElement.style.fontSize = '32px';
+    });
+    await expectNoHorizontalOverflow(page);
+    await closeHeartAudience(page);
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await expectReadableComposerHeader(page);
+    await expectNaturalTextReflow(
+      page
+        .locator('.composer-tool-row')
+        .getByRole('button', { name: composer.photo, exact: true })
+        .locator('span')
+        .last(),
+      2,
+    );
+    await showHeartAudience(page);
+
+    const largeTextBoxes = await visibilityGeometry();
+    const largeTextPrivateBox = largeTextBoxes.find(
+      (box) => box.value === 'PRIVATE',
+    );
+    const largeTextSharedBox = largeTextBoxes.find(
+      (box) => box.value === 'SHARED',
+    );
+    if (!largeTextPrivateBox || !largeTextSharedBox) {
+      throw new Error('Visibility cards did not render with large text.');
+    }
+    expect(
+      largeTextSharedBox.y >=
+        largeTextPrivateBox.y + largeTextPrivateBox.height ||
+        largeTextSharedBox.x >=
+          largeTextPrivateBox.x + largeTextPrivateBox.width,
+    ).toBe(true);
+
+    await page.screenshot({
+      path: testInfo.outputPath(
+        'shell-heart-moment-create-reference-large-text.png',
+      ),
+      fullPage: true,
+    });
+  } finally {
+    await context.close();
+  }
+});
+
+test('Heart Moment Create preserves the reference rhythm on a small-height phone (#862)', async ({
+  browser,
+}, testInfo) => {
+  const context = await browser.newContext({
+    serviceWorkers: 'block',
+    hasTouch: true,
+    isMobile: true,
+    viewport: { width: 390, height: 667 },
+  });
+  const page = await context.newPage();
+
+  try {
+    await openHeartMomentCreate(page);
+    await expectNoHorizontalOverflow(page);
+    await expect(
+      page.getByRole('button', { name: de.common.save, exact: true }),
+    ).toBeVisible();
+    await page.screenshot({
+      path: testInfo.outputPath(
+        'shell-heart-moment-create-reference-small-height.png',
+      ),
+      fullPage: true,
+    });
+  } finally {
+    await context.close();
+  }
+});
+
+test('Heart Moment Create adapts the Compact reference to Expanded Web (#862)', async ({
+  page,
+}, testInfo) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await openHeartMomentCreate(page);
+
+  const pageSurface = page.locator('.moment-editor');
+  const form = page.locator('.immersive-create-form');
+  const [pageBox, formBox] = await Promise.all([
+    pageSurface.boundingBox(),
+    form.boundingBox(),
+  ]);
+  if (!pageBox || !formBox)
+    throw new Error('Expanded create form did not render.');
+
+  expect(pageBox.width).toBeLessThanOrEqual(680);
+  expect(formBox.width).toBeLessThanOrEqual(680);
+  await expectNoHorizontalOverflow(page);
+
+  await page.screenshot({
+    path: testInfo.outputPath(
+      'shell-heart-moment-create-reference-expanded.png',
+    ),
+    fullPage: true,
+  });
+});
+
+test('custom tags of a Heart Moment survive create, reload, edit and removal (#1290)', async ({
+  page,
+}, testInfo) => {
+  test.setTimeout(60_000);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await openHeartMomentCreate(page);
+  await showContextTags(page);
+  await page.getByLabel(contextTags.newLabel).fill('Ostsee');
+  await page.getByLabel(contextTags.newLabel).press('Enter');
+  await expect(page.locator('.moment-editor textarea#body')).toHaveValue('');
+  // A feeling may be held by its keywords alone (#2470).
+  await closeContextTags(page);
+  await expectNoHorizontalOverflow(page);
+  await page.evaluate(() => {
+    if (document.activeElement instanceof HTMLElement) {
+      document.activeElement.blur();
+    }
+    window.scrollTo(0, 0);
+  });
+  await page.screenshot({
+    path: testInfo.outputPath('shell-heart-tags-selected-390.png'),
+    fullPage: true,
+  });
+
+  const requestPromise = page.waitForRequest(
+    (request) =>
+      request.method() === 'POST' &&
+      request.url().endsWith(`/spaces/${SPACE_ID}/heart-moments`),
+  );
+  await closeContextTags(page);
+  await page.getByRole('button', { name: de.common.save, exact: true }).click();
+  const request = await requestPromise;
+  expect(request.postDataJSON()).toEqual(
+    expect.objectContaining({
+      title: '',
+      text: '',
+      tags: ['Ostsee'],
+    }),
+  );
+  await expect(page).toHaveURL(
+    /\/story\/heart-moments\/44444444-4444-4444-8444-444444444444$/,
+  );
+  await expect(
+    page.getByRole('heading', {
+      name: storyProducts.heartMomentProduct.detailEyebrow,
+    }),
+  ).toBeVisible();
+  await expect(page.getByText('Ostsee', { exact: true })).toBeVisible();
+  await expect(page.locator('.comments-panel')).toBeVisible();
+  await expect(page.locator('.comments-panel .ui-state')).toHaveCount(0);
+  await page.screenshot({
+    path: testInfo.outputPath('shell-heart-tags-detail-390.png'),
+    fullPage: true,
+  });
+  await page.reload();
+  await expect(page.getByText('Ostsee', { exact: true })).toBeVisible();
+  await editViaMenu(page, de.common.edit);
+  await showContextTags(page);
+  await page
+    .getByRole('checkbox', {
+      name: /^(?:✓\s*)?Ostsee$/,
+    })
+    .click();
+  await expect(
+    page.locator('input[type="hidden"][name="tags"][value="Ostsee"]'),
+  ).toHaveCount(0);
+  await page.getByLabel(contextTags.newLabel).fill('Our tradition');
+  const update = page.waitForRequest(
+    (request) =>
+      request.method() === 'PATCH' &&
+      request.url().includes('/heart-moments/44444444'),
+  );
+  await closeContextTags(page);
+  await page.getByRole('button', { name: de.common.save, exact: true }).click();
+  expect((await update).postDataJSON().tags).toEqual(['Our tradition']);
+  await expect(page).toHaveURL(
+    /\/story\/heart-moments\/44444444-4444-4444-8444-444444444444$/,
+  );
+  await page.reload();
+  await expect(page.getByText('Our tradition', { exact: true })).toBeVisible();
+  await expect(page.getByText('Ostsee', { exact: true })).toHaveCount(0);
+});
+
+test('photo-only Heart Moment saves without text and opens its photo (#509)', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await openHeartMomentCreate(page);
+  await expect(page.locator('.moment-editor textarea#body')).not.toBeFocused();
+  await openComposerMediaSources(page);
+  await page.getByLabel(de.memory.photoLabel, { exact: true }).setInputFiles({
+    name: 'cabin-lake.jpg',
+    mimeType: 'image/jpeg',
+    buffer: await readFile(PHOTO),
+  });
+  await expect(
+    page.getByRole('button', { name: new RegExp(de.memory.photoReady) }),
+  ).toBeVisible();
+  await expect(page.locator('.moment-editor textarea#body')).toHaveValue('');
+
+  const createRequest = page.waitForRequest(
+    (request) =>
+      request.method() === 'POST' &&
+      request.url().endsWith(`/spaces/${SPACE_ID}/heart-moments`),
+  );
+  await page.getByRole('button', { name: de.common.save, exact: true }).click();
+  expect((await createRequest).postDataJSON()).toEqual(
+    expect.objectContaining({
+      text: '',
+      tags: [],
+      attachments: [
+        { attachmentId: ATTACHMENT_ID, position: 0, isSensitive: false },
+      ],
+      selectedCoverAttachmentId: null,
+    }),
+  );
+  await expect(page).toHaveURL(
+    /\/story\/heart-moments\/44444444-4444-4444-8444-444444444444$/,
+  );
+  await expect(
+    page.getByRole('heading', {
+      name: storyProducts.heartMomentProduct.detailEyebrow,
+    }),
+  ).toBeVisible();
+  const savedPhoto = page
+    .locator(
+      '.media-gallery-carousel-slide:not(.is-clone) img.media-gallery-thumb-content',
+    )
+    .first();
+  await expect(savedPhoto).toBeVisible();
+  await expect
+    .poll(() =>
+      savedPhoto.evaluate(
+        (element) => (element as HTMLImageElement).naturalWidth,
+      ),
+    )
+    .toBeGreaterThan(0);
+  await page
+    .getByRole('button', { name: de.common.back, exact: true })
+    .or(page.getByRole('link', { name: de.common.back, exact: true }))
+    .click();
+  await expect(page).toHaveURL(/\/story$/);
+});
+
+test('A contextual Heart Moment returns from a saved titled result to Today (#509)', async ({
+  browser,
+}, testInfo) => {
+  // Two trips into the editor and a saved result: more than the default.
+  test.setTimeout(60_000);
+  const context = await browser.newContext({
+    serviceWorkers: 'block',
+    hasTouch: true,
+    isMobile: true,
+    viewport: { width: 390, height: 844 },
+  });
+  const page = await context.newPage();
+  try {
+    await installApiMocks(page);
+    await page.goto('/today');
+    await signIn(page);
+    await expect(page.locator('.today-content')).toBeVisible();
+    await expect(page.locator('.today-page .ui-state-error')).toHaveCount(0);
+
+    await page
+      .getByRole('button', { name: navigation.quickCreateTitle, exact: true })
+      .click();
+    await expect(
+      page.getByRole('dialog', { name: navigation.quickCreateTitle }),
+    ).toBeVisible();
+    await page.screenshot({
+      path: testInfo.outputPath('shell-heart-quick-create-sheet-390.png'),
+      fullPage: true,
+    });
+    await page
+      .getByRole('link', {
+        name: navigation.quickCreateMoment,
+        exact: true,
+      })
+      .click();
+    await expect(page).toHaveURL(/\/story\/memories\/new$/);
+    await expect(
+      page.getByRole('button', { name: de.common.close, exact: true }),
+    ).toBeVisible();
+    await expect(
+      page.locator('.moment-editor textarea#body'),
+    ).not.toBeFocused();
+    await page
+      .getByRole('button', { name: de.common.close, exact: true })
+      .click();
+    await expect(page).toHaveURL(/\/today$/);
+    await page
+      .getByRole('button', { name: navigation.quickCreateTitle, exact: true })
+      .click();
+    await page
+      .getByRole('link', {
+        name: navigation.quickCreateMoment,
+        exact: true,
+      })
+      .click();
+    await expect(page).toHaveURL(/\/story\/memories\/new$/);
+    await page
+      .getByRole('button', { name: momentEditor.more, exact: true })
+      .click();
+    await page
+      .getByRole('button', {
+        name: storyProducts.heartEmotion.LOVED,
+        exact: true,
+      })
+      .click();
+    await page.screenshot({
+      path: testInfo.outputPath('shell-heart-quick-create-task-390.png'),
+      fullPage: true,
+    });
+
+    await showContextTags(page);
+    await showContextSuggestions(page);
+    await page
+      // The moment editor suggests the shared moment tags.
+      .getByRole('checkbox', { name: de.memory.tagLabels.home })
+      .check();
+    const createRequest = page.waitForRequest(
+      (request) =>
+        request.method() === 'POST' &&
+        request.url().endsWith(`/spaces/${SPACE_ID}/heart-moments`),
+    );
+    await closeContextTags(page);
+    // The moment editor saves nothing without a photo, a title or words.
+    await page
+      .getByLabel(de.memory.titleLabelOptional, { exact: true })
+      .fill('An ordinary day');
+    await page
+      .getByRole('button', { name: de.common.save, exact: true })
+      .click();
+    expect((await createRequest).postDataJSON()).toEqual(
+      expect.objectContaining({
+        title: 'An ordinary day',
+        text: '',
+        tags: ['home'],
+      }),
+    );
+    await expect(page).toHaveURL(
+      /\/story\/heart-moments\/44444444-4444-4444-8444-444444444444$/,
+    );
+    await expect(
+      page.getByRole('heading', {
+        name: storyProducts.heartMomentProduct.detailEyebrow,
+      }),
+    ).toBeVisible();
+    await expect(page.locator('.comments-panel .ui-state')).toHaveCount(0);
+    await page
+      .getByRole('button', { name: de.common.back, exact: true })
+      .or(page.getByRole('link', { name: de.common.back, exact: true }))
+      .click();
+    await expect(page).toHaveURL(/\/today$/);
+    await expect(
+      page.getByRole('button', {
+        name: navigation.quickCreateTitle,
+        exact: true,
+      }),
+    ).toBeFocused();
+  } finally {
+    await context.close();
+  }
+});
+
+for (const visibility of ['SHARED', 'PRIVATE'] as const) {
+  test(`capture Place follows HeartMoment visibility (${visibility})`, async ({
+    page,
+  }, testInfo) => {
+    await page.setViewportSize({ width: 390, height: 900 });
+    await page.emulateMedia({ colorScheme: 'light', reducedMotion: 'reduce' });
+    await openHeartMomentCreate(page);
+    const copy = (await import('../../src/i18n/locales/photoPlaces')).default;
+    const destination = {
+      id: '66666666-6666-4666-8666-666666666666',
+      spaceId: SPACE_ID,
+      name: 'Unser Café',
+      address: 'Market Square 1',
+      createdBy: ACCOUNT_ID,
+      creator: { id: ACCOUNT_ID, displayName: 'Anna' },
+      createdAt: TEST_NOW,
+      updatedAt: TEST_NOW,
+      version: 1,
+      capabilities: { canEdit: true, canDelete: true },
+    };
+    await page.route(
+      new RegExp(`/spaces/${SPACE_ID}/places(?:\\?.*)?$`),
+      (route) =>
+        route.fulfill({
+          json: { items: [destination], nextCursor: null, hasMore: false },
+        }),
+    );
+    await openComposerPlace(page);
+    const places = page.getByRole('dialog', { name: copy.add });
+    await places.getByRole('button', { name: /Unser Café/ }).click();
+    // A moment can hold several places: the choice stays open until Done.
+    if (await places.isVisible())
+      await places
+        .getByRole('button', { name: de.common.done, exact: true })
+        .click();
+    await expect(places).toHaveCount(0);
+    await page
+      .getByLabel(momentEditor.bodyLabel, { exact: true })
+      .fill('A lovely moment.');
+    if (visibility === 'PRIVATE') {
+      await showHeartAudience(page);
+      await page
+        .getByRole('radio', {
+          name: storyProducts.heartMomentProduct.visibilityPrivate,
+          exact: true,
+        })
+        .click();
+      await expect(page.locator('dialog.composer-audience-sheet')).toHaveCount(
+        0,
+      );
+      // The place stays as the feeling's private copy.
+      await expect(
+        page.getByRole('button', {
+          name: composer.editPlace.replace('{{name}}', destination.name),
+          exact: true,
+        }),
+      ).toBeVisible();
+    }
+    await captureScreenshot(
+      page,
+      testInfo,
+      `1581-heart-place-${visibility}.png`,
+      { fullPage: true },
+    );
+    const request = page.waitForRequest(
+      (r) =>
+        r.method() === 'POST' &&
+        new URL(r.url()).pathname.endsWith('/heart-moments'),
+    );
+    await page
+      .getByRole('button', { name: de.common.save, exact: true })
+      .click();
+    const payload = (await request).postDataJSON();
+    expect(payload.visibility).toBe(visibility);
+    if (visibility === 'SHARED')
+      expect(payload.placeIds).toEqual([destination.id]);
+    else {
+      // A private feeling keeps only a private location copy.
+      expect(payload).not.toHaveProperty('placeIds');
+      expect(payload.locations).toEqual([
+        {
+          name: destination.name,
+          address: destination.address,
+          latitude: null,
+          longitude: null,
+        },
+      ]);
+    }
+    await expect(page).toHaveURL(/\/story\/heart-moments\/[a-f0-9-]+$/);
+  });
+}

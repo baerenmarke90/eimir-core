@@ -1,0 +1,276 @@
+import { useMemo } from 'react';
+import { Navigate, useLocation, useParams } from 'react-router-dom';
+import { NotificationsApi } from '../api/generated/apis/NotificationsApi';
+import { RulesApi } from '../api/generated/apis/RulesApi';
+import { SpacesApi } from '../api/generated/apis/SpacesApi';
+import type { AccountView } from '../api/generated/models/AccountView';
+import { Configuration } from '../client/apiConfiguration';
+import { isDemoModeConfigured } from '../client/demoMode';
+import type { DevicePushController } from '../client/devicePush';
+import {
+  APPEARANCE_PAGE_IDS,
+  isSettingsCategoryId,
+  MORE_SETTINGS_ROUTE,
+  movedSettingsCategory,
+  profileTaskPath,
+  type SettingsCategoryId,
+  settingsCategoryIdFromHash,
+  settingsCategoryPath,
+} from '../client/routes';
+import { settingsCategoryDefinition } from '../client/settingsNavigation';
+import { useTranslation } from '../i18n';
+import { AccountSettingsPanel } from './AccountSettingsPanel';
+import { AppearanceSettings } from './AppearancePages';
+import { CalendarSyncSettings } from './CalendarSyncSettings';
+import { GoogleAccountSettings } from './GoogleAccountSettings';
+import { NotificationSettingsSection } from './NotificationSettingsSection';
+import { PageHeader } from './PageHeader';
+import { PhotoSourceSettingsPanel } from './PhotoSourceSettingsPanel';
+import { ProSettingsRow } from './ProSettingsRow';
+import { SettingsIndexLive } from './SettingsIndexLive';
+import { SignInMethodsPanel } from './SignInMethodsPanel';
+import { SpaceConfigurationPanel } from './SpaceConfigurationPanel';
+import { SpaceJointDeletionPanel } from './SpaceJointDeletionPanel';
+import { SpaceOffboardingPanel } from './SpaceOffboardingPanel';
+import { StorageSection } from './StorageSection';
+import './SettingsPage.css';
+import { FirstVisitTipSlot } from './FirstVisitTip';
+
+export interface SettingsPageProps {
+  apiBaseUrl: string;
+  accessToken: string;
+  account: AccountView;
+  spaceId: string;
+  devicePush?: DevicePushController;
+}
+
+export function SettingsPage(props: SettingsPageProps) {
+  const { t } = useTranslation();
+  const location = useLocation();
+  const { settingsCategory, appearancePage } = useParams<{
+    settingsCategory?: string;
+    appearancePage?: string;
+  }>();
+
+  const configuration = useMemo(
+    () =>
+      new Configuration({
+        basePath: props.apiBaseUrl,
+        headers: { Authorization: `Bearer ${props.accessToken}` },
+      }),
+    [props.accessToken, props.apiBaseUrl],
+  );
+  const spacesApi = useMemo(
+    () => new SpacesApi(configuration),
+    [configuration],
+  );
+  const rulesApi = useMemo(() => new RulesApi(configuration), [configuration]);
+  const notificationsApi = useMemo(
+    () => new NotificationsApi(configuration),
+    [configuration],
+  );
+  const demoMode = isDemoModeConfigured();
+
+  const legacyCategory =
+    settingsCategory === undefined
+      ? settingsCategoryIdFromHash(location.hash)
+      : null;
+  if (legacyCategory === 'relationship')
+    return <Navigate replace to={profileTaskPath('invite')} />;
+  if (legacyCategory) {
+    return <Navigate replace to={settingsCategoryPath(legacyCategory)} />;
+  }
+
+  if (
+    settingsCategory !== undefined &&
+    !isSettingsCategoryId(settingsCategory)
+  ) {
+    return <Navigate replace to={MORE_SETTINGS_ROUTE} />;
+  }
+
+  const categoryId: SettingsCategoryId | null =
+    settingsCategory && isSettingsCategoryId(settingsCategory)
+      ? settingsCategory
+      : null;
+  // The page is gone: its tasks live in the profile.
+  if (
+    categoryId === 'relationship' &&
+    location.hash === '#partner-connection-title'
+  )
+    return (
+      <Navigate replace to={profileTaskPath('invite')} state={location.state} />
+    );
+  const moved = categoryId && movedSettingsCategory(categoryId);
+  if (moved) return <Navigate replace to={moved} state={location.state} />;
+  const owner = {
+    apiBaseUrl: props.apiBaseUrl,
+    accessToken: props.accessToken,
+    accountId: props.account.id,
+    spaceId: props.spaceId,
+  };
+  if (appearancePage !== undefined) {
+    const page = APPEARANCE_PAGE_IDS.find((id) => id === appearancePage);
+    return page ? (
+      <AppearanceSettings key={page} page={page} owner={owner} />
+    ) : (
+      <Navigate replace to={settingsCategoryPath('appearance')} />
+    );
+  }
+  if (categoryId === 'appearance') return <AppearanceSettings owner={owner} />;
+  const category = categoryId ? settingsCategoryDefinition(categoryId) : null;
+
+  let categoryContent = null;
+  if (categoryId === 'shared') {
+    categoryContent = (
+      <div className="settings-category-content">
+        <SpaceConfigurationPanel
+          key={`${props.account.id}:${props.spaceId}`}
+          spacesApi={spacesApi}
+          accountId={props.account.id}
+          spaceId={props.spaceId}
+        />
+      </div>
+    );
+  } else if (categoryId === 'notifications') {
+    categoryContent = (
+      <NotificationSettingsSection
+        notificationsApi={notificationsApi}
+        rulesApi={rulesApi}
+        devicePush={props.devicePush}
+        apiBaseUrl={props.apiBaseUrl}
+        accessToken={props.accessToken}
+        accountId={props.account.id}
+        spaceId={props.spaceId}
+      />
+    );
+  } else if (categoryId === 'calendar') {
+    categoryContent = (
+      <>
+        <FirstVisitTipSlot tip="calendarSync" />
+        <CalendarSyncSettings
+          key={`calendar:${props.apiBaseUrl}:${props.account.id}:${props.spaceId}`}
+          apiBaseUrl={props.apiBaseUrl}
+          accessToken={props.accessToken}
+          accountId={props.account.id}
+          spaceId={props.spaceId}
+        />
+      </>
+    );
+  } else if (categoryId === 'media') {
+    categoryContent = (
+      <>
+        <PhotoSourceSettingsPanel
+          key={`${props.apiBaseUrl}:${props.account.id}:${props.spaceId}`}
+          apiBaseUrl={props.apiBaseUrl}
+          accessToken={props.accessToken}
+          accountId={props.account.id}
+          spaceId={props.spaceId}
+        />
+        <GoogleAccountSettings
+          key={`google:${props.apiBaseUrl}:${props.account.id}:${props.spaceId}`}
+          apiBaseUrl={props.apiBaseUrl}
+          accessToken={props.accessToken}
+          accountId={props.account.id}
+          spaceId={props.spaceId}
+        />
+      </>
+    );
+  } else if (categoryId === 'data') {
+    categoryContent = (
+      <div
+        id="settings-data"
+        className="settings-category-content settings-data-block"
+      >
+        <StorageSection
+          apiBaseUrl={props.apiBaseUrl}
+          accessToken={props.accessToken}
+          accountId={props.account.id}
+          spaceId={props.spaceId}
+        />
+      </div>
+    );
+  } else if (categoryId === 'account') {
+    categoryContent = (
+      <div className="settings-category-content">
+        <ProSettingsRow />
+        {demoMode ? null : (
+          <SignInMethodsPanel
+            apiBaseUrl={props.apiBaseUrl}
+            accessToken={props.accessToken}
+            accountId={props.account.id}
+            spaceId={props.spaceId}
+          />
+        )}
+        <section
+          id="settings-account"
+          className="settings-sensitive-zone"
+          aria-labelledby="settings-sensitive-heading"
+        >
+          <div className="settings-sensitive-head">
+            <h2 id="settings-sensitive-heading">
+              {t('profileIdentity.settingsSensitiveTitle')}
+            </h2>
+            <p>{t('profileIdentity.settingsSensitiveIntro')}</p>
+          </div>
+          <div className="settings-sensitive-grid">
+            <SpaceOffboardingPanel
+              spacesApi={spacesApi}
+              spaceId={props.spaceId}
+              demoMode={demoMode}
+            />
+            {demoMode ? null : (
+              <SpaceJointDeletionPanel
+                spacesApi={spacesApi}
+                spaceId={props.spaceId}
+              />
+            )}
+            <AccountSettingsPanel
+              apiBaseUrl={props.apiBaseUrl}
+              accessToken={props.accessToken}
+              demoMode={demoMode}
+            />
+          </div>
+        </section>
+      </div>
+    );
+  }
+
+  return (
+    <div
+      className={
+        category
+          ? 'page settings-page settings-category-page'
+          : 'page settings-page settings-index-page'
+      }
+    >
+      <PageHeader
+        eyebrow={category ? t('navigation.settings') : undefined}
+        title={category ? t(category.titleKey) : t('navigation.settings')}
+        description={
+          categoryId === 'notifications' || categoryId === 'shared'
+            ? undefined
+            : category
+              ? t(category.descriptionKey)
+              : t('profileIdentity.settingsPageIntro')
+        }
+        leadsTo={
+          !category || categoryId === 'calendar' || categoryId === 'media'
+            ? 'section'
+            : 'content'
+        }
+      />
+
+      {category ? (
+        categoryContent
+      ) : (
+        <SettingsIndexLive
+          apiBaseUrl={props.apiBaseUrl}
+          accessToken={props.accessToken}
+          accountId={props.account.id}
+          spaceId={props.spaceId}
+          demoMode={demoMode}
+        />
+      )}
+    </div>
+  );
+}

@@ -1,0 +1,354 @@
+/* Settings > Notifications: push, topics, important days, quiet hours. */
+.notification-settings {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+  gap: var(--space-6);
+}
+
+/* ---------- push: one answer and its action ---------- */
+.notification-push {
+  display: grid;
+  justify-items: center;
+  min-width: 0;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  border-radius: var(--radius-large);
+  background: linear-gradient(
+    120deg,
+    var(--color-page-tint-brand),
+    var(--color-page-tint-shared)
+  );
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.notification-push-answer {
+  display: grid;
+  justify-items: center;
+  min-width: 0;
+  gap: var(--space-1);
+}
+
+.notification-push-answer > strong {
+  font: var(--font-content-heading);
+}
+
+/* A reason that stands alone is a sentence, not a heading. */
+.notification-push-answer > strong:only-child {
+  font: var(--font-action-label);
+}
+
+.notification-push-answer > span,
+.notification-push-note {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font: var(--font-supporting-copy);
+}
+
+.notification-push-answer .eimir-icon {
+  width: var(--space-6);
+  height: var(--space-6);
+  color: var(--color-link-text);
+}
+
+.notification-push button {
+  min-height: var(--touch-target-web);
+  max-width: 100%;
+  text-wrap: balance;
+}
+
+/* Arriving push needs no attention: one quiet line. */
+.notification-push.is-on {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--color-surface-raised);
+  text-align: start;
+}
+
+/* At large text the action goes below instead of squeezing the answer. */
+.notification-push.is-on .notification-push-answer {
+  flex: 1 1 10rem;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.notification-push.is-on .notification-push-answer > strong {
+  font: var(--font-action-label);
+}
+
+.notification-push.is-on > .notification-push-note,
+.notification-push.is-on > .notification-push-contents {
+  flex-basis: 100%;
+}
+
+.notification-push-dot {
+  width: var(--space-3);
+  height: var(--space-3);
+  border-radius: 50%;
+  background: var(--color-success);
+}
+
+.notification-push .notification-push-contents {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-link-text);
+  font: var(--font-supporting-copy);
+  text-decoration: underline;
+}
+
+/* ---------- groups and rows ---------- */
+.notification-setting-group {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+  gap: var(--space-2);
+}
+
+.notification-setting-group > h2 {
+  scroll-margin-block-start: var(--space-12);
+  margin: 0;
+  padding-inline: var(--space-1);
+  color: var(--color-text-secondary);
+  font: var(--font-action-label);
+}
+
+.notification-setting-rows {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+  overflow: hidden;
+  hyphens: auto;
+  border-radius: var(--radius-large);
+  background: var(--color-surface-raised);
+}
+
+.notification-setting-rows > :not(:first-child),
+.notification-kinds > li + li {
+  border-block-start: var(--border-divider-width) solid
+    var(--color-border-subtle);
+}
+
+.notification-setting-row {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-width: 0;
+  min-height: var(--touch-target-comfortable);
+  gap: min(var(--space-3), 4vw);
+  padding: var(--space-3) min(var(--space-4), 4vw);
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--color-text);
+  font: inherit;
+  text-align: start;
+}
+
+button.notification-setting-row {
+  cursor: pointer;
+}
+
+.notification-setting-row:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: -3px;
+}
+
+.notification-setting-row > .eimir-icon,
+.notification-setting-rows .important-date-icon > .eimir-icon {
+  flex: none;
+  width: min(var(--space-6), 7vw);
+  height: min(var(--space-6), 7vw);
+  color: var(--color-link-text);
+}
+
+.notification-setting-row > .notification-setting-copy + .eimir-icon {
+  width: min(var(--space-5), 6vw);
+  height: min(var(--space-5), 6vw);
+  color: var(--color-text-secondary);
+}
+
+.notification-setting-copy {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.notification-setting-copy > strong {
+  font: var(--font-action-label);
+}
+
+.notification-setting-copy > span {
+  color: var(--color-text-secondary);
+  font: var(--font-supporting-copy);
+}
+
+.notification-setting-row .preference-switch-row {
+  flex: 1;
+  padding-block: 0;
+}
+
+.notification-setting-row:has(.preference-switch-row) {
+  padding-block: var(--space-2);
+}
+
+.notification-own {
+  margin: 0;
+  padding-inline: var(--space-1);
+  color: var(--color-text-secondary);
+  font: var(--font-supporting-copy);
+  overflow-wrap: anywhere;
+}
+
+.notification-own a {
+  color: var(--color-link-text);
+}
+
+.notification-settings-feedback {
+  margin: 0;
+  padding-inline: var(--space-1);
+  color: var(--color-text-secondary);
+  font: var(--font-supporting-copy);
+}
+
+.notification-settings-feedback:empty {
+  min-height: 0;
+}
+
+/* ---------- the sheet of one topic ---------- */
+.notification-topic {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+  gap: var(--space-2);
+}
+
+.notification-topic > p {
+  margin: 0;
+  color: var(--color-text-secondary);
+}
+
+.notification-topic > h3 {
+  margin: var(--space-3) 0 0;
+  color: var(--color-text-secondary);
+  font: var(--font-action-label);
+}
+
+.notification-kinds {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.notification-kinds .notification-setting-row {
+  padding-inline: 0;
+}
+
+.notification-kinds [aria-expanded] > .eimir-icon {
+  transition: rotate var(--duration-feedback) var(--easing-standard);
+}
+
+.notification-kinds [aria-expanded="true"] > .eimir-icon {
+  rotate: 90deg;
+}
+
+.notification-kind-channels {
+  padding: 0 0 var(--space-3) var(--space-4);
+  /* Enter `travel` from just above (src/motion/motion.css). */
+  --motion-enter-from: 0 -4px;
+  animation: eimir-motion-enter-travel var(--duration-feedback)
+    var(--easing-standard);
+}
+
+.notification-kind-channels > p {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font: var(--font-supporting-copy);
+}
+
+/* Keep the track inside its 48px touch target when the root font grows. */
+.notification-settings .preference-switch-track,
+.notification-topic .preference-switch-track,
+.quiet-hours-settings .preference-switch-track {
+  width: 44px;
+  height: 26px;
+}
+
+.notification-settings .preference-switch-thumb,
+.notification-topic .preference-switch-thumb,
+.quiet-hours-settings .preference-switch-thumb {
+  left: 3px;
+  width: 18px;
+  height: 18px;
+}
+
+.notification-settings
+  .preference-switch-control[aria-checked="true"]
+  .preference-switch-thumb,
+.notification-topic
+  .preference-switch-control[aria-checked="true"]
+  .preference-switch-thumb,
+.quiet-hours-settings
+  .preference-switch-control[aria-checked="true"]
+  .preference-switch-thumb {
+  transform: translate(18px, -50%);
+}
+
+/* Neither on nor off: the thumb rests between, and the text says it. */
+.notification-topic .is-mixed .preference-switch-thumb {
+  transform: translate(9px, -50%);
+}
+
+/* ---------- quiet hours ---------- */
+.quiet-hours-settings {
+  display: grid;
+  container-type: inline-size;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.quiet-hours-intro {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.quiet-hours-intro p {
+  margin: 0;
+  color: var(--color-text-secondary);
+}
+
+.quiet-hours-times {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3);
+}
+
+.quiet-hours-times input {
+  min-width: 0;
+  width: 100%;
+}
+
+@container (min-width: 32rem) {
+  .quiet-hours-times {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .notification-kinds [aria-expanded] > .eimir-icon {
+    transition: none;
+  }
+
+  .notification-kind-channels {
+    animation: none;
+  }
+}

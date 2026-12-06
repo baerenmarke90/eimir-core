@@ -1,0 +1,2182 @@
+{
+  "version": 1,
+  "specs": {
+    "page-composer.spec.ts": {
+      "roots": [
+        "web/src/components/MomentEditPage.tsx",
+        "web/src/components/MomentKindFields.tsx",
+        "web/src/components/MemoryCreatePage.tsx",
+        "web/src/components/MemoryProductPage.tsx",
+        "web/src/components/HeartMomentProductPage.tsx",
+        "web/src/components/PlanningCreatePage.tsx",
+        "web/src/components/PlanNoteDraftLinks.tsx",
+        "web/src/components/PlanProductPage.tsx",
+        "web/src/components/MemoryPhotoGallery.tsx",
+        "web/src/components/MediaGallery.tsx",
+        "web/src/components/PhotoDraftGallery.tsx",
+        "web/src/components/PhotoSourcePicker.tsx",
+        "web/src/components/PhotoDraftSorting.tsx",
+        "web/src/components/CollectionProductPage.tsx",
+        "web/src/components/MemoryMapPage.tsx"
+      ]
+    },
+    "moments-local-create.spec.ts": {
+      "roots": [
+        "web/src/components/MomentKindFields.tsx",
+        "web/src/components/MomentCreateMenu.tsx",
+        "web/src/components/StoryProductPage.tsx",
+        "web/src/components/MemoryMapPage.tsx",
+        "web/src/components/MemoryCreatePage.tsx",
+        "web/src/components/HeartMomentProductPage.tsx",
+        "web/src/components/MilestoneProductPage.tsx",
+        "web/src/components/AddAction.tsx"
+      ]
+    },
+    "app-continuity-polish.spec.ts": {
+      "roots": [
+        "web/src/App.tsx",
+        "web/src/client/authorizedMediaCache.ts",
+        "web/src/client/referenceFlow.ts",
+        "web/src/client/storyMediaLoader.ts",
+        "web/src/client/storyStartup.ts",
+        "web/src/client/sessionPersistence.ts",
+        "web/src/components/SharedPlanningOverviewPage.tsx",
+        "web/src/components/TodayPage.tsx",
+        "web/src/components/StoryProductPage.tsx",
+        "web/src/components/CoupleExperiencePage.tsx",
+        "web/src/components/MemoryProductPage.tsx",
+        "web/src/client/attentionReceipt.ts"
+      ]
+    },
+    "android-push-onboarding.spec.ts": {
+      "roots": [
+        "web/src/client/devicePush.ts",
+        "web/src/client/gentlePrompts.ts",
+        "web/src/components/DevicePushOnboarding.tsx",
+        "web/src/components/IdentityEntry.tsx",
+        "web/src/components/NotificationSettingsPanel.tsx",
+        "web/src/components/OnceMessages.tsx",
+        "web/src/components/SettingsPage.tsx"
+      ]
+    },
+    "app-icon-selection.spec.ts": {
+      "roots": [
+        "web/src/components/SettingsIndexLive.tsx",
+        "web/src/components/HapticsSettings.tsx",
+        "web/src/components/AppIconSettingsPanel.tsx",
+        "web/src/components/AppearancePages.tsx",
+        "web/src/client/appIconContext.tsx"
+      ]
+    },
+    "memory-world-selection.spec.ts": {
+      "roots": [
+        "web/src/components/AppearancePages.tsx",
+        "web/src/client/memoryWorldContext.tsx",
+        "web/src/client/memoryWorld.ts",
+        "web/src/components/memoryWorlds/WorldArt.tsx",
+        "web/src/components/StoryProductPage.tsx",
+        "web/src/components/memoryWorlds/WorldHead.tsx",
+        "web/src/components/DiscoverStory.tsx",
+        "web/src/components/memoryWorlds/MemoryWorldView.tsx",
+        "web/src/components/memoryWorlds/MomentCloudWorld.tsx",
+        "web/src/components/memoryWorlds/PhotoBoothWorld.tsx",
+        "web/src/components/memoryWorlds/FridgeDoorWorld.tsx",
+        "web/src/components/memoryWorlds/PhotoAlbumWorld.tsx",
+        "web/src/components/memoryWorlds/ScratchCardWorld.tsx",
+        "web/src/components/memoryWorlds/MochiWorld.tsx",
+        "web/src/components/memoryWorlds/ConstellationWorld.tsx",
+        "web/src/components/memoryWorlds/PostWorld.tsx",
+        "web/src/components/memoryWorlds/MemoryJarWorld.tsx",
+        "web/src/components/memoryWorlds/StackWorld.tsx",
+        "web/src/components/memoryWorlds/stage/WorldStage.tsx"
+      ]
+    },
+    "browser-push.spec.ts": {
+      "roots": [
+        "web/src/client/browserPush.ts",
+        "web/src/client/devicePush.ts",
+        "web/src/components/NotificationSettingsPanel.tsx",
+        "web/src/components/SettingsPage.tsx",
+        "web/src/client/m4Product.ts",
+        "web/src/components/SharedPlanningOverviewPage.tsx"
+      ]
+    },
+    "automatic-recaps.spec.ts": {
+      "roots": [
+        "web/src/components/StoryYearsPage.tsx",
+        "web/src/client/recapFilms.ts",
+        "web/src/components/RelationshipPassport.tsx",
+        "web/src/components/RelationshipStoryPage.tsx",
+        "web/src/components/RelationshipRecapsPage.tsx",
+        "web/src/components/TodayPage.tsx",
+        "web/src/components/RecapTasks.tsx",
+        "web/src/components/RecapMedia.tsx",
+        "web/src/components/RecapDiscoverLead.tsx",
+        "web/src/components/CoupleExperienceLinks.tsx",
+        "web/src/components/StoryProductPage.tsx",
+        "web/src/client/recaps.ts",
+        "web/src/client/recapFilm.ts",
+        "web/src/client/recapStage.ts",
+        "web/src/client/recapCamera.ts",
+        "web/src/components/RecapFilmScene.tsx",
+        "web/src/components/RecapFilmScene.css",
+        "web/src/client/useStoryPlayback.ts",
+        "web/src/components/MemoryProductPage.tsx",
+        "web/src/components/HeartMomentProductPage.tsx",
+        "web/src/components/MilestoneProductPage.tsx",
+        "web/src/components/PlanProductPage.tsx",
+        "web/src/components/MoreOverviewPage.tsx"
+      ]
+    },
+    "recap-film-pictures.spec.ts": {
+      "roots": [
+        "web/src/client/recapFilm.ts",
+        "web/src/client/recapStage.ts",
+        "web/src/client/recapCamera.ts",
+        "web/src/client/useStoryPlayback.ts",
+        "web/src/components/RecapFilmScene.tsx",
+        "web/src/components/RecapFilmScene.css",
+        "web/src/components/RelationshipRecapsPage.tsx",
+        "web/src/components/recapPreload.ts",
+        "web/src/motion/playback.css"
+      ]
+    },
+    "browser-session-reload.spec.ts": {
+      "roots": [
+        "web/src/components/IdentityEntry.tsx",
+        "web/src/components/NativeSessionGate.tsx",
+        "web/src/components/FirstSpaceGate.tsx",
+        "web/src/components/MoreOverviewPage.tsx"
+      ],
+      "always": true
+    },
+    "chapter-create-navigation.spec.ts": {
+      "roots": [
+        "web/src/components/ChapterCreatePage.tsx",
+        "web/src/components/ChapterProductPage.tsx",
+        "web/src/components/ChaptersOverviewPage.tsx"
+      ]
+    },
+    "partner-invitation.spec.ts": {
+      "roots": [
+        "web/src/components/IdentityEntry.tsx",
+        "web/src/components/InvitationCodeForm.tsx",
+        "web/src/components/InvitationConfirm.tsx",
+        "web/src/components/EmailClaimEntry.tsx",
+        "web/src/components/FirstSpaceGate.tsx"
+      ]
+    },
+    "cloud-onboarding-entry.spec.ts": {
+      "roots": [
+        "web/src/components/IdentityEntry.tsx",
+        "web/src/components/NativeSessionGate.tsx",
+        "web/src/components/FirstSpaceGate.tsx",
+        "web/src/components/TermsAcceptanceField.tsx",
+        "web/src/components/LegalDocumentPage.tsx",
+        "web/src/components/LegalDocumentView.tsx",
+        "web/src/components/LegalDocumentLink.tsx",
+        "web/src/components/LegalDocumentContent.tsx",
+        "web/src/components/MoreOverviewPage.tsx",
+        "web/src/components/ProfilePage.tsx",
+        "web/src/components/PartnerInvitationSheet.tsx"
+      ]
+    },
+    "comments-create-ownership.spec.ts": {
+      "roots": [
+        "web/src/components/MemoryProductPage.tsx",
+        "web/src/components/HeartMomentProductPage.tsx",
+        "web/src/components/MilestoneProductPage.tsx",
+        "web/src/components/PlanProductPage.tsx"
+      ]
+    },
+    "comments-delete-ownership.spec.ts": {
+      "roots": [
+        "web/src/components/MemoryProductPage.tsx",
+        "web/src/components/HeartMomentProductPage.tsx",
+        "web/src/components/MilestoneProductPage.tsx",
+        "web/src/components/PlanProductPage.tsx"
+      ]
+    },
+    "comments-edit-ownership.spec.ts": {
+      "roots": [
+        "web/src/components/MemoryProductPage.tsx",
+        "web/src/components/HeartMomentProductPage.tsx",
+        "web/src/components/MilestoneProductPage.tsx",
+        "web/src/components/PlanProductPage.tsx"
+      ]
+    },
+    "comments-offline-writes.spec.ts": {
+      "roots": [
+        "web/src/components/MemoryProductPage.tsx",
+        "web/src/components/HeartMomentProductPage.tsx",
+        "web/src/components/MilestoneProductPage.tsx",
+        "web/src/components/PlanProductPage.tsx"
+      ]
+    },
+    "content-reading.spec.ts": {
+      "roots": [
+        "web/src/components/MemoryProductPage.tsx",
+        "web/src/components/HeartMomentProductPage.tsx",
+        "web/src/components/MilestoneProductPage.tsx",
+        "web/src/components/StoryProductPage.tsx",
+        "web/src/components/PlanProductPage.tsx",
+        "web/src/components/WishProductPage.tsx"
+      ]
+    },
+    "contextual-reminder-notification.spec.ts": {
+      "roots": [
+        "web/src/components/M4ProductPages.tsx",
+        "web/src/components/ReminderReadPage.tsx",
+        "web/src/components/NotificationSettingsPanel.tsx"
+      ]
+    },
+    "create-surface-visual-checks.spec.ts": {
+      "roots": [
+        "web/src/components/MemoryCreatePage.tsx",
+        "web/src/components/HeartMomentProductPage.tsx",
+        "web/src/components/PlanningCreatePage.tsx",
+        "web/src/components/ChapterCreatePage.tsx",
+        "web/src/components/MilestoneProductPage.tsx"
+      ]
+    },
+    "f2-task-boundaries.spec.ts": {
+      "roots": [
+        "web/src/components/MomentEditPage.tsx",
+        "web/src/components/MemoryCreatePage.tsx",
+        "web/src/components/HeartMomentProductPage.tsx",
+        "web/src/components/PlanningCreatePage.tsx",
+        "web/src/components/PrivateAreaProductPage.tsx",
+        "web/src/components/MoreOverviewPage.tsx"
+      ],
+      "always": true
+    },
+    "floating-bottom-nav-scroll.spec.ts": {
+      "roots": [
+        "web/src/App.tsx",
+        "web/src/components/AppShell.tsx",
+        "web/src/components/PrimaryTabPanels.tsx",
+        "web/src/components/useNavigationMotion.ts",
+        "web/src/components/TodayPage.tsx",
+        "web/src/components/StoryProductPage.tsx",
+        "web/src/components/SharedPlanningOverviewPage.tsx",
+        "web/src/components/CollectionsOverviewPage.tsx",
+        "web/src/components/MoreOverviewPage.tsx",
+        "web/src/components/MemoryCreatePage.tsx",
+        "web/src/components/PrivateAreaProductPage.tsx",
+        "web/src/components/AddAction.tsx",
+        "web/src/components/MomentCreateMenu.tsx",
+        "web/src/client/useFloatingCreateScrollTuck.ts"
+      ],
+      "always": true
+    },
+    "floating-bottom-nav.spec.ts": {
+      "roots": [
+        "web/src/components/MemoryCreatePage.tsx",
+        "web/src/components/AppShell.tsx",
+        "web/src/components/TodayPage.tsx",
+        "web/src/components/StoryProductPage.tsx",
+        "web/src/components/SharedPlanningOverviewPage.tsx",
+        "web/src/components/CollectionsOverviewPage.tsx",
+        "web/src/components/PrivateAreaProductPage.tsx",
+        "web/src/components/GamesProductArea.tsx",
+        "web/src/components/OurMomentsGamePage.tsx",
+        "web/src/components/AddAction.tsx",
+        "web/src/components/MomentCreateMenu.tsx"
+      ]
+    },
+    "heart-moment-create-product-reference.spec.ts": {
+      "roots": [
+        "web/src/components/MomentEditPage.tsx",
+        "web/src/components/MemoryCreatePage.tsx",
+        "web/src/components/MomentKindFields.tsx",
+        "web/src/components/HeartMomentProductPage.tsx",
+        "web/src/components/TodayPage.tsx",
+        "web/src/client/taskOrigin.tsx",
+        "web/src/components/MomentCreateMenu.tsx",
+        "web/src/components/MoreOverviewPage.tsx"
+      ]
+    },
+    "heart-moment-delete-ownership.spec.ts": {
+      "roots": ["web/src/components/HeartMomentProductPage.tsx"]
+    },
+    "heart-moment-reading.spec.ts": {
+      "roots": [
+        "web/src/components/MomentEditPage.tsx",
+        "web/src/components/MemoryCreatePage.tsx",
+        "web/src/components/MomentKindFields.tsx",
+        "web/src/components/HeartMomentProductPage.tsx"
+      ]
+    },
+    "hidden-file-inputs.spec.ts": {
+      "roots": [
+        "web/src/components/MomentEditPage.tsx",
+        "web/src/components/MemoryCreatePage.tsx",
+        "web/src/components/HeartMomentProductPage.tsx",
+        "web/src/components/PlanningCreatePage.tsx",
+        "web/src/components/PrivateAreaProductPage.tsx",
+        "web/src/components/ProfilePage.tsx"
+      ],
+      "always": true
+    },
+    "i18n-accessible-names.spec.ts": {
+      "roots": [
+        "web/src/components/AppShell.tsx",
+        "web/src/components/TodayPage.tsx",
+        "web/src/components/StoryProductPage.tsx",
+        "web/src/components/SettingsPage.tsx",
+        "web/src/components/PrivateAreaProductPage.tsx",
+        "web/src/components/MemoryCreatePage.tsx",
+        "web/src/components/PlanProductPage.tsx"
+      ],
+      "always": true
+    },
+    "journal-surface-polish.spec.ts": {
+      "roots": [
+        "web/src/components/ActivityLogSection.tsx",
+        "web/src/components/StoryProductPage.tsx",
+        "web/src/components/MemoryProductPage.tsx",
+        "web/src/components/HeartMomentProductPage.tsx",
+        "web/src/components/MilestoneProductPage.tsx",
+        "web/src/components/MemoryMapPage.tsx",
+        "web/src/components/ProfilePage.tsx",
+        "web/src/components/AppearancePages.tsx",
+        "web/src/components/ProSettingsRow.tsx",
+        "web/src/components/M4ProductPages.tsx"
+      ]
+    },
+    "media-url-continuity.spec.ts": {
+      "roots": [
+        "web/src/components/MemoryProductPage.tsx",
+        "web/src/components/HeartMomentProductPage.tsx",
+        "web/src/components/StoryProductPage.tsx",
+        "web/src/components/MemoryCreatePage.tsx"
+      ],
+      "always": true
+    },
+    "memory-carousel-stability.spec.ts": {
+      "roots": [
+        "web/src/components/MomentEditPage.tsx",
+        "web/src/components/MemoryProductPage.tsx",
+        "web/src/components/HeartMomentProductPage.tsx",
+        "web/src/components/StoryProductPage.tsx",
+        "web/src/components/MemoryCreatePage.tsx",
+        "web/src/components/TodayPage.tsx",
+        "web/src/components/MemoryPreview.tsx",
+        "web/src/components/SensitiveMedia.tsx"
+      ]
+    },
+    "memory-create-defaults.spec.ts": {
+      "roots": [
+        "web/src/components/MomentEditPage.tsx",
+        "web/src/components/MemoryCreatePage.tsx",
+        "web/src/components/MemoryProductPage.tsx",
+        "web/src/components/HeartMomentProductPage.tsx",
+        "web/src/components/PlanningCreatePage.tsx",
+        "web/src/components/PhotoSourceSettingsPanel.tsx",
+        "web/src/client/memoryDiaryDraft.ts",
+        "web/src/client/selectedMediaRetention.ts",
+        "web/src/client/sessionPersistence.ts",
+        "web/src/components/PhotoDraftGallery.tsx",
+        "web/src/components/PhotoDraftSorting.tsx"
+      ]
+    },
+    "memory-delete-ownership.spec.ts": {
+      "roots": [
+        "web/src/components/MemoryProductPage.tsx",
+        "web/src/components/HeartMomentProductPage.tsx",
+        "web/src/components/StoryProductPage.tsx",
+        "web/src/components/MemoryCreatePage.tsx"
+      ],
+      "always": true
+    },
+    "memory-diary-storage.spec.ts": {
+      "roots": [
+        "web/src/components/MemoryCreatePage.tsx",
+        "web/src/components/MemoryProductPage.tsx",
+        "web/src/components/HeartMomentProductPage.tsx",
+        "web/src/components/PlanningCreatePage.tsx",
+        "web/src/components/PhotoSourceSettingsPanel.tsx",
+        "web/src/client/memoryDiaryDraft.ts",
+        "web/src/client/selectedMediaRetention.ts"
+      ]
+    },
+    "memory-experiences.spec.ts": {
+      "roots": [
+        "web/src/components/CoupleExperiencePage.tsx",
+        "web/src/components/MemoryProductPage.tsx",
+        "web/src/components/StoryProductPage.tsx",
+        "web/src/components/TodayPage.tsx",
+        "web/src/components/MemoryCreatePage.tsx",
+        "web/src/components/PhotoDraftGallery.tsx",
+        "web/src/components/PhotoDraftSorting.tsx"
+      ]
+    },
+    "memory-map-and-couple-games.spec.ts": {
+      "roots": [
+        "web/src/components/MemoryMapPage.tsx",
+        "web/src/components/CoupleExperiencePage.tsx",
+        "web/src/components/TodayPage.tsx",
+        "web/src/components/StoryProductPage.tsx",
+        "web/src/components/PlanProductPage.tsx",
+        "web/src/components/AccountSettingsPanel.tsx",
+        "web/src/components/ProSettingsRow.tsx",
+        "web/src/components/GamesProductArea.tsx",
+        "web/src/components/MemoryProductPage.tsx",
+        "web/src/components/PlaceMapCanvas.tsx",
+        "web/src/components/MomentMapLink.tsx",
+        "web/src/client/photoPlaces.ts"
+      ]
+    },
+    "milestone-delete-ownership.spec.ts": {
+      "roots": ["web/src/components/MilestoneProductPage.tsx"]
+    },
+    "deferred-prefetch.spec.ts": {
+      "roots": [
+        "web/src/deferredModules.tsx",
+        "web/src/components/AppShell.tsx",
+        "web/src/components/SettingsPage.tsx",
+        "web/src/components/LegalDocumentText.tsx",
+        "web/src/components/MoreOverviewPage.tsx"
+      ]
+    },
+    "mobile-header-more.spec.ts": {
+      "roots": [
+        "web/src/components/NewsProductPage.tsx",
+        "web/src/components/PageHeader.tsx",
+        "web/src/components/MoreOverviewPage.tsx",
+        "web/src/components/LogoutDeviceDataSheet.tsx",
+        "web/src/components/StoryProductPage.tsx",
+        "web/src/components/PlanProductPage.tsx"
+      ]
+    },
+    "moment-relation-picker.spec.ts": {
+      "roots": [
+        "web/src/components/MemoryProductPage.tsx",
+        "web/src/components/HeartMomentProductPage.tsx",
+        "web/src/components/MilestoneProductPage.tsx",
+        "web/src/components/ChapterProductPage.tsx",
+        "web/src/components/CollectionProductPage.tsx",
+        "web/src/components/PlaceProductPage.tsx"
+      ]
+    },
+    "momente-discover-canonical.spec.ts": {
+      "roots": [
+        "web/src/components/StoryProductPage.tsx",
+        "web/src/components/MemoryProductPage.tsx",
+        "web/src/components/HeartMomentProductPage.tsx",
+        "web/src/components/MilestoneProductPage.tsx"
+      ]
+    },
+    "momente-timeline-filter-refresh.spec.ts": {
+      "roots": [
+        "web/src/components/StoryProductPage.tsx",
+        "web/src/components/MemoryProductPage.tsx",
+        "web/src/components/HeartMomentProductPage.tsx",
+        "web/src/components/MilestoneProductPage.tsx"
+      ]
+    },
+    "momente-timeline-progressive-loading.spec.ts": {
+      "roots": [
+        "web/src/components/StoryProductPage.tsx",
+        "web/src/components/MemoryProductPage.tsx",
+        "web/src/components/HeartMomentProductPage.tsx",
+        "web/src/components/MilestoneProductPage.tsx"
+      ]
+    },
+    "momente-timeline-reference.spec.ts": {
+      "roots": [
+        "web/src/components/StoryProductPage.tsx",
+        "web/src/components/MemoryProductPage.tsx",
+        "web/src/components/HeartMomentProductPage.tsx",
+        "web/src/components/MilestoneProductPage.tsx"
+      ]
+    },
+    "wir-arrangement.spec.ts": {
+      "roots": [
+        "web/src/components/WirArrangement.tsx",
+        "web/src/components/WirOrderPreview.tsx",
+        "web/src/components/DailyQuoteCategories.tsx",
+        "web/src/components/useOwnWirAreas.ts",
+        "web/src/client/useWirAreas.ts",
+        "web/src/client/useDashboardArrangement.ts",
+        "web/src/client/useDailyQuoteSetting.ts",
+        "web/src/client/dashboardModules.ts",
+        "web/src/components/AppearancePages.tsx",
+        "web/src/components/SettingsPage.tsx"
+      ]
+    },
+    "appearance-pages.spec.ts": {
+      "roots": [
+        "web/src/components/WirArrangement.tsx",
+        "web/src/components/AppearancePages.tsx",
+        "web/src/components/AppearancePage.tsx",
+        "web/src/components/AppearanceOptions.tsx",
+        "web/src/components/AppearancePreview.tsx",
+        "web/src/client/useAppearanceDraft.ts",
+        "web/src/client/appearanceSave.tsx",
+        "web/src/components/StoryProductPage.tsx"
+      ]
+    },
+    "design-companions.spec.ts": {
+      "roots": [
+        "web/src/client/designCompanions.ts",
+        "web/src/client/wirDesign.tsx",
+        "web/src/components/AppearancePages.tsx",
+        "web/src/components/StoryProductPage.tsx"
+      ]
+    },
+    "diary-sheet.spec.ts": {
+      "roots": [
+        "web/src/components/DiarySheet.tsx",
+        "web/src/components/DiaryPage.tsx",
+        "web/src/components/MomentSummarySheet.tsx",
+        "web/src/components/MomentPlaces.tsx",
+        "web/src/components/MomentPeople.tsx",
+        "web/src/components/MemoryProductPage.tsx",
+        "web/src/components/MemoryCreatePage.tsx",
+        "web/src/components/HeartMomentProductPage.tsx",
+        "web/src/components/MilestoneProductPage.tsx",
+        "web/src/client/diaryBackgroundContext.tsx"
+      ]
+    },
+    "diary-backgrounds.spec.ts": {
+      "roots": [
+        "web/src/components/StoryProductPage.tsx",
+        "web/src/components/DiaryPage.tsx",
+        "web/src/components/AppearancePages.tsx",
+        "web/src/client/diaryBackgroundContext.tsx"
+      ]
+    },
+    "momente-album.spec.ts": {
+      "roots": [
+        "web/src/components/StoryProductPage.tsx",
+        "web/src/components/AppearancePages.tsx"
+      ]
+    },
+    "wir-play-menu.spec.ts": {
+      "roots": [
+        "web/src/components/ContextualCreateMenu.tsx",
+        "web/src/components/MomentCreateMenu.tsx",
+        "web/src/components/ShortTaskSheet.tsx",
+        "web/src/components/TaskBackButton.tsx",
+        "web/src/components/WirGameTileArt.tsx",
+        "web/src/client/waitingGames.ts",
+        "web/src/components/TodayPage.tsx"
+      ]
+    },
+    "wir-guided-start.spec.ts": {
+      "roots": [
+        "web/src/client/guidedStart.ts",
+        "web/src/components/WirGuidedStart.tsx",
+        "web/src/components/TodayPage.tsx",
+        "web/src/components/RelationshipStartSheet.tsx",
+        "web/src/client/relationshipStart.ts",
+        "web/src/components/CouplePresence.tsx",
+        "web/src/components/RollingCount.tsx",
+        "web/src/client/appTour.ts"
+      ]
+    },
+    "app-tour.spec.ts": {
+      "roots": [
+        "web/src/client/appTour.ts",
+        "web/src/components/AppTour.tsx",
+        "web/src/components/AppTour.css",
+        "web/src/client/firstVisitTips.ts",
+        "web/src/client/firstVisitTipIds.ts",
+        "web/src/components/FirstVisitTip.tsx",
+        "web/src/client/quietHints.ts",
+        "web/src/client/personalSettingsSync.ts",
+        "web/src/components/PersonalSettingsSyncRuntime.tsx",
+        "web/src/components/MoreOverviewPage.tsx",
+        "web/src/components/AppShell.tsx",
+        "web/src/components/RelatedPeoplePage.tsx",
+        "web/src/i18n/locales/appTour.ts",
+        "web/src/i18n/locales/firstVisitTips.ts",
+        "web/src/components/DemoTourOffer.tsx",
+        "web/src/client/demoMode.ts",
+        "web/src/client/proPresentation.tsx",
+        "web/src/i18n/locales/demo.ts"
+      ]
+    },
+    "first-visit-tip-spacing.spec.ts": {
+      "roots": [
+        "web/src/components/FirstVisitTip.tsx",
+        "web/src/components/FirstVisitTip.css",
+        "web/src/components/QuietHint.tsx",
+        "web/src/components/QuietHint.css",
+        "web/src/client/firstVisitTips.ts",
+        "web/src/client/firstVisitTipIds.ts",
+        "web/src/client/quietHints.ts",
+        "web/src/client/personalSettingsSync.ts",
+        "web/src/components/GamesProductArea.tsx",
+        "web/src/components/GamesProductArea.css",
+        "web/src/components/RelatedPeoplePage.tsx",
+        "web/src/components/CollectionsOverviewPage.tsx",
+        "web/src/components/PlacesOverviewPage.tsx",
+        "web/src/components/SharedContentPages.css",
+        "web/src/i18n/locales/firstVisitTips.ts"
+      ]
+    },
+    "quiet-hints.spec.ts": {
+      "roots": [
+        "web/src/client/quietHints.ts",
+        "web/src/client/connectedMoment.ts",
+        "web/src/client/firstContentSettle.ts",
+        "web/src/components/QuietHint.tsx",
+        "web/src/components/ConnectedMoment.tsx",
+        "web/src/components/FirstStepAction.tsx",
+        "web/src/components/TodayPage.tsx",
+        "web/src/components/StoryProductPage.tsx",
+        "web/src/components/SharedPlanningOverviewPage.tsx",
+        "web/src/components/ProfilePage.tsx"
+      ]
+    },
+    "partner-nickname.spec.ts": {
+      "roots": [
+        "web/src/components/ProfilePage.tsx",
+        "web/src/components/TodayPage.tsx",
+        "web/src/components/StoryProductPage.tsx"
+      ]
+    },
+    "partner-quick-actions.spec.ts": {
+      "roots": [
+        "web/src/components/PartnerQuickActions.tsx",
+        "web/src/components/PartnerGestureReceipt.tsx",
+        "web/src/components/NotificationMotion.tsx",
+        "web/src/components/WishSelectionPage.tsx",
+        "web/src/client/devicePush.ts",
+        "web/src/client/foregroundNotifications.ts",
+        "web/src/client/partnerGestureReceipt.ts",
+        "web/src/components/OnceMessages.tsx",
+        "web/src/components/TodayPage.tsx",
+        "web/src/components/SettingsPage.tsx",
+        "web/src/components/Snackbar.tsx",
+        "web/src/motion/gesture/swipeDismiss.ts",
+        "web/src/components/MoreOverviewPage.tsx"
+      ]
+    },
+    "people-moments.spec.ts": {
+      "roots": [
+        "web/src/components/MomentEditPage.tsx",
+        "web/src/components/MomentKindFields.tsx",
+        "web/src/components/MomentPeopleField.tsx",
+        "web/src/components/PersonMoments.tsx",
+        "web/src/components/PersonMomentPicker.tsx",
+        "web/src/components/MomentPeople.tsx",
+        "web/src/components/HeartMomentProductPage.tsx",
+        "web/src/components/MilestoneProductPage.tsx",
+        "web/src/components/PeopleOverview.tsx",
+        "web/src/components/RelatedPeoplePage.tsx",
+        "web/src/components/MemoryCreatePage.tsx",
+        "web/src/components/MemoryProductPage.tsx"
+      ]
+    },
+    "people-important-dates-mobile-first.spec.ts": {
+      "roots": [
+        "web/src/components/RelatedPeoplePage.tsx",
+        "web/src/components/PeopleOverview.tsx",
+        "web/src/components/PersonFacts.tsx",
+        "web/src/components/NoteSheet.tsx",
+        "web/src/components/RelatedPersonEditorSheet.tsx",
+        "web/src/components/AvatarPhoto.tsx",
+        "web/src/components/PlanningOccasions.tsx",
+        "web/src/components/ImportantDatesPanel.tsx",
+        "web/src/components/SharedPlanningOverviewPage.tsx",
+        "web/src/components/PlanningCreatePage.tsx",
+        "web/src/components/PlanProductPage.tsx",
+        "web/src/components/SettingsPage.tsx",
+        "web/src/components/ProfilePageBase.tsx",
+        "web/src/components/RelationshipStartSheet.tsx",
+        "web/src/components/ProfilePage.tsx"
+      ]
+    },
+    "heart-hunt.spec.ts": {
+      "roots": [
+        "web/src/components/HeartHuntGamePage.tsx",
+        "web/src/components/GamesProductArea.tsx",
+        "web/src/components/PartnerDistanceLine.tsx",
+        "web/src/client/heartHunt.ts"
+      ]
+    },
+    "games-overview.spec.ts": {
+      "roots": [
+        "web/src/components/GamesProductArea.tsx",
+        "web/src/components/WhoOfUsGamePage.tsx",
+        "web/src/components/WirGameTileArt.tsx",
+        "web/src/client/waitingGames.ts"
+      ]
+    },
+    "garden-game.spec.ts": {
+      "roots": [
+        "web/src/components/GardenGamePage.tsx",
+        "web/src/components/GardenArt.tsx",
+        "web/src/client/garden.ts",
+        "web/src/client/gardenPresentation.ts",
+        "web/src/components/GardenPresentation.tsx",
+        "web/src/client/gardenGrowth.ts",
+        "web/src/components/GardenBook.tsx",
+        "web/src/components/GardenBouquet.tsx",
+        "web/src/garden-world/bouquet.ts",
+        "web/src/garden-world/tint.ts",
+        "web/src/components/GardenVisitors.tsx",
+        "web/src/client/gardenAmbience.ts",
+        "web/src/components/GardenGrowth.css",
+        "web/src/components/GardenHistory.tsx",
+        "web/src/components/GardenHistory.css",
+        "web/src/client/gardenHistory.ts",
+        "web/src/client/gardenFlightReveal.ts",
+        "web/src/components/GamesProductArea.tsx",
+        "web/src/garden-world/engine.ts",
+        "web/src/garden-world/GardenWorld.tsx",
+        "web/src/garden-world/sceneTypes.ts",
+        "web/src/garden-world/layout.ts",
+        "web/src/garden-world/assets.ts",
+        "web/src/garden-world/sound.ts",
+        "web/src/garden-world/clock.ts",
+        "web/src/garden-world/icons.ts",
+        "web/src/garden-world/GardenCozy.css",
+        "web/src/garden-world/GardenWorld.css",
+        "web/src/components/GardenHud.tsx"
+      ]
+    },
+    "garden-story.spec.ts": {
+      "roots": [
+        "web/src/components/GardenGamePage.tsx",
+        "web/src/components/GardenBook.tsx",
+        "web/src/components/useGardenStory.tsx",
+        "web/src/components/GardenStory.tsx",
+        "web/src/components/GardenStory.css",
+        "web/src/components/GardenKeepsakes.tsx",
+        "web/src/components/GardenKeepsakes.css",
+        "web/src/components/GardenPlayback.tsx",
+        "web/src/components/GardenPlayback.css",
+        "web/src/components/GardenFeedbackSettings.tsx",
+        "web/src/components/GardenFeedbackSettings.css",
+        "web/src/components/RelationshipStoryExtras.tsx",
+        "web/src/client/gardenStory.ts",
+        "web/src/client/gardenFeedback.ts",
+        "web/src/client/gardenKeepsakeStore.ts",
+        "web/src/components/GamesProductArea.tsx",
+        "web/src/garden-world/engine.ts",
+        "web/src/garden-world/GardenWorld.tsx",
+        "web/src/garden-world/sceneTypes.ts",
+        "web/src/garden-world/layout.ts",
+        "web/src/garden-world/assets.ts",
+        "web/src/garden-world/tint.ts",
+        "web/src/garden-world/sound.ts",
+        "web/src/garden-world/clock.ts",
+        "web/src/garden-world/icons.ts",
+        "web/src/garden-world/GardenCozy.css",
+        "web/src/garden-world/GardenWorld.css",
+        "web/src/components/GardenHud.tsx"
+      ]
+    },
+    "perspective-game.spec.ts": {
+      "roots": [
+        "web/src/components/WhoOfUsGamePanel.tsx",
+        "web/src/components/WhoOfUsGamePage.tsx",
+        "web/src/components/OurMomentsGamePage.tsx",
+        "web/src/components/GamesProductArea.tsx"
+      ]
+    },
+    "photo-places.spec.ts": {
+      "roots": [
+        "web/src/components/MomentEditPage.tsx",
+        "web/src/components/MemoryCreatePage.tsx",
+        "web/src/components/MemoryProductPage.tsx",
+        "web/src/components/HeartMomentProductPage.tsx",
+        "web/src/components/PlanningCreatePage.tsx",
+        "web/src/components/PhotoSourceSettingsPanel.tsx",
+        "web/src/components/SettingsPage.tsx",
+        "web/src/components/MomentMapLink.tsx",
+        "web/src/components/MomentPlaces.tsx",
+        "web/src/components/OrderedMomentPlacesField.tsx",
+        "web/src/components/MomentPlaceActionsMenu.tsx",
+        "web/src/components/MemoryPlanningLinks.tsx",
+        "web/src/components/MemoryMapPage.tsx",
+        "web/src/client/photoPlaces.ts"
+      ]
+    },
+    "places-and-lists-design.spec.ts": {
+      "roots": [
+        "web/src/components/PlacesOverviewPage.tsx",
+        "web/src/components/PlaceProductPage.tsx",
+        "web/src/components/CollectionsOverviewPage.tsx",
+        "web/src/components/CollectionProductPage.tsx",
+        "web/src/components/PlanningCreatePage.tsx",
+        "web/src/components/PlanProductPage.tsx"
+      ]
+    },
+    "plan-comments-links.spec.ts": {
+      "roots": [
+        "web/src/components/MemoryProductPage.tsx",
+        "web/src/components/HeartMomentProductPage.tsx",
+        "web/src/components/MilestoneProductPage.tsx",
+        "web/src/components/PlanProductPage.tsx"
+      ]
+    },
+    "discreet-plans.spec.ts": {
+      "roots": [
+        "web/src/components/PlanProductPage.tsx",
+        "web/src/components/SharedPlanningOverviewPage.tsx",
+        "web/src/components/PlanCover.tsx",
+        "web/src/components/DiscreetPlan.tsx",
+        "web/src/components/DiscreetPlan.css",
+        "web/src/components/SensitiveMedia.tsx",
+        "web/src/client/discreetPlans.ts",
+        "web/src/i18n/locales/discreetPlans.ts"
+      ]
+    },
+    "plan-cover-layout.spec.ts": {
+      "roots": [
+        "web/src/components/PlanProductPage.tsx",
+        "web/src/components/PlanCover.tsx",
+        "web/src/components/SharedPlanningOverviewPage.tsx",
+        "web/src/components/PlanningCreatePage.tsx"
+      ]
+    },
+    "plan-files.spec.ts": {
+      "roots": [
+        "web/src/components/PlanningCreatePage.tsx",
+        "web/src/components/PlanProductPage.tsx",
+        "web/src/components/PlanFiles.tsx",
+        "web/src/components/PlanFiles.css",
+        "web/src/client/usePlanFileDrafts.ts",
+        "web/src/client/useAttachmentDrafts.ts",
+        "web/src/client/nativePlanFiles.ts",
+        "web/src/client/referenceFlow.ts",
+        "web/src/i18n/locales/planFiles.ts"
+      ]
+    },
+    "plan-inline-place-create.spec.ts": {
+      "roots": [
+        "web/src/components/PlanningCreatePage.tsx",
+        "web/src/components/PlanProductPage.tsx",
+        "web/src/components/PlaceProductPage.tsx",
+        "web/src/components/PlacesOverviewPage.tsx"
+      ]
+    },
+    "planning-completion-story-continuation.spec.ts": {
+      "roots": [
+        "web/src/components/PlanningCreatePage.tsx",
+        "web/src/components/PlanProductPage.tsx",
+        "web/src/components/WishProductPage.tsx",
+        "web/src/components/SharedPlanningOverviewPage.tsx",
+        "web/src/components/StoryProductPage.tsx",
+        "web/src/components/TodayPage.tsx",
+        "web/src/components/MemoryCreatePage.tsx",
+        "web/src/components/MilestoneProductPage.tsx",
+        "web/src/components/MemoryProductPage.tsx",
+        "web/src/components/MoreOverviewPage.tsx"
+      ]
+    },
+    "planning-focused-create.spec.ts": {
+      "roots": [
+        "web/src/components/AppShell.tsx",
+        "web/src/components/PlanningCreatePage.tsx",
+        "web/src/components/PlanProductPage.tsx",
+        "web/src/components/WishProductPage.tsx",
+        "web/src/components/SharedPlanningOverviewPage.tsx",
+        "web/src/components/StoryProductPage.tsx",
+        "web/src/components/TodayPage.tsx",
+        "web/src/components/AddAction.tsx",
+        "web/src/components/useNavigationMotion.ts",
+        "web/src/motion/taskEntry.ts"
+      ]
+    },
+    "planning-reference.spec.ts": {
+      "roots": [
+        "web/src/components/PlanningCreatePage.tsx",
+        "web/src/components/PlanProductPage.tsx",
+        "web/src/components/WishProductPage.tsx",
+        "web/src/components/SharedPlanningOverviewPage.tsx",
+        "web/src/components/StoryProductPage.tsx",
+        "web/src/components/TodayPage.tsx"
+      ]
+    },
+    "planning-upcoming.spec.ts": {
+      "roots": [
+        "web/src/components/PlanningCreatePage.tsx",
+        "web/src/components/PlanProductPage.tsx",
+        "web/src/components/WishProductPage.tsx",
+        "web/src/components/SharedPlanningOverviewPage.tsx",
+        "web/src/components/StoryProductPage.tsx",
+        "web/src/components/TodayPage.tsx",
+        "web/src/components/ChapterProductPage.tsx"
+      ]
+    },
+    "planning-wish-completion-continuation.spec.ts": {
+      "roots": [
+        "web/src/components/PlanningCreatePage.tsx",
+        "web/src/components/PlanProductPage.tsx",
+        "web/src/components/WishProductPage.tsx",
+        "web/src/components/SharedPlanningOverviewPage.tsx",
+        "web/src/components/StoryProductPage.tsx",
+        "web/src/components/TodayPage.tsx",
+        "web/src/components/MemoryCreatePage.tsx"
+      ]
+    },
+    "wish-repeat.spec.ts": {
+      "roots": [
+        "web/src/components/SharedPlanningOverviewPage.tsx",
+        "web/src/components/WishProductPage.tsx",
+        "web/src/components/ReminderReadPage.tsx"
+      ]
+    },
+    "resting-plan.spec.ts": {
+      "roots": [
+        "web/src/components/MemoryCreatePage.tsx",
+        "web/src/components/WishProductPage.tsx",
+        "web/src/components/PlanProductPage.tsx",
+        "web/src/components/RestingPlanPage.tsx",
+        "web/src/components/RestingPlan.tsx",
+        "web/src/components/PlanWishLink.tsx",
+        "web/src/client/restingPlan.ts"
+      ]
+    },
+    "wish-journey.spec.ts": {
+      "roots": [
+        "web/src/components/SharedPlanningOverviewPage.tsx",
+        "web/src/components/WishProductPage.tsx",
+        "web/src/components/WishReminderAction.tsx",
+        "web/src/components/WishDateProposalAction.tsx",
+        "web/src/components/PartnerGestureReceipt.tsx",
+        "web/src/client/devicePush.ts",
+        "web/src/client/foregroundNotifications.ts",
+        "web/src/components/PlanProductPage.tsx",
+        "web/src/components/TodayPage.tsx"
+      ]
+    },
+    "private-notes-format.spec.ts": {
+      "roots": [
+        "web/src/components/PrivateNotesPage.tsx",
+        "web/src/components/LazyNoteTextEditor.tsx",
+        "web/src/components/NoteTextEditor.tsx",
+        "web/src/components/NoteText.tsx",
+        "web/src/components/useNoteTicks.ts"
+      ]
+    },
+    "private-area-reference.spec.ts": {
+      "roots": [
+        "web/src/components/AppShell.tsx",
+        "web/src/components/PrivateAreaProductPage.tsx",
+        "web/src/components/M4ProductPages.tsx",
+        "web/src/components/MoreOverviewPage.tsx"
+      ]
+    },
+    "private-token-contrast.spec.ts": {
+      "roots": [
+        "web/src/components/HeartMomentProductPage.tsx",
+        "web/src/components/VisibilityBadge.tsx"
+      ]
+    },
+    "product-accessibility.spec.ts": {
+      "roots": [
+        "web/src/components/AppShell.tsx",
+        "web/src/components/TodayPage.tsx",
+        "web/src/components/StoryProductPage.tsx",
+        "web/src/components/SettingsPage.tsx",
+        "web/src/components/PrivateAreaProductPage.tsx",
+        "web/src/components/MemoryCreatePage.tsx",
+        "web/src/components/ProfilePage.tsx",
+        "web/src/components/PrivatePartnerNotesPage.tsx",
+        "web/src/components/AddAction.tsx",
+        "web/src/components/MomentCreateMenu.tsx",
+        "web/src/components/MoreOverviewPage.tsx"
+      ],
+      "always": true
+    },
+    "product-consistency.spec.ts": {
+      "roots": [
+        "web/src/components/MomentEditPage.tsx",
+        "web/src/components/TodayPage.tsx",
+        "web/src/components/StoryProductPage.tsx",
+        "web/src/components/MemoryCreatePage.tsx",
+        "web/src/components/MemoryProductPage.tsx",
+        "web/src/components/HeartMomentProductPage.tsx",
+        "web/src/components/SettingsPage.tsx",
+        "web/src/components/ProfilePage.tsx"
+      ]
+    },
+    "product-gutters.spec.ts": {
+      "roots": [
+        "web/src/components/AppShell.tsx",
+        "web/src/components/TodayPage.tsx",
+        "web/src/components/StoryProductPage.tsx",
+        "web/src/components/SharedPlanningOverviewPage.tsx",
+        "web/src/components/PrivateAreaProductPage.tsx",
+        "web/src/components/SettingsPage.tsx"
+      ]
+    },
+    "product-reference-foundations.spec.ts": {
+      "roots": ["web/e2e/fixtures/product-reference-foundations.tsx"]
+    },
+    "product-reflow.spec.ts": {
+      "roots": [
+        "web/src/components/AppShell.tsx",
+        "web/src/components/TodayPage.tsx",
+        "web/src/components/StoryProductPage.tsx",
+        "web/src/components/SharedPlanningOverviewPage.tsx",
+        "web/src/components/PrivateAreaProductPage.tsx",
+        "web/src/components/SettingsPage.tsx"
+      ]
+    },
+    "quick-create-destination-handoff.spec.ts": {
+      "roots": [
+        "web/src/components/MomentEditPage.tsx",
+        "web/src/components/MomentKindFields.tsx",
+        "web/src/components/MemoryCreatePage.tsx",
+        "web/src/components/HeartMomentProductPage.tsx",
+        "web/src/components/PlanningCreatePage.tsx",
+        "web/src/components/PrivateAreaProductPage.tsx",
+        "web/src/components/AppShell.tsx",
+        "web/src/components/TodayPage.tsx",
+        "web/src/components/MomentCreateMenu.tsx",
+        "web/src/components/SharedPlanningOverviewPage.tsx",
+        "web/src/components/PrivateNotesPage.tsx",
+        "web/src/components/GiftIdeasPage.tsx",
+        "web/src/components/MilestoneProductPage.tsx"
+      ],
+      "always": true
+    },
+    "r1-memory-capture-evidence.spec.ts": {
+      "roots": [
+        "web/src/components/MemoryCreatePage.tsx",
+        "web/src/components/MemoryProductPage.tsx",
+        "web/src/components/HeartMomentProductPage.tsx",
+        "web/src/components/PlanningCreatePage.tsx",
+        "web/src/components/PhotoSourceSettingsPanel.tsx"
+      ]
+    },
+    "r2-momente-timeline-evidence.spec.ts": {
+      "roots": [
+        "web/src/components/StoryProductPage.tsx",
+        "web/src/components/MemoryProductPage.tsx",
+        "web/src/components/HeartMomentProductPage.tsx",
+        "web/src/components/MilestoneProductPage.tsx",
+        "web/src/components/M4ProductPages.tsx"
+      ]
+    },
+    "r2-timeline-card-hierarchy.spec.ts": {
+      "roots": [
+        "web/src/components/StoryProductPage.tsx",
+        "web/src/components/MemoryProductPage.tsx",
+        "web/src/components/HeartMomentProductPage.tsx",
+        "web/src/components/MilestoneProductPage.tsx"
+      ]
+    },
+    "rediscovery-wording.spec.ts": {
+      "roots": [
+        "web/src/components/TodayPage.tsx",
+        "web/src/components/StoryProductPage.tsx",
+        "web/src/components/RediscoveryWording.tsx",
+        "web/src/components/rediscoverySelection.ts",
+        "web/src/i18n/locales/rediscovery.ts"
+      ]
+    },
+    "relationship-reflections.spec.ts": {
+      "roots": [
+        "web/src/components/WirArrangement.tsx",
+        "web/src/components/StoryYearsPage.tsx",
+        "web/src/components/SharedStorySummary.tsx",
+        "web/src/components/useNavigationMotion.ts",
+        "web/src/components/RelationshipPassport.tsx",
+        "web/src/components/RelationshipStoryPage.tsx",
+        "web/src/components/RelationshipRecapsPage.tsx",
+        "web/src/components/TodayPage.tsx",
+        "web/src/components/RecapTasks.tsx",
+        "web/src/components/PlanProductPage.tsx",
+        "web/src/components/SharedPlanningOverviewPage.tsx",
+        "web/src/components/StoryProductPage.tsx",
+        "web/src/components/ProfilePage.tsx",
+        "web/src/components/SettingsPage.tsx",
+        "web/src/components/MoreOverviewPage.tsx"
+      ]
+    },
+    "session-retention.spec.ts": {
+      "roots": [
+        "web/src/components/IdentityEntry.tsx",
+        "web/src/components/NativeSessionGate.tsx",
+        "web/src/components/FirstSpaceGate.tsx"
+      ],
+      "always": true
+    },
+    "shared-experience-answers.spec.ts": {
+      "roots": [
+        "web/src/components/CoupleExperiencePage.tsx",
+        "web/src/components/MemoryProductPage.tsx",
+        "web/src/components/StoryProductPage.tsx",
+        "web/src/components/TodayPage.tsx"
+      ]
+    },
+    "media-overview.spec.ts": {
+      "roots": [
+        "web/src/components/MediaOverviewPage.tsx",
+        "web/src/components/HeartMomentProductPage.tsx",
+        "web/src/components/MemoryProductPage.tsx",
+        "web/src/components/PlanProductPage.tsx",
+        "web/src/components/StoryProductPage.tsx",
+        "web/src/components/MoreOverviewPage.tsx"
+      ]
+    },
+    "shared-story-summary-visual.spec.ts": {
+      "roots": [
+        "web/src/components/TodayPage.tsx",
+        "web/src/components/SettingsPage.tsx"
+      ]
+    },
+    "date-inspiration.spec.ts": {
+      "roots": [
+        "web/src/components/DateIdeasPage.tsx",
+        "web/src/components/DateIdeasComposerHint.tsx",
+        "web/src/components/DateIdeaCard.tsx",
+        "web/src/components/DateIdeaImage.tsx",
+        "web/src/components/DateIdeaFilters.tsx",
+        "web/src/components/DateIdeaFacts.tsx",
+        "web/src/components/DateIdeasGuide.tsx",
+        "web/src/components/DateIdeas.css",
+        "web/src/client/dateIdeas.ts",
+        "web/src/components/PlanningCreatePage.tsx",
+        "web/src/components/SharedPlanningOverviewPage.tsx",
+        "web/src/client/taskOrigin.tsx",
+        "web/src/components/WishProductPage.tsx",
+        "web/src/components/SettingsPage.tsx",
+        "web/src/components/ProSettingsRow.tsx",
+        "web/src/components/ProPaywallPage.tsx",
+        "web/src/components/ProPaywall.css",
+        "web/src/components/proShowcase/ProCoupleHero.tsx",
+        "web/src/components/proShowcase/ProCoupleHero.css",
+        "web/src/components/proShowcase/ProScene.tsx",
+        "web/src/components/proShowcase/ProShowcase.css",
+        "web/src/components/proShowcase/ProShowcase.tsx",
+        "web/src/motion/pro-showcase.css",
+        "web/src/components/ProFeatureCatalogue.tsx",
+        "web/src/client/proBilling.ts",
+        "web/src/client/proPresentation.tsx"
+      ]
+    },
+    "wishes-guided.spec.ts": {
+      "roots": [
+        "web/src/components/WishesGuide.tsx",
+        "web/src/components/WishesGuide.css",
+        "web/src/components/WishFactsEditor.tsx",
+        "web/src/client/wishFacts.ts",
+        "web/src/components/WishComposer.tsx",
+        "web/src/components/WishList.tsx",
+        "web/src/components/WishProductPage.tsx",
+        "web/src/components/PlanningCreatePage.tsx",
+        "web/src/components/SharedPlanningOverviewPage.tsx",
+        "web/src/components/DateIdeasGuide.tsx",
+        "web/src/components/DateIdeasPage.tsx",
+        "web/src/client/taskOrigin.tsx",
+        "web/src/client/dateIdeas.ts"
+      ]
+    },
+    "wish-selection-date-ideas.spec.ts": {
+      "roots": [
+        "web/src/components/WishSelectionPage.tsx",
+        "web/src/components/WishSelectionIdeaPicker.tsx",
+        "web/src/client/wishSelection.ts",
+        "web/src/components/DateIdeasGuide.tsx",
+        "web/src/components/DateIdeas.css",
+        "web/src/components/DateIdeaFilters.tsx",
+        "web/src/components/DateIdeaCard.tsx",
+        "web/src/components/DateIdeaFacts.tsx",
+        "web/src/components/DateIdeaImage.tsx",
+        "web/src/client/dateIdeas.ts",
+        "web/src/components/PlanningCreatePage.tsx",
+        "web/src/client/taskOrigin.tsx",
+        "web/src/components/ProPaywallPage.tsx"
+      ]
+    },
+    "shared-wish-selection.spec.ts": {
+      "roots": [
+        "web/src/components/WishSelectionPage.tsx",
+        "web/src/components/WishSelectionEntry.tsx",
+        "web/src/components/SharedPlanningOverviewPage.tsx",
+        "web/src/client/wishSelection.ts",
+        "web/src/components/PlanningCreatePage.tsx",
+        "web/src/components/PlanProductPage.tsx",
+        "web/src/components/WishProductPage.tsx"
+      ]
+    },
+    "story-discover-tapestry.spec.ts": {
+      "roots": [
+        "web/src/components/StoryProductPage.tsx",
+        "web/src/components/MemoryProductPage.tsx",
+        "web/src/components/HeartMomentProductPage.tsx",
+        "web/src/components/MilestoneProductPage.tsx",
+        "web/src/components/ChaptersOverviewPage.tsx",
+        "web/src/components/MediaOverviewPage.tsx",
+        "web/src/components/StoryYearsPage.tsx",
+        "web/src/components/MoreOverviewPage.tsx"
+      ]
+    },
+    "story-featured-metadata.spec.ts": {
+      "roots": [
+        "web/src/components/StoryProductPage.tsx",
+        "web/src/components/MemoryProductPage.tsx",
+        "web/src/components/HeartMomentProductPage.tsx",
+        "web/src/components/MilestoneProductPage.tsx"
+      ]
+    },
+    "story-timeline-attachment-meta.spec.ts": {
+      "roots": [
+        "web/src/components/StoryProductPage.tsx",
+        "web/src/components/MemoryProductPage.tsx",
+        "web/src/components/HeartMomentProductPage.tsx",
+        "web/src/components/MilestoneProductPage.tsx"
+      ]
+    },
+    "story-timeline-comment-presence.spec.ts": {
+      "roots": [
+        "web/src/components/StoryProductPage.tsx",
+        "web/src/components/MemoryProductPage.tsx",
+        "web/src/components/HeartMomentProductPage.tsx",
+        "web/src/components/MilestoneProductPage.tsx"
+      ]
+    },
+    "story-waymarks.spec.ts": {
+      "roots": [
+        "web/src/components/StoryLandmarks.tsx",
+        "web/src/components/RelationshipStoryPage.tsx",
+        "web/src/components/RelationshipPassport.tsx"
+      ]
+    },
+    "story-years-product-reference.spec.ts": {
+      "roots": [
+        "web/src/components/StoryYearsPage.tsx",
+        "web/src/components/MemoryProductPage.tsx",
+        "web/src/components/HeartMomentProductPage.tsx",
+        "web/src/components/MilestoneProductPage.tsx"
+      ]
+    },
+    "theme-forced-colors.spec.ts": {
+      "roots": [
+        "web/src/components/AppShell.tsx",
+        "web/src/components/TodayPage.tsx",
+        "web/src/components/StoryProductPage.tsx",
+        "web/src/components/SharedPlanningOverviewPage.tsx",
+        "web/src/components/PrivateAreaProductPage.tsx",
+        "web/src/components/SettingsPage.tsx"
+      ]
+    },
+    "today-agenda-composition.spec.ts": {
+      "roots": [
+        "web/src/components/WirArrangement.tsx",
+        "web/src/components/TodayPage.tsx",
+        "web/src/components/SettingsPage.tsx"
+      ]
+    },
+    "today-daily-checkin.spec.ts": {
+      "roots": [
+        "web/src/components/TodayPage.tsx",
+        "web/src/components/SettingsPage.tsx"
+      ]
+    },
+    "today-daily-quote.spec.ts": {
+      "roots": [
+        "web/src/components/DailyQuoteCategories.tsx",
+        "web/src/client/useDailyQuoteSetting.ts",
+        "web/src/components/WirArrangement.tsx",
+        "web/src/components/TodayPage.tsx",
+        "web/src/components/SettingsPage.tsx",
+        "web/src/components/MoreOverviewPage.tsx"
+      ]
+    },
+    "today-freshness.spec.ts": {
+      "roots": [
+        "web/src/components/TodayPage.tsx",
+        "web/src/components/SettingsPage.tsx"
+      ]
+    },
+    "today-keepsake-precedence.spec.ts": {
+      "roots": [
+        "web/src/components/WirArrangement.tsx",
+        "web/src/components/TodayPage.tsx",
+        "web/src/components/SettingsPage.tsx",
+        "web/src/components/HeartMomentProductPage.tsx"
+      ]
+    },
+    "today-living-home.spec.ts": {
+      "roots": [
+        "web/src/components/AppShell.tsx",
+        "web/src/components/TodayPage.tsx",
+        "web/src/components/SettingsPage.tsx",
+        "web/src/components/useNavigationMotion.ts",
+        "web/src/components/MemoryProductPage.tsx",
+        "web/src/components/M4ProductPages.tsx",
+        "web/src/components/SharedStorySummary.tsx",
+        "web/src/components/StoryProductPage.tsx"
+      ]
+    },
+    "today-pinned-collection.spec.ts": {
+      "roots": [
+        "web/src/components/TodayPage.tsx",
+        "web/src/components/SettingsPage.tsx",
+        "web/src/components/CollectionsOverviewPage.tsx",
+        "web/src/components/CollectionProductPage.tsx"
+      ]
+    },
+    "wir-new-for-you.spec.ts": {
+      "roots": [
+        "web/src/components/NewsProductPage.tsx",
+        "web/src/components/WirArrangement.tsx",
+        "web/src/components/TodayPage.tsx",
+        "web/src/client/wirNotices.ts",
+        "web/src/components/WirNewForYouModule.tsx",
+        "web/src/components/optionalModule.tsx",
+        "web/src/components/WirWaitingGamesModule.tsx",
+        "web/src/components/AppearancePages.tsx",
+        "web/src/client/wirReelStyleContext.tsx"
+      ]
+    },
+    "video-attachments.spec.ts": {
+      "roots": [
+        "web/src/components/MomentEditPage.tsx",
+        "web/src/components/MemoryProductPage.tsx",
+        "web/src/components/HeartMomentProductPage.tsx",
+        "web/src/components/StoryProductPage.tsx",
+        "web/src/components/MemoryCreatePage.tsx",
+        "web/src/components/MediaGallery.tsx",
+        "web/src/components/MediaGallery.css",
+        "web/src/components/SensitiveMedia.tsx",
+        "web/src/components/SensitiveMedia.css",
+        "web/src/components/PhotoDraftGallery.tsx",
+        "web/src/client/backgroundVideoUploads.ts",
+        "web/src/client/memoryAttachmentDraft.ts",
+        "web/src/client/useAttachmentDrafts.ts",
+        "web/src/client/useMemoryDiaryDraft.ts",
+        "web/src/client/sessionPersistence.ts",
+        "web/src/client/galleryMedia.ts",
+        "web/src/components/MemoryPhotoGallery.tsx",
+        "web/src/components/MediaProcessingState.tsx",
+        "web/src/components/VideoTransferFeedback.tsx",
+        "web/src/client/compressVideo.ts",
+        "web/src/client/videoCompression.ts",
+        "web/src/client/videoCompression.worker.ts"
+      ]
+    },
+    "wir-design-selection.spec.ts": {
+      "roots": [
+        "web/src/App.tsx",
+        "web/src/components/AppShell.tsx",
+        "web/src/components/AppearancePages.tsx",
+        "web/src/client/wirDesign.tsx",
+        "web/src/design/app-designs.css",
+        "web/src/components/WirArrangement.tsx",
+        "web/src/client/useDashboardArrangement.ts",
+        "web/src/client/useWirAreas.ts",
+        "web/src/components/TodayPage.tsx",
+        "web/src/components/SharedPlanningOverviewPage.tsx",
+        "web/src/components/SettingsPage.tsx",
+        "web/src/components/NotificationSettingsPanel.tsx",
+        "web/src/client/browserPush.ts",
+        "web/src/components/ProfilePage.tsx",
+        "web/src/components/PrivateAreaProductPage.tsx",
+        "web/src/components/HomeRoomsLanding.tsx",
+        "web/src/components/HomeRoomsNavigation.tsx",
+        "web/src/components/HomeRooms.css",
+        "web/src/components/HomeRoomChapters.css",
+        "web/src/components/StoryProductPage.tsx",
+        "web/src/components/MemoryMapPage.tsx",
+        "web/src/components/PageHeader.tsx",
+        "web/src/components/StoryYearsPage.tsx",
+        "web/src/components/SharedRhythm.tsx",
+        "web/src/components/SharedRhythm.css"
+      ]
+    },
+    "our-moments-concealment.spec.ts": {
+      "roots": [
+        "web/src/components/MemoryGameConcealment.tsx",
+        "web/src/components/MemoryGameConcealment.css",
+        "web/src/client/memoryConcealment.ts",
+        "web/src/i18n/locales/memoryConcealment.ts"
+      ]
+    },
+    "our-moments-order.spec.ts": {
+      "roots": [
+        "web/src/components/OurMomentsGamePage.tsx",
+        "web/src/components/OurMomentsOrder.tsx",
+        "web/src/components/GamesProductArea.tsx"
+      ]
+    },
+    "wish-detective.spec.ts": {
+      "roots": [
+        "web/src/components/WishDetectiveGamePage.tsx",
+        "web/src/components/GamesProductArea.tsx"
+      ]
+    },
+    "picture-ping-pong.spec.ts": {
+      "roots": [
+        "web/src/components/PicturePingPongPage.tsx",
+        "web/src/components/GamesProductArea.tsx",
+        "web/src/client/picturePingPong.ts"
+      ]
+    },
+    "chapter-experience.spec.ts": {
+      "roots": [
+        "web/src/components/ChaptersOverviewPage.tsx",
+        "web/src/components/ChapterCreatePage.tsx",
+        "web/src/components/ChapterProductPage.tsx",
+        "web/src/components/PlanningRelationManager.tsx",
+        "web/src/components/SettingsPage.tsx",
+        "web/src/components/AppearancePages.tsx",
+        "web/src/components/StoryProductPage.tsx",
+        "web/src/components/StoryYearsPage.tsx",
+        "web/src/components/MemoryProductPage.tsx"
+      ]
+    },
+    "device-review.spec.ts": {
+      "roots": [
+        "web/src/components/MomentEditPage.tsx",
+        "web/src/components/MemoryCreatePage.tsx",
+        "web/src/components/MemoryPlanningLinks.tsx",
+        "web/src/components/MemoryProductPage.tsx",
+        "web/src/components/StoryPlanningLinks.tsx",
+        "web/src/components/PlanProductPage.tsx",
+        "web/src/components/WishProductPage.tsx",
+        "web/src/components/CommentsPanel.tsx",
+        "web/src/components/ContextTagEditor.tsx",
+        "web/src/components/HeartMomentProductPage.tsx"
+      ]
+    },
+    "subpage-navigation-context.spec.ts": {
+      "roots": [
+        "web/src/components/MomentEditPage.tsx",
+        "web/src/components/AppShell.tsx",
+        "web/src/components/PageHeader.tsx",
+        "web/src/components/M4ProductPages.tsx",
+        "web/src/components/DateIdeasPage.tsx",
+        "web/src/components/OurMomentsGamePage.tsx",
+        "web/src/components/WishDetectiveGamePage.tsx",
+        "web/src/components/RemoteCoupleGames.tsx",
+        "web/src/components/RelatedPeoplePage.tsx",
+        "web/src/components/PlacesOverviewPage.tsx",
+        "web/src/components/ProfilePage.tsx",
+        "web/src/components/ActivityLogSection.tsx",
+        "web/src/components/PrivateNotesPage.tsx",
+        "web/src/components/GamesProductArea.tsx",
+        "web/src/components/WishComposer.tsx",
+        "web/src/components/WishSelectionPage.tsx",
+        "web/src/components/SharedNoteEditorPage.tsx",
+        "web/src/components/PlanningCreatePage.tsx",
+        "web/src/components/SubpageNavigation.tsx",
+        "web/src/components/TaskBackButton.tsx",
+        "web/src/components/MemoryProductPage.tsx",
+        "web/src/components/HeartMomentProductPage.tsx",
+        "web/src/components/MomentPlaces.tsx",
+        "web/src/components/SharedExperienceReveal.tsx",
+        "web/src/components/TodayPage.tsx",
+        "web/src/components/SettingsPage.tsx",
+        "web/src/components/MoreOverviewPage.tsx",
+        "web/src/components/MediaOverviewPage.tsx",
+        "web/src/components/ChaptersOverviewPage.tsx",
+        "web/src/components/StoryYearsPage.tsx"
+      ]
+    },
+    "activity-navigation-return.spec.ts": {
+      "roots": [
+        "web/src/components/NewsProductPage.tsx",
+        "web/src/components/ActivityLogSection.tsx",
+        "web/src/components/M4ProductPages.tsx",
+        "web/src/components/ActivityRow.tsx",
+        "web/src/components/TodayPage.tsx",
+        "web/src/components/PlacesOverviewPage.tsx",
+        "web/src/components/MoreOverviewPage.tsx",
+        "web/src/components/SubpageNavigation.tsx",
+        "web/src/client/routes.ts"
+      ]
+    },
+    "media-planning-corrections.spec.ts": {
+      "roots": [
+        "web/src/components/MomentEditPage.tsx",
+        "web/src/components/AddAction.tsx",
+        "web/src/components/SharedPlanningOverviewPage.tsx",
+        "web/src/components/WishProductPage.tsx",
+        "web/src/components/PlanningCreatePage.tsx",
+        "web/src/components/PlanProductPage.tsx",
+        "web/src/components/PlanWishLink.tsx",
+        "web/src/components/MemoryCreatePage.tsx",
+        "web/src/components/MemoryProductPage.tsx",
+        "web/src/components/PhotoSourcePicker.tsx",
+        "web/src/components/DeviceMediaPicker.tsx",
+        "web/src/components/PhotoDraftGallery.tsx",
+        "web/src/components/PhotoDraftSorting.tsx",
+        "web/src/components/PhotoArrangeTask.tsx",
+        "web/src/components/MediaGallery.tsx",
+        "web/src/components/ZoomablePhoto.tsx",
+        "web/src/components/MediaDropZone.tsx",
+        "web/src/components/AutoLoadMore.tsx",
+        "web/src/client/videoCompression.ts",
+        "web/src/client/videoCompression.worker.ts",
+        "web/src/client/compressVideo.ts"
+      ]
+    },
+    "planning-search-private-profile.spec.ts": {
+      "roots": [
+        "web/src/components/SharedPlanningOverviewPage.tsx",
+        "web/src/components/WishSelectionEntry.tsx",
+        "web/src/components/PlanProductPage.tsx",
+        "web/src/components/WishProductPage.tsx",
+        "web/src/components/WishReminderAction.tsx",
+        "web/src/components/MoreOverviewPage.tsx",
+        "web/src/components/PrivateAreaProductPage.tsx",
+        "web/src/components/PrivatePartnerNotesPage.tsx"
+      ]
+    },
+    "mobile-diary-planning-media.spec.ts": {
+      "roots": [
+        "web/src/components/PlanningCreatePage.tsx",
+        "web/src/components/PlanProductPage.tsx",
+        "web/src/components/WishProductPage.tsx",
+        "web/src/components/WishReminderAction.tsx",
+        "web/src/components/ContextTagEditor.tsx",
+        "web/src/components/StoryProductPage.tsx",
+        "web/src/components/StoryYearsPage.tsx",
+        "web/src/components/MoreOverviewPage.tsx",
+        "web/src/components/MediaOverviewPage.tsx",
+        "web/src/components/MediaGallery.tsx",
+        "web/src/components/ZoomablePhoto.tsx",
+        "web/src/components/DeviceMediaPicker.tsx",
+        "web/src/components/PhotoDraftGallery.tsx",
+        "web/src/App.tsx",
+        "web/src/components/MemoryCreatePage.tsx"
+      ]
+    },
+    "photo-edit.spec.ts": {
+      "roots": [
+        "web/src/components/MomentEditPage.tsx",
+        "web/src/components/PhotoEditTask.tsx",
+        "web/src/client/photoEdit.ts",
+        "web/src/client/jpegExif.ts",
+        "web/src/components/AttachmentDraftPicker.tsx",
+        "web/src/components/PhotoDraftGallery.tsx",
+        "web/src/client/useAttachmentDrafts.ts",
+        "web/src/components/MemoryCreatePage.tsx",
+        "web/src/components/MemoryProductPage.tsx",
+        "web/src/components/PlanPhotosEditor.tsx",
+        "web/src/client/useOrderedPhotoDrafts.ts",
+        "web/src/client/savedPhotoFile.ts"
+      ]
+    },
+    "profile-photo-crop.spec.ts": {
+      "roots": [
+        "web/src/components/ProfilePage.tsx",
+        "web/src/components/ProfileIdentityPanel.tsx",
+        "web/src/components/PhotoCropTask.tsx",
+        "web/src/client/photoCrop.ts"
+      ]
+    },
+    "polish-people-photo-sources.spec.ts": {
+      "roots": [
+        "web/src/components/RelatedPeoplePage.tsx",
+        "web/src/components/RelatedPersonEditorSheet.tsx",
+        "web/src/components/PhotoSourcePicker.tsx",
+        "web/src/components/AvatarPhoto.tsx"
+      ]
+    },
+    "polish-root-refresh.spec.ts": {
+      "roots": [
+        "web/src/components/StoryProductPage.tsx",
+        "web/src/components/SharedPlanningOverviewPage.tsx",
+        "web/src/components/AppSurfacePullToRefresh.tsx",
+        "web/src/components/usePullToRefresh.ts"
+      ]
+    },
+    "polish-sensitive-media.spec.ts": {
+      "roots": [
+        "web/src/components/MomentEditPage.tsx",
+        "web/src/components/MemoryProductPage.tsx",
+        "web/src/components/PlanPhotosEditor.tsx",
+        "web/src/components/PhotoDraftGallery.tsx",
+        "web/src/components/PhotoDraftSorting.tsx"
+      ]
+    },
+    "multilingual-product.spec.ts": {
+      "roots": [
+        "web/src/components/LanguageSettings.tsx",
+        "web/src/components/SettingsIndexLive.tsx",
+        "web/src/client/useAccountLanguage.ts",
+        "web/src/i18n/index.ts",
+        "web/src/client/sessionPersistence.ts",
+        "web/src/components/MoreOverviewPage.tsx"
+      ]
+    },
+    "heart-voice-notes.spec.ts": {
+      "roots": [
+        "web/src/components/MomentEditPage.tsx",
+        "web/src/components/MemoryCreatePage.tsx",
+        "web/src/components/MomentKindFields.tsx",
+        "web/src/components/HeartMomentProductPage.tsx",
+        "web/src/components/VoiceNoteEditor.tsx",
+        "web/src/components/VoiceNotePlayer.tsx",
+        "web/src/components/SavedVoiceNote.tsx",
+        "web/src/components/VoiceShareIngress.tsx",
+        "web/src/client/useVoiceRecorder.ts",
+        "web/src/client/useHeartVoiceDraft.ts",
+        "web/src/client/sharedVoiceImport.ts"
+      ]
+    },
+    "once-messages.spec.ts": {
+      "roots": [
+        "web/src/components/OnceMessages.tsx",
+        "web/src/client/onceMessages.tsx",
+        "web/src/client/onceMessageCrypto.ts",
+        "web/src/components/TodayPage.tsx",
+        "web/src/components/VoiceNotePlayer.tsx",
+        "web/src/client/useVoiceRecorder.ts",
+        "web/src/client/voiceNotes.ts"
+      ]
+    },
+    "private-location-and-capture-tags.spec.ts": {
+      "roots": [
+        "web/src/components/MomentEditPage.tsx",
+        "web/src/components/MomentKindFields.tsx",
+        "web/src/components/HeartEmotionVisual.tsx",
+        "web/src/components/HeartMomentProductPage.tsx",
+        "web/src/components/HeartMomentLocation.tsx",
+        "web/src/components/PlaceChoicePicker.tsx",
+        "web/src/components/MoreOverviewPage.tsx",
+        "web/src/client/proPresentation.tsx",
+        "web/src/components/ContextTagEditor.tsx",
+        "web/src/components/MemoryCreatePage.tsx",
+        "web/src/components/PlanningCreatePage.tsx"
+      ]
+    },
+    "plan-linked-lists.spec.ts": {
+      "roots": [
+        "web/src/components/MomentKindFields.tsx",
+        "web/src/components/PlanningCreatePage.tsx",
+        "web/src/components/CollectionChoicePicker.tsx",
+        "web/src/components/PlanProductPage.tsx",
+        "web/src/components/PlanCollectionLinks.tsx",
+        "web/src/components/CollectionsOverviewPage.tsx",
+        "web/src/components/CollectionProductPage.tsx",
+        "web/src/components/PlanStoryContinuation.tsx",
+        "web/src/components/MemoryCreatePage.tsx",
+        "web/src/components/MemoryProductPage.tsx",
+        "web/src/components/HeartMomentProductPage.tsx",
+        "web/src/components/PlanStoryLinks.tsx",
+        "web/src/components/StoryPlanningLinks.tsx",
+        "web/src/components/MilestoneProductPage.tsx"
+      ]
+    },
+    "shared-notes.spec.ts": {
+      "roots": [
+        "web/src/components/SharedNotesOverviewPage.tsx",
+        "web/src/components/SharedNoteReadPage.tsx",
+        "web/src/components/SharedNoteEditorPage.tsx",
+        "web/src/components/SharedNoteParts.tsx",
+        "web/src/components/WirNotes.tsx",
+        "web/src/components/PlanNoteLinks.tsx",
+        "web/src/components/PlanNoteDraftLinks.tsx",
+        "web/src/components/PlanningCreatePage.tsx",
+        "web/src/components/NoteChoicePicker.tsx",
+        "web/src/components/MoreOverviewPage.tsx",
+        "web/src/components/TodayPage.tsx",
+        "web/src/components/PlanProductPage.tsx"
+      ]
+    },
+    "lists-tab.spec.ts": {
+      "roots": [
+        "web/src/client/routes.ts",
+        "web/src/components/CollectionsOverviewPage.tsx",
+        "web/src/components/CollectionProductPage.tsx",
+        "web/src/components/SharedNotesOverviewPage.tsx",
+        "web/src/components/SharedNoteReadPage.tsx",
+        "web/src/components/SharedContentTabs.tsx",
+        "web/src/components/CollapsibleSearch.tsx",
+        "web/src/components/ItemActions.tsx"
+      ]
+    },
+    "chapter-map.spec.ts": {
+      "roots": [
+        "web/src/components/ChapterMapPreview.tsx",
+        "web/src/components/ChapterMapMode.tsx",
+        "web/src/components/ChapterMapStations.tsx",
+        "web/src/components/MemoryMapPage.tsx",
+        "web/src/components/PlaceMapCanvas.tsx",
+        "web/src/components/ChapterProductPage.tsx"
+      ]
+    },
+    "map-place-stacks.spec.ts": {
+      "roots": [
+        "web/src/components/MemoryMapPage.tsx",
+        "web/src/components/MemoryMapMemories.tsx",
+        "web/src/components/PlaceMapCanvas.tsx",
+        "web/src/components/MemoryProductPage.tsx",
+        "web/src/components/StoryProductPage.tsx"
+      ]
+    },
+    "partner-location-lead.spec.ts": {
+      "roots": [
+        "web/src/components/PartnerLocationSource.tsx",
+        "web/src/components/PartnerLocationSettingsPage.tsx",
+        "web/src/components/PartnerLocationMapPage.tsx",
+        "web/src/components/PartnerLocationSync.tsx",
+        "web/src/client/partnerDistance.ts"
+      ]
+    },
+    "partner-location-settings.spec.ts": {
+      "roots": [
+        "web/src/components/PartnerLocationSettingsPage.tsx",
+        "web/src/components/MoreOverviewPage.tsx",
+        "web/src/components/PartnerLocationSettingsEntry.tsx",
+        "web/src/components/PartnerLocationOnboarding.tsx",
+        "web/src/components/PartnerLocationSync.tsx",
+        "web/src/components/SettingsPage.tsx",
+        "web/src/components/DevicePushOnboarding.tsx",
+        "web/src/components/SettingsIndexLive.tsx"
+      ]
+    },
+    "wir-opening-timeline.spec.ts": {
+      "roots": [
+        "web/src/components/TodayPage.tsx",
+        "web/src/components/SharedPlanningOverviewPage.tsx",
+        "web/src/components/PrimaryTabPanels.tsx",
+        "web/src/components/PartnerLocationSync.tsx"
+      ]
+    },
+    "partner-distance-wir.spec.ts": {
+      "roots": [
+        "web/src/components/PartnerDistanceLine.tsx",
+        "web/src/components/WirHeroDistance.tsx",
+        "web/src/components/wirDistanceHop.ts",
+        "web/src/client/wirDistanceSeen.ts",
+        "web/src/components/useOwnWirAreas.ts",
+        "web/src/components/SettingsPage.tsx",
+        "web/src/client/dashboardModules.ts",
+        "web/src/client/dashboardPreferences.ts",
+        "web/src/components/PartnerLocationMapPage.tsx",
+        "web/src/client/partnerDistance.ts",
+        "web/src/components/CouplePresence.tsx",
+        "web/src/components/TodayPage.tsx",
+        "web/src/components/WirArrangement.tsx",
+        "web/src/client/useDashboardArrangement.ts",
+        "web/src/client/useWirAreas.ts",
+        "web/src/components/PlaceMapCanvas.tsx",
+        "web/src/components/PartnerLocationSync.tsx"
+      ]
+    },
+    "wir-lists.spec.ts": {
+      "roots": [
+        "web/src/components/TodayPage.tsx",
+        "web/src/components/WirLists.tsx",
+        "web/src/components/WirLists.css",
+        "web/src/components/CollectionProductPage.tsx"
+      ]
+    },
+    "shopping-list-offline.spec.ts": {
+      "roots": [
+        "web/src/components/CollectionProductPage.tsx",
+        "web/src/components/CollectionsOverviewPage.tsx"
+      ]
+    },
+    "settings-calendar-sync.spec.ts": {
+      "roots": [
+        "web/src/main.tsx",
+        "web/src/client/routes.ts",
+        "web/src/components/PlanProductPage.tsx",
+        "web/src/components/CalendarSyncSettings.tsx",
+        "web/src/components/CalendarSyncSettings.css",
+        "web/src/components/SettingsPage.tsx",
+        "web/src/components/SettingsIndex.tsx",
+        "web/src/client/calendarSync.ts",
+        "web/src/client/useCalendarGoogleAppReturn.ts",
+        "web/src/client/settingsNavigation.ts",
+        "web/src/i18n/locales/calendarSync.ts"
+      ]
+    },
+    "settings-google-account.spec.ts": {
+      "roots": [
+        "web/src/components/GoogleAccountSettings.tsx",
+        "web/src/components/GoogleAccountSettings.css",
+        "web/src/components/SettingsPage.tsx",
+        "web/src/components/PhotoSourceSettingsPanel.tsx",
+        "web/src/client/usePhotoSources.ts",
+        "web/src/client/photoSources.ts"
+      ]
+    },
+    "occasion-memory-mark.spec.ts": {
+      "roots": [
+        "web/src/client/occasionMatches.ts",
+        "web/src/client/useSpaceOccasions.ts",
+        "web/src/client/authorSummaryConsumers.ts",
+        "web/src/components/OccasionMark.tsx",
+        "web/src/components/OccasionMark.css",
+        "web/src/components/StoryList.tsx",
+        "web/src/components/StoryProductPage.tsx",
+        "web/src/components/MemoryProductPage.tsx",
+        "web/src/components/HeartMomentProductPage.tsx",
+        "web/src/components/MilestoneProductPage.tsx",
+        "web/src/components/PlanningOccasions.tsx",
+        "web/src/i18n/locales/occasionMarks.ts"
+      ]
+    },
+    "webview-update-notice.spec.ts": {
+      "roots": ["web/src/i18n/locales/webViewNotice.ts"]
+    },
+    "wir-garden.spec.ts": {
+      "roots": [
+        "web/src/components/WirGardenModule.tsx",
+        "web/src/components/WirGardenModule.css",
+        "web/src/components/GardenWirHint.tsx",
+        "web/src/components/GardenGamePage.tsx",
+        "web/src/components/QuietHint.tsx",
+        "web/src/client/quietHints.ts",
+        "web/src/components/TodayPage.tsx",
+        "web/src/components/WirArrangement.tsx",
+        "web/src/client/useDashboardArrangement.ts",
+        "web/src/client/useWirAreas.ts",
+        "web/src/components/useOwnWirAreas.ts",
+        "web/src/client/dashboardModules.ts",
+        "web/src/client/dashboardPreferences.ts",
+        "web/src/components/GardenPresentation.tsx",
+        "web/src/client/garden.ts",
+        "web/src/garden-world/engine.ts",
+        "web/src/garden-world/GardenWorld.tsx",
+        "web/src/garden-world/sceneTypes.ts",
+        "web/src/garden-world/layout.ts",
+        "web/src/garden-world/assets.ts",
+        "web/src/garden-world/tint.ts",
+        "web/src/garden-world/sound.ts",
+        "web/src/garden-world/clock.ts"
+      ]
+    },
+    "storage-section.spec.ts": {
+      "roots": [
+        "web/src/components/ProPaywallPage.tsx",
+        "web/src/components/StorageSection.tsx",
+        "web/src/client/storageQuota.ts",
+        "web/src/components/SettingsPage.tsx"
+      ]
+    },
+    "storage-upload-refusal.spec.ts": {
+      "roots": [
+        "web/src/client/storageQuota.ts",
+        "web/src/client/memoryAttachmentDraft.ts",
+        "web/src/client/usePlanFileDrafts.ts",
+        "web/src/client/photoSources.ts",
+        "web/src/components/PhotoDraftGallery.tsx"
+      ]
+    },
+    "support-report.spec.ts": {
+      "roots": [
+        "web/src/components/NewsProductPage.tsx",
+        "web/src/client/supportReportLauncher.ts",
+        "web/src/components/SupportReportHost.tsx",
+        "web/src/components/SupportReportSheet.tsx",
+        "web/src/client/useSupportReportDraft.ts",
+        "web/src/client/supportReport.ts",
+        "web/src/components/ShortTaskSheet.tsx",
+        "web/src/components/ProblemState.tsx",
+        "web/src/components/MoreOverviewPage.tsx",
+        "web/src/components/SupportReplyNotice.tsx",
+        "web/src/components/M4ProductPages.tsx",
+        "web/src/client/failureReference.ts",
+        "web/src/client/supportReportsAvailability.ts"
+      ]
+    },
+    "server-admin-monitoring.spec.ts": {
+      "roots": [
+        "web/src/components/ServerAdminMonitoringPanel.tsx",
+        "web/src/components/Sparkline.tsx",
+        "web/src/components/ServerAdminPage.tsx",
+        "web/src/components/ServerAdminPage.css",
+        "web/src/components/ServerAdminAreaNavigation.tsx",
+        "web/src/components/serverAdminAreas.ts",
+        "web/src/components/ServerAdminSituation.tsx",
+        "web/src/components/serverAdminNeedsYou.ts",
+        "web/src/components/UiState.tsx",
+        "web/src/client/serverAdmin.ts",
+        "web/src/api/generated/apis/ServerAdminApi.ts",
+        "web/src/api/generated/models/ServerAdminMonitoring.ts",
+        "web/src/api/generated/models/ServerAdminOverview.ts",
+        "web/src/i18n/locales/serverAdmin.ts"
+      ]
+    },
+    "server-admin-people.spec.ts": {
+      "roots": [
+        "web/src/components/ServerAdminPeopleSearch.tsx",
+        "web/src/components/ServerAdminSpaceFile.tsx",
+        "web/src/components/ServerAdminSpaceFile.css",
+        "web/src/components/ServerAdminStorageQuotaSheet.tsx",
+        "web/src/components/ServerAdminPremiumGiftSheet.tsx",
+        "web/src/components/ServerAdminSheet.tsx",
+        "web/src/components/ServerAdminSheet.css",
+        "web/src/components/ServerAdminSpacesPanel.tsx",
+        "web/src/components/ServerAdminAccountsPanel.tsx",
+        "web/src/components/ServerAdminPage.tsx",
+        "web/src/components/ServerAdminPage.css",
+        "web/src/components/ServerAdminAreaNavigation.tsx",
+        "web/src/components/serverAdminAreas.ts",
+        "web/src/components/useModalLifecycle.ts",
+        "web/src/client/serverAdmin.ts",
+        "web/src/client/formatBytes.ts",
+        "web/src/api/generated/apis/ServerAdminApi.ts",
+        "web/src/api/generated/models/ServerAdminSpaceFile.ts",
+        "web/src/api/generated/models/ServerAdminSearchResult.ts",
+        "web/src/api/generated/models/ServerAdminSpaceStorage.ts",
+        "web/src/i18n/locales/serverAdmin.ts"
+      ]
+    },
+    "server-admin-pro.spec.ts": {
+      "roots": [
+        "web/src/components/ServerAdminProPanel.tsx",
+        "web/src/components/ServerAdminProPanel.css",
+        "web/src/components/ServerAdminGiftCodeBatchSheet.tsx",
+        "web/src/components/GiftCodeRedeemSheet.tsx",
+        "web/src/components/GiftCodeRedeemSheet.css",
+        "web/src/components/ProPaywallPage.tsx",
+        "web/src/components/ShortTaskSheet.tsx",
+        "web/src/components/ServerAdminSheet.tsx",
+        "web/src/components/ServerAdminSheet.css",
+        "web/src/components/ServerAdminPage.tsx",
+        "web/src/components/ServerAdminPage.css",
+        "web/src/components/ServerAdminAreaNavigation.tsx",
+        "web/src/components/serverAdminAreas.ts",
+        "web/src/components/AddAction.tsx",
+        "web/src/components/Snackbar.tsx",
+        "web/src/components/UiState.tsx",
+        "web/src/client/serverAdminPro.ts",
+        "web/src/client/giftCodes.ts",
+        "web/src/client/serverAdmin.ts",
+        "web/src/client/instanceStatus.ts",
+        "web/src/client/supportReportsAvailability.ts",
+        "web/src/client/snackbar.ts",
+        "web/src/api/generated/apis/ServerAdminProApi.ts",
+        "web/src/api/generated/apis/GiftCodesApi.ts",
+        "web/src/api/generated/models/ProOverviewView.ts",
+        "web/src/api/generated/models/GiftCodeBatchView.ts",
+        "web/src/api/generated/models/GiftCodeRedemptionView.ts",
+        "web/src/api/generated/models/ServerAdminOverview.ts",
+        "web/src/i18n/locales/serverAdmin.ts",
+        "web/src/i18n/locales/proPaywall.ts"
+      ]
+    },
+    "server-admin-situation.spec.ts": {
+      "roots": [
+        "web/src/components/ServerAdminPage.tsx",
+        "web/src/components/ServerAdminPage.css",
+        "web/src/components/ServerAdminAreaNavigation.tsx",
+        "web/src/components/ServerAdminSituation.tsx",
+        "web/src/components/serverAdminNeedsYou.ts",
+        "web/src/components/serverAdminAreas.ts",
+        "web/src/components/ServerAdminSpacesPanel.tsx",
+        "web/src/components/ServerAdminJobsPanel.tsx",
+        "web/src/components/UiState.tsx",
+        "web/src/client/serverAdmin.ts",
+        "web/src/api/generated/apis/ServerAdminApi.ts",
+        "web/src/api/generated/models/ServerAdminOverview.ts",
+        "web/src/i18n/locales/serverAdmin.ts"
+      ]
+    },
+    "server-admin-support-reports.spec.ts": {
+      "roots": [
+        "web/src/components/ServerAdminPage.tsx",
+        "web/src/components/ServerAdminAreaNavigation.tsx",
+        "web/src/components/serverAdminAreas.ts",
+        "web/src/components/ServerAdminSupportReportsPanel.tsx",
+        "web/src/components/ServerAdminSupportReportsPanel.css",
+        "web/src/components/ServerAdminSupportReportDetail.tsx",
+        "web/src/components/ServerAdminReplyTemplateChips.tsx",
+        "web/src/components/ServerAdminReplyTemplatesPanel.tsx",
+        "web/src/components/ServerAdminReplyTemplateSheet.tsx",
+        "web/src/components/AddAction.tsx",
+        "web/src/components/TaskBackButton.tsx",
+        "web/src/components/UiState.tsx",
+        "web/src/components/useModalLifecycle.ts",
+        "web/src/client/serverAdmin.ts",
+        "web/src/client/supportReportsAdmin.ts",
+        "web/src/client/supportReplyTemplates.ts",
+        "web/src/client/relativeElapsed.ts",
+        "web/src/client/recentAuthentication.ts",
+        "web/src/api/generated/apis/ServerAdminSupportReportsApi.ts",
+        "web/src/i18n/locales/serverAdmin.ts"
+      ]
+    },
+    "app-shortcuts.spec.ts": {
+      "roots": [
+        "web/src/client/appShortcuts.ts",
+        "web/src/client/useAppShortcuts.ts",
+        "web/src/App.tsx",
+        "web/src/client/useDocumentLeaveGuard.ts",
+        "web/src/components/MemoryCreatePage.tsx",
+        "web/src/components/PlanningCreatePage.tsx"
+      ]
+    },
+    "list-search.spec.ts": {
+      "roots": [
+        "web/src/components/CollectionsOverviewPage.tsx",
+        "web/src/components/CollectionSearchResults.tsx",
+        "web/src/components/CollectionCard.tsx",
+        "web/src/components/CollapsibleSearch.tsx",
+        "web/src/client/collectionSearch.ts"
+      ]
+    },
+    "wishes-list.spec.ts": {
+      "roots": [
+        "web/src/components/SharedPlanningOverviewPage.tsx",
+        "web/src/components/WishList.tsx",
+        "web/src/components/WishSelectionEntry.tsx",
+        "web/src/client/wishList.ts",
+        "web/src/components/WishProductPage.tsx"
+      ]
+    },
+    "activity-list.spec.ts": {
+      "roots": [
+        "web/src/components/NewsProductPage.tsx",
+        "web/src/components/ActivityRow.css",
+        "web/src/components/ActivityLogSection.tsx",
+        "web/src/components/ActivityRow.tsx",
+        "web/src/client/activityGroups.ts",
+        "web/src/client/activityQueries.ts"
+      ]
+    },
+    "notifications-list.spec.ts": {
+      "roots": [
+        "web/src/components/ActivityRow.tsx",
+        "web/src/components/ActivityRow.css",
+        "web/src/client/notificationTitle.ts",
+        "web/src/components/ActivityLogSection.tsx",
+        "web/src/components/NewsProductPage.tsx",
+        "web/src/client/notificationDismiss.ts",
+        "web/src/client/notificationGroups.ts",
+        "web/src/client/notificationIcon.ts"
+      ]
+    },
+    "notification-settings.spec.ts": {
+      "roots": [
+        "web/src/components/NotificationSettingsPanel.tsx",
+        "web/src/components/NotificationSettingsSection.tsx",
+        "web/src/components/NotificationTopicSheet.tsx",
+        "web/src/components/DevicePushStatus.tsx",
+        "web/src/components/QuietHoursSettings.tsx",
+        "web/src/components/AnniversaryReminderSettings.tsx",
+        "web/src/components/NewsProductPage.tsx",
+        "web/src/components/SettingsPage.tsx",
+        "web/src/client/notificationTopics.ts",
+        "web/src/client/notificationChoices.ts",
+        "web/src/client/browserPush.ts"
+      ]
+    },
+    "profile-couple.spec.ts": {
+      "roots": [
+        "web/src/components/ProfileStoryCard.tsx",
+        "web/src/components/StoryLandmarks.tsx",
+        "web/src/components/ProfilePage.tsx",
+        "web/src/components/ProfileCoupleHero.tsx",
+        "web/src/components/RelationshipStartSheet.tsx",
+        "web/src/components/PartnerInvitationSheet.tsx",
+        "web/src/client/relationshipStart.ts",
+        "web/src/client/partnerInvitations.ts",
+        "web/src/components/SettingsPage.tsx",
+        "web/src/components/ProfileIdentityPanel.tsx",
+        "web/src/components/PartnerAvatarPair.tsx",
+        "web/src/components/MoreOverviewPage.tsx"
+      ]
+    },
+    "shared-features.spec.ts": {
+      "roots": [
+        "web/src/components/SpaceConfigurationPanel.tsx",
+        "web/src/components/SettingsPage.tsx",
+        "web/src/client/spaceConfiguration.ts",
+        "web/src/client/spaceSuggestion.ts",
+        "web/src/components/SharedFeatureSuggestionCard.tsx"
+      ]
+    },
+    "garden-cozy.spec.ts": {
+      "roots": [
+        "web/src/components/GardenGamePage.tsx",
+        "web/src/components/GardenArt.tsx",
+        "web/src/client/garden.ts",
+        "web/src/client/gardenPresentation.ts",
+        "web/src/components/GardenPresentation.tsx",
+        "web/src/client/gardenGrowth.ts",
+        "web/src/components/GardenBook.tsx",
+        "web/src/components/GardenBouquet.tsx",
+        "web/src/garden-world/bouquet.ts",
+        "web/src/garden-world/tint.ts",
+        "web/src/components/GardenVisitors.tsx",
+        "web/src/client/gardenAmbience.ts",
+        "web/src/components/GardenGrowth.css",
+        "web/src/components/GardenHistory.tsx",
+        "web/src/components/GardenHistory.css",
+        "web/src/client/gardenHistory.ts",
+        "web/src/client/gardenFlightReveal.ts",
+        "web/src/components/GamesProductArea.tsx",
+        "web/src/garden-world/engine.ts",
+        "web/src/garden-world/GardenWorld.tsx",
+        "web/src/garden-world/sceneTypes.ts",
+        "web/src/garden-world/layout.ts",
+        "web/src/garden-world/assets.ts",
+        "web/src/garden-world/sound.ts",
+        "web/src/garden-world/clock.ts",
+        "web/src/garden-world/icons.ts",
+        "web/src/garden-world/GardenCozy.css",
+        "web/src/garden-world/GardenWorld.css",
+        "web/src/components/GardenHud.tsx"
+      ]
+    },
+    "garden-world-rules.spec.ts": {
+      "roots": [
+        "web/src/components/GardenGamePage.tsx",
+        "web/src/components/GardenHud.tsx",
+        "web/src/components/GardenFullscreen.tsx",
+        "web/src/components/GardenFullscreen.css",
+        "web/src/components/GardenGamePage.css",
+        "web/src/components/GardenGrowth.css",
+        "web/src/garden-world/GardenCozy.css",
+        "web/src/garden-world/clock.ts",
+        "web/src/client/gardenAmbience.ts",
+        "web/src/components/memoryWorlds/WorldEnter.tsx",
+        "web/src/components/memoryWorlds/WorldEnter.css",
+        "web/src/components/ItemActions.tsx",
+        "web/src/components/GamesProductArea.tsx"
+      ]
+    },
+    "garden-meadow.spec.ts": {
+      "roots": [
+        "web/src/garden-world/layout.ts",
+        "web/src/garden-world/motion.ts",
+        "web/src/garden-world/engine.ts",
+        "web/src/garden-world/GardenWorld.tsx",
+        "web/src/garden-world/GardenWorld.css",
+        "web/src/garden-world/assets.ts",
+        "web/src/components/GardenGamePage.tsx",
+        "web/src/components/GardenBook.tsx",
+        "web/src/client/gardenGrowth.ts",
+        "web/src/garden-world/GardenCozy.css",
+        "web/src/i18n/locales/games.ts"
+      ]
+    },
+    "diary-month-picker.spec.ts": {
+      "roots": [
+        "web/src/components/StoryProductPage.tsx",
+        "web/src/components/DiaryMonthSheet.tsx",
+        "web/src/components/DiaryList.tsx",
+        "web/src/client/diaryEntries.ts",
+        "web/src/client/diaryMonthIndex.ts",
+        "web/src/client/storyProduct.ts"
+      ]
+    },
+    "moment-editor.spec.ts": {
+      "roots": [
+        "web/src/components/MomentEditPage.tsx",
+        "web/src/components/MemoryCreatePage.tsx",
+        "web/src/components/MomentKindFields.tsx",
+        "web/src/components/MomentCreateMenu.tsx",
+        "web/src/components/MomentCreateRedirect.tsx",
+        "web/src/components/HeartVisibilityChoice.tsx",
+        "web/src/components/StoryFormPageShell.tsx",
+        "web/src/components/StoryPlanningLinks.tsx",
+        "web/src/client/momentKind.ts",
+        "web/src/client/memoryDiaryDraft.ts",
+        "web/src/components/WishProductPage.tsx",
+        "web/src/components/PlanningCreatePage.tsx",
+        "web/src/components/PageComposer.tsx"
+      ]
+    }
+  }
+}
