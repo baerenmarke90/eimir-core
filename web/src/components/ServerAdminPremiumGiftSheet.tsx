@@ -6,6 +6,7 @@ import { resolvedLocale, useTranslation } from '../i18n';
 import { ServerAdminSheet } from './ServerAdminSheet';
 
 export const GIFT_MONTHS = [1, 3, 6, 12] as const;
+const OPEN_ENDED = 'open';
 
 /** ``months`` later, kept inside the target month (31 Jan + 1 → 28/29 Feb). */
 export function giftEnd(months: number, from = new Date()): Date {
@@ -47,7 +48,8 @@ export function ServerAdminPremiumGiftSheet({
 }) {
   const { t } = useTranslation();
   const selectRef = useRef<HTMLSelectElement>(null);
-  const [months, setMonths] = useState<number>(3);
+  /** ``null`` is a gift without an end date. */
+  const [months, setMonths] = useState<number | null>(3);
   const [reason, setReason] = useState('');
   const [error, setError] = useState<string | null>(null);
   const current = activeGift(grants);
@@ -62,7 +64,7 @@ export function ServerAdminPremiumGiftSheet({
           spaceId,
           serverAdminEntitlementGrantRequest: {
             reason: reason.trim(),
-            effectiveUntil: giftEnd(months),
+            effectiveUntil: months === null ? null : giftEnd(months),
           },
         },
       ),
@@ -129,19 +131,30 @@ export function ServerAdminPremiumGiftSheet({
           <select
             id="server-admin-gift-duration"
             ref={selectRef}
-            value={months}
-            onChange={(event) => setMonths(Number(event.target.value))}
+            value={months ?? OPEN_ENDED}
+            onChange={(event) =>
+              setMonths(
+                event.target.value === OPEN_ENDED
+                  ? null
+                  : Number(event.target.value),
+              )
+            }
           >
             {GIFT_MONTHS.map((value) => (
               <option key={value} value={value}>
                 {t('serverAdmin.giftSheet.months', { count: value })}
               </option>
             ))}
+            <option value={OPEN_ENDED}>
+              {t('serverAdmin.giftSheet.openEnded')}
+            </option>
           </select>
           <span className="server-admin-muted">
-            {t('serverAdmin.giftSheet.endsOn', {
-              date: dateFormat.format(giftEnd(months)),
-            })}
+            {months === null
+              ? t('serverAdmin.giftSheet.openEndedHint')
+              : t('serverAdmin.giftSheet.endsOn', {
+                  date: dateFormat.format(giftEnd(months)),
+                })}
           </span>
         </div>
         <div className="server-admin-sheet-field">
