@@ -1,7 +1,9 @@
 # Privacy policy draft: review notes
 
-Status: drafting baseline for the legal review of
-[`de/privacy-policy.md`](de/privacy-policy.md) (version `2026-12-06.draft-24`).
+Status: published by Product Owner decision on 2026-12-07 as version `2026-12-07`
+of [`de/privacy-policy.md`](de/privacy-policy.md) (text of `2026-12-06.draft-24` plus the
+effective date), without a lawyer's review; see
+[Publication decision of 2026-12-07](#publication-decision-of-2026-12-07).
 This file is not legal advice and is not shown to users. It records where each
 statement comes from, which facts the operator must supply and which decisions
 are open, so that the reviewer can check the draft against the product instead
@@ -79,7 +81,7 @@ the notice before or with the change (`legal/README.md`).
 
 | Placeholder | Needed fact | Notes from the repository |
 | --- | --- | --- |
-| `EFFECTIVE_DATE` | Date the published version takes effect | — |
+| `EFFECTIVE_DATE` | Date the published version takes effect | Resolved on publication: 7 December 2026 (version `2026-12-07`) |
 | `PROVIDER_NAME`, `PROVIDER_ADDRESS`, `IMPRINT_URL` | Controller identity and imprint | Shared with the terms of use |
 | `PRIVACY_CONTACT` | Contact channel for privacy requests | May equal the terms' `CONTACT_EMAIL` |
 | `DATA_PROTECTION_OFFICER` | DPO contact | See open decisions 2 and 3; most likely required |
@@ -127,9 +129,32 @@ Draft-24 describes that target state.
 | Hosting at Hetzner, Nuremberg (NBG1, Germany) | §§ 20, 21.1 | Hetzner Online GmbH, Gunzenhausen, for servers, database, media (Object Storage NBG1) and the self-run mail server. Confirm the Hetzner data processing agreement in the Hetzner account |
 | Effective date = date of publication | Header | `[[EFFECTIVE_DATE]]` stays the only placeholder on purpose; the Product Owner enters the date in the publishing change together with `status: published` and `effective` |
 
-Still open and intentionally blocking publication:
+Resolved on publication (2026-12-07): `EFFECTIVE_DATE` is 7 December 2026.
 
-- `EFFECTIVE_DATE`: set when the Product Owner publishes.
+## Publication decision of 2026-12-07
+
+The Product Owner decided on 2026-12-07 to put the privacy policy and the terms of use in
+force once everything is adapted („ja, wenn du alles angepasst hast“). The publishing change
+sets both documents to `status: published`, version `2026-12-07`, `effective: 2026-12-07`.
+
+- **Legal review:** none was performed. The front matter says `legal_review: not-performed`.
+  The texts are published on the Product Owner's own decision and responsibility; the
+  judgment calls under [Limits of this review](#limits-of-this-review) and the open decisions
+  below remain unconfirmed by a lawyer. A later review that changes the text needs a new
+  version.
+- **Effective date:** the day of the publishing pull request. If it merges on a later day,
+  the date in both documents and the version ids move to the merge day before merging.
+- **Terms of use placeholders** resolved in the same change: `SECURITY_CONTACT` → the contact
+  address or GitHub private vulnerability reporting of `eimir-core` (enabled) with a link to
+  its security policy; `NOTICE_EMAIL` → the contact address, which § 2 already names as the
+  DSA point of contact; `NOTICE_IN_APP_PATH` → removed, because support reports are disabled
+  on app.eimir.de (`supportReportsAvailable: false`) and the app has no notice entry point.
+  Notices therefore go by e-mail only (Art. 16 DSA allows electronic submission).
+- **Facts that must hold for the published text to be true** (operations, not text): the
+  instance behind app.eimir.de runs at Hetzner in Nuremberg (NBG1), with database backups
+  pruned after 14 days. On 2026-12-07 app.eimir.de still served the older draft-23, which
+  names netcup; the operator runbook (`docs/operations/go-live-recovery.md`) still plans a
+  netcup standby host. If production stays at netcup, § 20 and § 21.1 need a new version.
 
 ## Self-review (2026-11-06)
 

@@ -1,15 +1,15 @@
 ---
 document: privacy-policy
 locale: de-DE
-version: 2026-12-06.draft-24
-status: draft
-effective: null
-legal_review: pending
+version: 2026-12-07
+status: published
+effective: 2026-12-07
+legal_review: not-performed
 ---
 
 # Datenschutzhinweise für eimir.
 
-Fassung vom [[EFFECTIVE_DATE]]
+Fassung vom 7. Dezember 2026
 
 ## Das Wichtigste in Kürze
 

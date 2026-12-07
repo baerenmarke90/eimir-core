@@ -18,6 +18,11 @@ const TERMS_PRIVACY_REFERENCE =
       run.kind === 'link' && run.href === '/legal/privacy' ? [run.text] : [],
     )[0] ?? '';
 
+// The bundled texts are published; the draft marker is still the status
+// mechanism for any future draft, so it is checked on a draft copy.
+const termsDraft = { ...termsOfUseDe, status: 'draft' as const };
+const privacyDraft = { ...privacyPolicyDe, status: 'draft' as const };
+
 // The documents link to each other, so they render inside the app router.
 function inRouter(children: ReactNode) {
   return render(<MemoryRouter>{children}</MemoryRouter>);
@@ -35,7 +40,7 @@ describe('LegalDocumentView', () => {
     expect(
       screen.getByRole('heading', { level: 1, name: termsOfUseDe.title }),
     ).toBeDefined();
-    expect(screen.getByText(legal.draftBadge)).toBeDefined();
+    expect(screen.queryByText(legal.draftBadge)).toBeNull();
     expect(
       screen.queryByText(
         new RegExp(legal.documentLanguageNotice.split('{{')[0].trim()),
@@ -45,7 +50,7 @@ describe('LegalDocumentView', () => {
 
   it('names the binding document language instead of implying a translation', async () => {
     await i18n.changeLanguage('en');
-    inRouter(<LegalDocumentView document={privacyPolicyDe} />);
+    inRouter(<LegalDocumentView document={privacyDraft} />);
 
     const notice = screen.getByText(
       en.legal.documentLanguageNotice.replace('{{language}}', 'German'),
@@ -88,13 +93,20 @@ describe('LegalDocumentView', () => {
     );
   });
 
-  it('keeps unresolved operator facts visible in the privacy draft', () => {
-    inRouter(<LegalDocumentView document={privacyPolicyDe} />);
+  it('marks a draft as not in force', () => {
+    inRouter(<LegalDocumentView document={termsDraft} />);
 
-    expect(privacyPolicyDe.status).toBe('draft');
-    expect(privacyPolicyDe.placeholders).toContain('EFFECTIVE_DATE');
-    expect(
-      screen.getByText(legal.placeholder.replace('{{name}}', 'EFFECTIVE_DATE')),
-    ).toBeDefined();
+    expect(screen.getByText(legal.draftBadge)).toBeDefined();
+  });
+
+  it('delivers both texts in force, without draft marker or open placeholders', () => {
+    for (const document of [termsOfUseDe, privacyPolicyDe]) {
+      const { unmount } = inRouter(<LegalDocumentView document={document} />);
+
+      expect(document.status).toBe('published');
+      expect(document.placeholders).toEqual([]);
+      expect(screen.queryByText(legal.draftBadge)).toBeNull();
+      unmount();
+    }
   });
 });

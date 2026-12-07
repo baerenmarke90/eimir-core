@@ -1,15 +1,15 @@
 ---
 document: terms-of-use
 locale: de-DE
-version: 2026-11-29.draft-8
-status: draft
-effective: null
-legal_review: pending
+version: 2026-12-07
+status: published
+effective: 2026-12-07
+legal_review: not-performed
 ---
 
 # Nutzungsbedingungen für eimir.
 
-Fassung vom [[EFFECTIVE_DATE]]
+Fassung vom 7. Dezember 2026
 
 ## Das Wichtigste in Kürze
 
@@ -91,12 +91,12 @@ Wie wir personenbezogene Daten verarbeiten, erklären wir in unseren [Datenschut
    - Sicherheitsmechanismen zu umgehen oder auf fremde Konten oder Spaces zuzugreifen,
    - eimir. mit automatisierten Mitteln wie Bots oder Scrapern außerhalb der dafür vorgesehenen Schnittstellen zu nutzen oder übermäßig zu belasten,
    - Konten automatisiert oder unter falschen Angaben anzulegen oder dich als eine andere Person auszugeben.
-4. Wenn du eine Sicherheitslücke findest, melde sie uns bitte vertraulich über [[SECURITY_CONTACT]]. Verantwortungsvolle Meldungen nach unserer Sicherheitsrichtlinie sind ausdrücklich willkommen.
+4. Wenn du eine Sicherheitslücke findest, melde sie uns bitte vertraulich per E-Mail an kontakt@reiswienudel.de oder über die vertrauliche Meldefunktion in unserem [öffentlichen Quellcode-Repository](https://github.com/baerenmarke90/eimir-core/security). Verantwortungsvolle Meldungen nach unserer [Sicherheitsrichtlinie](https://github.com/baerenmarke90/eimir-core/security/policy) sind ausdrücklich willkommen.
 
 ## § 9 Hinweise auf rechtswidrige Inhalte und unsere Maßnahmen
 
 1. Wir überwachen eure Inhalte nicht und durchsuchen sie nicht automatisiert nach Rechtsverstößen. Wir werden tätig, wenn wir einen Hinweis auf rechtswidrige Inhalte oder auf einen Verstoß gegen diese Nutzungsbedingungen erhalten oder gesetzlich dazu verpflichtet sind.
-2. Jede Person, auch ohne eimir.-Konto, kann uns Inhalte melden, die sie für rechtswidrig hält: in der App über [[NOTICE_IN_APP_PATH]] oder per E-Mail an [[NOTICE_EMAIL]]. Damit wir einen Hinweis prüfen können, sollte er Folgendes enthalten:
+2. Jede Person, auch ohne eimir.-Konto, kann uns Inhalte melden, die sie für rechtswidrig hält, per E-Mail an kontakt@reiswienudel.de. Damit wir einen Hinweis prüfen können, sollte er Folgendes enthalten:
    - eine Begründung, warum der Inhalt rechtswidrig ist,
    - Angaben, mit denen wir den Inhalt finden können,
    - deinen Namen und deine E-Mail-Adresse, außer bei Hinweisen auf Darstellungen sexuellen Missbrauchs von Kindern, und

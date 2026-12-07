@@ -1,6 +1,6 @@
 // Generated from legal/de/*.md by scripts/generate-legal-documents.mjs. Do not edit.
 
 export const legalDocumentVersions = {
-  termsOfUseDe: '2026-11-29.draft-8',
-  privacyPolicyDe: '2026-12-06.draft-24',
+  termsOfUseDe: '2026-12-07',
+  privacyPolicyDe: '2026-12-07',
 } as const;

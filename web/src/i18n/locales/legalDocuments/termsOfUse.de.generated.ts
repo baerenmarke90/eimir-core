@@ -4,22 +4,14 @@ import type { LegalDocument } from '../../../legal/legalDocument';
 export const termsOfUseDe: LegalDocument = {
   document: 'terms-of-use',
   locale: 'de-DE',
-  version: '2026-11-29.draft-8',
-  status: 'draft',
+  version: '2026-12-07',
+  status: 'published',
   title: 'Nutzungsbedingungen für eimir.',
-  placeholders: [
-    'EFFECTIVE_DATE',
-    'SECURITY_CONTACT',
-    'NOTICE_IN_APP_PATH',
-    'NOTICE_EMAIL',
-  ],
+  placeholders: [],
   blocks: [
     {
       kind: 'paragraph',
-      content: [
-        { kind: 'text', text: 'Fassung vom ' },
-        { kind: 'placeholder', name: 'EFFECTIVE_DATE' },
-      ],
+      content: [{ kind: 'text', text: 'Fassung vom 7. Dezember 2026' }],
     },
     {
       kind: 'heading',
@@ -566,13 +558,23 @@ export const termsOfUseDe: LegalDocument = {
           content: [
             {
               kind: 'text',
-              text: 'Wenn du eine Sicherheitslücke findest, melde sie uns bitte vertraulich über ',
+              text: 'Wenn du eine Sicherheitslücke findest, melde sie uns bitte vertraulich per E-Mail an kontakt@reiswienudel.de oder über die vertrauliche Meldefunktion in unserem ',
             },
-            { kind: 'placeholder', name: 'SECURITY_CONTACT' },
+            {
+              kind: 'link',
+              text: 'öffentlichen Quellcode-Repository',
+              href: 'https://github.com/baerenmarke90/eimir-core/security',
+            },
             {
               kind: 'text',
-              text: '. Verantwortungsvolle Meldungen nach unserer Sicherheitsrichtlinie sind ausdrücklich willkommen.',
+              text: '. Verantwortungsvolle Meldungen nach unserer ',
             },
+            {
+              kind: 'link',
+              text: 'Sicherheitsrichtlinie',
+              href: 'https://github.com/baerenmarke90/eimir-core/security/policy',
+            },
+            { kind: 'text', text: ' sind ausdrücklich willkommen.' },
           ],
           children: [],
         },
@@ -605,14 +607,7 @@ export const termsOfUseDe: LegalDocument = {
           content: [
             {
               kind: 'text',
-              text: 'Jede Person, auch ohne eimir.-Konto, kann uns Inhalte melden, die sie für rechtswidrig hält: in der App über ',
-            },
-            { kind: 'placeholder', name: 'NOTICE_IN_APP_PATH' },
-            { kind: 'text', text: ' oder per E-Mail an ' },
-            { kind: 'placeholder', name: 'NOTICE_EMAIL' },
-            {
-              kind: 'text',
-              text: '. Damit wir einen Hinweis prüfen können, sollte er Folgendes enthalten:',
+              text: 'Jede Person, auch ohne eimir.-Konto, kann uns Inhalte melden, die sie für rechtswidrig hält, per E-Mail an kontakt@reiswienudel.de. Damit wir einen Hinweis prüfen können, sollte er Folgendes enthalten:',
             },
           ],
           children: [
