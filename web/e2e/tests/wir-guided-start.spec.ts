@@ -2,6 +2,7 @@ import { expect, type Page, type TestInfo, test } from '@playwright/test';
 import de from '../../src/i18n/locales/de';
 import appTour from '../../src/i18n/locales/appTour';
 import m5s5 from '../../src/i18n/locales/m5s5';
+import profileIdentity from '../../src/i18n/locales/profileIdentity';
 import profiles from '../../src/i18n/locales/profiles';
 import { expectLabeledAddAction } from '../support/addAction';
 import { fulfillDefaultAppIcon } from '../support/appIcon';
@@ -23,7 +24,7 @@ const TEST_NOW = '2026-11-16T10:00:00Z';
 const START = '2023-09-12';
 const copy = m5s5.dashboard.guidedStart;
 const progress = (done: number) =>
-  copy.progress.replace('{{done}}', String(done)).replace('{{total}}', '4');
+  copy.progress.replace('{{done}}', String(done)).replace('{{total}}', '5');
 
 type Scenario = {
   partner: boolean;
@@ -31,6 +32,7 @@ type Scenario = {
   moment: boolean;
   wish: boolean;
   plan: boolean;
+  ownProfileDone: boolean;
   profileVersion: number;
   profileWrites: number;
 };
@@ -41,6 +43,7 @@ const scenarioOf = (overrides: Partial<Scenario> = {}): Scenario => ({
   moment: false,
   wish: false,
   plan: false,
+  ownProfileDone: true,
   profileVersion: 1,
   profileWrites: 0,
   ...overrides,
@@ -202,7 +205,12 @@ async function installMocks(page: Page, scenario: Scenario): Promise<void> {
           displayName: 'Lea',
           id: PROFILE_ID,
           preferences: [],
-          profileAttachmentId: null,
+          ...(scenario.ownProfileDone
+            ? {
+                birthday: '1994-05-02',
+                profileAttachmentId: '44444444-4444-4444-8444-444444444444',
+              }
+            : { profileAttachmentId: null }),
           updatedAt: TEST_NOW,
           version: 1,
         });
@@ -321,6 +329,34 @@ async function saveStartDate(page: Page): Promise<void> {
 
 const start = (page: Page) => page.locator('.wir-guided-start');
 
+test('the own profile comes first and its action opens the editor', async ({
+  page,
+}, testInfo) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.emulateMedia({ colorScheme: 'light', reducedMotion: 'reduce' });
+  await installMocks(page, scenarioOf({ ownProfileDone: false }));
+  await signIn(page);
+
+  const panel = page.getByRole('region', { name: copy.title });
+  await expect(panel).toContainText(progress(0));
+  await expect(panel).toContainText(copy.profile.body);
+  await expect(panel.locator('.add-action')).toHaveCount(1);
+  await expectAccessible(page);
+  await shot(page, testInfo, 'profile-first-390-light');
+  await page.emulateMedia({ colorScheme: 'dark', reducedMotion: 'reduce' });
+  await shot(page, testInfo, 'profile-first-390-dark');
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await shot(page, testInfo, 'profile-first-1280-dark');
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.emulateMedia({ colorScheme: 'light', reducedMotion: 'reduce' });
+
+  await panel.getByRole('link', { name: copy.profile.action }).click();
+  await expect(page).toHaveURL(/\/more\/profile$/);
+  await expect(page.getByLabel(profileIdentity.displayNameLabel)).toBeVisible();
+  await expect(page.getByLabel(profileIdentity.birthdayLabel)).toBeVisible();
+  await shot(page, testInfo, 'profile-editor-390-light');
+});
+
 test('alone: the start invites first, the other steps wait quietly', async ({
   page,
 }, testInfo) => {
@@ -336,7 +372,7 @@ test('alone: the start invites first, the other steps wait quietly', async ({
     }),
   ).toBeVisible();
   const panel = page.getByRole('region', { name: copy.title });
-  await expect(panel).toContainText(progress(0));
+  await expect(panel).toContainText(progress(1));
   // The next step is the only filled action.
   const invite = panel.getByRole('link', { name: copy.invite.action });
   await expect(invite).toHaveAttribute('href', /\/more\/profile\?task=invite$/);
@@ -394,7 +430,7 @@ test('together: the date is set in place, the step settles and the counter arriv
     page.getByRole('heading', { name: copy.welcomePair, level: 2 }),
   ).toBeVisible();
   const panel = page.getByRole('region', { name: copy.title });
-  await expect(panel).toContainText(progress(1));
+  await expect(panel).toContainText(progress(2));
   await expect(panel).toContainText(
     copy.invite.done.replace('{{name}}', 'Alex'),
   );
@@ -432,7 +468,7 @@ test('together: the date is set in place, the step settles and the counter arriv
   await page.waitForTimeout(900);
   await captureScreenshot(page, testInfo, 'guided-start-motion-3.png');
 
-  await expect(panel).toContainText(progress(2));
+  await expect(panel).toContainText(progress(3));
   const moment = panel.getByRole('link', { name: copy.moment.action });
   await expect(moment).toHaveAttribute('href', '/story/memories/new');
   await expectLabeledAddAction(moment, 'foto');
@@ -454,7 +490,7 @@ test('together: the date is set in place, the step settles and the counter arriv
         .locator('.wir-guided-start-bar > span')
         .evaluate((element) => getComputedStyle(element).scale),
     )
-    .toBe('0.5 1');
+    .toBe('0.6 1');
   await expectAccessible(page);
   await shot(page, testInfo, 'together-dated-390-light');
 });
@@ -468,7 +504,7 @@ test('reduced motion: the steps change at once without movement', async ({
   await installMocks(page, scenario);
   await signIn(page);
   const panel = page.getByRole('region', { name: copy.title });
-  await expect(panel).toContainText(progress(1));
+  await expect(panel).toContainText(progress(2));
   const bar = start(page).locator('.wir-guided-start-bar > span');
   expect(
     await bar.evaluate(
@@ -478,7 +514,7 @@ test('reduced motion: the steps change at once without movement', async ({
 
   await recordMotion(page);
   await saveStartDate(page);
-  await expect(panel).toContainText(progress(2));
+  await expect(panel).toContainText(progress(3));
   await expect(panel).toContainText(copy.date.done);
   expect(await recordedMotion(page)).toEqual([]);
 });
@@ -496,7 +532,7 @@ test('the last step ends in one closing card, then the start is gone', async ({
   await installMocks(page, scenario);
   await signIn(page);
   const panel = page.getByRole('region', { name: copy.title });
-  await expect(panel).toContainText(progress(3));
+  await expect(panel).toContainText(progress(4));
   await expect(panel).toContainText(copy.moment.done);
   await expect(panel).toContainText(copy.wish.done);
 
@@ -560,7 +596,7 @@ test('the steps never end the start; anything else the couple shares does', asyn
   // Alone with a date, a first moment and a first wish: the invitation
   // still waits, and the first moment shows on Wir above it.
   const panel = page.getByRole('region', { name: copy.title });
-  await expect(panel).toContainText(progress(3));
+  await expect(panel).toContainText(progress(4));
   await expect(
     panel.getByRole('link', { name: copy.invite.action }),
   ).toBeVisible();

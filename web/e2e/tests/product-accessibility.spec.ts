@@ -1349,10 +1349,10 @@ test('expanded authenticated shell keeps deep links, back, focus, and accessibil
       level: 2,
     }),
   ).toBeVisible();
-  // Without a partner the guided start invites them first.
+  // The guided start begins with the own profile.
   await expect(
     page.getByRole('link', {
-      name: m5s5.dashboard.guidedStart.invite.action,
+      name: m5s5.dashboard.guidedStart.profile.action,
     }),
   ).toBeVisible();
 

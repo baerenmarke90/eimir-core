@@ -7,6 +7,7 @@ import {
   guidedStartNext,
   guidedStartProgress,
   inGuidedStartPhase,
+  isOwnProfileComplete,
 } from './guidedStart';
 
 const item = (type: DashboardItem['type'], id: string = type): DashboardItem =>
@@ -25,12 +26,37 @@ function read(
   };
 }
 
-const none = { invite: false, date: false, moment: false, wish: false };
+const none = {
+  profile: false,
+  invite: false,
+  date: false,
+  moment: false,
+  wish: false,
+};
 
 describe('guided start progress', () => {
   it('starts with no step done in an empty Space', () => {
     expect(guidedStartProgress(read())).toEqual(none);
-    expect(guidedStartNext(none)).toBe('invite');
+    expect(guidedStartNext(none)).toBe('profile');
+  });
+
+  it('counts the own profile only with a real name, a photo and a birthday', () => {
+    const complete = {
+      displayName: 'Lea',
+      birthday: new Date('1994-05-02'),
+      profileAttachmentId: 'photo-1',
+    };
+    expect(isOwnProfileComplete(complete)).toBe(true);
+    // The server's name for an Account that never chose one.
+    expect(isOwnProfileComplete({ ...complete, displayName: 'Partner' })).toBe(
+      false,
+    );
+    expect(isOwnProfileComplete({ ...complete, birthday: null })).toBe(false);
+    expect(
+      isOwnProfileComplete({ ...complete, profileAttachmentId: null }),
+    ).toBe(false);
+    expect(isOwnProfileComplete(undefined)).toBe(false);
+    expect(guidedStartProgress(read(), true).profile).toBe(true);
   });
 
   it('reads every step from the shared Wir read', () => {
@@ -43,14 +69,16 @@ describe('guided start progress', () => {
         upcoming: [item('ANNIVERSARY')],
         recentShared: [item('HEART_MOMENT'), item('WISH')],
       }),
+      true,
     );
     expect(progress).toEqual({
+      profile: true,
       invite: true,
       date: true,
       moment: true,
       wish: true,
     });
-    expect(guidedStartDoneCount(progress)).toBe(4);
+    expect(guidedStartDoneCount(progress)).toBe(5);
     expect(guidedStartNext(progress)).toBeNull();
   });
 
@@ -72,7 +100,13 @@ describe('guided start progress', () => {
   });
 
   it('suggests the first open step and lets steps be done in any order', () => {
-    const progress = { invite: false, date: true, moment: false, wish: true };
+    const progress = {
+      profile: true,
+      invite: false,
+      date: true,
+      moment: false,
+      wish: true,
+    };
     expect(guidedStartNext(progress)).toBe('invite');
     expect(guidedStartNext({ ...progress, invite: true })).toBe('moment');
   });

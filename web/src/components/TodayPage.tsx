@@ -180,7 +180,11 @@ import './TodayPage.css';
 import './TodayRetrospectiveAlbum.css';
 import { isDemoModeConfigured } from '../client/demoMode';
 import { concealedTitle } from '../client/discreetPlans';
-import { guidedStartProgress, inGuidedStartPhase } from '../client/guidedStart';
+import {
+  guidedStartProgress,
+  inGuidedStartPhase,
+  isOwnProfileComplete,
+} from '../client/guidedStart';
 import {
   DEFAULT_WIR_DESIGN,
   useWirDesignPresentation,
@@ -1777,20 +1781,28 @@ const TodayPageView = memo(function TodayPageView({
       ),
   );
   const guidedProgressRead = dashboardQuery.data
-    ? guidedStartProgress(dashboardQuery.data)
+    ? guidedStartProgress(
+        dashboardQuery.data,
+        isOwnProfileComplete(userProfileQuery.data),
+      )
     : null;
+  // The start appears once it knows the own profile, so that its first step
+  // does not tick itself off right after showing.
+  const guidedProfileRead = !profilesApi || userProfileQuery.isFetched;
+  const guidedOwnProfile = guidedProgressRead?.profile ?? false;
   const guidedInvite = guidedProgressRead?.invite ?? false;
   const guidedDate = guidedProgressRead?.date ?? false;
   const guidedMoment = guidedProgressRead?.moment ?? false;
   const guidedWish = guidedProgressRead?.wish ?? false;
   const guidedProgress = useMemo(
     () => ({
+      profile: guidedOwnProfile,
       invite: guidedInvite,
       date: guidedDate,
       moment: guidedMoment,
       wish: guidedWish,
     }),
-    [guidedInvite, guidedDate, guidedMoment, guidedWish],
+    [guidedOwnProfile, guidedInvite, guidedDate, guidedMoment, guidedWish],
   );
   // The hero's counter counts up once when the date was just set in view.
   const [counterArrival, setCounterArrival] = useState(false);
@@ -2344,7 +2356,7 @@ const TodayPageView = memo(function TodayPageView({
   const guidedStart =
     demoMode && !guidedStartPhase ? (
       <DemoTourOffer />
-    ) : guidedStartPhase && account?.id ? (
+    ) : guidedStartPhase && guidedProfileRead && account?.id ? (
       <WirGuidedStart
         scope={`${apiBaseUrl ?? ''}:${account.id}:${spaceId}`}
         spaceId={spaceId}
