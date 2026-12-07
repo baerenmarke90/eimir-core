@@ -1,7 +1,9 @@
 # Repository cut-over runbook (Decision 0019)
 
 **Status:** working runbook for the cut-over of [Decision 0019](decisions/0019-repository-split-and-cutover.md);
-not a decision record. Where this runbook and Decision 0019 disagree, the decision wins and this runbook is corrected.  
+not a decision record. Where this runbook and Decision 0019 disagree, the decision wins and this runbook is corrected.
+The cut-over ran on Monday, December 7, 2026; section 0.1 lists where the executed course deviates from the planned
+steps below, and the affected steps carry a note.  
 **Owning issue:** [#2183](https://github.com/baerenmarke90/eimir-archive/issues/2183) (stays open until the old repository is
 archived)  
 **Related:** [#2182](https://github.com/baerenmarke90/eimir-archive/issues/2182) (Phase 2 relocation),
@@ -20,18 +22,19 @@ The Product Owner decided on November 25, 2026 (recorded in the November 25 adde
 
 | Item | Value |
 | --- | --- |
-| Public Core repository | `baerenmarke90/eimir-core` (fresh single-commit history) |
+| Public Core repository | `baerenmarke90/eimir-core` (fresh single-commit history on `main`; the Android release line is a second commit on `release/android-test.14-20261026`, section 6.4) |
 | Private Pro and release repository | `baerenmarke90/eimir-pro` (proprietary, all rights reserved, no CLA) |
 | Old repository | `baerenmarke90/eimir`, renamed `eimir-archive`, set private and archived, never deleted |
 | Private image packages | `ghcr.io/baerenmarke90/eimir-cloud-backend`, `eimir-cloud-web`, `eimir-cloud-media` (unchanged) |
 | OpenAPI contract | the full contract, including Pro routes, is checked in publicly in `eimir-core` |
 | Android sideload channel | ends with the first public Google Play release; until then it must survive the cut-over |
-| Open issues | re-created in the new repositories |
+| Open issues | not migrated (PO, 2026-12-06): they stay, frozen, in the archive (section 0.1, C9) |
 | Open pull requests | re-created from patches in the new repositories (or merged or closed before the day) |
 | Old history | backed up with `git bundle` before archiving |
-| Operator runner | may serve `eimir-pro` only, never `eimir-core`, never fork pull requests; signing, publishing and attestation stay on GitHub-hosted runners |
+| Operator runner | may serve `eimir-pro` only, never `eimir-core`, never fork pull requests; signing, publishing and attestation stay on GitHub-hosted runners. The `eimir-pro` CI is routed to it with the repository variable `EIMIR_PRO_RUNNER=operator` |
 
-**Target:** cut-over on **Tuesday, December 1, 2026**; **Wednesday, December 2, 2026** is the buffer. Nothing in this
+**Target:** cut-over on **Tuesday, December 1, 2026**; **Wednesday, December 2, 2026** is the buffer. The cut-over was
+moved and ran on **Monday, December 7, 2026** (section 0.1). Nothing in this
 runbook authorizes a merge, a publication, a deletion or a settings change by itself; each needs the Product Owner's
 approval at the step where it happens.
 
@@ -45,6 +48,23 @@ Roles used below:
   `gh` commands listed below.
 - **Implementation sessions**: sessions that write code or documentation for one work item (export tool,
   secret scan, pipeline adaptations, Android bridge build). They open pull requests; they never merge.
+
+### 0.1 Executed course (December 7, 2026)
+
+The cut-over ran on Monday, December 7, 2026, from the snapshot revision `<S>` = `c6015d033` of `O/eimir` (full
+nightly regression green on that revision). The Product Owner decided the following deviations from the planned steps
+on December 6 and 7, 2026. The steps below keep their original text for traceability and carry a note where a
+deviation applies.
+
+| Area | Planned | Executed |
+| --- | --- | --- |
+| Android bridge release (C17 step 2, G4, D-1) | a bridge test release from the old repository, installed on both phones before C11 | **No bridge.** No release was published from the old repository and nothing was installed. The `UpdatePolicy.REPOSITORY = "O/eimir-core"` commit was still made on the release branch (6.4 step 1), without a release: the plan file stayed at the published `test.121`, so the preflight reported `ready=false` and nothing was signed. G4 consists of the chosen snapshot revision and the named rollback owners. Installed test APKs stop finding updates once the old repository is private and need one manual install of the first release from the new location (same package and signer, so data is kept). |
+| Predecessor of `<N+1>` (6.4 step 6) | a byte-identical copy of the bridge in `O/eimir-core` | Only `test.121` was copied, as an immutable verification-copy prerelease of `O/eimir-core`: tag `android-test-v0.2.0-test.121`, target `9645bcf31` (the release-line commit), assets `eimir-android-test-v0.2.0-test.121.apk` and `SHA256SUMS`, no update marker. It exists only so that `test.122` can verify its predecessor's signer. Older Android test releases were not copied; sideload test APKs are to be phased out later. |
+| Open issues (C9, D3, D-1 issue mapping) | re-created in the new repositories, old issues closed with a pointer | **Not migrated.** C9 and decision D3 are dropped; `tools/cutover/issue-map.toml` stays empty, and open tasks point at `O/eimir-archive#N` (C20). The old issues stay, frozen, in the archive. Tracker #2183 closes with a final comment instead of being re-created; no new tracker. New work is filed in the new repositories as needed. |
+| Snapshots (C6) | single-commit histories | As planned: `main` of each repository is one fresh-history commit with the neutral snapshot identity. |
+| Android release line (6.4) | a second commit on `release/android-test.14-20261026` | As planned. The exported release-line revision `<L>` is `fe3137d72` (the integration of `<S>`, the `UpdatePolicy` commit and the commit below); in `O/eimir-core` the branch commit is `9645bcf31`. |
+| Personal names (6.4, review before C8) | the PO's call before C8 | The two release-line sentences that named a person (`docs/ANDROID-TEST-UPDATES.md` and `docs/product/design/references/1331/android-test-updates.md`) were neutralised to "the Product Owner" on the release branch before the export, so before the public switch (C8). |
+| `eimir-pro` CI runner (C23) | operator runner registered on D+1 or later | The `eimir-pro` CI runs on the operator runners, selected with the repository variable `EIMIR_PRO_RUNNER=operator`; signing, publishing and attestation jobs stay on GitHub-hosted runners. |
 
 ## 1. Verified starting point (November 25, 2026)
 
@@ -85,7 +105,7 @@ weakened.
 | D-4 | Fri 2026-11-27 | **Freeze** of changes to existing Pro functions once the active Pro-worlds work has merged (PO announces it). After the freeze, Pro changes wait for `eimir-pro`. PO merges the pull requests chosen for "merge before snapshot" (section 4). Rehearsal run 1 in throwaway private repositories (section 5) by the Coordinator and implementation sessions; PO performs the console steps. | G1 | **G2 (freeze):** Pro freeze announced; the "merge before" pull requests are merged or re-classified. |
 | D-3 | Sat 2026-11-28 | Fix rehearsal findings in the pipeline pull requests (implementation sessions). Secret rotation by the PO for every real secret on the list. | Rehearsal run 1 | Findings listed with owners; rotation done or each remaining item has a reason. |
 | D-2 | Sun 2026-11-29 | Rehearsal run 2 with the fixes, from a fresh export of current `main` (section 5). PO merges the pipeline and bridge pull requests after green checks. | Fixes | **G3 (rehearsal):** every item of section 5.3 green in one run. |
-| D-1 | Mon 2026-11-30 | Android bridge release published from the old repository (section 3, step C17); PO installs it on both phones through the in-app updater. Final open-pull-request decisions (section 4). Issue mapping file reviewed by the PO (section 3, step C9). Last full nightly regression green on the `main` revision that becomes the snapshot. | G3 | **G4 (go/no-go for D0):** bridge installed on both phones (or the PO accepts a manual reinstall), snapshot revision chosen, rollback owners named. |
+| D-1 | Mon 2026-11-30 | Android bridge release published from the old repository (section 3, step C17); PO installs it on both phones through the in-app updater. Final open-pull-request decisions (section 4). Issue mapping file reviewed by the PO (section 3, step C9). *Executed: no bridge and no issue mapping (section 0.1).* Last full nightly regression green on the `main` revision that becomes the snapshot. | G3 | **G4 (go/no-go for D0):** bridge installed on both phones (or the PO accepts a manual reinstall), snapshot revision chosen, rollback owners named. |
 | D0 | **Tue 2026-12-01** | Cut-over checklist, section 3, in order (PO and Coordinator). | G4 | **G5 (done):** a trivial pull request is green in each new repository; the test channel advanced `eimir-test` from `eimir-pro`; the first test APK from the new location is found by the phones. |
 | D+1 | Wed 2026-12-02 | Buffer for anything of D0 that slipped. Runner registration on `eimir-pro` (section 3, step C23), if the runner VM is ready. First nightly regression in `eimir-core`. Hand-over note in the tracker. | G5 | Remaining items listed with owners; phase 4 retirement not before 7 days of healthy operation. |
 
@@ -251,7 +271,9 @@ to `main`.
 
 ### Block C: work record
 
-**C9. Re-create the open issues.** The PO decided on re-creation. Transfer was considered:
+**C9. Re-create the open issues.** *Dropped (PO, 2026-12-06; section 0.1): no issue was migrated, transferred or closed;
+the old issues stay, frozen, in the archive, and tracker #2183 closes with a final comment. The text below is the
+original plan.* The PO decided on re-creation. Transfer was considered:
 
 | | Transfer (`gh issue transfer`) | Re-creation (decided) |
 | --- | --- | --- |
@@ -308,7 +330,8 @@ is a draft until its checks are green. The old pull request is closed with a poi
 
 **C11. Set the old repository private, rename it and archive it.** Only after C3 (bundle), C6 and C8 (both new
 repositories exist with content), C9 and C10, after the bridge release of C17 is installed (G4), and after the
-predecessor copy of section 6.4, step 6, is verified.
+predecessor copy of section 6.4, step 6, is verified. *Executed course (section 0.1): C9 and the bridge are dropped, so
+the preconditions are C3, C6, C8, C10 and the verified `test.121` copy of section 6.4, step 6.*
 
 - Action (PO):
 
@@ -400,6 +423,11 @@ switch, so the switch itself redeploys nothing.
 repository is private: every installed test APK reads the anonymous feed of `O/eimir`. After C11 that feed returns
 404, the updater reports that no update was found and the app keeps running, but it never updates again.
 
+*Executed course (section 0.1): step 2 was dropped (no bridge). The `UpdatePolicy` commit of step 2 went onto the
+release branch without a release (section 6.4, step 1). The predecessor of `<N+1>` = `test.122` is `test.121`, copied
+as a verification-copy prerelease (section 6.4, step 6). Installed test APKs need one manual install of `test.122`.*
+
+
 - Action, in this order:
   1. Before D0 (D-5 to D-2, implementation session, PO merges): a pull request on the release branch
      ([#2295](https://github.com/baerenmarke90/eimir-archive/pull/2295)) makes the update location a single tested constant,
@@ -477,7 +505,8 @@ upload key goes to `eimir-pro` when Play work resumes (C16). Verify: no Play lis
 the go). The failure issue it may open lands in `eimir-core`. Verify: every dispatched workflow completes; failures are
 triaged as product failures or cut-over failures.
 
-**C23. Register the operator runner on `eimir-pro` (D+1 or later).**
+**C23. Register the operator runner on `eimir-pro` (D+1 or later).** *Executed course: the `eimir-pro` CI runs on the
+operator runners with the repository variable `EIMIR_PRO_RUNNER=operator` (section 0.1).*
 
 - Action (PO, on the runner VM `gh-runner-01`): one registration per runner with a token from `eimir-pro`, Settings,
   Actions, Runners, New self-hosted runner (or `gh api -X POST repos/O/eimir-pro/actions/runners/registration-token`).
@@ -662,7 +691,9 @@ the same name, made from one release-line revision with the same export tool and
      commit that the asset repository does not contain.
    - The Environment `android-test-release` of `eimir-pro` allows the release branch of the same name (C5).
 6. **Copy the predecessor of `<N+1>`** (D0, after step 4 and before C11; Coordinator after the PO's go, PO confirms
-   in chat). The publisher downloads the APK and `SHA256SUMS` of the previous release from the asset repository to
+   in chat). *Executed without a bridge (section 0.1): with `TAG=android-test-v0.2.0-test.121`, the release was
+   copied from `O/eimir` as "eimir. Android 0.2.0-test.121 (verification copy)", tag target `9645bcf31`. Only this
+   release was copied; it exists so that `test.122` can verify the predecessor signer.* The publisher downloads the APK and `SHA256SUMS` of the previous release from the asset repository to
    verify its signer and package contract. For `<N+1>` that is the bridge, published to `O/eimir`, which becomes
    private in C11, and the publishing token of item D1 is limited to `eimir-core`. Decided by the PO on 2026-12-05: no
    token for the archive and no job change; the bridge's APK and `SHA256SUMS` are copied unchanged into a release of
@@ -762,7 +793,7 @@ decides otherwise.
 | --- | --- | --- | --- |
 | D1 | Where the Android test releases live after the cut-over (Decision 0019 open point) | (a) the Releases of the public `eimir-core`, published by the `eimir-pro` pipeline with a token limited to `eimir-core`; (b) a separate public binary-only repository such as `eimir-updates`; (c) the operator's own host | **(a)**: no third repository, the updater needs only a new repository name, the APK holds only Core client code that is public anyway, and a stray APK cannot replace the installed app because the updater requires the same signer. Choose (b) if the PO wants the publishing token to have no access to Core source. |
 | D2 | How `eimir-pro` follows `eimir-core` `main` for the test channel | (a) a scheduled job in `eimir-pro` (for example every 30 minutes) that advances the pinned Core revision when Pro tests pass and then publishes; (b) a pin-bump pull request per Core change; (c) manual dispatch only | **(a)**: keeps "every Core merge reaches the test instance" within about half an hour without a secret in the public repository and without a pull request per change. |
-| D3 | Old issues after re-creation | (a) close as not planned with a pointer comment, except the cut-over trackers; (b) leave them open in the archive | **(a)**: the archive then shows where each item continues. |
+| D3 | Old issues after re-creation (**dropped**: issues were not migrated, section 0.1) | (a) close as not planned with a pointer comment, except the cut-over trackers; (b) leave them open in the archive | **(a)**: the archive then shows where each item continues. |
 | D4 | Default `GITHUB_TOKEN` permission in the new repositories | (a) read, proven in the rehearsal; (b) write as today | **(a)**, falling back to write only for a job the rehearsal shows to need it. |
 | D5 | Code scanning and attestations for the private `eimir-pro` | (a) accept no CodeQL and no GitHub attestations there at the cut-over, recorded in the evidence, with a follow-up for a free Python security linter (for example Bandit) and key-based image signing before Self-Hosted; (b) pay for an organization with the security products | **(a)**: `eimir-core` keeps CodeQL and attestations for free; the Pro images are consumed only by the operator's own deployment for now. |
 | D6 | Secret scanning and push protection in `eimir-core` | (a) on; (b) off as today | **(a)**: free for a public repository and complements the gitleaks check. |
