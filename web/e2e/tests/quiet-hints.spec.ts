@@ -99,7 +99,9 @@ async function installMocks(page: Page, scenario: Scenario): Promise<void> {
           displayName: 'Lea',
           id: PROFILE_ID,
           preferences: [],
-          profileAttachmentId: null,
+          // A finished own profile: the invitation is the next step.
+          birthday: '1994-05-02',
+          profileAttachmentId: '44444444-4444-4444-8444-444444444444',
           updatedAt: TEST_NOW,
           version: 1,
         });

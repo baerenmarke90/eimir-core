@@ -194,7 +194,7 @@ export const MORE_NOTIFICATIONS_ROUTE = '/more/notifications';
 /** Named profile destination in the More account group. */
 export const MORE_PROFILE_ROUTE = '/more/profile';
 
-const PROFILE_TASKS = ['start', 'invite'] as const;
+const PROFILE_TASKS = ['start', 'invite', 'edit'] as const;
 /** A task the profile opens when another page leads there for it. */
 export type ProfileTask = (typeof PROFILE_TASKS)[number];
 

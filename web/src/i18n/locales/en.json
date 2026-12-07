@@ -1005,8 +1005,15 @@
       "guidedStart": {
         "welcomeSolo": "Welcome, {{name}}.",
         "welcomePair": "Welcome, you two.",
+        "welcomeUnnamed": "Welcome.",
         "title": "Your start",
         "progress": "{{done}} of {{total}}",
+        "profile": {
+          "title": "Set up your profile",
+          "body": "Name, photo and birthday. Then add your preferences.",
+          "action": "Set up profile",
+          "done": "Your profile is set. Your preferences live there."
+        },
         "invite": {
           "title": "Invite your person",
           "body": "With a link or a code, valid for 7 days",

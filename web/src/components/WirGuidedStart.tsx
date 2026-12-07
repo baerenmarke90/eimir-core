@@ -16,9 +16,14 @@ import {
   guidedStartNewlyDone,
   guidedStartNext,
   sameGuidedStartProgress,
+  UNNAMED_ACCOUNT_NAME,
 } from '../client/guidedStart';
 import { openAppTour } from '../client/appTour';
-import { MEMORY_CREATE_ROUTE, WISH_CREATE_ROUTE } from '../client/routes';
+import {
+  MEMORY_CREATE_ROUTE,
+  profileTaskPath,
+  WISH_CREATE_ROUTE,
+} from '../client/routes';
 import { useTranslation } from '../i18n';
 import { useEnter } from '../motion/enter';
 import { useReducedMotion } from '../motion/reducedMotion';
@@ -44,18 +49,20 @@ import './WirGuidedStart.css';
 
 /*
  * "Euer Start" on Wir (Product Owner, 2026-12-03): the welcome of a new
- * Space as four short steps both partners share. Only the next open step is
+ * Space as five short steps. The own profile comes first (Product Owner,
+ * 2026-12-07, eimir-core#22); both partners share the other four. Only the next open step is
  * expanded with the one filled action; the other open steps are quiet rows
  * that can be taken in any order, and a done step is one muted line with a
  * check. After the last step one closing card shows; then the start is gone.
  *
- * Done-ness is the shared server state (see `client/guidedStart.ts`). This
+ * Done-ness is server state (see `client/guidedStart.ts`). This
  * component only remembers, in memory for the app session, which progress it
  * last showed, so a step completed in a composer settles in on return to Wir
  * instead of being there already, and the closing card shows once.
  */
 
 const STEP_ICONS: Record<GuidedStartStep, EimirIconName> = {
+  profile: 'pen',
   invite: 'profil',
   date: 'kalender',
   moment: 'foto',
@@ -248,6 +255,7 @@ export function WirGuidedStart({
         : t(`m5s5.dashboard.guidedStart.${step}.done`),
   });
   const routes: Partial<Record<GuidedStartStep, string>> = {
+    profile: profileTaskPath('edit'),
     invite: inviteRoute,
     moment: MEMORY_CREATE_ROUTE,
     wish: WISH_CREATE_ROUTE,
@@ -262,7 +270,11 @@ export function WirGuidedStart({
           <h2 className="new-space-title">
             {partnerName
               ? t('m5s5.dashboard.guidedStart.welcomePair')
-              : t('m5s5.dashboard.guidedStart.welcomeSolo', { name: ownName })}
+              : ownName === UNNAMED_ACCOUNT_NAME
+                ? t('m5s5.dashboard.guidedStart.welcomeUnnamed')
+                : t('m5s5.dashboard.guidedStart.welcomeSolo', {
+                    name: ownName,
+                  })}
           </h2>
           <section
             className="wir-guided-start-panel"

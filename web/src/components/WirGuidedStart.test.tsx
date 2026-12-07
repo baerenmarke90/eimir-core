@@ -18,7 +18,7 @@ import { resetGuidedStartMemory, WirGuidedStart } from './WirGuidedStart';
 
 const copy = m5s5.dashboard.guidedStart;
 const progress = (done: number) =>
-  copy.progress.replace('{{done}}', String(done)).replace('{{total}}', '4');
+  copy.progress.replace('{{done}}', String(done)).replace('{{total}}', '5');
 
 afterEach(() => {
   cleanup();
@@ -27,6 +27,7 @@ afterEach(() => {
 });
 
 const none: GuidedStartProgress = {
+  profile: false,
   invite: false,
   date: false,
   moment: false,
@@ -46,13 +47,14 @@ function wrap(children: ReactNode) {
 function renderStart(
   progress: GuidedStartProgress,
   partnerName: string | null = null,
+  ownName = 'Lea',
 ) {
   const element = (value: GuidedStartProgress) =>
     wrap(
       <WirGuidedStart
         scope="instance:lea:space-1"
         spaceId="space-1"
-        ownName="Lea"
+        ownName={ownName}
         partnerName={partnerName}
         progress={value}
         inviteRoute="/more/profile?task=invite"
@@ -66,8 +68,30 @@ function renderStart(
 }
 
 describe('WirGuidedStart', () => {
-  it('welcomes the person alone and expands only the invitation', () => {
+  it('starts with the own profile and opens its editor', () => {
     renderStart(none);
+    const panel = screen.getByRole('region', { name: copy.title });
+    expect(within(panel).getByText(progress(0))).toBeTruthy();
+    const profile = within(panel).getByRole('link', {
+      name: copy.profile.action,
+    });
+    expect(profile.getAttribute('href')).toBe('/more/profile?task=edit');
+    expect(within(panel).getByText(copy.profile.body)).toBeTruthy();
+    expect(panel.querySelectorAll('.add-action')).toHaveLength(1);
+    expect(
+      within(panel).getByRole('link', { name: copy.invite.title }),
+    ).toBeTruthy();
+  });
+
+  it('does not greet an Account by the server fallback name', () => {
+    renderStart(none, null, 'Partner');
+    expect(
+      screen.getByRole('heading', { level: 2, name: copy.welcomeUnnamed }),
+    ).toBeTruthy();
+  });
+
+  it('welcomes the person alone and expands only the invitation', () => {
+    renderStart({ ...none, profile: true });
     expect(
       screen.getByRole('heading', {
         level: 2,
@@ -75,7 +99,7 @@ describe('WirGuidedStart', () => {
       }),
     ).toBeTruthy();
     const panel = screen.getByRole('region', { name: copy.title });
-    expect(within(panel).getByText(progress(0))).toBeTruthy();
+    expect(within(panel).getByText(progress(1))).toBeTruthy();
     const invite = within(panel).getByRole('link', {
       name: copy.invite.action,
     });
@@ -100,12 +124,12 @@ describe('WirGuidedStart', () => {
   });
 
   it('welcomes both, names the partner on the done invitation and opens the date next', () => {
-    renderStart({ ...none, invite: true }, 'Alex');
+    renderStart({ ...none, profile: true, invite: true }, 'Alex');
     expect(
       screen.getByRole('heading', { level: 2, name: copy.welcomePair }),
     ).toBeTruthy();
     const panel = screen.getByRole('region', { name: copy.title });
-    expect(within(panel).getByText(progress(1))).toBeTruthy();
+    expect(within(panel).getByText(progress(2))).toBeTruthy();
     expect(
       within(panel).getByText(copy.invite.done.replace('{{name}}', 'Alex')),
     ).toBeTruthy();
@@ -119,11 +143,11 @@ describe('WirGuidedStart', () => {
 
   it('expands the first open step when steps were taken out of order', () => {
     renderStart(
-      { invite: true, date: false, moment: true, wish: true },
+      { profile: true, invite: true, date: false, moment: true, wish: true },
       'Alex',
     );
     const panel = screen.getByRole('region', { name: copy.title });
-    expect(within(panel).getByText(progress(3))).toBeTruthy();
+    expect(within(panel).getByText(progress(4))).toBeTruthy();
     expect(within(panel).getByText(copy.moment.done)).toBeTruthy();
     expect(within(panel).getByText(copy.wish.done)).toBeTruthy();
     expect(
@@ -133,12 +157,18 @@ describe('WirGuidedStart', () => {
 
   it('changes at once with reduced motion and still offers the tour at the end', () => {
     // jsdom has no matchMedia: the motion layer treats it as reduced motion.
-    const view = renderStart({ ...none, invite: true }, 'Alex');
-    view.update({ ...none, invite: true, date: true });
+    const view = renderStart({ ...none, profile: true, invite: true }, 'Alex');
+    view.update({ ...none, profile: true, invite: true, date: true });
     expect(screen.getByText(copy.date.done)).toBeTruthy();
-    expect(screen.getByText(progress(2))).toBeTruthy();
+    expect(screen.getByText(progress(3))).toBeTruthy();
     expect(document.querySelector('[data-motion-enter]')).toBeNull();
-    view.update({ invite: true, date: true, moment: true, wish: true });
+    view.update({
+      profile: true,
+      invite: true,
+      date: true,
+      moment: true,
+      wish: true,
+    });
     expect(screen.getByRole('status').textContent).toContain(
       copy.finishedTitle,
     );
@@ -148,10 +178,16 @@ describe('WirGuidedStart', () => {
 
   it('opens the tour from the closing card, and "Later" lets the card go', () => {
     const view = renderStart(
-      { ...none, invite: true, date: true, moment: true },
+      { ...none, profile: true, invite: true, date: true, moment: true },
       'Alex',
     );
-    view.update({ invite: true, date: true, moment: true, wish: true });
+    view.update({
+      profile: true,
+      invite: true,
+      date: true,
+      moment: true,
+      wish: true,
+    });
     fireEvent.click(screen.getByRole('button', { name: appTour.start }));
     expect(isAppTourOpen()).toBe(true);
     closeAppTour();
@@ -161,7 +197,10 @@ describe('WirGuidedStart', () => {
   });
 
   it('shows nothing for a start that is already complete', () => {
-    renderStart({ invite: true, date: true, moment: true, wish: true }, 'Alex');
+    renderStart(
+      { profile: true, invite: true, date: true, moment: true, wish: true },
+      'Alex',
+    );
     expect(document.querySelector('.wir-guided-start')).toBeNull();
   });
 });

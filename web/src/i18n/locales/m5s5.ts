@@ -4,8 +4,15 @@ const m5s5 = {
     guidedStart: {
       welcomeSolo: 'Willkommen, {{name}}.',
       welcomePair: 'Willkommen, ihr zwei.',
+      welcomeUnnamed: 'Willkommen.',
       title: 'Euer Start',
       progress: '{{done}} von {{total}}',
+      profile: {
+        title: 'Profil anpassen',
+        body: 'Name, Foto und Geburtstag. Danach trägst du deine Vorlieben ein.',
+        action: 'Profil anpassen',
+        done: 'Dein Profil steht. Deine Vorlieben findest du dort.',
+      },
       invite: {
         title: 'Deinen Menschen einladen',
         body: 'Mit Link oder Code, 7 Tage gültig',

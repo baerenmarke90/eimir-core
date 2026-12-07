@@ -2,15 +2,46 @@ import type { DashboardItem } from '../api/generated/models/DashboardItem';
 import type { DashboardView } from '../api/generated/models/DashboardView';
 
 /*
- * The guided start on Wir ("Euer Start"): four short steps a new couple takes
- * together. Every step's state comes from what both partners already read on
- * Wir (the Dashboard), so both see the same progress on every device and no
- * step is remembered per device or per person.
+ * The guided start on Wir ("Euer Start"): five short steps. The first is the
+ * viewer's own profile; the other four a new couple takes together, from what
+ * both partners already read on Wir (the Dashboard). Every state comes from
+ * server data, so nothing is remembered per device.
  */
 
-export const GUIDED_START_STEPS = ['invite', 'date', 'moment', 'wish'] as const;
+export const GUIDED_START_STEPS = [
+  'profile',
+  'invite',
+  'date',
+  'moment',
+  'wish',
+] as const;
 export type GuidedStartStep = (typeof GUIDED_START_STEPS)[number];
 export type GuidedStartProgress = Readonly<Record<GuidedStartStep, boolean>>;
+
+/**
+ * The name the server gives an Account that never chose one
+ * (``FALLBACK_DISPLAY_NAME`` in ``eimir/identity/service.py``).
+ */
+export const UNNAMED_ACCOUNT_NAME = 'Partner';
+
+/** The own profile's step: a chosen name, a photo and a birthday. */
+export function isOwnProfileComplete(
+  profile:
+    | {
+        displayName: string;
+        birthday?: Date | null;
+        profileAttachmentId?: string | null;
+      }
+    | null
+    | undefined,
+): boolean {
+  return Boolean(
+    profile &&
+      profile.displayName !== UNNAMED_ACCOUNT_NAME &&
+      profile.birthday &&
+      profile.profileAttachmentId,
+  );
+}
 
 /** The kinds the moment composer creates; any of them is a first moment. */
 const MOMENT_TYPES: ReadonlySet<string> = new Set([
@@ -31,8 +62,12 @@ type DashboardRead = Pick<
   Partial<Pick<DashboardView, 'anticipation'>>;
 
 /** Which steps are done, from the shared Wir read. */
-export function guidedStartProgress(view: DashboardRead): GuidedStartProgress {
+export function guidedStartProgress(
+  view: DashboardRead,
+  ownProfileComplete = false,
+): GuidedStartProgress {
   return {
+    profile: ownProfileComplete,
     invite: Boolean(view.space.partner),
     // The counter needs the date shown; the agenda carries the date even when
     // the couple keeps the counter hidden.

@@ -129,6 +129,11 @@ export function ProfilePage(props: ProfilePageProps) {
       { pathname: location.pathname, search: '' },
       { replace: true, state: location.state },
     );
+    // The own profile's editor, as from the page's actions menu.
+    if (requested === 'edit') {
+      setRequests((current) => ({ ...current, edit: current.edit + 1 }));
+      return;
+    }
     // Somebody joined meanwhile: there is nobody left to invite.
     if (requested === 'start' || partner.paired === false) setTask(requested);
   }, [requested, partner.paired, location, navigate]);
