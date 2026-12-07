@@ -230,7 +230,7 @@ test.describe('Terms of use at Cloud signup', () => {
     await expect(
       page.getByRole('heading', { level: 1, name: termsOfUseDe.title }),
     ).toBeVisible();
-    await expect(page.getByText(legal.draftBadge)).toBeVisible();
+    await expect(page.getByText(legal.draftBadge)).toHaveCount(0);
     await expect(
       page.getByRole('heading', { level: 2, name: '§ 18 Schlussbestimmungen' }),
     ).toBeAttached();
@@ -372,7 +372,7 @@ test.describe('Privacy policy on eimir. Cloud', () => {
     await expect(
       sheet.getByRole('heading', { name: PRIVACY_FIRST_SECTION }),
     ).toBeVisible();
-    await expect(sheet.getByText(legal.draftBadge)).toBeVisible();
+    await expect(sheet.getByText(legal.draftBadge)).toHaveCount(0);
     await expectNoWcagViolations(page);
     await sheet.getByRole('button', { name: legal.privacySheetClose }).click();
     await expect(sheet).toBeHidden();
@@ -452,7 +452,7 @@ test.describe('Privacy policy on eimir. Cloud', () => {
       page.getByRole('heading', { level: 1, name: privacyPolicyDe.title }),
     ).toBeVisible();
     await expect(page).toHaveTitle(`${legal.privacySheetTitle} · eimir.`);
-    await expect(page.getByText(legal.draftBadge)).toBeVisible();
+    await expect(page.getByText(legal.draftBadge)).toHaveCount(0);
     await expect(
       page.getByRole('heading', { level: 2, name: PRIVACY_LAST_SECTION }),
     ).toBeAttached();
@@ -543,7 +543,7 @@ test.describe('Privacy policy in the English UI', () => {
       en.legal.documentLanguageNotice.replace('{{language}}', 'German'),
     );
     await expect(notice).toHaveAttribute('lang', 'en');
-    await expect(page.getByText(en.legal.draftBadge)).toBeVisible();
+    await expect(page.getByText(en.legal.draftBadge)).toHaveCount(0);
     await expect(page).toHaveTitle(`${en.legal.privacySheetTitle} · eimir.`);
     await expect(
       page.getByRole('button', { name: en.common.back }),

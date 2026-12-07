@@ -4,17 +4,14 @@ import type { LegalDocument } from '../../../legal/legalDocument';
 export const privacyPolicyDe: LegalDocument = {
   document: 'privacy-policy',
   locale: 'de-DE',
-  version: '2026-12-06.draft-24',
-  status: 'draft',
+  version: '2026-12-07',
+  status: 'published',
   title: 'Datenschutzhinweise für eimir.',
-  placeholders: ['EFFECTIVE_DATE'],
+  placeholders: [],
   blocks: [
     {
       kind: 'paragraph',
-      content: [
-        { kind: 'text', text: 'Fassung vom ' },
-        { kind: 'placeholder', name: 'EFFECTIVE_DATE' },
-      ],
+      content: [{ kind: 'text', text: 'Fassung vom 7. Dezember 2026' }],
     },
     {
       kind: 'heading',
@@ -1250,7 +1247,7 @@ export const privacyPolicyDe: LegalDocument = {
           content: [
             {
               kind: 'text',
-              text: 'unsere Dienstleister, die in unserem Auftrag und nach unseren Weisungen handeln (Art. 28 DSGVO): die Hetzner Online GmbH, Gunzenhausen, für Server, Datenbank und Medienspeicher sowie für den Mailserver, den wir dort selbst betreiben, Hosting- und Speicherdienstleister in der EU für verschlüsselte Sicherungen (Abschnitt 16) und die Google Ireland Limited, Dublin (Irland), für die Zustellung von Push-Benachrichtigungen über Firebase Cloud Messaging (Abschnitt 12),',
+              text: 'unsere Dienstleister, die in unserem Auftrag und nach unseren Weisungen handeln (Art. 28 DSGVO): die netcup GmbH, Karlsruhe, für App- und Datenbankserver sowie für den Mailserver, den wir dort selbst betreiben, die Hetzner Online GmbH, Gunzenhausen, für den Speicher eurer Mediendateien, Hosting- und Speicherdienstleister in der EU für verschlüsselte Sicherungen (Abschnitt 16) und die Google Ireland Limited, Dublin (Irland), für die Zustellung von Push-Benachrichtigungen über Firebase Cloud Messaging (Abschnitt 12),',
             },
           ],
           children: [],
@@ -1326,7 +1323,7 @@ export const privacyPolicyDe: LegalDocument = {
           content: [
             {
               kind: 'text',
-              text: 'Unsere App- und Datenbankserver und der Speicher für eure Mediendateien stehen in Nürnberg (Deutschland). Verschlüsselte Sicherungen speichern wir ebenfalls nur in der EU (Abschnitt 16).',
+              text: 'Unsere App- und Datenbankserver stehen in Wien (Österreich), der Speicher für eure Mediendateien in Nürnberg (Deutschland). Verschlüsselte Sicherungen speichern wir ebenfalls nur in der EU (Abschnitt 16).',
             },
           ],
           children: [],
