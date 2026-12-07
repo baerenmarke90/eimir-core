@@ -486,6 +486,7 @@ def _require_readable_parent(
     from eimir.plans import resting
     from eimir.plans.models import Plan
     from eimir.plugins.loader import loaded_plugins
+    from eimir.wishes.models import Wish
 
     plugin_rule = loaded_plugins().attachment_read_rules().get(parent_type)
     if plugin_rule is not None:
@@ -496,7 +497,12 @@ def _require_readable_parent(
         return
     if parent_type == "MEMORY":
         model: (
-            type[Memory] | type[HeartMoment] | type[Milestone] | type[RelatedPerson] | type[Plan]
+            type[Memory]
+            | type[HeartMoment]
+            | type[Milestone]
+            | type[RelatedPerson]
+            | type[Plan]
+            | type[Wish]
         ) = Memory
     elif parent_type == "HEART_MOMENT":
         model = HeartMoment
@@ -506,6 +512,9 @@ def _require_readable_parent(
         model = RelatedPerson
     elif parent_type == "PLAN":
         model = Plan
+    elif parent_type == "WISH":
+        # A Wish photo is readable exactly when the Wish is: both partners of the Space.
+        model = Wish
     else:
         raise Attachment.privacy_absence.error()
     try:

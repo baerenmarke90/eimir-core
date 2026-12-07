@@ -1,4 +1,3 @@
-import { MomentCreateRedirect } from './components/MomentCreateRedirect';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   lazy,
@@ -180,6 +179,7 @@ import { usePlanShortLinkAppOpen } from './client/usePlanShortLinkAppOpen';
 import { useSessionRefresh } from './client/useSessionRefresh';
 import { useSystemTimeZone } from './client/useSystemTimeZone';
 import { useVideoTransferNavigation } from './client/useVideoTransferNavigation';
+import { useWishLinkRouting } from './client/useWishLinkRouting';
 import { VideoProcessingContext } from './client/video';
 import { AudioProcessingContext } from './client/voiceNotes';
 import { WirDesignProvider } from './client/wirDesign';
@@ -197,6 +197,7 @@ import { IdentityEntry } from './components/IdentityEntry';
 import { LegacyPathRedirect } from './components/LegacyPathRedirect';
 import { LegalDocumentPage } from './components/LegalDocumentPage';
 import { SearchProductPage } from './components/M4ProductPages';
+import { MomentCreateRedirect } from './components/MomentCreateRedirect';
 import { MoreOverviewPage } from './components/MoreOverviewPage';
 import { OnceMessagesPage } from './components/OnceMessages';
 import { PartnerLocationOnboarding } from './components/PartnerLocationOnboarding';
@@ -221,6 +222,7 @@ import { ThemeControl } from './components/ThemeControl';
 import { TodayPage } from './components/TodayPage';
 import { UiState } from './components/UiState';
 import { VoiceShareIngress } from './components/VoiceShareIngress';
+import { WishShareIngress } from './components/WishShareIngress';
 import { deferredComponent } from './deferredModules';
 import { useTranslation } from './i18n';
 import { legalDocumentIdForRoute } from './legal/legalDocuments';
@@ -1689,6 +1691,12 @@ function AuthenticatedApp({
             key={`${apiBaseUrl}:${account.id}:${spaceId}`}
             scope={JSON.stringify([apiBaseUrl, account.id, spaceId])}
           />
+          <WishShareIngress
+            key={`${apiBaseUrl}:${account.id}:${spaceId}`}
+            scope={JSON.stringify([apiBaseUrl, account.id, spaceId])}
+            apis={planningApis}
+            spaceId={spaceId}
+          />
 
           <DevicePushOnboarding
             key={`${apiBaseUrl}:${account.id}`}
@@ -1716,6 +1724,7 @@ export function App({ demoMode = false }: { demoMode?: boolean }) {
     config.apiBaseUrl,
   );
   useCalendarGoogleAppReturn();
+  useWishLinkRouting(config.apiBaseUrl);
   usePlanShortLinkAppOpen(config.apiBaseUrl);
   const [initialStoredSession] = useState(loadStoredSession);
   const [startupLocation] = useState(() => ({

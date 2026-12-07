@@ -45,6 +45,18 @@ export interface WishCreate {
      */
     facts?: WishQuickFacts;
     /**
+     * Optional http(s) web address. The server never fetches it. Blank means no link.
+     * @type {string}
+     * @memberof WishCreate
+     */
+    linkUrl?: string;
+    /**
+     * Optional READY image attachment uploaded by the caller; it becomes the Wish's single photo.
+     * @type {string}
+     * @memberof WishCreate
+     */
+    photoAttachmentId?: string;
+    /**
      * 
      * @type {Array<string>}
      * @memberof WishCreate
@@ -78,6 +90,8 @@ export function WishCreateFromJSONTyped(json: any, ignoreDiscriminator: boolean)
         
         'description': json['description'] == null ? undefined : json['description'],
         'facts': json['facts'] == null ? undefined : WishQuickFactsFromJSON(json['facts']),
+        'linkUrl': json['linkUrl'] == null ? undefined : json['linkUrl'],
+        'photoAttachmentId': json['photoAttachmentId'] == null ? undefined : json['photoAttachmentId'],
         'tags': json['tags'] == null ? undefined : json['tags'],
         'title': json['title'],
     };
@@ -96,6 +110,8 @@ export function WishCreateToJSONTyped(value?: WishCreate | null, ignoreDiscrimin
         
         'description': value['description'],
         'facts': WishQuickFactsToJSON(value['facts']),
+        'linkUrl': value['linkUrl'],
+        'photoAttachmentId': value['photoAttachmentId'],
         'tags': value['tags'],
         'title': value['title'],
     };

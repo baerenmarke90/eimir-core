@@ -9,6 +9,8 @@ Name | Type
 ------------ | -------------
 `description` | string
 `facts` | [WishQuickFacts](WishQuickFacts.md)
+`linkUrl` | string
+`photoAttachmentId` | string
 `tags` | Array&lt;string&gt;
 `title` | string
 
@@ -21,6 +23,8 @@ import type { WishCreate } from ''
 const example = {
   "description": null,
   "facts": null,
+  "linkUrl": null,
+  "photoAttachmentId": null,
   "tags": null,
   "title": null,
 } satisfies WishCreate

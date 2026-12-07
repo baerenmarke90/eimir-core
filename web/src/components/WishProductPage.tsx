@@ -10,6 +10,7 @@ import {
 import {
   type FormEvent,
   useEffect,
+  useMemo,
   useRef,
   useState,
   useSyncExternalStore,
@@ -24,6 +25,7 @@ import {
   clientProblemKind,
   normalizeClientError,
 } from '../client/problemDetails';
+import { createReferenceApis } from '../client/referenceFlow';
 import { planContentsSentence, restingPlanQuery } from '../client/restingPlan';
 import {
   appRoutePath,
@@ -36,7 +38,10 @@ import {
   planningIfMatch,
   type SharedPlanningApis,
 } from '../client/sharedPlanning';
+import type { SharedWishNavigationState } from '../client/sharedWishDraft';
 import { useTaskOrigin } from '../client/taskOrigin';
+import { useWishMediaDraft } from '../client/useWishMediaDraft';
+import { useWishShare } from '../client/useWishShare';
 import { isHiddenDuringGame } from '../client/wishConcealment';
 import { useProposedSchedule } from '../client/wishDateProposal';
 import {
@@ -46,6 +51,14 @@ import {
   wishFactsBody,
 } from '../client/wishFacts';
 import { wishJourneyStage, wishPlanDateLabel } from '../client/wishJourney';
+import {
+  mergeSharedWishDraft,
+  releaseTakenSharedWishDraft,
+  type SharedWishMerge,
+  sharedWishConflicts,
+  takeSharedWishDraftOnce,
+  wishMediaOf,
+} from '../client/wishLinkPhoto';
 import { useTranslation } from '../i18n';
 import { AddActionButton } from './AddAction';
 import type { ContextTagEditorHandle } from './ContextTagEditor';
@@ -77,8 +90,11 @@ import { WishDateProposalAction } from './WishDateProposalAction';
 import { WishFactList } from './WishFactsEditor';
 import { HiddenWishNotice } from './WishGameConcealment';
 import { WishJourneyPath } from './WishJourney';
+import { WishLinkRow } from './WishLinkRow';
+import { WishPhotoGallery } from './WishPhotoGallery';
 import { WishReminderAction } from './WishReminderAction';
 import { WishRepeatSheet } from './WishRepeatSheet';
+import { WishShareMergeSheet } from './WishShareMergeSheet';
 import './SharedPlanningPages.css';
 import './PlanningReference.css';
 
@@ -135,6 +151,43 @@ export function WishProductPage({
   const [editFacts, setEditFacts] = useState<WishFacts>({});
   const [tagDraftDirty, setTagDraftDirty] = useState(false);
   const tagEditor = useRef<ContextTagEditorHandle>(null);
+  const referenceApis = useMemo(
+    () => createReferenceApis(apiBaseUrl ?? '', accessToken ?? ''),
+    [apiBaseUrl, accessToken],
+  );
+  const wishMedia = useWishMediaDraft({
+    apis: referenceApis,
+    apiBaseUrl,
+    accessToken,
+    accountId,
+    spaceId,
+    resourceKey: 'wish-edit',
+  });
+  const clearWishMedia = wishMedia.clear;
+  const wishShare = useWishShare(apiBaseUrl ?? '');
+  const replaceWishPhoto = useRef(wishMedia.replacePhoto);
+  replaceWishPhoto.current = wishMedia.replacePhoto;
+  const [pendingSharedPhoto, setPendingSharedPhoto] = useState<File | null>(
+    null,
+  );
+  // Content shared into eimir. from another app: it waits for the couple's
+  // choice and only ever fills the editor; Save is what writes it.
+  const shareState =
+    location.state as Partial<SharedWishNavigationState> | null;
+  const shareKey =
+    shareState?.wishShareMode === 'add' &&
+    typeof shareState.wishShareKey === 'string'
+      ? shareState.wishShareKey
+      : undefined;
+  const [shared, setShared] = useState(() =>
+    shareKey
+      ? takeSharedWishDraftOnce(
+          JSON.stringify([apiBaseUrl, accountId, spaceId]),
+          shareKey,
+        )
+      : null,
+  );
+  const [mergeOpen, setMergeOpen] = useState(false);
   const editFocus = useRef<HTMLDivElement>(null);
   const menuTrigger = useRef<HTMLButtonElement>(null);
   const backLinkRef = useRef<HTMLButtonElement>(null);
@@ -162,6 +215,7 @@ export function WishProductPage({
         editDescription !== (editingWish.description ?? '') ||
         tagDraftDirty ||
         !sameWishFacts(editFacts, wishFacts(editingWish.facts)) ||
+        wishMedia.dirty ||
         editTags.length !== (editingWish.tags?.length ?? 0) ||
         editTags.some((tag, index) => tag !== editingWish.tags?.[index])),
   );
@@ -172,7 +226,10 @@ export function WishProductPage({
     initialFocusRef: editFocus,
     restoreFocusRef: menuTrigger,
     onEscape: () => Boolean(document.querySelector('dialog[open]')),
-    onClose: () => setEditingWish(null),
+    onClose: () => {
+      setEditingWish(null);
+      clearWishMedia();
+    },
   });
 
   const wishQuery = useQuery({
@@ -284,6 +341,60 @@ export function WishProductPage({
     openPlanEditor(convertDraft, true);
   }, [wishStatus]);
 
+  /** Opens the editor on a Wish, optionally with shared content merged in. */
+  function beginEditing(target: WishDetail, merge?: SharedWishMerge): boolean {
+    if (isWishWritePending()) return false;
+    updateMutation.reset();
+    setEditTitle(target.title);
+    setEditDescription(merge ? merge.description : (target.description ?? ''));
+    setEditTags(target.tags ?? []);
+    setEditFacts(wishFacts(target.facts));
+    setTagDraftDirty(false);
+    wishMedia.reset(wishMediaOf(target));
+    if (merge?.linkUrl) wishMedia.setLinkUrl(merge.linkUrl);
+    setPendingSharedPhoto(merge?.photo ?? null);
+    setEditingWish(target);
+    return true;
+  }
+  const beginEditingRef = useRef(beginEditing);
+  beginEditingRef.current = beginEditing;
+
+  const sharedTarget = wishQuery.data;
+  useEffect(() => {
+    if (!shared || !sharedTarget || isEditing) return;
+    if (!sharedTarget.capabilities.canEdit) {
+      releaseTakenSharedWishDraft();
+      setShared(null);
+      return;
+    }
+    const existing = wishMediaOf(sharedTarget);
+    const conflicts = sharedWishConflicts(existing, shared);
+    if (conflicts.link || conflicts.photo) {
+      setMergeOpen(true);
+      return;
+    }
+    const merge = mergeSharedWishDraft(
+      { description: sharedTarget.description ?? '', media: existing },
+      shared,
+      conflicts,
+    );
+    if (beginEditingRef.current(sharedTarget, merge)) {
+      releaseTakenSharedWishDraft();
+      setShared(null);
+    }
+  }, [shared, sharedTarget, isEditing]);
+
+  useEffect(() => {
+    if (!isEditing || !pendingSharedPhoto) return;
+    const file = pendingSharedPhoto;
+    // Upload after the editor state settled, so the reset above cannot drop it.
+    const timer = window.setTimeout(() => {
+      replaceWishPhoto.current(file);
+      setPendingSharedPhoto(null);
+    }, 0);
+    return () => window.clearTimeout(timer);
+  }, [isEditing, pendingSharedPhoto]);
+
   if (!wishId) {
     return (
       <UiState
@@ -311,6 +422,7 @@ export function WishProductPage({
     event.preventDefault();
     const title = editTitle.trim();
     if (!editingWish || !title || isWishWritePending()) return;
+    if (wishMedia.blocked) return;
     const tags = tagEditor.current?.commitDraft();
     if (!tags) return;
     const description = editDescription.trim() || null;
@@ -325,19 +437,13 @@ export function WishProductPage({
         ...(description !== (editingWish.description ?? null)
           ? { description }
           : {}),
+        ...wishMedia.patch(),
       },
     });
   }
 
   function startEdit() {
-    if (!wish || isWishWritePending()) return;
-    updateMutation.reset();
-    setEditTitle(wish.title);
-    setEditDescription(wish.description ?? '');
-    setEditTags(wish.tags ?? []);
-    setEditFacts(wishFacts(wish.facts));
-    setTagDraftDirty(false);
-    setEditingWish(wish);
+    if (wish) beginEditing(wish);
   }
 
   function openPlanEditor(
@@ -430,6 +536,13 @@ export function WishProductPage({
         tags={editTags}
         facts={editFacts}
         tagEditorRef={tagEditor}
+        media={{
+          draft: wishMedia,
+          spaceId,
+          apiBaseUrl,
+          accessToken,
+          accountId,
+        }}
         focusRef={editFocus}
         disabled={writesPending}
         saving={updateMutation.isPending}
@@ -488,6 +601,16 @@ export function WishProductPage({
         }
       />
       <h2 className="detail-content-title">{wish.title}</h2>
+      <WishLinkRow className="wish-detail-link" url={wish.linkUrl} />
+      {wish.photoAttachmentId ? (
+        <WishPhotoGallery
+          wishId={wish.id}
+          photoAttachmentId={wish.photoAttachmentId}
+          spaceId={spaceId}
+          apiBaseUrl={apiBaseUrl}
+          accessToken={accessToken}
+        />
+      ) : null}
 
       <WishJourneyPath
         className="wish-detail-journey"
@@ -673,6 +796,16 @@ export function WishProductPage({
             }
           />
         ) : null}
+        {apiBaseUrl ? (
+          <ItemMenuOption
+            icon="external-link"
+            title={t(wishShare.labelKey)}
+            onClick={() => {
+              setMenuOpen(false);
+              void wishShare.share(wish.id);
+            }}
+          />
+        ) : null}
         {wish.status === 'OPEN' && accountId && apiBaseUrl ? (
           <ItemMenuOption
             icon="benachrichtigungen"
@@ -758,6 +891,35 @@ export function WishProductPage({
           />
         </>
       ) : null}
+      {shared && wish.capabilities.canEdit ? (
+        <WishShareMergeSheet
+          open={mergeOpen}
+          conflicts={sharedWishConflicts(wishMediaOf(wish), shared)}
+          existingLink={wish.linkUrl ?? null}
+          sharedLink={shared.linkUrl ?? null}
+          onConfirm={(replace) => {
+            const merge = mergeSharedWishDraft(
+              {
+                description: wish.description ?? '',
+                media: wishMediaOf(wish),
+              },
+              shared,
+              replace,
+            );
+            setMergeOpen(false);
+            if (beginEditing(wish, merge)) {
+              releaseTakenSharedWishDraft();
+              setShared(null);
+            }
+          }}
+          onCancel={() => {
+            setMergeOpen(false);
+            releaseTakenSharedWishDraft();
+            setShared(null);
+          }}
+        />
+      ) : null}
+
       <ItemDeleteSheet
         sheetRef={deleteSheet}
         open={confirmDelete}

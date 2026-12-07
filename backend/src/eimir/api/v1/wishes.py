@@ -22,6 +22,7 @@ from eimir.places.previews import PlacePreview
 from eimir.plans.models import PlanStatus
 from eimir.wishes import concealment, date_proposals, reminders, service
 from eimir.wishes.journey import NO_JOURNEY, WishJourney, journey_for, journeys_for
+from eimir.wishes.links import normalize_link
 from eimir.wishes.models import Wish, WishCost, WishDuration, WishFacts, WishPlace, WishStatus
 from eimir.wishes.photos import memory_photos
 
@@ -62,6 +63,11 @@ class WishQuickFacts(ApiModel):
         return cls(duration=facts.duration, place=facts.place, cost=facts.cost)
 
 
+def _validated_link(value: str | None) -> str | None:
+    """Normalize the optional link; blank becomes ``None`` and a bad link is a 422."""
+    return normalize_link(value)
+
+
 class WishCreate(ApiModel):
     """A wish is created from authored title and optional shared context labels.
 
@@ -77,8 +83,22 @@ class WishCreate(ApiModel):
     description: str | SkipJsonSchema[None] = None
     tags: ContextTags = Field(default_factory=list)
     facts: WishQuickFacts | SkipJsonSchema[None] = None
+    link_url: str | SkipJsonSchema[None] = Field(
+        default=None,
+        description=(
+            "Optional http(s) web address. The server never fetches it. Blank means no link."
+        ),
+    )
+    photo_attachment_id: UUID | SkipJsonSchema[None] = Field(
+        default=None,
+        description=(
+            "Optional READY image attachment uploaded by the caller; it becomes the "
+            "Wish's single photo."
+        ),
+    )
 
     _unique_tags = field_validator("tags")(unique_tags)
+    _link_valid = field_validator("link_url")(_validated_link)
 
     @field_validator("title")
     @classmethod
@@ -144,6 +164,19 @@ class WishUpdate(ApiModel):
         default=None,
         description="Replaces all facts when supplied; null clears them.",
     )
+    link_url: str | None = Field(
+        default=None,
+        description="http(s) web address. Explicit null (or blank) removes the link.",
+    )
+    photo_attachment_id: UUID | None = Field(
+        default=None,
+        description=(
+            "READY image attachment uploaded by the caller to set or replace the Wish's "
+            "photo. Explicit null removes the photo; omitted leaves it untouched."
+        ),
+    )
+
+    _link_valid = field_validator("link_url")(_validated_link)
 
     @field_validator("tags")
     @classmethod
@@ -203,6 +236,15 @@ class WishDetail(ApiModel):
         description=(
             "Optional quick facts; a null fact is not known yet. Empty while the Wish "
             "is hidden during a game."
+        ),
+    )
+    link_url: str | None = Field(
+        description="Optional http(s) web address; the server never fetches it.",
+    )
+    photo_attachment_id: UUID | None = Field(
+        description=(
+            "The Wish's single optional photo. Readable by both partners through "
+            "attachment read access with parentType WISH and parentId equal to this Wish."
         ),
     )
     status: WishStatus
@@ -503,6 +545,9 @@ def _hidden_wish_detail(wish: Wish, creator: AuthorSummary) -> WishDetail:
         title="",
         description=None,
         tags=[],
+        # The link and photo would reveal the Wish as plainly as its title.
+        link_url=None,
+        photo_attachment_id=None,
         status=WishStatus(wish.status),
         version=wish.version,
         created_at=wish.created_at,
@@ -545,6 +590,8 @@ def wish_detail(
         description=wish.payload.description,
         tags=wish.payload.tags,
         facts=WishQuickFacts.of(wish.payload.facts),
+        link_url=wish.payload.link_url,
+        photo_attachment_id=wish.photo_attachment_id,
         status=WishStatus(wish.status),
         version=wish.version,
         created_at=wish.created_at,
@@ -623,6 +670,8 @@ def create_wish(
         description=body.description,
         tags=body.tags,
         facts=body.facts.domain() if body.facts is not None else None,
+        link_url=body.link_url,
+        photo_attachment_id=body.photo_attachment_id,
     )
     if not result.created:
         response.status_code = http_status.HTTP_200_OK
@@ -787,6 +836,8 @@ def update_wish(
         description=body.description,
         tags=body.tags,
         facts=body.facts.domain() if body.facts is not None else None,
+        link_url=body.link_url,
+        photo_attachment_id=body.photo_attachment_id,
     )
     response.headers["ETag"] = etag_for(wish.version)
     return wish_detail(session, authorization, wish)
