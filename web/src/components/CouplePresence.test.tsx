@@ -13,8 +13,8 @@ describe('CouplePresence', () => {
   it('renders space title, both partner avatars, and connected status', () => {
     render(
       <CouplePresence
-        spaceTitle="Philipp & Lea"
-        primaryPerson={{ displayName: 'Philipp' }}
+        spaceTitle="Max & Lea"
+        primaryPerson={{ displayName: 'Max' }}
         secondaryPerson={{ displayName: 'Lea' }}
         status="active"
         relationshipDuration="3y"
@@ -22,7 +22,7 @@ describe('CouplePresence', () => {
     );
 
     expect(
-      screen.getByRole('heading', { level: 2, name: 'Philipp & Lea' }),
+      screen.getByRole('heading', { level: 2, name: 'Max & Lea' }),
     ).toBeDefined();
     const activeStatus =
       relationshipComponents.couplePresencePartnerActive.replace(
@@ -32,7 +32,7 @@ describe('CouplePresence', () => {
     expect(
       screen.getByLabelText(
         relationshipComponents.partnerAvatarConnected
-          .replace('{{user}}', 'Philipp')
+          .replace('{{user}}', 'Max')
           .replace('{{partner}}', 'Lea') + `. ${activeStatus}`,
       ),
     ).toBeDefined();
@@ -65,8 +65,8 @@ describe('CouplePresence', () => {
   it('renders recent presence without an online dot and unknown without a claim', () => {
     const { rerender } = render(
       <CouplePresence
-        spaceTitle="Philipp & Lea"
-        primaryPerson={{ displayName: 'Philipp' }}
+        spaceTitle="Max & Lea"
+        primaryPerson={{ displayName: 'Max' }}
         secondaryPerson={{ displayName: 'Lea' }}
         status="recent"
       />,
@@ -80,7 +80,7 @@ describe('CouplePresence', () => {
     expect(
       screen.getByLabelText(
         relationshipComponents.partnerAvatarConnected
-          .replace('{{user}}', 'Philipp')
+          .replace('{{user}}', 'Max')
           .replace('{{partner}}', 'Lea') + `. ${recentStatus}`,
       ),
     ).toBeDefined();
@@ -91,8 +91,8 @@ describe('CouplePresence', () => {
 
     rerender(
       <CouplePresence
-        spaceTitle="Philipp & Lea"
-        primaryPerson={{ displayName: 'Philipp' }}
+        spaceTitle="Max & Lea"
+        primaryPerson={{ displayName: 'Max' }}
         secondaryPerson={{ displayName: 'Lea' }}
         status="unknown"
       />,
@@ -106,8 +106,8 @@ describe('CouplePresence', () => {
     const handleDurationClick = vi.fn();
     render(
       <CouplePresence
-        spaceTitle="Philipp & Lea"
-        primaryPerson={{ displayName: 'Philipp' }}
+        spaceTitle="Max & Lea"
+        primaryPerson={{ displayName: 'Max' }}
         secondaryPerson={{ displayName: 'Lea' }}
         relationshipDuration="500d"
         onDurationClick={handleDurationClick}
@@ -125,8 +125,8 @@ describe('CouplePresence', () => {
     const handleInvite = vi.fn();
     render(
       <CouplePresence
-        spaceTitle="Philipp"
-        primaryPerson={{ displayName: 'Philipp' }}
+        spaceTitle="Max"
+        primaryPerson={{ displayName: 'Max' }}
         secondaryPerson={null}
         status="waiting"
         onInviteClick={handleInvite}
@@ -146,8 +146,8 @@ describe('CouplePresence', () => {
   it('renders an avatar-adjacent control without changing the identity primitive', () => {
     render(
       <CouplePresence
-        spaceTitle="Philipp & Lea"
-        primaryPerson={{ displayName: 'Philipp' }}
+        spaceTitle="Max & Lea"
+        primaryPerson={{ displayName: 'Max' }}
         secondaryPerson={{ displayName: 'Lea' }}
         avatarAdornment={<button type="button">Energy</button>}
       />,
@@ -165,8 +165,8 @@ describe('CouplePresence', () => {
   it('renders custom actions slot if provided', () => {
     render(
       <CouplePresence
-        spaceTitle="Philipp & Lea"
-        primaryPerson={{ displayName: 'Philipp' }}
+        spaceTitle="Max & Lea"
+        primaryPerson={{ displayName: 'Max' }}
         secondaryPerson={{ displayName: 'Lea' }}
         actions={<button type="button">Action</button>}
       />,
