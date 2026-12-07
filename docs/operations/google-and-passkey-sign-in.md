@@ -47,6 +47,15 @@ The app asks Android Credential Manager directly, so the relying party must trus
 3. Credential Manager needs a credential provider: Android 14 and newer ship one, older versions
    use Google Play services. Where none is present the app hides the passkey buttons.
 
+For `app.eimir.de` the served file is kept in
+[`deploy/app-links/app.eimir.de.assetlinks.json`](../../deploy/app-links/app.eimir.de.assetlinks.json).
+The operator's proxy answers `/.well-known/assetlinks.json` with exactly that content; the Web image does
+not serve it. `python3 scripts/android_asset_links.py check` rejects a malformed fingerprint, a leftover
+placeholder or a missing relation, and `python3 scripts/android_asset_links.py origins` prints the complete
+`EIMIR_WEBAUTHN_ORIGINS` value (web origin plus one `android:apk-key-hash:` origin per certificate),
+so the base64url value is derived, never typed by hand. Fingerprints are public; the value contains no
+secret.
+
 When adding a passkey in the app fails, Settings tells the causes apart (message keys in
 `web/src/i18n/locales/accountSettings.ts`):
 
