@@ -40,7 +40,7 @@ Both directions were built using real design tokens (`design/tokens.json`), real
 
 - **Philosophy:** Complete departure from the "dashboard" metaphor. The interface is treated as a shared private living room or keepsake album ("Zuhause / Unser Archiv") where couplehood is the overarching atmosphere rather than a modular status card.
 - **Composition:**
-  - *Masthead:* An unboxed, breathing sanctuary masthead. Features glowing overlapping avatars (62 px), an expressive Literata greeting (*"Lea & Philipp"*), an intimate subtitle (*"Gemeinsamer Ort · Zusammen seit 400 Tagen"*), and an elevated, tactile "Ich denk an dich" hearth action floating as the primary impulse.
+  - *Masthead:* An unboxed, breathing sanctuary masthead. Features glowing overlapping avatars (62 px), an expressive Literata greeting (*"Lea & Max"*), an intimate subtitle (*"Gemeinsamer Ort · Zusammen seit 400 Tagen"*), and an elevated, tactile "Ich denk an dich" hearth action floating as the primary impulse.
   - *Heroic Keepsake Focal Point:* On `/today`, the retrospective memory ("Vor genau einem Jahr") is elevated to the top focal point right after the greeting as a 50/50 editorial magazine spread with rich photography (`cabin-lake.jpg`) and a Literata quote.
   - *Organic Agenda:* Upcoming events flow as warm calendar date blocks ("12 SEP", "24 SEP") with breathing whitespace instead of heavy grey-bordered boxes.
   - *Momente / Entdecken:* An asymmetric keepsake tapestry. Featured memories receive sweeping wide-aspect photography (16:10), personalized author signature lines, and warm narrative typography. Heart Moments are styled as tactile keepsake love notes with soft brand gradients.
@@ -76,7 +76,7 @@ All visual assets are persisted under `docs/design/eimir/screenshots/` and were 
 ### 4.1. What is the primary visual/emotional focal point?
 - **Direction A:** The bounded top card with avatars and "Ich denk an dich" button. However, the subsequent sections quickly dilute this into generic list items.
 - **Direction B:** The emotional focal point is dual and harmonious:
-  1. The expansive couple greeting (*"Lea & Philipp · Gemeinsamer Ort"*) with glowing presence aura and prominent impulse button.
+  1. The expansive couple greeting (*"Lea & Max · Gemeinsamer Ort"*) with glowing presence aura and prominent impulse button.
   2. The **Heroic Keepsake Focal Point** (*"Vor genau einem Jahr"*): It immediately draws the eye to a shared life memory with rich, warm photography and Literata prose.
 
 ### 4.2. Is the couple immediately recognizable as the subject?

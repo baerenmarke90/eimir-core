@@ -282,7 +282,7 @@ describe('CommentsPanel', () => {
       comment({
         id: 'own',
         authorId: 'me',
-        author: { id: 'me', displayName: 'Philipp Reis' },
+        author: { id: 'me', displayName: 'Max Mustermann' },
       }),
       comment({
         id: 'partner',
@@ -291,9 +291,9 @@ describe('CommentsPanel', () => {
       }),
     ]);
 
-    expect(html).toContain('<strong>Philipp</strong>');
+    expect(html).toContain('<strong>Max</strong>');
     expect(html).toContain('<strong>Alex</strong>');
-    expect(html).not.toContain('Philipp Reis');
+    expect(html).not.toContain('Max Mustermann');
     expect(html).not.toContain('Alex Winter');
     expect(html).not.toContain(germanFixture.retiredCopy.commentAuthorSelf);
   });

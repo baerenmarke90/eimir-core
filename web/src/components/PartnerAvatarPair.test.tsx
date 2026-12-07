@@ -31,7 +31,7 @@ describe('PartnerAvatarPair', () => {
   it('renders both primary and secondary avatars with initials when images are missing', () => {
     render(
       <PartnerAvatarPair
-        primaryPerson={{ displayName: 'Philipp Meier' }}
+        primaryPerson={{ displayName: 'Max Mustermann' }}
         secondaryPerson={{ displayName: 'Lea Schmidt' }}
         size="medium"
         status="active"
@@ -39,11 +39,11 @@ describe('PartnerAvatarPair', () => {
     );
 
     const expectedLabel = relationshipComponents.partnerAvatarConnected
-      .replace('{{user}}', 'Philipp Meier')
+      .replace('{{user}}', 'Max Mustermann')
       .replace('{{partner}}', 'Lea Schmidt');
     const group = screen.getByLabelText(expectedLabel);
     expect(group).toBeDefined();
-    expect(screen.getByText('PM')).toBeDefined();
+    expect(screen.getByText('MM')).toBeDefined();
     expect(screen.getByText('LS')).toBeDefined();
     expect(group.className).toContain('status-active');
     expect(group.className).toContain('partner-avatar-pair-medium');
@@ -53,7 +53,7 @@ describe('PartnerAvatarPair', () => {
     render(
       <PartnerAvatarPair
         primaryPerson={{
-          displayName: 'Philipp',
+          displayName: 'Max',
           imageUrl: '/photos/philipp.jpg',
         }}
         secondaryPerson={{ displayName: 'Lea', imageUrl: '/photos/lea.jpg' }}
@@ -70,7 +70,7 @@ describe('PartnerAvatarPair', () => {
   it('shows the online pip only for active presence', () => {
     const { rerender } = render(
       <PartnerAvatarPair
-        primaryPerson={{ displayName: 'Philipp' }}
+        primaryPerson={{ displayName: 'Max' }}
         secondaryPerson={{ displayName: 'Lea' }}
         status="active"
       />,
@@ -79,7 +79,7 @@ describe('PartnerAvatarPair', () => {
 
     rerender(
       <PartnerAvatarPair
-        primaryPerson={{ displayName: 'Philipp' }}
+        primaryPerson={{ displayName: 'Max' }}
         secondaryPerson={{ displayName: 'Lea' }}
         status="recent"
       />,
@@ -100,7 +100,7 @@ describe('PartnerAvatarPair', () => {
       );
     const { rerender } = render(
       <PartnerAvatarPair
-        primaryPerson={{ displayName: 'Philipp' }}
+        primaryPerson={{ displayName: 'Max' }}
         secondaryPerson={{ displayName: 'Lea' }}
         status="active"
         statusLabel={activeCopy}
@@ -110,7 +110,7 @@ describe('PartnerAvatarPair', () => {
     expect(
       screen.getByLabelText(
         relationshipComponents.partnerAvatarConnected
-          .replace('{{user}}', 'Philipp')
+          .replace('{{user}}', 'Max')
           .replace('{{partner}}', 'Lea') + `. ${activeCopy}`,
       ),
     ).toBeDefined();
@@ -121,7 +121,7 @@ describe('PartnerAvatarPair', () => {
 
     rerender(
       <PartnerAvatarPair
-        primaryPerson={{ displayName: 'Philipp' }}
+        primaryPerson={{ displayName: 'Max' }}
         secondaryPerson={{ displayName: 'Lea' }}
         status="recent"
         statusLabel={recentCopy}
@@ -138,7 +138,7 @@ describe('PartnerAvatarPair', () => {
     const handleInvite = vi.fn();
     render(
       <PartnerAvatarPair
-        primaryPerson={{ displayName: 'Philipp' }}
+        primaryPerson={{ displayName: 'Max' }}
         secondaryPerson={null}
         status="waiting"
         onInviteClick={handleInvite}
@@ -147,7 +147,7 @@ describe('PartnerAvatarPair', () => {
 
     const expectedLabel = relationshipComponents.partnerAvatarWaiting.replace(
       '{{user}}',
-      'Philipp',
+      'Max',
     );
     const group = screen.getByLabelText(expectedLabel);
     expect(group).toBeDefined();
@@ -166,7 +166,7 @@ describe('PartnerAvatarPair', () => {
     render(
       <PartnerAvatarPair
         primaryPerson={{
-          displayName: 'Philipp Meier',
+          displayName: 'Max Mustermann',
           imageUrl: '/photos/philipp.jpg',
         }}
         secondaryPerson={null}
@@ -175,7 +175,7 @@ describe('PartnerAvatarPair', () => {
 
     const img = screen.getByRole('img');
     expect(img.className).not.toContain('is-loaded');
-    expect(screen.getByText('PM')).toBeDefined();
+    expect(screen.getByText('MM')).toBeDefined();
 
     fireEvent.load(img);
 
@@ -188,7 +188,7 @@ describe('PartnerAvatarPair', () => {
       <Opening>
         <PartnerAvatarPair
           primaryPerson={{
-            displayName: 'Philipp Meier',
+            displayName: 'Max Mustermann',
             imageUrl: '/photos/philipp-stage.jpg',
           }}
           secondaryPerson={null}
@@ -205,7 +205,7 @@ describe('PartnerAvatarPair', () => {
 
   it('shows a photo it already showed at once when the avatar remounts', () => {
     const person = {
-      displayName: 'Philipp Meier',
+      displayName: 'Max Mustermann',
       imageUrl: '/photos/philipp-remount.jpg',
     };
     const first = render(
@@ -229,7 +229,7 @@ describe('PartnerAvatarPair', () => {
     render(
       <PartnerAvatarPair
         primaryPerson={{
-          displayName: 'Philipp Meier',
+          displayName: 'Max Mustermann',
           imageUrl: '/broken.jpg',
         }}
         secondaryPerson={null}
@@ -239,7 +239,7 @@ describe('PartnerAvatarPair', () => {
     const img = screen.getByRole('img');
     fireEvent.error(img);
 
-    expect(screen.getByText('PM')).toBeDefined();
+    expect(screen.getByText('MM')).toBeDefined();
   });
 
   it('splits the pair into one tap target per person when the own avatar has a task', () => {

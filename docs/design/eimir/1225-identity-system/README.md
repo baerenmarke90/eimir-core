@@ -1,6 +1,6 @@
 # eimir. identity system — issue #1225
 
-**Status:** The owner-selected Web identity was merged in [PR #1244](https://github.com/baerenmarke90/eimir-archive/pull/1244). The exact-poster app-icon follow-up was merged in [PR #1308](https://github.com/baerenmarke90/eimir-archive/pull/1308), visually accepted by Philipp on 2026-10-12; #1245 is closed. The broader identity authority remains #1225.
+**Status:** The owner-selected Web identity was merged in [PR #1244](https://github.com/baerenmarke90/eimir-archive/pull/1244). The exact-poster app-icon follow-up was merged in [PR #1308](https://github.com/baerenmarke90/eimir-archive/pull/1308), visually accepted by the Product Owner on 2026-10-12; #1245 is closed. The broader identity authority remains #1225.
 
 The [corporate identity document](CI.md) is the complete contract for the selected app logo, the owner icon set, its variants and states, the three color worlds, Light/Dark treatment, and the existing product-design rules inherited from Product Reference v1. It maps each rule to its delivered asset or runtime implementation.
 
