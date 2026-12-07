@@ -1,7 +1,7 @@
 # Privacy policy draft: review notes
 
 Status: drafting baseline for the legal review of
-[`de/privacy-policy.md`](de/privacy-policy.md) (version `2026-12-01.draft-23`).
+[`de/privacy-policy.md`](de/privacy-policy.md) (version `2026-12-06.draft-24`).
 This file is not legal advice and is not shown to users. It records where each
 statement comes from, which facts the operator must supply and which decisions
 are open, so that the reviewer can check the draft against the product instead
@@ -50,7 +50,7 @@ Where a feature is not yet available, the draft says so explicitly.
 | 9 | One leading device per person (#1792, PO 2026-11-30): only it measures while sharing; the person's other devices show the distance computed from the person's own stored rounded snapshot (own consent active, unexpired, no coordinates returned); the lead is a reference to the device session, shown to the owner only and never exported | `backend/pro/src/eimir_pro/presence/lead.py`, `service.py`, `web/src/client/partnerLocation.ts` |
 | 9 | „In Google Maps öffnen“ passes coordinates only | `web/src/client/photoPlaces.ts` |
 | 10 | Immich: personal HTTPS origin and API key, encrypted, account-scoped; selected-item copy; 10-min selection | `docs/product/integrations/1444-photo-source-delivery.md`, `backend/src/eimir/photo_sources/service.py` |
-| 10, 15 | Google Photos is gated off (#1467); its OAuth browser binding is the only cookie (`__Host-`, 10 min) | `docs/product/integrations/1444-google-security-gate.md`, `backend/src/eimir/photo_sources/browser_binding.py` |
+| 10, 15 | Google Photos (Pro, `integration.external_sync`): online-only OAuth (`access_type=online`), Picker selection of chosen items only, copy into eimir.; its OAuth browser binding is the only cookie (`__Host-`, 10 min). Draft-24 words § 10.3 conditionally („Wird dir … angeboten“) because the general gate `google_import_available()` is still hard-coded off (#1467) and only operator-listed test accounts can use it | `docs/product/integrations/1444-google-security-gate.md`, `backend/pro/src/eimir_pro/photo_sources/service.py`, `backend/pro/src/eimir_pro/providers/google_photos.py`, `backend/pro/src/eimir_pro/photo_sources/browser_binding.py` |
 | 11 | Local Ollama for shared tag proposals only (the weekly AI review was retired in #2203). Only bounded inputs are sent, and prompts and responses stay out of logs. | `docs/LOCAL-RECAP-AI.md`, `backend/src/eimir/context_tags/jobs.py` |
 | 4, 22 | Daily Check-in retention: only the current Space day for every Space; the hourly cleanup deletes rows of an earlier day (#2210) | `docs/decisions/0007-daily-check-in-and-mutual-reveal.md` (amendment 2026-11-22, #2210), `backend/src/eimir/daily_checkins/retention.py` |
 | 11 | Einblicke (weekly brief, history, recap good-days rhythm) removed and deferred (#2210); retained ratings of the former weekly review deleted with their table (migration 0171); counts frozen into older recaps deleted by a one-off worker job | `backend/alembic/versions/0171_drop_daily_insight_feedback.py`, `backend/src/eimir/recaps/mood_purge.py` |
@@ -62,6 +62,7 @@ Where a feature is not yet available, the draft says so explicitly.
 | 16 | Application access log: method, path, status, duration, request ID; no IP or payload. The Web nginx disables its access log for API and health routes; static file requests use the stock log format, and the ingress may log client IPs | `backend/src/eimir/observability/middleware.py`, `web/nginx.conf` |
 | 16 | Rate limiting: SHA-256 of the lower-cased key (email or IPv4 / IPv6 /64), pruned after one day | `backend/src/eimir/auth/rate_limit.py`, `passkey_abuse.py` |
 | 16 | Restore re-applies accepted Account deletions from a pseudonymous journal before traffic resumes; the journal is kept as long as older backups exist | `docs/m6/ACCOUNT-DELETION-RETENTION.md` § 7 |
+| 16, 20–22 | Backups (PO 2026-12-06, draft-24): regular encrypted database backups and an optional media mirror, described as a recipient category (hosting or storage service providers in the EU, Art. 13(1)(e) GDPR); retention 14 days, matching `EIMIR_ACCOUNT_DELETION_BACKUP_RETENTION_DAYS=14` of the production plan | `docs/m6/ACCOUNT-DELETION-RETENTION.md` § 7.3, `deploy/cloud-managed.env.example` |
 | 19, 14, 15, 22 | Support reports (#2189, draft-10): sent only by the person from „Hilfe & Feedback“ or an error state after the sheet lists what is sent; strict allow-list payload (kind, note ≤ 2,000 characters, optional for a problem and required for feedback; for a problem from an error state the generalized failure reference: method, route template without ids or query, status or transport outcome, problem code, app/web, plus the `x-request-id` when present; client context: app version and build, app/web, OS and browser/engine with version but no device model or identifier, locale, theme, online state, local time and time zone; opaque account id); client context read only at send time; protected payload (note, failure, context) encrypted at rest, kind/state/timestamps plain; per-account rate limit 5/hour and 20/day; report and reply readable by the operator; optional technical ticket described below; one reply ≤ 500 characters as an in-app notification for the reporter only (`SUPPORT_REPLY`: neutral push without text, no email, no notice without an active Membership); closed reports deleted 90 days after closing, any report 365 days after creation, by the six-hourly maintenance job; reports and replies deleted with the Account; own reports and replies are part of the operator-provided personal copy, export-only, without the operator's ticket link (#2245, draft-12); unsent draft in `localStorage` per Account, removed on send, discard, sign-out and Account or Space change. The support-report switch and the external tracker are configured independently | `backend/src/eimir/support_reports/payload.py`, `service.py` (`CLOSED_RETENTION`, `MAX_RETENTION`), `models.py`, `backend/src/eimir/api/v1/support_reports.py`, `backend/src/eimir/auth/rate_limit.py`, `backend/src/eimir/identity/deletion.py` (`PERSONAL_ACCOUNT_ROWS`), `backend/src/eimir/jobs/maintenance.py`, `backend/src/eimir/engagement/push_preview.py`, `web/src/client/supportReport.ts`, `failureReference.ts`, `supportReportDraftStorage.ts`, `sessionPersistence.ts`, `docs/product/support-reports-core-design.md` |
 | 19 | Support report tickets (#2189 operator plugin, draft-13, § 19.4): a ServerAdmin may create one tracker ticket per report (GitHub Issues in the repository the operator configures). The request carries the operator's own title and body plus a server-composed footer: report id, kind, app version, build, platform (app/web), failure reference and request id. The note, the reply and the account id are never read into the request; no automatic ticket | `backend/admin/src/eimir_admin/support_tickets/service.py` (`compose_body`), `backend/admin/src/eimir_admin/tracker/github.py`, `docs/SERVER-ADMIN.md` (Support reports) |
 | 10, 20–22 | CalDAV and optionally Google Calendar receive selected Plan details. Connection credentials are encrypted, removing a connection deletes them and leaves exported events in the target calendar. | `docs/product/integrations/1895-calendar-sync.md`, `backend/pro/src/eimir_pro/calendar_sync/` |
@@ -82,13 +83,13 @@ the notice before or with the change (`legal/README.md`).
 | `PROVIDER_NAME`, `PROVIDER_ADDRESS`, `IMPRINT_URL` | Controller identity and imprint | Shared with the terms of use |
 | `PRIVACY_CONTACT` | Contact channel for privacy requests | May equal the terms' `CONTACT_EMAIL` |
 | `DATA_PROTECTION_OFFICER` | DPO contact | See open decisions 2 and 3; most likely required |
-| `SPECIAL_CATEGORY_LEGAL_BASIS` | Art. 9 legal basis | See open decision 1; blocks publication on purpose |
+| `SPECIAL_CATEGORY_LEGAL_BASIS` | Art. 9 legal basis | Removed in draft-24 by Product Owner decision of 2026-12-06 (open decision 1) |
 | `HOSTING_PROVIDER`, `SERVER_LOCATION` | Hoster/processor and region for compute, managed PostgreSQL, media and backups | Single-region, co-located topology (`docs/m6/CLOUD-MANAGED-TOPOLOGY.md` § 3.10) |
 | `MAIL_PROVIDER` | SMTP processor | `EIMIR_SMTP_*` |
 | `PUSH_PROVIDER` | Contracting Google entity of the operator's Firebase project | Processor once the Firebase Data Processing and Security Terms are accepted in that project (decision 4) |
 | `GEOCODING_PROVIDER` | Photon operator | Default public instance `photon.komoot.io` (komoot), no SLA; review before a managed launch (`docs/PHOTO-PLACE-RESOLUTION.md`) |
 | `LOG_RETENTION` | Retention of application, Web server and ingress/proxy logs | Ingress IP logging depends on the selected platform |
-| `BACKUP_RETENTION` | Backup horizon | Also bounds the deletion journal (`ACCOUNT-DELETION-RETENTION.md` § 7.3) |
+| `BACKUP_RETENTION` | Backup horizon | Resolved in draft-24: 14 days (PO 2026-12-06). Also bounds the deletion journal (`ACCOUNT-DELETION-RETENTION.md` § 7.3) |
 | `SUPERVISORY_AUTHORITY` | Competent authority for the controller's seat | — |
 
 ## Operator facts entered (2026-11-14)
@@ -100,7 +101,7 @@ The Product Owner supplied the operator facts step by step; they are now in the 
 | Fact | Entered value | Check before publication |
 | --- | --- | --- |
 | Controller, address, imprint URL, contact | Sole proprietor (name and address as in the imprint), `https://eimir.de/impressum/`, one contact address for imprint and privacy requests | Matches the imprint page |
-| Hoster, server location | netcup GmbH (Karlsruhe), servers in Vienna (Austria) | Confirm the contracting entity and site in the netcup contract; the address range was identified as netcup KVM in the RIPE registry |
+| Hoster, server location | Superseded on 2026-12-06 (draft-24): Hetzner Online GmbH (Gunzenhausen), servers and media storage in Nuremberg (NBG1, Germany). Previously netcup GmbH (Karlsruhe), servers in Vienna (Austria) | Confirm the contracting entity and the data processing agreement in the Hetzner account |
 | Mail | Own mail server run at the hoster (no separate processor) | The processor list names the hoster for it |
 | Push | Google Ireland Limited, Dublin (Ireland) | Verify the contracting entity in the Firebase/Cloud terms of the project; the Product Owner confirmed the data processing terms were accepted |
 | Geocoding | komoot GmbH, Schönefeld (public Photon instance) | Review before a managed launch |
@@ -111,14 +112,24 @@ The Product Owner supplied the operator facts step by step; they are now in the 
 
 For the planned Hetzner media rollout (#1595), confirm the contracted processor, bucket, replica and backup regions, access arrangements, deletion of noncurrent versions and an independent restore before sending production media. Track these separately from the netcup application and database hosting.
 
+## Product Owner decisions of 2026-12-06 (draft-24)
+
+Taken for the Google Play setup (privacy policy URL and Data safety form) and the greenfield
+`eimir-prod` instance that replaces the instance behind `app.eimir.de` without a data migration.
+Draft-24 describes that target state.
+
+| Decision | Applied in | Note for the legal review and operations |
+| --- | --- | --- |
+| Remove the Art. 9 legal-basis placeholder; no Art. 9 consent flow („viel zu hypothetisch“) | § 7 | § 7 now states that eimir. asks for no special-category data, that mood/battery are freely chosen mood statements with same-day deletion, and that content is processed only to provide the service (Art. 6(1)(b)). Residual risk: see open decision 1 |
+| Backups and a later media mirror as a recipient category, no provider name | §§ 16.3, 20, 21.1 | Changing the backup target inside the EU needs no new text. A target outside the EU, or a provider that is not a processor under Art. 28 (except storage on the operator's own hardware), needs a new version |
+| Backup retention 14 days | §§ 16.3, 22 | Set `EIMIR_ACCOUNT_DELETION_BACKUP_RETENTION_DAYS=14`; prune database dumps after 14 days; configure the media mirror so deletions reach it within 14 days |
+| Google Photos available | § 10.3 | The flow is described as available with Pro; see the inventory row for the remaining code gate |
+| Hosting at Hetzner, Nuremberg (NBG1, Germany) | §§ 20, 21.1 | Hetzner Online GmbH, Gunzenhausen, for servers, database, media (Object Storage NBG1) and the self-run mail server. Confirm the Hetzner data processing agreement in the Hetzner account |
+| Effective date = date of publication | Header | `[[EFFECTIVE_DATE]]` stays the only placeholder on purpose; the Product Owner enters the date in the publishing change together with `status: published` and `effective` |
+
 Still open and intentionally blocking publication:
 
 - `EFFECTIVE_DATE`: set when the Product Owner publishes.
-- `SPECIAL_CATEGORY_LEGAL_BASIS`: Art. 9 legal basis (open decision 1).
-- `BACKUP_RETENTION`: the Product Owner stated that no backups exist yet, while section 16 and the
-  retention list describe regular encrypted backups. The text must not be published until backups are
-  set up with a retention period, or the text is changed to match reality. Not having backups is also an
-  operational data-loss risk for the stored memories.
 
 ## Self-review (2026-11-06)
 
@@ -226,6 +237,15 @@ officer should confirm them before publication.
    content (decision 15). The one-time message consent copy itself says that
    messages can contain intimate texts, photos or audio, and its per-device
    reception opt-in is an existing affirmative step the review may assess.
+   **Product Owner decision of 2026-12-06:** no Art. 9 consent flow; the
+   placeholder is removed (draft-24). § 7 relies on Art. 6(1)(b) and states
+   that no feature asks for or requires special-category data. **Residual
+   risk, accepted by the Product Owner:** under the CJEU case law above,
+   content that reveals special categories is Art. 9 data whatever the
+   purpose, and Art. 6 alone does not lift the Art. 9(1) prohibition. A
+   supervisory authority or court may therefore find the processing of such
+   content without an Art. 9(2) ground unlawful. Re-check if the Digital
+   Omnibus (decision 17) changes Art. 9.
 2. **Data protection impact assessment (Art. 35 GDPR).** **Recommendation:**
    carry one out before launch. The processing meets several criteria of the
    EDPB-endorsed WP248 rev.01: data of a highly personal nature (shared
@@ -256,8 +276,12 @@ officer should confirm them before publication.
 6. **Language.** **Recommendation:** publish an English version before the
    Cloud launch if the English UI is offered there (Art. 12; WP260 rev.01,
    para. 13).
-7. **Google Photos.** Section 10 describes the flow while it is gated off
-   (#1467). Re-check the text before enabling it.
+7. **Google Photos.** Product Owner decision of 2026-12-06: available
+   (draft-24, § 10.3), enabled in production from the start. The production
+   gate `google_import_available()` in
+   `backend/pro/src/eimir_pro/photo_sources/service.py` still returns `False`
+   (#1467), so only accounts in `EIMIR_GOOGLE_PHOTOS_TEST_ACCOUNT_EMAILS` can
+   import; § 10.3 is worded conditionally so it stays true either way.
 8. **Pro purchases.** Section 18 describes the Android flow and store roles conditionally until purchases are offered. Verify the actual checkout and store disclosures before enabling purchases.
 9. **Terms acceptance after account deletion.** The record is deleted with the
    Account today. **Recommendation:** keep that; once Pro exists, the billing
@@ -289,7 +313,7 @@ officer should confirm them before publication.
     content stays with the partner (§§ 4.8, 22) on the partner's legitimate
     interest; the leaver can object. For intimate images, German courts grant
     the depicted person a deletion claim after the relationship ends (BGH,
-    13 October 2015, VI ZR 271/14). With Art. 9 consent (decision 1),
+    13 October 2015, VI ZR 271/14). With Art. 9 consent (decision 1, not adopted),
     withdrawal or deletion also removes the ground for the leaver's
     special-category data in retained content. **Recommendation:** offer to
     remove one's own photos, videos and other authored shared content when
