@@ -218,6 +218,8 @@ const serverAdmin = {
     months_one: '{{count, number}} Monat',
     months_other: '{{count, number}} Monate',
     endsOn: 'endet am {{date}}',
+    openEnded: 'Ohne Enddatum',
+    openEndedHint: 'läuft, bis du das Geschenk beendest',
     reason: 'Grund',
     reasonHint:
       'Nur für die Serververwaltung sichtbar, zum Beispiel „Beta-Test“.',

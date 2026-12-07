@@ -294,6 +294,32 @@ describe('ServerAdminSpaceFile', () => {
     expect(months).toBe(6);
   });
 
+  it('gives Premium without an end date', async () => {
+    const api = renderFile(file());
+    fireEvent.click(
+      await screen.findByRole('button', { name: copy.spaceFile.giftPremium }),
+    );
+    fireEvent.change(screen.getByLabelText(copy.giftSheet.duration), {
+      target: { value: 'open' },
+    });
+    expect(screen.getByText(copy.giftSheet.openEndedHint)).toBeTruthy();
+    fireEvent.change(screen.getByLabelText(copy.giftSheet.reason), {
+      target: { value: 'Eigener Space' },
+    });
+    fireEvent.click(
+      within(screen.getByRole('dialog')).getByRole('button', {
+        name: copy.giftSheet.give,
+      }),
+    );
+
+    const grant =
+      api.grantServerAdminSpaceEntitlementApiV1ServerAdminSpacesSpaceIdEntitlementGrantsPost;
+    await waitFor(() => expect(grant).toHaveBeenCalledTimes(1));
+    expect(
+      grant.mock.calls[0][0].serverAdminEntitlementGrantRequest.effectiveUntil,
+    ).toBeNull();
+  });
+
   it('keeps the lifecycle status and names an anomaly', async () => {
     renderFile(
       file({

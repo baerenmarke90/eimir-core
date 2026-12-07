@@ -5407,6 +5407,8 @@
       "months_one": "{{count, number}} month",
       "months_other": "{{count, number}} months",
       "endsOn": "ends on {{date}}",
+      "openEnded": "No end date",
+      "openEndedHint": "runs until you end the gift",
       "reason": "Reason",
       "reasonHint": "Only visible to the server administration, for example “beta test”.",
       "failed": "That did not work. Try again.",
