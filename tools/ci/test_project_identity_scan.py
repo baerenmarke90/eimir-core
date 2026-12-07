@@ -89,6 +89,56 @@ class ProjectIdentityScanTest(unittest.TestCase):
         )
         self.assertEqual(classification, Classification.HISTORICAL_IMMUTABLE)
 
+    def test_historical_test_channel_metadata_remains_readable(self) -> None:
+        for path, line in (
+            ("scripts/android_test_release_plan.py", 'LEGACY_PACKAGE = "de.sidebyside.app"'),
+            ("android/app/src/sideload/java/de/eimir/app/updates/UpdateCatalog.java", '&& "de.sidebyside.app".equals(packageName);'),
+            ("scripts/test_android_test_release.py", 'package="de.sidebyside.app"'),
+            ("scripts/test_android_test_release_plan.py", '"packageName": "de.sidebyside.app"'),
+            ("android/app/src/testSideload/java/de/eimir/app/updates/UpdateCatalogTest.java", '"de.sidebyside.app"'),
+            ("android/app/src/testSideload/java/de/eimir/app/updates/UpdatePolicyTest.java", '"de.sidebyside.app"'),
+            ("docs/ANDROID-TEST-UPDATES.md", "Test package: `de.sidebyside.app`."),
+            ("docs/releases/android-test-0.2.0-test.39.md", "Historical package: `de.sidebyside.app`."),
+        ):
+            with self.subTest(path=path):
+                self.assertEqual(
+                    classify(Path(path), line, "sidebyside")[0],
+                    Classification.TEMP_COMPAT,
+                )
+
+    def test_sideload_compatibility_does_not_exempt_other_branding_or_packages(self) -> None:
+        for path, line in (
+            ("android/app/build.gradle", 'applicationId "de.sidebyside.app"'),
+            ("android/app/build.gradle", 'variant.applicationId.set("de.sidebyside.app")'),
+            ("scripts/android_test_release.py", 'PACKAGE_NAME = "de.sidebyside.app"'),
+            ("scripts/android_test_release_plan.py", 'PACKAGE = "de.sidebyside.app"'),
+            ("android/app/src/main/AndroidManifest.xml", 'package="de.sidebyside.app"'),
+            ("scripts/example.py", 'PACKAGE = "de.sidebyside.app"'),
+            ("scripts/android_test_release.py", 'OTHER_PACKAGE = "de.sidebyside.app"'),
+            ("scripts/android_test_release.py", 'PACKAGE = "de.sidebyside.app.debug"'),
+            ("docs/ANDROID-TEST-UPDATES.md", "SideBySide branding for de.sidebyside.app"),
+            ("docs/releases/android-test-0.2.0-test.40.md", "Package de.sidebyside.app"),
+        ):
+            with self.subTest(path=path, line=line):
+                self.assertEqual(
+                    classify(Path(path), line, "sidebyside")[0],
+                    Classification.MUST_RENAME,
+                )
+
+    def test_only_published_test_release_notes_are_immutable_history(self) -> None:
+        for version in (14, 25, 38):
+            for suffix in (".md", "-notes.txt"):
+                path = Path(f"docs/releases/android-test-0.2.0-test.{version}{suffix}")
+                with self.subTest(path=path):
+                    self.assertEqual(
+                        classify(path, "de.sidebyside.app", "sidebyside")[0],
+                        Classification.HISTORICAL_IMMUTABLE,
+                    )
+        self.assertEqual(
+            classify(Path("docs/releases/android-test-0.2.0-test.39-notes.txt"), "SideBySide", "SideBySide")[0],
+            Classification.MUST_RENAME,
+        )
+
     def test_device_evidence_keeps_package_but_active_android_does_not(self) -> None:
         for path, expected in (
             ("docs/product/design/evidence/r2/android/device.xml", Classification.HISTORICAL_IMMUTABLE),

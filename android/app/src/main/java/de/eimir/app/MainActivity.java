@@ -14,6 +14,7 @@ import androidx.core.splashscreen.SplashScreen;
 import com.getcapacitor.Bridge;
 import com.getcapacitor.PluginHandle;
 import com.getcapacitor.BridgeActivity;
+import com.getcapacitor.Plugin;
 import com.getcapacitor.WebViewListener;
 
 public class MainActivity extends BridgeActivity {
@@ -46,6 +47,16 @@ public class MainActivity extends BridgeActivity {
                 .start());
         rendererRecovery = new RendererRecovery(
             savedInstanceState != null && savedInstanceState.getBoolean(RECOVERY_ATTEMPTED));
+        // The constant-false branch disappears from normal release bytecode.
+        // The implementation and install permission exist only in src/sideload.
+        if (BuildConfig.EIMIR_SIDELOAD_UPDATES) {
+            try {
+                registerPlugin(Class.forName("de.eimir.app.updates.AppUpdatesPlugin")
+                    .asSubclass(Plugin.class));
+            } catch (ClassNotFoundException error) {
+                throw new IllegalStateException("Sideload update adapter is missing", error);
+            }
+        }
         registerPlugin(NativePushBridge.class);
         registerPlugin(AppIconPlugin.class);
         registerPlugin(AppShortcutsPlugin.class);

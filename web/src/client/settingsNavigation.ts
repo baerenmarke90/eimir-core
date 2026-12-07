@@ -84,6 +84,14 @@ export const SETTINGS_CATEGORIES: readonly SettingsCategoryDefinition[] = [
     descriptionKey: 'profileIdentity.settingsAccountIntro',
     summaryKey: 'profileIdentity.settingsAccountSummary',
   },
+  {
+    id: 'updates',
+    path: SETTINGS_CATEGORY_ROUTES.updates,
+    group: 'personal',
+    titleKey: 'appUpdates.title',
+    descriptionKey: 'appUpdates.intro',
+    summaryKey: 'appUpdates.intro',
+  },
 ];
 
 export function settingsCategoryDefinition(

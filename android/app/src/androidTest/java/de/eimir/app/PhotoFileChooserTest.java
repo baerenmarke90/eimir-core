@@ -18,17 +18,25 @@ import android.net.Uri;
 import android.os.Build;
 import android.os.SystemClock;
 import android.provider.MediaStore;
+import android.view.InputDevice;
 import android.view.KeyEvent;
+import android.view.MotionEvent;
+import android.view.View;
 import android.view.ViewConfiguration;
 import android.view.accessibility.AccessibilityEvent;
 import android.view.accessibility.AccessibilityNodeInfo;
 import android.webkit.WebChromeClient.FileChooserParams;
 import android.webkit.WebView;
 import androidx.test.core.app.ActivityScenario;
+import androidx.test.espresso.Espresso;
+import androidx.test.espresso.UiController;
+import androidx.test.espresso.ViewAction;
+import androidx.test.espresso.matcher.ViewMatchers;
 import androidx.test.platform.app.InstrumentationRegistry;
 import androidx.test.uiautomator.By;
 import androidx.test.uiautomator.BySelector;
 import androidx.test.uiautomator.UiDevice;
+import androidx.test.uiautomator.UiDeviceExt;
 import androidx.test.uiautomator.UiObject2;
 import androidx.test.uiautomator.Until;
 import java.io.File;
@@ -48,6 +56,7 @@ import org.junit.BeforeClass;
 import org.junit.Test;
 import org.junit.FixMethodOrder;
 import org.junit.runners.MethodSorters;
+import org.hamcrest.Matcher;
 
 /** Real foreign-owned Android photo grants and Chromium File handoff. */
 @FixMethodOrder(MethodSorters.NAME_ASCENDING)
@@ -66,6 +75,9 @@ public class PhotoFileChooserTest {
         "f8af59464b9cfa212bc95f129f923acf955d571ffd97c1b2cbb4be057069e0f6";
     private static final String LOCATION_REDACTED_VIDEO_SHA256 =
         "73ce039ba4f3d2e0245dd3255202cf830f4b7fddbbd036884a35c8ce5c07f1b8";
+    // Native taps must hit the selector button, rather than the filename text.
+    private static final String FILE_INPUT_BUTTON_STYLE =
+        "document.head.insertAdjacentHTML('beforeend',`<style>#photo::file-selector-button{width:100%;height:100%}</style>`);";
     // The platform input command injects DOWN and UP as separate events. A
     // renderer or main-thread stall between them on a software-rendered guest
     // otherwise crosses the 400 ms default, so Chromium reports a long press
@@ -391,7 +403,7 @@ public class PhotoFileChooserTest {
         // Inject the real file input there: navigating to a synthetic localhost
         // path can stall the API 37.1 Chromium fixture behind Capacitor routing.
         String fixtureScript = "(function(){"
-            + "document.head.insertAdjacentHTML('beforeend',`<style>#photo::file-selector-button{width:100%;height:100%}</style>`);"
+            + FILE_INPUT_BUTTON_STYLE
             + "document.body.innerHTML=`<input id='photo' type='file' accept='image/jpeg,image/png,image/webp,image/heic,image/heif' multiple aria-label='Choose photo' "
             + "style='position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);width:240px;height:60px'>`;"
             + "document.getElementById('photo').onchange=async(e)=>{"
@@ -517,6 +529,7 @@ public class PhotoFileChooserTest {
         // Keep the established JavaScript-enabled document. Synthetic app-origin
         // navigation stalls behind Capacitor routing on the API 37.1 fixture.
         assertEquals("true", javascriptValue(view, "(function(){"
+            + FILE_INPUT_BUTTON_STYLE
             + "document.body.innerHTML=`<input id='photo' type='file' accept='" + acceptedTypes + "' multiple "
             + "style='position:fixed;top:20%;left:20%;width:60%;height:60px'>"
             + "<video id='video' controls playsinline preload='none' style='position:fixed;top:40%;left:10%;width:80%'></video>"
@@ -539,14 +552,20 @@ public class PhotoFileChooserTest {
             + "video.onseeked=()=>window.videoSeeked=true;"
             + "video.requestVideoFrameCallback(()=>window.videoDecoded=true);"
             + "}catch(error){window.photoReadError=error.name;}};"
-            + "document.getElementById('play-video').onclick=()=>video.play().catch(e=>window.videoError=e.name);"
+            + "document.getElementById('play-video').onclick=event=>{window.videoPlayTrusted=event.isTrusted;"
+            + "return video.play().catch(e=>window.videoError=e.name);};"
             + "return input.type==='file';})()"));
         Rect input = photoInputScreenBounds(view);
-        instrumentation.getUiAutomation().executeAndWaitForEvent(() -> {
+        try {
+            instrumentation.getUiAutomation().executeAndWaitForEvent(() -> {
                 try { tapScreenBounds(input); }
                 catch (Exception failure) { throw new AssertionError(failure); }
             }, event -> event.getEventType() == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED
                 && isSystemVideoPicker(event.getPackageName()), 15000);
+        } catch (TimeoutException failure) {
+            captureNativeDiagnostics("native-video-failure");
+            throw failure;
+        }
         // Screenshots synchronize native surfaces and can replace accessibility nodes.
         // Acquire the control only after recording, immediately before its tap.
         captureNativeDiagnostics("native-video-picker");
@@ -583,7 +602,8 @@ public class PhotoFileChooserTest {
         // Match production preload=none: only a deliberate Play requests metadata/frames.
         tapScreenBounds(webControlScreenBounds(view, "play-video"));
         awaitJavascript(view, "window.videoReady===true");
-        awaitJavascript(view, "window.videoDecoded===true && document.getElementById('video').currentTime>0 && !window.videoError");
+        awaitJavascript(view, "window.videoPlayTrusted===true && window.videoDecoded===true"
+            + " && document.getElementById('video').currentTime>0 && !window.videoError");
         assertEquals("true", javascriptValue(view,
             "document.getElementById('video').videoWidth===96"
             + " && document.getElementById('video').videoHeight===64"));
@@ -614,7 +634,8 @@ public class PhotoFileChooserTest {
         throw new AssertionError("The native video condition did not complete: " + condition
             + "; state=" + javascriptValue(view, "JSON.stringify((()=>{const v=document.getElementById('video');"
                 + "return {ready:v?.readyState,network:v?.networkState,error:window.videoError,"
-                + "mediaError:v?.error?.message,mime:window.videoMime,paused:v?.paused,time:v?.currentTime}})())"));
+                + "mediaError:v?.error?.message,mime:window.videoMime,paused:v?.paused,time:v?.currentTime,"
+                + "decoded:window.videoDecoded,playTrusted:window.videoPlayTrusted}})())"));
     }
 
     private void captureNativeDiagnostics(String label) throws Exception {
@@ -795,17 +816,41 @@ public class PhotoFileChooserTest {
 
     private void tapScreenBounds(Rect bounds) throws Exception {
         assertFalse("The identified document has touch bounds", bounds.isEmpty());
-        // UiAutomation synchronizes surfaces between injected events, even for
-        // asynchronous gestures. A slow renderer can hold DOWN until Android
-        // recognizes a long press. The platform input command dispatches one
-        // complete tap without that per-event surface synchronization, but its
-        // DOWN and UP can still straddle a stall, which the class-wide long-press
-        // timeout absorbs. It still traverses the real touchscreen path; selection,
-        // confirmation and File handoff are verified below, with no action replay
-        // or accessibility click.
-        String output = UiDevice.getInstance(instrumentation).executeShellCommand(
-            "input touchscreen tap " + bounds.centerX() + " " + bounds.centerY());
-        assertEquals("Android accepts the identified control's native tap", "", output.trim());
+        // A selected File can arrive before the system picker's closing animation.
+        // Its remaining dim layer rejects touches as obscured even after the app
+        // regains focus. Await fresh-root/pixel stability before starting the tap.
+        assertFalse("The WebView window settles before native touch",
+            UiDeviceExt.waitForStableInActiveWindow(UiDevice.getInstance(instrumentation),
+                3000, 500, 50, true).isTimeout());
+        AccessibilityNodeInfo root = instrumentation.getUiAutomation().getRootInActiveWindow();
+        assertNotNull("The WebView owns an active window", root);
+        assertEquals("The touch belongs to the active app window",
+            context.getPackageName(), String.valueOf(root.getPackageName()));
+        Espresso.onView(ViewMatchers.isAssignableFrom(WebView.class)).perform(new ViewAction() {
+            @Override public Matcher<View> getConstraints() { return ViewMatchers.isDisplayed(); }
+            @Override public String getDescription() { return "Tap the identified live WebView control"; }
+            @Override public void perform(UiController controller, View view) {
+                long now = SystemClock.uptimeMillis();
+                MotionEvent down = MotionEvent.obtain(now, now, MotionEvent.ACTION_DOWN,
+                    bounds.centerX(), bounds.centerY(), 0);
+                MotionEvent up = MotionEvent.obtain(now, now, MotionEvent.ACTION_UP,
+                    bounds.centerX(), bounds.centerY(), 0);
+                down.setSource(InputDevice.SOURCE_TOUCHSCREEN);
+                up.setSource(InputDevice.SOURCE_TOUCHSCREEN);
+                try {
+                    // Espresso 3.7 queues the sequence asynchronously until its last
+                    // event. Shell input tap waits for DOWN processing before UP,
+                    // turning a short tap into a long press on a busy renderer.
+                    assertTrue("Android accepts the identified control's native tap",
+                        controller.injectMotionEventSequence(Arrays.asList(down, up)));
+                } catch (androidx.test.espresso.InjectEventSecurityException failure) {
+                    throw new AssertionError("The touch target belongs to the active WebView", failure);
+                } finally {
+                    down.recycle();
+                    up.recycle();
+                }
+            }
+        });
     }
 
     private AccessibilityNodeInfo findDocument(String... names) throws Exception {

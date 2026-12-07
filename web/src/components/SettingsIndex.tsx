@@ -1,11 +1,16 @@
 import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
+import {
+  type AppUpdatesAdapter,
+  appUpdatesAvailable,
+} from '../client/appUpdates';
 import type { SettingsCategoryId } from '../client/routes';
 import {
   SETTINGS_CATEGORIES,
   SETTINGS_GROUPS,
 } from '../client/settingsNavigation';
 import { useTranslation } from '../i18n';
+import { AppUpdatesSummary } from './AppUpdatesSummary';
 import { EimirIcon, type EimirIconName } from './EimirIcon';
 import { ProMark } from './ProMark';
 import './SettingsIndex.css';
@@ -22,6 +27,7 @@ const CATEGORY_ICONS: Record<SettingsCategoryId, EimirIconName> = {
   calendar: 'kalender',
   data: 'listen',
   account: 'profil',
+  updates: 'einstellungen',
 };
 
 /**
@@ -33,6 +39,7 @@ export function SettingsIndex({
   statuses = {},
   coupleEntry,
   personalEntries,
+  updatesAdapter,
 }: {
   /** Live one-line statuses by category; a row without one shows its summary. */
   statuses?: Partial<Record<SettingsCategoryId, string>>;
@@ -40,8 +47,10 @@ export function SettingsIndex({
   coupleEntry?: ReactNode;
   /** Rows that are set right here, below the personal categories. */
   personalEntries?: ReactNode;
+  updatesAdapter?: AppUpdatesAdapter;
 }) {
   const { t } = useTranslation();
+  const showUpdates = Boolean(updatesAdapter) || appUpdatesAvailable();
 
   return (
     <nav
@@ -50,7 +59,9 @@ export function SettingsIndex({
     >
       {SETTINGS_GROUPS.map((group) => {
         const categories = SETTINGS_CATEGORIES.filter(
-          (category) => category.group === group.id,
+          (category) =>
+            category.group === group.id &&
+            (category.id !== 'updates' || showUpdates),
         );
         if (!categories.length) return null;
         const headingId = `settings-group-${group.id}`;
@@ -80,9 +91,13 @@ export function SettingsIndex({
                           </>
                         ) : null}
                       </strong>
-                      <span>
-                        {statuses[category.id] ?? t(category.summaryKey)}
-                      </span>
+                      {category.id === 'updates' ? (
+                        <AppUpdatesSummary adapter={updatesAdapter} />
+                      ) : (
+                        <span>
+                          {statuses[category.id] ?? t(category.summaryKey)}
+                        </span>
+                      )}
                     </span>
                   </Link>
                 </li>

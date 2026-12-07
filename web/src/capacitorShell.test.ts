@@ -11,6 +11,7 @@ import {
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { App } from '@capacitor/app';
+import { checkAppUpdatesIfDue } from './client/appUpdates';
 import {
   handleNativeBackButton,
   markNativeRuntime,
@@ -27,6 +28,7 @@ vi.mock('@capacitor/app', () => ({
 }));
 
 vi.mock('./pwa', () => ({ isCapacitorNative: vi.fn(() => true) }));
+vi.mock('./client/appUpdates', () => ({ checkAppUpdatesIfDue: vi.fn() }));
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -102,9 +104,12 @@ describe('Capacitor native shell integration', () => {
         },
       );
       expect(result.current.data).toBe('loaded');
+      expect(checkAppUpdatesIfDue).toHaveBeenCalledOnce();
       expect(read).not.toHaveBeenCalled();
       nativeState(false);
+      expect(checkAppUpdatesIfDue).toHaveBeenCalledOnce();
       nativeState(true);
+      expect(checkAppUpdatesIfDue).toHaveBeenCalledTimes(2);
       if (age < 60_000) {
         await act(async () => {});
         expect(read).not.toHaveBeenCalled();
@@ -128,6 +133,7 @@ describe('Capacitor native shell integration', () => {
     unmount();
     await act(async () => {});
     nativeState(true);
+    expect(checkAppUpdatesIfDue).toHaveBeenCalledOnce();
     expect(focus).not.toHaveBeenCalled();
     nativeState(false);
     expect(focusManager.isFocused()).toBe(true);
@@ -143,6 +149,7 @@ describe('Capacitor native shell integration', () => {
     focusManager.setFocused(false);
     const { unmount } = renderHook(useCapacitorShell);
     expect(App.addListener).not.toHaveBeenCalled();
+    expect(checkAppUpdatesIfDue).not.toHaveBeenCalled();
     unmount();
     expect(focusManager.isFocused()).toBe(false);
   });

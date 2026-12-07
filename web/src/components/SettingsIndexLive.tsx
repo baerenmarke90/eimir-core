@@ -1,3 +1,4 @@
+import type { AppUpdatesAdapter } from '../client/appUpdates';
 import {
   type SettingsStatusOwner,
   useSettingsStatuses,
@@ -8,7 +9,10 @@ import { PartnerLocationSettingsEntry } from './PartnerLocationSettingsEntry';
 import { SettingsIndex } from './SettingsIndex';
 
 /** The overview with live row statuses; the plain index stays query-free. */
-export function SettingsIndexLive(props: SettingsStatusOwner) {
+export function SettingsIndexLive({
+  updatesAdapter,
+  ...props
+}: SettingsStatusOwner & { updatesAdapter?: AppUpdatesAdapter }) {
   return (
     <SettingsIndex
       statuses={useSettingsStatuses(props)}
@@ -24,6 +28,7 @@ export function SettingsIndexLive(props: SettingsStatusOwner) {
           <HapticsSettings />
         </>
       }
+      updatesAdapter={updatesAdapter}
     />
   );
 }

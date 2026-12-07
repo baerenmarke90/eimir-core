@@ -5,6 +5,10 @@ import { RulesApi } from '../api/generated/apis/RulesApi';
 import { SpacesApi } from '../api/generated/apis/SpacesApi';
 import type { AccountView } from '../api/generated/models/AccountView';
 import { Configuration } from '../client/apiConfiguration';
+import {
+  type AppUpdatesAdapter,
+  appUpdatesAvailable,
+} from '../client/appUpdates';
 import { isDemoModeConfigured } from '../client/demoMode';
 import type { DevicePushController } from '../client/devicePush';
 import {
@@ -21,6 +25,7 @@ import { settingsCategoryDefinition } from '../client/settingsNavigation';
 import { useTranslation } from '../i18n';
 import { AccountSettingsPanel } from './AccountSettingsPanel';
 import { AppearanceSettings } from './AppearancePages';
+import { AppUpdatesPanel } from './AppUpdatesPanel';
 import { CalendarSyncSettings } from './CalendarSyncSettings';
 import { GoogleAccountSettings } from './GoogleAccountSettings';
 import { NotificationSettingsSection } from './NotificationSettingsSection';
@@ -41,6 +46,7 @@ export interface SettingsPageProps {
   accessToken: string;
   account: AccountView;
   spaceId: string;
+  updatesAdapter?: AppUpdatesAdapter;
   devicePush?: DevicePushController;
 }
 
@@ -119,8 +125,18 @@ export function SettingsPage(props: SettingsPageProps) {
   if (categoryId === 'appearance') return <AppearanceSettings owner={owner} />;
   const category = categoryId ? settingsCategoryDefinition(categoryId) : null;
 
+  if (
+    categoryId === 'updates' &&
+    !props.updatesAdapter &&
+    !appUpdatesAvailable()
+  ) {
+    return <Navigate replace to={MORE_SETTINGS_ROUTE} />;
+  }
+
   let categoryContent = null;
-  if (categoryId === 'shared') {
+  if (categoryId === 'updates') {
+    categoryContent = <AppUpdatesPanel adapter={props.updatesAdapter} />;
+  } else if (categoryId === 'shared') {
     categoryContent = (
       <div className="settings-category-content">
         <SpaceConfigurationPanel
@@ -269,6 +285,7 @@ export function SettingsPage(props: SettingsPageProps) {
           accountId={props.account.id}
           spaceId={props.spaceId}
           demoMode={demoMode}
+          updatesAdapter={props.updatesAdapter}
         />
       )}
     </div>

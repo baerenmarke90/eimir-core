@@ -117,6 +117,42 @@ def classify(path: Path, line: str, match: str) -> tuple[Classification, str]:
             "the scanner's definitions and regression fixtures must name the rejected patterns",
         )
 
+    if match.casefold() == "sidebyside" and re.fullmatch(
+        r"docs/releases/android-test-0\.2\.0-test\.(?:1[4-9]|2[0-9]|3[0-8])(?:-notes\.txt|\.md)",
+        path.as_posix(),
+    ):
+        return (
+            Classification.HISTORICAL_IMMUTABLE,
+            "the published Android test.14-test.38 release evidence retains its actual package",
+        )
+
+    legacy_test_package = re.findall(
+        r"(?<![\w.])de\.sidebyside\.app(?![\w.])", line
+    )
+    if (
+        match.casefold() == "sidebyside"
+        and legacy_test_package
+        and len(LEGACY_PATTERN.findall(line)) == len(legacy_test_package)
+    ):
+        test_channel_path = path in {
+            Path("docs/ANDROID-TEST-UPDATES.md"),
+            Path("docs/releases/android-test-0.2.0-test.39.md"),
+            Path("scripts/test_android_test_release.py"),
+            Path("scripts/test_android_test_release_plan.py"),
+            Path("android/app/src/testSideload/java/de/eimir/app/updates/UpdateCatalogTest.java"),
+            Path("android/app/src/testSideload/java/de/eimir/app/updates/UpdatePolicyTest.java"),
+        }
+        historical_reader = line.strip() == {
+            Path("scripts/android_test_release_plan.py"): 'LEGACY_PACKAGE = "de.sidebyside.app"',
+            Path("android/app/src/sideload/java/de/eimir/app/updates/UpdateCatalog.java"):
+                '&& "de.sidebyside.app".equals(packageName);',
+        }.get(path)
+        if test_channel_path or historical_reader:
+            return (
+                Classification.TEMP_COMPAT,
+                "historical test.1-test.38 metadata and the explicit fresh-package boundary remain readable",
+            )
+
     if path in HISTORICAL_FILES or any(
         _under(path, prefix) for prefix in HISTORICAL_PREFIXES
     ):

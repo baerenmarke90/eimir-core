@@ -3,6 +3,7 @@
 import accountSettings from './locales/accountSettings';
 import appearancePages from './locales/appearancePages';
 import appIcon from './locales/appIcon';
+import appUpdates from './locales/appUpdates';
 import appTour from './locales/appTour';
 import calendarPlan from './locales/calendarPlan';
 import calendarSync from './locales/calendarSync';
@@ -108,6 +109,7 @@ export const germanResources = {
   taskSheets,
   accountSettings,
   appIcon,
+  appUpdates,
   appTour,
   firstVisitTips,
   wirCheckIn,

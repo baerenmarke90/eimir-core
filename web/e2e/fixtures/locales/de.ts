@@ -1,4 +1,8 @@
 const de = {
+  appUpdates: {
+    longNotes: 'Eine ausführliche Beschreibung der Änderungen. ',
+    notes: 'Verbesserungen für eure Testversion.',
+  },
   retiredCopy: {
     chapterNoPlace: 'Kein Ort mit diesem Kapitel verknüpft.',
     chapterNoPeriod: 'Kein Zeitraum hinterlegt.',

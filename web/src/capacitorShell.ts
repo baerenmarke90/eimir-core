@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { App } from '@capacitor/app';
 import { focusManager } from '@tanstack/react-query';
 import { isCapacitorNative } from './pwa';
+import { checkAppUpdatesIfDue } from './client/appUpdates';
 
 /**
  * Marks the document as running inside the native app so platform
@@ -29,6 +30,7 @@ export function useCapacitorShell(): void {
   useEffect(() => {
     if (!isCapacitorNative()) return;
     let disposed = false;
+    checkAppUpdatesIfDue();
 
     const backSub = App.addListener('backButton', ({ canGoBack }) => {
       if (disposed) return;
@@ -38,6 +40,7 @@ export function useCapacitorShell(): void {
     const stateSub = App.addListener('appStateChange', ({ isActive }) => {
       if (disposed) return;
       if (isActive) {
+        checkAppUpdatesIfDue();
         // Session refresh still consumes focus; Query v5 uses its focus manager.
         window.dispatchEvent(new Event('focus'));
       }

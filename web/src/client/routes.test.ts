@@ -150,6 +150,7 @@ describe('settings category routes', () => {
       calendar: '/more/settings/calendar',
       data: '/more/settings/data',
       account: '/more/settings/account',
+      updates: '/more/settings/updates',
     });
     expect(settingsCategoryPath('appearance')).toBe(
       '/more/settings/appearance',

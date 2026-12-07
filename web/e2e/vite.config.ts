@@ -17,6 +17,7 @@ export default mergeConfig(
             import.meta.dirname,
             'fixtures/product-reference-foundations.html',
           ),
+          appUpdates: resolve(import.meta.dirname, 'fixtures/app-updates.html'),
           'e2e/modules/memoryDiaryDraft': resolve(
             import.meta.dirname,
             '../src/client/memoryDiaryDraft.ts',

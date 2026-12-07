@@ -247,6 +247,7 @@ export const SETTINGS_CATEGORY_IDS = [
   'calendar',
   'data',
   'account',
+  'updates',
 ] as const;
 
 export type SettingsCategoryId = (typeof SETTINGS_CATEGORY_IDS)[number];
@@ -265,6 +266,7 @@ export const SETTINGS_CATEGORY_ROUTES = {
   calendar: `${MORE_SETTINGS_ROUTE}/calendar`,
   data: `${MORE_SETTINGS_ROUTE}/data`,
   account: `${MORE_SETTINGS_ROUTE}/account`,
+  updates: `${MORE_SETTINGS_ROUTE}/updates`,
 } as const satisfies Record<SettingsCategoryId, string>;
 
 /** The pages below Settings › Appearance. */
