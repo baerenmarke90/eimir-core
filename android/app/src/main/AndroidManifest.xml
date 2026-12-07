@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
 
     <application
         android:allowBackup="false"
@@ -314,4 +315,7 @@
     <!-- Normal permission, no prompt: the shared garden's optional light vibration on taps uses the Web
          Vibration API inside the WebView (#1907 H3 follow-up); it is off until the person turns it on. -->
     <uses-permission android:name="android.permission.VIBRATE" />
+    <!-- The app uses no advertising ID (Google Play Console declaration). Removing the permission here
+         keeps any library manifest from merging it in later; tools/ci/test_android_manifest_privacy.py pins it. -->
+    <uses-permission android:name="com.google.android.gms.permission.AD_ID" tools:node="remove" />
 </manifest>
