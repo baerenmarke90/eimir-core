@@ -360,6 +360,10 @@ class Settings(IdentityCompatibleSettings):
     # Test-only eligibility for the Google import (#1467). The production gate stays closed;
     # an Account is eligible only when one of its verified addresses is listed here.
     google_photos_test_account_emails: list[str] = Field(default_factory=list)
+    # Production eligibility for the Google import (#1467, eimir-core#18). Off by default; it
+    # opens Google only together with every other prerequisite the Pro plugin checks, and the
+    # operator keeps it off until the Google OAuth app is verified for the intended audience.
+    google_photos_enabled: bool = False
 
     # In-app support reports (#2189). Off until the operator can read them;
     # without a reader an acknowledgement would mislead.
@@ -572,6 +576,11 @@ class Settings(IdentityCompatibleSettings):
             raise ValueError("Photo sources require an HTTPS public base URL.")
         if bool(self.google_photos_client_id) != bool(self.google_photos_client_secret):
             raise ValueError("Google Photos requires both operator OAuth client fields.")
+        if self.google_photos_enabled and not (self.photo_sources_enabled and google_configured):
+            raise ValueError(
+                "EIMIR_GOOGLE_PHOTOS_ENABLED requires photo sources and the Google Photos"
+                " operator OAuth configuration."
+            )
         return self
 
     @property

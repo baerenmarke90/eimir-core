@@ -57,6 +57,7 @@ x-shared-runtime-environment: &shared-runtime-environment
   EIMIR_GOOGLE_PHOTOS_CLIENT_SECRET: "${EIMIR_GOOGLE_PHOTOS_CLIENT_SECRET:-}"
   EIMIR_GOOGLE_PHOTOS_WEB_CLIENT_FILE: "${EIMIR_GOOGLE_PHOTOS_WEB_CLIENT_FILE:-}"
   EIMIR_GOOGLE_PHOTOS_TEST_ACCOUNT_EMAILS: '${EIMIR_GOOGLE_PHOTOS_TEST_ACCOUNT_EMAILS:-[]}'
+  EIMIR_GOOGLE_PHOTOS_ENABLED: "${EIMIR_GOOGLE_PHOTOS_ENABLED:-false}"
   EIMIR_SUPPORT_REPORTS_ENABLED: "${EIMIR_SUPPORT_REPORTS_ENABLED:-false}"
   # Server plugins (Decision 0017): the default matches the Core image, which
   # runs the Core only. An image with plugins names them here (EIMIR_PLUGINS).

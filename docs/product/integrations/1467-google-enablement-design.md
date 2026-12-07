@@ -12,9 +12,10 @@ Baseline: `main@ee6064fda6466258636e1e0446539336edb06a86` (2026-10-28).
 
 The browser-proof and nonpersistent selected-media recovery implementations
 below are ready for code/security review. This is repository implementation,
-not independent approval, deployment or real-provider acceptance. Google remains
-unconditionally unavailable. No configuration flag, operator credential or
-Premium grant changes that decision. Do not close #1467 with this slice.
+not independent approval, deployment or real-provider acceptance. At the time
+of this slice Google was unconditionally unavailable; the later
+[production eligibility](#production-eligibility-2026-12-07) replaces that with
+a fail-closed operator decision. Do not close #1467 with this slice.
 
 Memory-detail, gallery, shared authorization and export remain outside this
 slice. The additive PhotoSelectionCreate recovery-policy field updates OpenAPI
@@ -380,6 +381,36 @@ Medienquellen (a link button and dialog like the Immich link, `photoSources.goog
 - Not verified here: whether Google honors the hint for every account type (consumer, Workspace,
   several signed-in profiles) and the real-device behavior. Both need a live check on the private
   instance.
+
+## Production eligibility (2026-12-07)
+
+Tracked in eimir-core#18 (Web/PWA and Android) and eimir-core#19 (iOS). The Product Owner approved
+replacing the literal `google_import_available() -> False` with a reviewed, fail-closed decision and
+keeping it switched off in production until the Google OAuth app is verified.
+
+- **Operator switch.** `EIMIR_GOOGLE_PHOTOS_ENABLED` (Core setting, default `false`). Startup refuses
+  `true` unless photo sources are enabled and one Google OAuth configuration source is present; the
+  existing validators already refuse that configuration without required encryption and an HTTPS
+  public address. There is no user-facing or per-Space toggle.
+- **Decision.** The Pro plugin returns `True` only when the switch is on **and** photo sources are
+  enabled, encryption is `REQUIRED`, the public address is HTTPS, the Google OAuth configuration is
+  present, and the instance is neither demo mode nor the demo environment. Every input is re-read
+  per call, so switching off closes start, callback, polling, reading and import immediately.
+- **Unchanged guards.** The `integration.external_sync` entitlement, Membership/DeviceSession
+  ownership, one-use state and PKCE, the Web browser proof, the app-flow state check, the
+  `memory-only-v1` admission (old tasks and clients without it stay refused), destination video
+  rules, rate limits, and ungated cancel/removal/expiry cleanup. The private-test list keeps working
+  independently and is not needed once the switch is on.
+- **Google audience.** While the Google OAuth app is in Testing, Google itself admits only its listed
+  test users; Google refuses everyone else at its own sign-in. That is why the switch
+  stays off in production until verification; afterwards only the switch changes, no code.
+- **Business/freemium.** No change: external import stays Premium on Cloud and Self-Hosted through
+  `integration.external_sync`; cancellation, cleanup, deletion and export stay non-paywallable;
+  Self-Hosted operators enable it with the same switch and contract.
+
+Still required before the switch is turned on for real users: the independent security review, a
+real Google run on Web and on an installed Android build (Section *Installed Android app*), and the
+Google verification.
 
 ## Remaining enablement acceptance
 
