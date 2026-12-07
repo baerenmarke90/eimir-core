@@ -34,7 +34,7 @@
     "@capacitor/browser": "8.0.5",
     "@capacitor/core": "8.6.3",
     "@capacitor/haptics": "8.0.2",
-    "@capacitor/share": "8.0.3",
+    "@capacitor/share": "9.0.2",
     "@capgo/native-purchases": "8.11.1",
     "@dnd-kit/dom": "0.5.3",
     "@dnd-kit/react": "0.5.3",
