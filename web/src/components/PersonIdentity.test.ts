@@ -10,7 +10,7 @@ describe('personInitials', () => {
   });
 
   it('tracks the current trimmed display name', () => {
-    expect(personInitials('  Änne   Reis  ')).toBe('ÄR');
+    expect(personInitials('  Änne   Roth  ')).toBe('ÄR');
   });
 
   it('has a deterministic empty fallback', () => {

@@ -202,7 +202,7 @@ describe('monthly recap film', () => {
       edition([
         source('MEMORY:happy', 3, {
           media: [image('happy')],
-          answers: [answer('The coffee.'), answer('Your laugh.', 'Philipp')],
+          answers: [answer('The coffee.'), answer('Your laugh.', 'Max')],
         }),
       ]),
     );
