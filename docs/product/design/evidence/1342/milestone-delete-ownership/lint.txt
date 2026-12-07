@@ -49,7 +49,7 @@ src/components/CouplePresence.test.tsx:34:9 lint/style/useTemplate  FIXABLE  ━
     33 │       screen.getByLabelText(
   > 34 │         relationshipComponents.partnerAvatarConnected
        │         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  > 35 │           .replace('{{user}}', 'Philipp')
+  > 35 │           .replace('{{user}}', 'Max')
   > 36 │           .replace('{{partner}}', 'Lea') + `. ${activeStatus}`,
        │           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
     37 │       ),
@@ -61,7 +61,7 @@ src/components/CouplePresence.test.tsx:34:9 lint/style/useTemplate  FIXABLE  ━
      33  33 │         screen.getByLabelText(
      34     │ - ········relationshipComponents.partnerAvatarConnected
          34 │ + ········`${relationshipComponents.partnerAvatarConnected
-     35  35 │             .replace('{{user}}', 'Philipp')
+     35  35 │             .replace('{{user}}', 'Max')
      36     │ - ··········.replace('{{partner}}',·'Lea')·+·`.·${activeStatus}`,
          36 │ + ··········.replace('{{partner}}',·'Lea')}.·${activeStatus}`,
      37  37 │         ),
@@ -76,7 +76,7 @@ src/components/CouplePresence.test.tsx:82:9 lint/style/useTemplate  FIXABLE  ━
     81 │       screen.getByLabelText(
   > 82 │         relationshipComponents.partnerAvatarConnected
        │         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  > 83 │           .replace('{{user}}', 'Philipp')
+  > 83 │           .replace('{{user}}', 'Max')
   > 84 │           .replace('{{partner}}', 'Lea') + `. ${recentStatus}`,
        │           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
     85 │       ),
@@ -88,7 +88,7 @@ src/components/CouplePresence.test.tsx:82:9 lint/style/useTemplate  FIXABLE  ━
      81  81 │         screen.getByLabelText(
      82     │ - ········relationshipComponents.partnerAvatarConnected
          82 │ + ········`${relationshipComponents.partnerAvatarConnected
-     83  83 │             .replace('{{user}}', 'Philipp')
+     83  83 │             .replace('{{user}}', 'Max')
      84     │ - ··········.replace('{{partner}}',·'Lea')·+·`.·${recentStatus}`,
          84 │ + ··········.replace('{{partner}}',·'Lea')}.·${recentStatus}`,
      85  85 │         ),

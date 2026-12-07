@@ -88,7 +88,7 @@ describe('RecapFilmScene', () => {
       source,
       answers: [
         { text: 'The morning coffee.', authorId: 'a', authorName: 'Ronja K' },
-        { text: 'Your laugh.', authorId: 'b', authorName: 'Philipp' },
+        { text: 'Your laugh.', authorId: 'b', authorName: 'Max' },
       ],
     });
     expect(screen.getByText('What made your day?')).toBeTruthy();
