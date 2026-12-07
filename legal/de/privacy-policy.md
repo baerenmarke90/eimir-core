@@ -190,7 +190,7 @@ Wir setzen in eimir. keine Analyse-, Tracking- oder Werbedienste ein, weder in d
 Deine Daten erhalten nur:
 
 - dein Partner, soweit ihr Inhalte teilt (Abschnitt 4) und soweit du deine Entfernung oder einen ungefähren Kartenbereich teilst (Abschnitt 9),
-- unsere Dienstleister, die in unserem Auftrag und nach unseren Weisungen handeln (Art. 28 DSGVO): die Hetzner Online GmbH, Gunzenhausen, für Server, Datenbank und Medienspeicher sowie für den Mailserver, den wir dort selbst betreiben, Hosting- und Speicherdienstleister in der EU für verschlüsselte Sicherungen (Abschnitt 16) und die Google Ireland Limited, Dublin (Irland), für die Zustellung von Push-Benachrichtigungen über Firebase Cloud Messaging (Abschnitt 12),
+- unsere Dienstleister, die in unserem Auftrag und nach unseren Weisungen handeln (Art. 28 DSGVO): die netcup GmbH, Karlsruhe, für App- und Datenbankserver sowie für den Mailserver, den wir dort selbst betreiben, die Hetzner Online GmbH, Gunzenhausen, für den Speicher eurer Mediendateien, Hosting- und Speicherdienstleister in der EU für verschlüsselte Sicherungen (Abschnitt 16) und die Google Ireland Limited, Dublin (Irland), für die Zustellung von Push-Benachrichtigungen über Firebase Cloud Messaging (Abschnitt 12),
 - die komoot GmbH, Schönefeld, für Adresssuche und Ortsnamen (Abschnitt 9),
 - Hyperknot Software Kft. (OpenFreeMap, Ungarn), wenn du eine Karte oder danach ein Kapitel mit kleiner Karte öffnest (Abschnitt 9),
 - Dienste, die du selbst verbindest oder aufrufst, etwa dein Immich- oder CalDAV-Server, ein UnifiedPush-Dienst, Google für Anmeldung, Kalender, Fotos oder Maps sowie eine verlinkte Website (Abschnitte 3, 9, 10, 12 und 13),
@@ -200,7 +200,7 @@ Deine Daten erhalten nur:
 
 ## 21. Übermittlung in Länder außerhalb der EU
 
-1. Unsere App- und Datenbankserver und der Speicher für eure Mediendateien stehen in Nürnberg (Deutschland). Verschlüsselte Sicherungen speichern wir ebenfalls nur in der EU (Abschnitt 16).
+1. Unsere App- und Datenbankserver stehen in Wien (Österreich), der Speicher für eure Mediendateien in Nürnberg (Deutschland). Verschlüsselte Sicherungen speichern wir ebenfalls nur in der EU (Abschnitt 16).
 2. Google kann Daten für Push-Benachrichtigungen, die Google-Anmeldung, Google-Funktionen und Google Play auch in den USA verarbeiten. Für Übermittlungen an die zertifizierte Google LLC gilt der Angemessenheitsbeschluss der EU-Kommission zum EU-U.S. Data Privacy Framework (Art. 45 DSGVO). Einzelheiten findest du in [Googles Angaben zu internationalen Datenübermittlungen](https://policies.google.com/privacy/frameworks?hl=de).
 3. OpenFreeMap wird in Ungarn betrieben. Angaben zu den für die weltweite Auslieferung der Karten eingesetzten Diensten findest du in den [Datenschutzhinweisen von OpenFreeMap](https://openfreemap.org/privacy/).
 4. Wo Daten bei einem von dir gewählten Immich-Server, CalDAV-Kalender oder anderen verbundenen Dienst verarbeitet werden, hängt vom jeweiligen Betreiber ab. Angaben dazu findest du in dessen Datenschutzhinweisen.
