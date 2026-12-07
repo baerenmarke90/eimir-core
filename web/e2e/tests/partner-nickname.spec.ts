@@ -251,7 +251,11 @@ test('partner nickname remains private to the viewer and follows profile edits i
   await capture(page, info, 'nickname-wir-390-light.png');
 
   await page.getByRole('link', { name: navigation.more, exact: true }).click();
-  await page.getByRole('link', { name: navigation.profile }).click();
+  // The row in Mehr is named by the person and "Profile"; the guided start
+  // on the kept Wir view has its own profile link.
+  await page
+    .getByRole('link', { name: `Lea ${navigation.profile}`, exact: true })
+    .click();
   await expect(page).toHaveURL(/\/more\/profile$/);
   await openPartnerDetails(page);
   // Editing an existing nickname also starts from the profile menu (#2366).

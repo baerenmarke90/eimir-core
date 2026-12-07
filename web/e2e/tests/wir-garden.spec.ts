@@ -329,6 +329,9 @@ test('the Wir garden pauses in its hidden kept view and continues on return (#20
   // again (one play per app start, M4).
   await page.getByRole('link', { name: 'Wir', exact: true }).click();
   await expect(card).toBeVisible();
+  // The tab opens at its top; where the module sits below the fold it is
+  // off screen and rests, so bring it back into view first.
+  await card.scrollIntoViewIfNeeded();
   await expect(scene).toHaveAttribute('data-motion-scene', 'playing');
   await expect(
     page.locator('.today-section-garden [data-motion-enter]'),
