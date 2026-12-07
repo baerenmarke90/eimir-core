@@ -5,9 +5,12 @@ Review baseline: `main@198c5421`; related #1444, #1451, #1460, #1461, #797.
 
 ## Current result
 
-Application Google import is **unconditionally unavailable**. Operator flags,
-HTTPS, REQUIRED server encryption, configured Google credentials and Premium
-do not bypass the gate. The existing source sheet omits unavailable Google and
+Application Google import is **closed by default**. Since 2026-12-07 it opens
+only through the fail-closed [production eligibility](1467-google-enablement-design.md#production-eligibility-2026-12-07)
+(`EIMIR_GOOGLE_PHOTOS_ENABLED` together with photo sources, REQUIRED encryption,
+HTTPS, a valid Google OAuth configuration and no demo instance) or the private-test
+list. Configured credentials or Premium alone do not open it. The sections below
+record the original unconditional gate. The existing source sheet omits unavailable Google and
 keeps the local/system picker and optional personal Immich integration.
 
 The standalone synthetic operator probe from #1451 is a separate tool with no
@@ -50,8 +53,8 @@ Independent review and actual device/provider acceptance remain before enablemen
 
 ## Enforcement and privacy lifecycle
 
-`google_import_available()` is a literal false decision, not a configuration
-toggle. Availability hides Google; start refuses it before authorization;
+`google_import_available()` was a literal false decision, not a configuration
+toggle (replaced on 2026-12-07, see above; every enforcement seam below is unchanged). Availability hides Google; start refuses it before authorization;
 commercial ownership/poll/read and direct service transfer methods reject even
 pre-existing Google selections. Callback returns before database lookup or
 token exchange. No new provider bytes or credentials are transferred by these

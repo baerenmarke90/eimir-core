@@ -240,3 +240,31 @@ def test_no_built_in_key_exists(monkeypatch: pytest.MonkeyPatch) -> None:
     settings = Settings.model_validate({"environment": Environment.TEST})
     assert settings.encryption_keys == {}
     assert settings.encryption_active_key_id is None
+
+
+def test_google_photos_production_eligibility_is_off_by_default() -> None:
+    assert _cloud_settings().google_photos_enabled is False
+
+
+def test_google_photos_switch_without_oauth_configuration_refuses_startup() -> None:
+    with pytest.raises(ValidationError, match="EIMIR_GOOGLE_PHOTOS_ENABLED requires"):
+        _cloud_settings(google_photos_enabled=True)
+
+
+def test_google_photos_switch_without_photo_sources_refuses_startup() -> None:
+    with pytest.raises(ValidationError, match="EIMIR_GOOGLE_PHOTOS_ENABLED requires"):
+        _cloud_settings(
+            google_photos_enabled=True,
+            photo_sources_enabled=False,
+            google_photos_client_id="client.apps.example.test",
+            google_photos_client_secret=SecretStr("operator-secret"),
+        )
+
+
+def test_google_photos_switch_with_its_prerequisites_is_accepted() -> None:
+    settings = _cloud_settings(
+        google_photos_enabled=True,
+        google_photos_client_id="client.apps.example.test",
+        google_photos_client_secret=SecretStr("operator-secret"),
+    )
+    assert settings.google_photos_enabled is True
