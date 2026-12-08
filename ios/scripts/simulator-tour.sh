@@ -48,11 +48,18 @@ echo "Device: ${device_type} on ${runtime}" | tee "$out/device.txt"
 # Without a connected hardware keyboard iOS shows the software keyboard.
 defaults write com.apple.iphonesimulator ConnectHardwareKeyboard -bool false
 udid=$(xcrun simctl create "eimir-tour-${label}" "$device_type" "$runtime")
-xcrun simctl boot "$udid"
-xcrun simctl bootstatus "$udid" -b >/dev/null
-xcrun simctl status_bar "$udid" override --time 9:41 --dataNetwork wifi \
-  --wifiBars 3 --cellularMode active --cellularBars 4 --batteryState charged \
-  --batteryLevel 100
+
+# Every pass starts on an erased, freshly booted device: signed out, no
+# Keychain, and no state left by the previous pass or its Maestro driver.
+fresh_device() {
+  xcrun simctl shutdown "$udid" 2>/dev/null || true
+  xcrun simctl erase "$udid"
+  xcrun simctl boot "$udid"
+  xcrun simctl bootstatus "$udid" -b >/dev/null
+  xcrun simctl status_bar "$udid" override --time 9:41 --dataNetwork wifi \
+    --wifiBars 3 --cellularMode active --cellularBars 4 --batteryState charged \
+    --batteryLevel 100
+}
 
 maestro_flow() {
   local flow
@@ -75,17 +82,12 @@ status=0
 for pass in "${passes[@]}"; do
   IFS=: read -r name appearance content_size orientation <<<"$pass"
   echo "::group::Pass ${label}-${name} (${appearance}, ${content_size}, ${orientation:-portrait})"
+  fresh_device
   xcrun simctl ui "$udid" appearance "$appearance"
   xcrun simctl ui "$udid" content_size "$content_size"
-  # A fresh install and keychain: every pass starts signed out.
-  xcrun simctl terminate "$udid" "$bundle_id" 2>/dev/null || true
-  xcrun simctl uninstall "$udid" "$bundle_id" 2>/dev/null || true
-  xcrun simctl keychain "$udid" reset
   xcrun simctl install "$udid" "$app"
   if [ "${orientation:-portrait}" = landscape ]; then
     maestro_flow '- setOrientation: LANDSCAPE_LEFT'
-  else
-    maestro_flow '- setOrientation: PORTRAIT'
   fi
 
   log="$out/${label}-${name}.console.log"
@@ -95,7 +97,7 @@ for pass in "${passes[@]}"; do
   launcher=$!
 
   handled=0
-  deadline=$((SECONDS + 600))
+  deadline=$((SECONDS + 900))
   done=false
   while [ "$SECONDS" -lt "$deadline" ]; do
     # Unique markers in order (macOS ships bash 3.2: no mapfile).

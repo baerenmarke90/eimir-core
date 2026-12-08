@@ -84,7 +84,7 @@ jobs:
             devices: '"iPad Air 11-inch" "iPad Air (5th generation)"'
             passes: 'light:light:large dark:dark:large light-landscape:light:large:landscape dark-landscape:dark:large:landscape'
           - label: ipad-mini
-            devices: '"iPad mini"'
+            devices: '"iPad mini (A17 Pro)" "iPad mini (6th generation)"'
             passes: 'light:light:large dark:dark:large'
     env:
       MAESTRO_VERSION: '2.13.0'

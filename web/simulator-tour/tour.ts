@@ -77,6 +77,13 @@ function marker(...parts: (string | number)[]): void {
 }
 
 async function shot(name: string): Promise<void> {
+  const main = document.querySelector('main, .login-shell');
+  const running = document
+    .getAnimations()
+    .filter((animation) => animation.playState === 'running').length;
+  console.log(
+    `tour: ${name} visibility=${document.visibilityState} animations=${running} opacity=${main ? getComputedStyle(main).opacity : 'none'}`,
+  );
   marker('SHOT', name);
   await wait(SHOT_HOLD_MS);
 }
@@ -189,10 +196,11 @@ const steps: Step[] = [
     await shot('03-today');
     await visit('/plan', '04-plan');
     await visit('/story', '05-moments');
-    await visit('/story/memories/new', '06-composer');
-    await keyboard('07-composer-keyboard');
-    await visit('/more/settings', '08-settings');
-    await visit('/more/pro', '09-pro-paywall');
+    await visit('/more/settings', '06-settings');
+    await visit('/more/pro', '07-pro-paywall');
+    // Last: leaving a composer with a draft is guarded.
+    await visit('/story/memories/new', '08-composer');
+    await keyboard('09-composer-keyboard');
     return 'next';
   },
 ];
