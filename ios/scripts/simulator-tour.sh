@@ -92,8 +92,10 @@ for pass in "${passes[@]}"; do
 
   log="$out/${label}-${name}.console.log"
   : >"$log"
-  xcrun simctl launch --console-pty --terminate-running-process "$udid" \
-    "$bundle_id" >"$log" 2>&1 &
+  # `script -F` gives simctl a terminal and flushes every line: written to a
+  # plain file, its output arrived in late bursts and the shots lagged behind.
+  script -q -F "$log" xcrun simctl launch --console-pty \
+    --terminate-running-process "$udid" "$bundle_id" >/dev/null 2>&1 </dev/null &
   launcher=$!
 
   handled=0
@@ -120,6 +122,7 @@ for pass in "${passes[@]}"; do
     sleep 0.4
   done
   kill "$launcher" 2>/dev/null || true
+  pkill -f "simctl launch --console-pty" 2>/dev/null || true
   if ! $done; then
     echo "::error::${label}-${name}: the tour did not finish, see ${log}"
     xcrun simctl io "$udid" screenshot --type=png "$out/${label}-${name}-timeout.png" >/dev/null || true
