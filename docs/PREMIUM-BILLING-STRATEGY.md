@@ -1,7 +1,7 @@
 # eimir. - Premium Billing Strategy
 
 **Status:** authoritative commercial packaging baseline  
-**Version:** 1.3  
+**Version:** 1.4  
 **Decision date:** 2026-09-10; price revised 2026-11-14; channels revised 2026-11-15; launch sequence revised 2026-11-20  
 **Owning product decision:** #876; price superseded by the Product Owner decision recorded with #1892; purchase channels superseded by the Product Owner decision recorded with #1525  
 **Freemium strategy:** [FREEMIUM-FEATURE-MATRIX.md](./FREEMIUM-FEATURE-MATRIX.md)  
@@ -261,7 +261,7 @@ Product Owner decision of 2026-11-15 (#1525), superseding the 2026-09-10 "Stripe
 | Channel | Status | Covers |
 | --- | --- | --- |
 | **Google Play Billing** (Android app) | implemented; awaits Play Console setup | eimir. Cloud Spaces |
-| **Apple In-App Purchase / StoreKit 2** (iOS app) | prepared (source type, plugin); connected at the iOS launch | eimir. Cloud Spaces |
+| **Apple In-App Purchase / StoreKit 2** (iOS app) | implemented; awaits the Apple Developer account and App Store Connect setup | eimir. Cloud Spaces |
 | Stripe / browser checkout | **not offered** | — |
 | Signed offline license | existing verifier; delivery defined later | Self-Hosted |
 
@@ -279,7 +279,16 @@ RTDN (Pub/Sub push, Google-signed) ─────────┤
          normalized EntitlementGrant (GOOGLE_PLAY, one per purchase)
 ```
 
-The adapter is store-neutral at its boundary (`billing/store.py`); the App Store adapter adds App Store Server API verification and App Store Server Notifications V2 behind the same interface. Operations and owner setup: [operations/google-play-billing.md](operations/google-play-billing.md).
+```text
+StoreKit 2 purchase sheet (app) ─ transaction ID ─┐
+App Store Server Notification V2 (Apple-signed) ──┤
+                                                  v
+       App Store adapter: Get All Subscription Statuses = current truth
+                                                  v
+          normalized EntitlementGrant (APP_STORE, one per subscription)
+```
+
+The adapter is store-neutral at its boundary (`billing/store.py`). The App Store adapter (`billing/app_store.py`) verifies Apple's signed data with Apple's official `app-store-server-library` and keys the grant by a hash of the subscription's original transaction, because Apple keeps that identity across renewals and resubscriptions. Operations and owner setup: [operations/google-play-billing.md](operations/google-play-billing.md), [operations/app-store-billing.md](operations/app-store-billing.md).
 
 ---
 
@@ -450,11 +459,13 @@ Recommended order after #876 documentation is accepted:
 - restore for the sponsor; cross-Space isolation tests;
 - live store prices, restore and store subscription management on the shared paywall.
 
-### Slice 2 - App Store adapter (at the iOS launch)
+### Slice 2 - App Store adapter (implemented; live at the iOS launch)
 
 - StoreKit 2 through the same Capacitor plugin, `appAccountToken` = purchase reference;
 - App Store Server API verification and signed App Store Server Notifications V2;
-- same normalized grant model; no Apple identifiers in feature checks.
+- same normalized grant model; no Apple identifiers in feature checks;
+- the production server falls back to Apple's sandbox for App Review and TestFlight (operator switch);
+- a refund or revocation ends access at Apple's revocation time without blocking a later resubscription, because Apple keeps the subscription identity.
 
 ### Slice 3 - Self-Hosted signed-license delivery (defined later)
 

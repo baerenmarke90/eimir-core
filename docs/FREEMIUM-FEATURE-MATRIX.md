@@ -294,7 +294,7 @@ The application abstracts all billing providers behind a unified, provider-neutr
 
 ```text
 [ Google Play Billing ] ----\
-[ App Store (iOS launch) ] ---\
+[ App Store (iOS app) ] ------\
 [ Offline License Key ] ------+---> [ Normalized Entitlement Adapter ] ---> [ Capability Core ]
 [ Admin / Legacy Grant ] -----/
 ```
@@ -302,7 +302,7 @@ The application abstracts all billing providers behind a unified, provider-neutr
 * **One-Tap Restore:** Official clients may provide a transparent "Restore Purchases" action where the provider/distribution model supports it.
 * **Idempotent Reconciliation:** Replaying purchase receipts or re-entering license keys is fully idempotent and updates the Space entitlement record without duplicate billing or state corruption.
 * **Store Independence:** Store-specific identifiers (SKUs, product IDs, receipt tokens) remain strictly isolated inside provider adapters and never become general Domain feature checks.
-* **Purchase channels (#1525, 2026-11-15):** in-app only — Google Play Billing now, Apple In-App Purchase at the iOS launch, no Stripe/browser checkout (supersedes the #876 Stripe direction). Each store is an adapter and does not redefine entitlement truth; store purchases unlock eimir. Cloud Spaces.
+* **Purchase channels (#1525, 2026-11-15):** in-app only — Google Play Billing in the Android app, Apple In-App Purchase in the iOS app (adapter implemented 2026-12-08, live after the App Store Connect setup), no Stripe/browser checkout (supersedes the #876 Stripe direction). Each store is an adapter and does not redefine entitlement truth; store purchases unlock eimir. Cloud Spaces.
 
 ---
 

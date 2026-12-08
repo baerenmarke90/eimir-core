@@ -218,7 +218,8 @@ SPACE_ENDPOINTS: tuple[Endpoint, ...] = (
         body={"confirmation": "DELETE_SPACE"},
     ),
     Endpoint("GET", "/api/v1/spaces/{spaceId}/entitlements"),
-    # Store billing (#1525) owns its purchase flow in test_billing_google_play;
+    # Store billing (#1525, App Store Slice 2) owns its purchase flows in
+    # test_billing_google_play and test_billing_app_store;
     # here every route joins the shared tenant and absence contract.
     Endpoint("GET", "/api/v1/spaces/{spaceId}/billing/channels"),
     Endpoint(
@@ -230,6 +231,11 @@ SPACE_ENDPOINTS: tuple[Endpoint, ...] = (
         "POST",
         "/api/v1/spaces/{spaceId}/billing/google-play/purchases",
         body={"purchaseToken": "matrix-token"},
+    ),
+    Endpoint(
+        "POST",
+        "/api/v1/spaces/{spaceId}/billing/app-store/purchases",
+        body={"purchaseToken": "2000000000000001"},
     ),
     Endpoint("GET", "/api/v1/spaces/{spaceId}/memory-map"),
     Endpoint("GET", "/api/v1/spaces/{spaceId}/memory-map/chapters"),

@@ -2,8 +2,8 @@
 
 The client never decides Pro access: it starts a store purchase with an
 opaque reference, hands the store's purchase token back, and then re-reads the
-Space entitlement. Google Play is the connected channel; the App Store source
-is prepared for the iOS launch and is not offered yet.
+Space entitlement. Google Play (Android) and the App Store (iOS) are offered
+when the operator configured them; Self-Hosted offers neither.
 """
 
 from __future__ import annotations
@@ -35,12 +35,15 @@ _MAX_NOTIFICATION_BYTES = 32 * 1024
 
 class StorePlanView(ApiModel):
     plan: StorePlan
-    # Store identifier of the base plan (Google Play) the app opens.
+    # What the app opens: the base plan ID (Google Play) or the product ID of
+    # the plan's subscription (App Store).
     store_plan_id: str
 
 
 class StoreChannelView(ApiModel):
     store: StoreChannel
+    # Google Play: the subscription product. App Store: a neutral label of the
+    # subscription group; each plan's `storePlanId` is the purchasable product.
     product_id: str
     plans: list[StorePlanView]
     # The store's own subscription management page for cancel and changes.
@@ -66,6 +69,7 @@ class StorePurchaseStartView(ApiModel):
 
 
 class StorePurchaseSubmitRequest(ApiModel):
+    # Google Play: the purchase token. App Store: the StoreKit transaction ID.
     purchase_token: str = Field(min_length=1, max_length=4096)
     # True when the app found the purchase through "restore", not a new sheet.
     restore: bool = False
@@ -146,11 +150,38 @@ def submit_google_play_purchase(
     `pending` grants nothing until Google confirms the payment; the grant then
     follows from the real-time developer notification.
     """
+    return _submit(StoreChannel.GOOGLE_PLAY, body, tenant, session)
+
+
+@router.post(
+    "/spaces/{spaceId}/billing/app-store/purchases",
+    response_model=StorePurchaseResultView,
+    responses=problem_responses(401, 404, 409, 422, 503),
+)
+def submit_app_store_purchase(
+    body: StorePurchaseSubmitRequest,
+    tenant: Tenant,
+    session: DbSession,
+) -> StorePurchaseResultView:
+    """Verify an App Store transaction with Apple and update the Space.
+
+    `purchaseToken` is the StoreKit transaction ID; Apple's App Store Server
+    API reports the subscription's current state.
+    """
+    return _submit(StoreChannel.APP_STORE, body, tenant, session)
+
+
+def _submit(
+    store: StoreChannel,
+    body: StorePurchaseSubmitRequest,
+    tenant: Tenant,
+    session: DbSession,
+) -> StorePurchaseResultView:
     outcome = billing_service.submit_purchase(
         session,
         account_id=tenant.account.id,
         space_id=tenant.space_id,
-        store=StoreChannel.GOOGLE_PLAY,
+        store=store,
         purchase_token=body.purchase_token,
         restore=body.restore,
     )
@@ -213,3 +244,69 @@ async def receive_google_play_notification(
                 billing_service.BillingErrorCode.STORE_UNAVAILABLE,
             ) from None
     return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+@router.post(
+    "/billing/app-store/notifications",
+    status_code=status.HTTP_200_OK,
+    include_in_schema=False,
+)
+async def receive_app_store_notification(request: Request, session: DbSession) -> Response:
+    """Endpoint for App Store Server Notifications V2.
+
+    Apple signs each notification (JWS with an x5c chain to Apple's root);
+    there is no other authentication. Unverifiable requests get 401 and change
+    nothing. Verified but irrelevant notifications are answered with 200 so
+    Apple stops retrying; a temporarily unreachable App Store Server API
+    answers 503 so Apple sends the notification again.
+    """
+    from appstoreserverlibrary.signed_data_verifier import (
+        VerificationException,
+        VerificationStatus,
+    )
+
+    settings = get_settings()
+    if not settings.app_store_billing_configured:
+        return Response(status_code=status.HTTP_401_UNAUTHORIZED)
+    raw = bytearray()
+    async for chunk in request.stream():
+        raw.extend(chunk)
+        if len(raw) > _MAX_NOTIFICATION_BYTES * 4:
+            return Response(status_code=status.HTTP_401_UNAUTHORIZED)
+    try:
+        body = json.loads(raw)
+    except ValueError:
+        return Response(status_code=status.HTTP_401_UNAUTHORIZED)
+    signed_payload = body.get("signedPayload") if isinstance(body, dict) else None
+    if not isinstance(signed_payload, str):
+        return Response(status_code=status.HTTP_401_UNAUTHORIZED)
+    try:
+        adapter = billing_service.app_store_adapter(settings)
+        # Chain and OCSP checks are blocking, so they run off the event loop.
+        notification = await run_in_threadpool(adapter.decode_notification, signed_payload)
+    except VerificationException as error:
+        if error.status is VerificationStatus.RETRYABLE_VERIFICATION_FAILURE:
+            logger.warning("store_notification_deferred", extra={"code": "APP_STORE_OCSP"})
+            raise ServiceUnavailableError(
+                "The store cannot be reached right now.",
+                billing_service.BillingErrorCode.STORE_UNAVAILABLE,
+            ) from None
+        logger.info("store_notification_rejected", extra={"code": "APP_STORE_SIGNATURE"})
+        return Response(status_code=status.HTTP_401_UNAUTHORIZED)
+    except StoreProviderError as error:
+        logger.warning("store_notification_deferred", extra={"code": error.code})
+        raise ServiceUnavailableError(
+            "The store cannot be reached right now.",
+            billing_service.BillingErrorCode.STORE_UNAVAILABLE,
+        ) from None
+    try:
+        await run_in_threadpool(
+            billing_service.reconcile_app_store_notification, session, notification
+        )
+    except StoreProviderError as error:
+        logger.warning("store_notification_deferred", extra={"code": error.code})
+        raise ServiceUnavailableError(
+            "The store cannot be reached right now.",
+            billing_service.BillingErrorCode.STORE_UNAVAILABLE,
+        ) from None
+    return Response(status_code=status.HTTP_200_OK)

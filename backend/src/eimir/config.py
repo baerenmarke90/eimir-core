@@ -500,6 +500,25 @@ class Settings(IdentityCompatibleSettings):
     billing_google_play_rtdn_audience: str = ""
     billing_google_play_rtdn_service_account: str = ""
 
+    # Apple App Store (Slice 2 of the billing strategy). eimir. Cloud only, like
+    # Google Play. The In-App Purchase key (.p8) and Apple's root certificate
+    # stay in the operator's secret mount; neither reaches the app or a user.
+    billing_app_store_bundle_id: str = ""
+    # Apple's numeric app ID; required to verify production notifications.
+    billing_app_store_app_apple_id: int | None = None
+    billing_app_store_issuer_id: str = ""
+    billing_app_store_key_id: str = ""
+    billing_app_store_private_key_file: str = ""
+    # Apple Root CA - G3 from apple.com/certificateauthority (binary `.cer` or PEM).
+    billing_app_store_root_certificate_file: str = ""
+    billing_app_store_environment: Literal["sandbox", "production"] = "production"
+    # App Review and TestFlight buy in Apple's sandbox even against the
+    # production server; Apple asks servers to fall back to the sandbox then.
+    billing_app_store_accept_sandbox: bool = True
+    # One subscription group with one auto-renewable product per period.
+    billing_app_store_monthly_product_id: str = "eimir_pro_monthly"
+    billing_app_store_yearly_product_id: str = "eimir_pro_yearly"
+
     # Observability and logging configuration.
     log_format: LogFormat | None = None
     log_level: str = "INFO"
@@ -688,6 +707,14 @@ class Settings(IdentityCompatibleSettings):
     @field_validator("storage_quota_free_bytes", "storage_quota_premium_bytes", mode="before")
     @classmethod
     def _empty_quota_is_unmetered(cls, value: object) -> object:
+        if isinstance(value, str) and not value.strip():
+            return None
+        return value
+
+    @field_validator("billing_app_store_app_apple_id", mode="before")
+    @classmethod
+    def _empty_app_apple_id_is_unset(cls, value: object) -> object:
+        # Deployments pass every optional setting, so "unset" arrives as "".
         if isinstance(value, str) and not value.strip():
             return None
         return value
@@ -1015,6 +1042,86 @@ class Settings(IdentityCompatibleSettings):
         if account and re.fullmatch(r"[^@\s]{1,128}@[A-Za-z0-9.-]{1,253}", account) is None:
             raise ValueError("EIMIR_BILLING_GOOGLE_PLAY_RTDN_SERVICE_ACCOUNT is invalid.")
         return self
+
+    @model_validator(mode="after")
+    def app_store_billing_is_complete(self) -> Self:
+        files = (
+            self.billing_app_store_private_key_file,
+            self.billing_app_store_root_certificate_file,
+        )
+        required = (
+            self.billing_app_store_bundle_id,
+            self.billing_app_store_issuer_id,
+            self.billing_app_store_key_id,
+            *files,
+        )
+        if not any(required) and self.billing_app_store_app_apple_id is None:
+            return self
+        if self.deployment is not Deployment.CLOUD:
+            raise ValueError(
+                "App Store purchases are an eimir. Cloud channel; Self-Hosted keeps the "
+                "signed offline license."
+            )
+        if not all(required):
+            raise ValueError(
+                "App Store billing requires EIMIR_BILLING_APP_STORE_BUNDLE_ID, "
+                "EIMIR_BILLING_APP_STORE_ISSUER_ID, EIMIR_BILLING_APP_STORE_KEY_ID, "
+                "EIMIR_BILLING_APP_STORE_PRIVATE_KEY_FILE and "
+                "EIMIR_BILLING_APP_STORE_ROOT_CERTIFICATE_FILE."
+            )
+        if (
+            self.billing_app_store_environment == "production"
+            and self.billing_app_store_app_apple_id is None
+        ):
+            raise ValueError(
+                "EIMIR_BILLING_APP_STORE_APP_APPLE_ID is required in the production environment."
+            )
+        app_id = self.billing_app_store_app_apple_id
+        if app_id is not None and not 0 < app_id < 10**15:
+            raise ValueError("EIMIR_BILLING_APP_STORE_APP_APPLE_ID is invalid.")
+        if (
+            re.fullmatch(r"[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+", self.billing_app_store_bundle_id)
+            is None
+            or len(self.billing_app_store_bundle_id) > 155
+        ):
+            raise ValueError("EIMIR_BILLING_APP_STORE_BUNDLE_ID is invalid.")
+        if (
+            re.fullmatch(
+                r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}",
+                self.billing_app_store_issuer_id,
+            )
+            is None
+        ):
+            raise ValueError("EIMIR_BILLING_APP_STORE_ISSUER_ID must be the issuer UUID.")
+        if re.fullmatch(r"[A-Z0-9]{10}", self.billing_app_store_key_id) is None:
+            raise ValueError("EIMIR_BILLING_APP_STORE_KEY_ID must be the 10-character key ID.")
+        for value in (
+            self.billing_app_store_monthly_product_id,
+            self.billing_app_store_yearly_product_id,
+        ):
+            # App Store product IDs: letters, digits, "_" and ".".
+            if re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._]{0,99}", value) is None:
+                raise ValueError("App Store product IDs are invalid.")
+        if self.billing_app_store_monthly_product_id == self.billing_app_store_yearly_product_id:
+            raise ValueError("The monthly and yearly App Store products must differ.")
+        for path in files:
+            if not Path(path).is_absolute() or any(
+                ord(character) < 33 or ord(character) == 127 for character in path
+            ):
+                raise ValueError(
+                    "EIMIR_BILLING_APP_STORE_PRIVATE_KEY_FILE and "
+                    "EIMIR_BILLING_APP_STORE_ROOT_CERTIFICATE_FILE must be absolute file paths."
+                )
+        return self
+
+    @property
+    def app_store_billing_configured(self) -> bool:
+        """The Cloud App Store channel is offered only with complete operator config."""
+        return self.deployment is Deployment.CLOUD and bool(
+            self.billing_app_store_bundle_id
+            and self.billing_app_store_private_key_file
+            and self.billing_app_store_root_certificate_file
+        )
 
     @property
     def google_play_billing_configured(self) -> bool:

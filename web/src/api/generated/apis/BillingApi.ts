@@ -53,6 +53,11 @@ export interface StartStorePurchaseApiV1SpacesSpaceIdBillingPurchasesPostRequest
     storePurchaseStartRequest: StorePurchaseStartRequest;
 }
 
+export interface SubmitAppStorePurchaseApiV1SpacesSpaceIdBillingAppStorePurchasesPostRequest {
+    spaceId: string;
+    storePurchaseSubmitRequest: StorePurchaseSubmitRequest;
+}
+
 export interface SubmitGooglePlayPurchaseApiV1SpacesSpaceIdBillingGooglePlayPurchasesPostRequest {
     spaceId: string;
     storePurchaseSubmitRequest: StorePurchaseSubmitRequest;
@@ -164,6 +169,63 @@ export class BillingApi extends runtime.BaseAPI {
      */
     async startStorePurchaseApiV1SpacesSpaceIdBillingPurchasesPost(requestParameters: StartStorePurchaseApiV1SpacesSpaceIdBillingPurchasesPostRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<StorePurchaseStartView> {
         const response = await this.startStorePurchaseApiV1SpacesSpaceIdBillingPurchasesPostRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * Creates request options for submitAppStorePurchaseApiV1SpacesSpaceIdBillingAppStorePurchasesPost without sending the request
+     */
+    async submitAppStorePurchaseApiV1SpacesSpaceIdBillingAppStorePurchasesPostRequestOpts(requestParameters: SubmitAppStorePurchaseApiV1SpacesSpaceIdBillingAppStorePurchasesPostRequest): Promise<runtime.RequestOpts> {
+        if (requestParameters['spaceId'] == null) {
+            throw new runtime.RequiredError(
+                'spaceId',
+                'Required parameter "spaceId" was null or undefined when calling submitAppStorePurchaseApiV1SpacesSpaceIdBillingAppStorePurchasesPost().'
+            );
+        }
+
+        if (requestParameters['storePurchaseSubmitRequest'] == null) {
+            throw new runtime.RequiredError(
+                'storePurchaseSubmitRequest',
+                'Required parameter "storePurchaseSubmitRequest" was null or undefined when calling submitAppStorePurchaseApiV1SpacesSpaceIdBillingAppStorePurchasesPost().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        headerParameters['Content-Type'] = 'application/json';
+
+
+        let urlPath = `/api/v1/spaces/{spaceId}/billing/app-store/purchases`;
+        urlPath = urlPath.replace('{spaceId}', encodeURIComponent(String(requestParameters['spaceId'])));
+
+        return {
+            path: urlPath,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+            body: StorePurchaseSubmitRequestToJSON(requestParameters['storePurchaseSubmitRequest']),
+        };
+    }
+
+    /**
+     * Verify an App Store transaction with Apple and update the Space.  `purchaseToken` is the StoreKit transaction ID; Apple\'s App Store Server API reports the subscription\'s current state.
+     * Submit App Store Purchase
+     */
+    async submitAppStorePurchaseApiV1SpacesSpaceIdBillingAppStorePurchasesPostRaw(requestParameters: SubmitAppStorePurchaseApiV1SpacesSpaceIdBillingAppStorePurchasesPostRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<StorePurchaseResultView>> {
+        const requestOptions = await this.submitAppStorePurchaseApiV1SpacesSpaceIdBillingAppStorePurchasesPostRequestOpts(requestParameters);
+        const response = await this.request(requestOptions, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => StorePurchaseResultViewFromJSON(jsonValue));
+    }
+
+    /**
+     * Verify an App Store transaction with Apple and update the Space.  `purchaseToken` is the StoreKit transaction ID; Apple\'s App Store Server API reports the subscription\'s current state.
+     * Submit App Store Purchase
+     */
+    async submitAppStorePurchaseApiV1SpacesSpaceIdBillingAppStorePurchasesPost(requestParameters: SubmitAppStorePurchaseApiV1SpacesSpaceIdBillingAppStorePurchasesPostRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<StorePurchaseResultView> {
+        const response = await this.submitAppStorePurchaseApiV1SpacesSpaceIdBillingAppStorePurchasesPostRaw(requestParameters, initOverrides);
         return await response.value();
     }
 
