@@ -1,6 +1,6 @@
 # Sign in with Apple: operator set-up
 
-What an operator of eimir. Cloud configures so that "Mit Apple anmelden" works in the browser,
+What an operator of eimir. Cloud configures so that Sign in with Apple works in the browser,
 in the Android app and in the iOS app. The code is ready and **off by default**: without the
 configuration below no Apple button appears anywhere. Nothing here can be done from the
 repository; it lives in the Apple Developer account and in the hosting layer.
