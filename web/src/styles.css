@@ -121,6 +121,8 @@
   --polaroid-width: 22rem;
   --topbar-height: 72px;
   --safe-area-inset-top: env(safe-area-inset-top, 0px);
+  /* Set by useStatusBarScrim while iOS pans the page for the keyboard. */
+  --visual-viewport-offset-top: 0px;
   /* Full-screen photo viewer: near-opaque, so nothing shows through. */
   --color-media-viewer-backdrop: color-mix(in srgb, #000000 94%, transparent);
   /* Backdrop behind the system status bar once the page scrolls (#2063). */
@@ -205,7 +207,7 @@ body::after {
   pointer-events: none;
   /* iOS pans the visual viewport for the keyboard; stay under the status bar
      (useStatusBarScrim). */
-  transform: translateY(var(--visual-viewport-offset-top, 0px));
+  transform: translateY(var(--visual-viewport-offset-top));
   transition: opacity var(--duration-transition) var(--easing-standard);
 }
 
