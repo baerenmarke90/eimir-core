@@ -98,6 +98,7 @@ for pass in "${passes[@]}"; do
 
   log="$out/${label}-${name}.console.log"
   : >"$log"
+  touch "$log.start"
   # `script -F` gives simctl a terminal and flushes every line: written to a
   # plain file, its output arrived in late bursts and the shots lagged behind.
   script -q -F "$log" xcrun simctl launch --console-pty \
@@ -108,15 +109,18 @@ for pass in "${passes[@]}"; do
   deadline=$((SECONDS + 900))
   done=false
   while [ "$SECONDS" -lt "$deadline" ]; do
-    # Unique markers in order (macOS ships bash 3.2: no mapfile).
-    grep -ao 'EIMIR_TOUR [A-Z]*[^"]*' "$log" | tr -d '\r' | awk '!seen[$0]++' >"$log.markers" || true
+    # Markers in order (macOS ships bash 3.2: no mapfile).
+    grep -ao 'EIMIR_TOUR [A-Z]*[^"]*' "$log" | tr -d '\r' >"$log.markers" || true
     total=$(wc -l <"$log.markers" | tr -d ' ')
     while [ "$handled" -lt "$total" ]; do
       handled=$((handled + 1))
       read -r _ kind step x y <<<"$(sed -n "${handled}p" "$log.markers")"
       case "$kind" in
       SHOT)
-        xcrun simctl io "$udid" screenshot --type=png "$out/${label}-${name}-${step}.png" >/dev/null
+        # A step repeated after a WebView reload keeps its first shot but is
+        # acknowledged again.
+        shot="$out/${label}-${name}-${step}.png"
+        [ -f "$shot" ] || xcrun simctl io "$udid" screenshot --type=png "$shot" >/dev/null
         # The tour holds the screen until it reads this acknowledgement.
         printf '%s' "$step" >"$ack"
         echo "captured ${step}"
@@ -131,6 +135,19 @@ for pass in "${passes[@]}"; do
   done
   kill "$launcher" 2>/dev/null || true
   pkill -f "simctl launch --console-pty" 2>/dev/null || true
+  # Why the WebView content process ended, if it did: crash and jetsam
+  # (memory) reports and the WebKit log of this pass.
+  terminated=$(grep -ac "WebView process terminated" "$log" || true)
+  if [ "${terminated:-0}" -gt 0 ]; then
+    echo "::warning::${label}-${name}: the WebView content process was terminated ${terminated} time(s)"
+    reports="$out/${label}-${name}-reports"
+    mkdir -p "$reports"
+    find "$HOME/Library/Logs/DiagnosticReports" -type f -newer "$log.start" \
+      -exec cp {} "$reports/" \; 2>/dev/null || true
+    xcrun simctl spawn "$udid" log show --last 20m --style compact \
+      --predicate 'process CONTAINS "WebContent" OR process CONTAINS "GPU" OR eventMessage CONTAINS[c] "jetsam"' \
+      >"$reports/webkit.log" 2>/dev/null || true
+  fi
   if ! $done; then
     echo "::error::${label}-${name}: the tour did not finish, see ${log}"
     xcrun simctl io "$udid" screenshot --type=png "$out/${label}-${name}-timeout.png" >/dev/null || true
