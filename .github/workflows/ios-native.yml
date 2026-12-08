@@ -6,6 +6,9 @@ on:
       - '.github/workflows/ios-native.yml'
       - 'ios/**'
       - 'web/capacitor.config.ts'
+      - 'web/simulator-tour/**'
+      - 'web/vite.simulator-tour.config.ts'
+      - 'web/preview/replay.ts'
       - 'web/package.json'
       - 'web/package-lock.json'
     types: [opened, synchronize, reopened, ready_for_review, labeled]
@@ -56,4 +59,72 @@ jobs:
         with:
           name: ios-native-build
           path: ${{ runner.temp }}/ios-native-build.log
+          if-no-files-found: ignore
+
+  screens:
+    # Same gate as the build: macOS minutes only for ready, labelled PRs.
+    if: github.event_name != 'pull_request' || ((startsWith(github.head_ref, 'release/') || (github.event.pull_request.draft == false && contains(github.event.pull_request.labels.*.name, 'ci:full'))) && (github.event.action != 'labeled' || github.event.label.name == 'ci:full'))
+    name: iOS simulator screens (${{ matrix.label }})
+    runs-on: macos-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # A Dynamic Island phone: Light, Dark and one large Dynamic Type pass.
+          - label: island
+            devices: '"iPhone 17" "iPhone 16" "iPhone 15"'
+            passes: 'light:light:large dark:dark:large large-text:light:accessibility-extra-large'
+          # The smallest supported phone (4.7 inch, home button).
+          - label: small
+            devices: '"iPhone SE (3rd generation)" "iPhone SE (2nd generation)"'
+            passes: 'light:light:large dark:dark:large'
+    env:
+      MAESTRO_VERSION: '2.13.0'
+      MAESTRO_SHA256: ccc536679ed35e3a84b7e9e5c364f2371204c291fb331fec8c00e3e496dda5ff
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '26.13.1'
+      - name: Build the screen tour (real app on the recorded demo Space)
+        working-directory: web
+        env:
+          # Never contacted: the tour answers every API request from the recording.
+          VITE_EIMIR_API_BASE_URL: https://api.simulator-tour.invalid
+          VITE_EIMIR_DEMO_MODE: 'false'
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          npx vite build --config vite.simulator-tour.config.ts
+          npx cap sync ios
+      - name: Build the iOS app for the simulator
+        run: |
+          set -euo pipefail
+          xcodebuild -project ios/App/App.xcodeproj -scheme App             -configuration Debug -sdk iphonesimulator             -destination 'generic/platform=iOS Simulator'             -derivedDataPath "$RUNNER_TEMP/ios-screens"             CODE_SIGNING_ALLOWED=NO build > "$RUNNER_TEMP/ios-screens-build.log"
+      - name: Install Maestro for the keyboard tap
+        run: |
+          set -euo pipefail
+          curl -fsSL -o "$RUNNER_TEMP/maestro.zip"             "https://github.com/mobile-dev-inc/Maestro/releases/download/cli-${MAESTRO_VERSION}/maestro.zip"
+          echo "${MAESTRO_SHA256}  $RUNNER_TEMP/maestro.zip" | shasum -a 256 -c -
+          unzip -q "$RUNNER_TEMP/maestro.zip" -d "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/maestro/bin" >> "$GITHUB_PATH"
+      - name: Run the screen tour
+        env:
+          DEVICES: ${{ matrix.devices }}
+          PASSES: ${{ matrix.passes }}
+          LABEL: ${{ matrix.label }}
+        run: |
+          set -euo pipefail
+          app="$RUNNER_TEMP/ios-screens/Build/Products/Debug-iphonesimulator/App.app"
+          eval "devices=($DEVICES)"
+          read -r -a passes <<< "$PASSES"
+          bash ios/scripts/simulator-tour.sh "$app" "$RUNNER_TEMP/ios-screens-out"             "$LABEL" "${devices[@]}" -- "${passes[@]}"
+      - name: Upload screenshots and console logs
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ios-simulator-screens-${{ matrix.label }}-attempt-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/ios-screens-out
+            ${{ runner.temp }}/ios-screens-build.log
           if-no-files-found: ignore

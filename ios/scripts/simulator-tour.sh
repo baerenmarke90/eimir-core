@@ -1,0 +1,117 @@
+#!/usr/bin/env bash
+# Run the iOS simulator screen tour (web/simulator-tour/) on one device model
+# and save a screenshot per tour step and pass.
+#
+# Usage: simulator-tour.sh <app-bundle> <output-dir> <label> <device-type>... -- <pass>...
+#   device-type  simulator device type names, the first one available wins
+#   pass         <name>:<appearance light|dark>:<content size, e.g. large>
+#
+# The tour writes markers to the console, which Capacitor's Debug bridge
+# forwards to stdout. `EIMIR_TOUR_TAP` asks for a real tap (Maestro) so that
+# iOS shows the software keyboard; without Maestro that step is skipped.
+set -euo pipefail
+
+app=$1
+out=$2
+label=$3
+shift 3
+device_types=()
+while [ "$#" -gt 0 ] && [ "$1" != "--" ]; do
+  device_types+=("$1")
+  shift
+done
+shift
+passes=("$@")
+bundle_id=de.eimir.app
+mkdir -p "$out"
+
+runtime=$(xcrun simctl list runtimes --json |
+  python3 -c 'import json,sys; r=[x for x in json.load(sys.stdin)["runtimes"] if x["isAvailable"] and x["platform"]=="iOS"]; print(sorted(r,key=lambda x:[int(p) for p in x["version"].split(".")])[-1]["identifier"])')
+device_type=""
+for candidate in "${device_types[@]}"; do
+  if xcrun simctl list devicetypes | grep -q "^${candidate} ("; then
+    device_type=$candidate
+    break
+  fi
+done
+if [ -z "$device_type" ]; then
+  echo "None of these device types is available: ${device_types[*]}" >&2
+  xcrun simctl list devicetypes >&2
+  exit 1
+fi
+echo "Device: ${device_type} on ${runtime}" | tee "$out/device.txt"
+
+# Without a connected hardware keyboard iOS shows the software keyboard.
+defaults write com.apple.iphonesimulator ConnectHardwareKeyboard -bool false
+udid=$(xcrun simctl create "eimir-tour-${label}" "$device_type" "$runtime")
+xcrun simctl boot "$udid"
+xcrun simctl bootstatus "$udid" -b >/dev/null
+xcrun simctl status_bar "$udid" override --time 9:41 --dataNetwork wifi \
+  --wifiBars 3 --cellularMode active --cellularBars 4 --batteryState charged \
+  --batteryLevel 100
+
+tap() {
+  local x=$1 y=$2 flow
+  if ! command -v maestro >/dev/null 2>&1; then
+    echo "maestro is not installed; the keyboard step is skipped" >&2
+    return 0
+  fi
+  flow=$(mktemp -t tap).yaml
+  printf 'appId: %s\n---\n- tapOn:\n    point: "%s%%,%s%%"\n' "$bundle_id" "$x" "$y" >"$flow"
+  maestro --device "$udid" test "$flow" >>"$out/maestro.log" 2>&1 ||
+    echo "maestro tap failed, see maestro.log" >&2
+}
+
+status=0
+for pass in "${passes[@]}"; do
+  IFS=: read -r name appearance content_size <<<"$pass"
+  echo "::group::Pass ${label}-${name} (${appearance}, ${content_size})"
+  xcrun simctl ui "$udid" appearance "$appearance"
+  xcrun simctl ui "$udid" content_size "$content_size"
+  # A fresh install and keychain: every pass starts signed out.
+  xcrun simctl terminate "$udid" "$bundle_id" 2>/dev/null || true
+  xcrun simctl uninstall "$udid" "$bundle_id" 2>/dev/null || true
+  xcrun simctl keychain "$udid" reset
+  xcrun simctl install "$udid" "$app"
+
+  log="$out/${label}-${name}.console.log"
+  : >"$log"
+  xcrun simctl launch --console-pty --terminate-running-process "$udid" \
+    "$bundle_id" >"$log" 2>&1 &
+  launcher=$!
+
+  handled=0
+  deadline=$((SECONDS + 600))
+  done=false
+  while [ "$SECONDS" -lt "$deadline" ]; do
+    # Unique markers in order (macOS ships bash 3.2: no mapfile).
+    grep -ao 'EIMIR_TOUR [A-Z]*[^"]*' "$log" | tr -d '\r' | awk '!seen[$0]++' >"$log.markers" || true
+    total=$(wc -l <"$log.markers" | tr -d ' ')
+    while [ "$handled" -lt "$total" ]; do
+      handled=$((handled + 1))
+      read -r _ kind step x y <<<"$(sed -n "${handled}p" "$log.markers")"
+      case "$kind" in
+      SHOT)
+        xcrun simctl io "$udid" screenshot --type=png "$out/${label}-${name}-${step}.png" >/dev/null
+        echo "captured ${step}"
+        ;;
+      TAP) tap "$x" "$y" ;;
+      SKIP) echo "::warning::${label}-${name}: skipped ${step} (${x:-})" ;;
+      DONE) done=true ;;
+      esac
+    done
+    if $done; then break; fi
+    sleep 0.4
+  done
+  kill "$launcher" 2>/dev/null || true
+  if ! $done; then
+    echo "::error::${label}-${name}: the tour did not finish, see ${log}"
+    xcrun simctl io "$udid" screenshot --type=png "$out/${label}-${name}-timeout.png" >/dev/null || true
+    status=1
+  fi
+  echo "::endgroup::"
+done
+
+xcrun simctl shutdown "$udid" || true
+xcrun simctl delete "$udid" || true
+exit "$status"
