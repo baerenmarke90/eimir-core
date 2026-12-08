@@ -106,7 +106,9 @@ for pass in "${passes[@]}"; do
   launcher=$!
 
   handled=0
-  deadline=$((SECONDS + 900))
+  # Room for the tour's own focus (150 s) and acknowledgement (120 s)
+  # timeouts on top of the regular steps and WebView reloads.
+  deadline=$((SECONDS + 1200))
   done=false
   while [ "$SECONDS" -lt "$deadline" ]; do
     # Markers in order (macOS ships bash 3.2: no mapfile).
