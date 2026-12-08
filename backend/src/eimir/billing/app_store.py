@@ -179,11 +179,11 @@ def load_signing_key(path_value: str) -> bytes:
     """Validate the In-App Purchase key (.p8, P-256) without exposing it."""
     try:
         content = _read_bounded(path_value)
-        key = serialization.load_pem_private_key(content, password=None)
-        if not isinstance(key, ec.EllipticCurvePrivateKey) or not isinstance(
-            key.curve, ec.SECP256R1
-        ):
-            raise ValueError("Unexpected key type.")
+        loaded = serialization.load_pem_private_key(content, password=None)
+        if not isinstance(loaded, ec.EllipticCurvePrivateKey):
+            raise ValueError("Not an elliptic-curve key.")
+        if not isinstance(loaded.curve, ec.SECP256R1):
+            raise ValueError("Not a P-256 key.")
         return content
     except Exception:
         # Neither the library exception nor file content may escape.
