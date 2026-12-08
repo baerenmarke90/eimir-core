@@ -207,12 +207,20 @@ const steps: Step[] = [
     await settled();
     await shot('03-today');
     await visit('/plan', '04-plan');
-    await visit('/story', '05-moments');
     await visit('/more/settings', '06-settings');
     await visit('/more/pro', '07-pro-paywall');
-    // Last: leaving a composer with a draft is guarded.
+    // Leaving a composer with a draft is guarded, so a reload follows it.
     await visit('/story/memories/new', '08-composer');
     await keyboard('09-composer-keyboard');
+    window.history.replaceState({}, '', '/story');
+    return 'reload';
+  },
+  // Momente runs last: on the GitHub macOS runners its media and map
+  // snapshots crash the simulator's paravirtual GPU host (SimMetalHost),
+  // after which the WebView renders blank for the rest of the pass.
+  async () => {
+    await settled();
+    await shot('05-moments');
     return 'next';
   },
 ];
