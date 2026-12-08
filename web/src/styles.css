@@ -198,6 +198,9 @@ body::after {
   background: var(--color-status-bar-scrim);
   opacity: 0;
   pointer-events: none;
+  /* iOS pans the visual viewport for the keyboard; stay under the status bar
+     (useStatusBarScrim). */
+  transform: translateY(var(--visual-viewport-offset-top, 0px));
   transition: opacity var(--duration-transition) var(--easing-standard);
 }
 
