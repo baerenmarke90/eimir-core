@@ -711,6 +711,14 @@ class Settings(IdentityCompatibleSettings):
             return None
         return value
 
+    @field_validator("billing_app_store_app_apple_id", mode="before")
+    @classmethod
+    def _empty_app_apple_id_is_unset(cls, value: object) -> object:
+        # Deployments pass every optional setting, so "unset" arrives as "".
+        if isinstance(value, str) and not value.strip():
+            return None
+        return value
+
     @model_validator(mode="after")
     def premium_quota_is_not_below_free(self) -> Self:
         free, premium = self.storage_quota_free_bytes, self.storage_quota_premium_bytes

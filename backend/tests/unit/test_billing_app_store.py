@@ -542,3 +542,29 @@ def test_app_store_settings_are_cloud_only_and_complete() -> None:
         },
     )
     assert sandbox.app_store_billing_configured
+
+
+def test_the_deployment_defaults_keep_app_store_billing_off(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    # A production Compose passes every App Store setting, unset ones as "".
+    for name, value in {
+        "BUNDLE_ID": "",
+        "APP_APPLE_ID": "",
+        "ISSUER_ID": "",
+        "KEY_ID": "",
+        "PRIVATE_KEY_FILE": "",
+        "ROOT_CERTIFICATE_FILE": "",
+        "ENVIRONMENT": "production",
+        "ACCEPT_SANDBOX": "true",
+        "MONTHLY_PRODUCT_ID": "eimir_pro_monthly",
+        "YEARLY_PRODUCT_ID": "eimir_pro_yearly",
+    }.items():
+        monkeypatch.setenv(f"EIMIR_BILLING_APP_STORE_{name}", value)
+    settings = Settings(deployment=Deployment.CLOUD)
+    assert settings.billing_app_store_app_apple_id is None
+    assert not settings.app_store_billing_configured
+    monkeypatch.setenv("EIMIR_BILLING_APP_STORE_APP_APPLE_ID", "6700000001")
+    # A real value is still parsed, and alone it is an incomplete configuration.
+    with pytest.raises(ValidationError, match="requires"):
+        Settings(deployment=Deployment.CLOUD)
