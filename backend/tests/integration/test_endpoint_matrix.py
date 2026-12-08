@@ -1904,6 +1904,11 @@ PUBLIC_ENDPOINTS: tuple[tuple[str, str], ...] = (
     ("POST", "/api/v1/auth/recovery/consume"),
     ("POST", "/api/v1/auth/oidc/{connectionId}/start"),
     ("POST", "/api/v1/auth/oidc/{connectionId}/callback"),
+    # Sign in with Apple: the provider posts the authorization result to the
+    # return bridge, and signs its server-to-server notifications (verified
+    # against Apple's keys), so neither carries an eimir. bearer token.
+    ("POST", "/api/v1/auth/oidc/{connectionId}/return"),
+    ("POST", "/api/v1/auth/oidc/{connectionId}/notifications"),
     ("POST", "/api/v1/auth/passkeys/authentication/start"),
     ("POST", "/api/v1/auth/passkeys/authentication/finish"),
 )
