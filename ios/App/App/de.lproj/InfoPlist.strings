@@ -2,3 +2,9 @@
 "Capture a moment" = "Moment festhalten";
 "Add a wish" = "Wunsch hinzufügen";
 "Create a plan" = "Plan erstellen";
+
+// Permission prompts (App Store purpose strings).
+"NSCameraUsageDescription" = "eimir. nutzt die Kamera nur, wenn du ein Foto für einen Moment oder eine Nachricht aufnimmst.";
+"NSMicrophoneUsageDescription" = "eimir. nutzt das Mikrofon nur, während du eine Sprachnachricht oder ein Video aufnimmst.";
+"NSLocationWhenInUseUsageDescription" = "eimir. nutzt deinen Standort nur, wenn du das Teilen der Entfernung mit deinem Partner einschaltest. Dein Gerät rundet ihn, bevor er dein Gerät verlässt.";
+"NSPhotoLibraryAddUsageDescription" = "eimir. speichert ein Foto oder Video nur dann in deiner Mediathek, wenn du es selbst sichern möchtest.";

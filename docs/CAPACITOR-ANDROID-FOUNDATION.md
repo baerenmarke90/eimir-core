@@ -506,6 +506,7 @@ their vendor's WebView updates.
 | --- | --- | --- |
 | Android app (Capacitor WebView) | Android System WebView / Chromium **111** | `android.minWebViewVersion` in `web/capacitor.config.ts` |
 | Web / PWA | Chrome and Edge 111, Firefox 114, Safari and iOS 16.4 | `build.target` in `web/vite.config.ts` |
+| iOS app (Capacitor WKWebView) | iOS **16.4**: WKWebView is the system Safari engine | `IPHONEOS_DEPLOYMENT_TARGET` in `ios/App/App.xcodeproj` |
 | Android OS | API 26 (`minSdkVersion`) | `android/variables.gradle` |
 
 - **Source of the floor.** The values equal Vite 8's `baseline-widely-available`
