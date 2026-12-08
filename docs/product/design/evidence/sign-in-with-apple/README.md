@@ -6,7 +6,7 @@ and registration method on all surfaces.
 ## Baseline review
 
 - Baseline `main`: `9b0f4d3b6`.
-- Reviewed screens: the sign-in entry (`IdentityEntry`, tabs *Anmelden* / *Gemeinsam starten*),
+- Reviewed screens: the sign-in entry (`IdentityEntry`, sign-in and registration tabs),
   the shared provider buttons (`ProviderChoices`) and *Settings → Sign-in methods*
   (`SignInMethodsPanel`). Existing capabilities (Google, passkey, e-mail link, code entry, terms
   consent before provider registration) stay unchanged and in the same order.
@@ -19,7 +19,7 @@ and registration method on all surfaces.
 - **Apple Human Interface Guidelines:** the Apple logo and the title share one colour
   (`currentColor`, so it follows Light and Dark), the logo is the unmodified Apple mark at the same
   size as the Google mark, and the titles are Apple's approved German wordings
-  *Mit Apple fortfahren* (sign-in) and *Mit Apple registrieren* (registration). The button is
+  of "Continue with Apple" (`identity.appleContinue`) and "Sign up with Apple" (`identity.appleSignUp`). The button is
   not smaller than the other provider buttons.
 - **Visibility:** the button appears only when the operator configured Apple. In the Android app
   it needs `android_redirect_uri`, in the iOS app `ios_client_id`; there the system sheet
