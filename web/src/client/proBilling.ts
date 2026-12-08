@@ -1,4 +1,4 @@
-import { isAndroidApp, isCapacitorNativePlatform } from './config';
+import { isAndroidApp, isCapacitorNativePlatform, isIosApp } from './config';
 
 /**
  * eimir. Pro plans and the purchase channel contract (#1892 paywall).
@@ -8,11 +8,12 @@ import { isAndroidApp, isCapacitorNativePlatform } from './config';
  * backend reconciles a grant and the session entitlement read is renewed.
  *
  * Purchases are in-app only (Product Owner, 2026-11-15): Google Play Billing
- * in the Android app now, Apple In-App Purchase when the iOS app launches, no
- * browser checkout. The Android channel is loaded by `storeBilling.ts`; its
- * live store offers replace the reference prices below. The browser and the
- * iOS app report `unavailable` and show no purchase action: there is no
- * simulated purchase, confirmation or local unlock.
+ * in the Android app, Apple In-App Purchase in the iOS app, no browser
+ * checkout. The app channels are loaded by `storeBilling.ts`; their live
+ * store offers replace the reference prices below. The browser, and an app
+ * whose server offers no store channel (Self-Hosted, store not configured),
+ * report `unavailable` and show no purchase action: there is no simulated
+ * purchase, confirmation or local unlock.
  */
 
 export type ProPlanId = 'yearly' | 'monthly';
@@ -103,11 +104,11 @@ export type BillingChannel =
 
 /**
  * The purchase channel to start with on the runtime platform: the Android app
- * loads Google Play (`loading`); the browser and the iOS app have none. The
- * runtime platform decides, never the viewport width.
+ * loads Google Play and the iOS app the App Store (`loading`); the browser has
+ * none. The runtime platform decides, never the viewport width.
  */
 export function currentBillingChannel(): BillingChannel {
-  if (isAndroidApp()) return { kind: 'loading' };
+  if (isAndroidApp() || isIosApp()) return { kind: 'loading' };
   return {
     kind: 'unavailable',
     platform: isCapacitorNativePlatform() ? 'native' : 'web',

@@ -310,6 +310,14 @@ const proPaywall = {
   unavailableTitle: 'Kauf hier noch nicht möglich',
   unavailableBody:
     'Für diese App oder diesen Bereich steht gerade kein Kauf zur Verfügung.',
+  // The iOS app names Apple's App Store wherever Android names Google Play.
+  appStore: {
+    manage: 'Abo im App Store verwalten',
+    loadingOffers: 'Aktuelle Preise werden aus dem App Store geladen …',
+    storeUnavailableTitle: 'Der App Store ist gerade nicht erreichbar',
+    payment:
+      'Bezahlt wird sicher über den App Store von Apple. eimir. sieht keine Zahlungsdaten.',
+  },
   webUnavailableBody:
     'Wenn Pro für euren Bereich angeboten wird, könnt ihr es in der Android-App über Google Play abonnieren.',
   active: {

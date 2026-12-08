@@ -7429,6 +7429,12 @@
     "storeUnavailableBody": "The prices could not be loaded. Please try again in a moment. Your content is not affected.",
     "unavailableTitle": "Purchase not available here yet",
     "unavailableBody": "Purchases are currently unavailable for this app or space.",
+    "appStore": {
+      "manage": "Manage subscription in the App Store",
+      "loadingOffers": "Loading current prices from the App Store …",
+      "storeUnavailableTitle": "The App Store cannot be reached right now",
+      "payment": "Payment is handled securely by Apple's App Store. eimir. never sees payment details."
+    },
     "webUnavailableBody": "When Pro is available for your space, you can subscribe in the Android app through Google Play.",
     "active": {
       "title": "eimir. Pro is active for you.",

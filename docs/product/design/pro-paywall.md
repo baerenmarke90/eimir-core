@@ -288,14 +288,18 @@ platform decides the channel, never the viewport width:
 | Android app, eimir. Cloud with Play configured | Google Play (`storeBilling.ts`) | live store prices, purchase, restore, manage |
 | Android app, store unreachable or offer incomplete | `unavailable`, `reason: 'store'` | note `proPaywall.storeUnavailableTitle` + retry; no purchase |
 | Android app, Self-Hosted or Play not configured | `unavailable` | note `proPaywall.unavailableTitle`; no purchase |
-| Browser (any operating model), iOS app before launch | `unavailable` | note `proPaywall.unavailableTitle`; no purchase |
+| iOS app, eimir. Cloud with the App Store configured | App Store (`storeBilling.ts`, `loadAppStoreChannel`) | live store prices, purchase, restore, manage; store texts `proPaywall.appStore.*` |
+| iOS app, store unreachable or offer incomplete | `unavailable`, `reason: 'store'` | note `proPaywall.appStore.storeUnavailableTitle` + retry; no purchase |
+| iOS app, Self-Hosted or App Store not configured | `unavailable` | note `proPaywall.unavailableTitle`; no purchase |
+| Browser (any operating model) | `unavailable` | note `proPaywall.unavailableTitle`; no purchase |
 
 `web/src/client/proBilling.ts` keeps the Product Owner target prices
 (EUR 7.99 monthly, EUR 59.99 yearly per Space) as `source: 'reference'`
-product information. When Google Play answers, its offers
+product information. When the store (Google Play or the App Store) answers, its offers
 (`source: 'provider'`) replace them, including the customer's currency and an
-eligible free trial (`proPaywall.plans.trial.*`, shown only when Google offers
-it). While the store loads, the reference prices stay visible with the status
+eligible free trial (`proPaywall.plans.trial.*`, shown only when the store offers
+it; on iOS only when StoreKit reports the customer eligible for the
+introductory offer). While the store loads, the reference prices stay visible with the status
 `proPaywall.loadingOffers` and no purchase action. The client never invents a
 chargeable price; there is no simulated confirmation and no local unlock.
 
@@ -368,6 +372,10 @@ captures: [evidence](references/date-inspiration/evidence/README.md).
 
 The Play Console catalog, license testers, service account and Pub/Sub
 notifications still need the verified developer account; no real purchase has
-run on a device yet ([setup](../../operations/google-play-billing.md)). Apple
-In-App Purchase follows at the iOS launch; Self-Hosted Pro keeps the signed
-offline license path.
+run on a device yet ([setup](../../operations/google-play-billing.md)). The
+App Store channel (billing Slice 2) is implemented but waits for the Apple
+Developer account; no sandbox purchase has run yet
+([setup](../../operations/app-store-billing.md)). The iOS paywall reuses the
+Android layout and names the App Store in the store-specific texts
+(`proPaywall.appStore.*`). Self-Hosted Pro keeps the signed offline license
+path.

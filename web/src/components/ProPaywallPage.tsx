@@ -21,6 +21,7 @@ import {
   STORY_YEARS_ROUTE,
 } from '../client/routes';
 import { spaceEntitlementQueryKey } from '../client/spaceEntitlement';
+import { isIosApp } from '../client/config';
 import { useBillingChannel } from '../client/storeBilling';
 import { resolvedLocale, useTranslation } from '../i18n';
 import { haptic } from '../motion/haptics';
@@ -212,6 +213,9 @@ export function ProPaywallPage({
   const client = useQueryClient();
   const context = proPaywallContext(location.search);
   const { channel, retry: retryChannel } = useBillingChannel(billingChannel);
+  // The store is named as the customer sees it: the App Store in the iOS app,
+  // Google Play everywhere else a purchase can appear (the Android app).
+  const appStore = isIosApp();
   const { query, accountId, spaceId } = useSessionSpaceEntitlement();
   // Until the store answers, the target prices stay visible as product
   // information; only live store offers come with a purchase action.
@@ -323,7 +327,7 @@ export function ProPaywallPage({
         title: t(`proPaywall.highlights.${id}.title`),
         body: t(`proPaywall.highlights.${id}.body`),
       }));
-  // How Google Play bills is only worth saying where it does.
+  // How the store bills is only worth saying where it does.
   const terms =
     channel.kind === 'available'
       ? (['renewal', 'payment', 'privacy'] as const)
@@ -388,7 +392,7 @@ export function ProPaywallPage({
               className="tertiary"
               onClick={() => void channel.manage?.()}
             >
-              {t('proPaywall.manage')}
+              {t(appStore ? 'proPaywall.appStore.manage' : 'proPaywall.manage')}
             </button>
           ) : null}
         </section>
@@ -473,12 +477,22 @@ export function ProPaywallPage({
           ) : channel.kind === 'loading' ? (
             <div className="pro-paywall-dock">
               <p className="pro-paywall-loading" role="status">
-                {t('proPaywall.loadingOffers')}
+                {t(
+                  appStore
+                    ? 'proPaywall.appStore.loadingOffers'
+                    : 'proPaywall.loadingOffers',
+                )}
               </p>
             </div>
           ) : channel.reason === 'store' ? (
             <section className="pro-paywall-unavailable" role="note">
-              <h2>{t('proPaywall.storeUnavailableTitle')}</h2>
+              <h2>
+                {t(
+                  appStore
+                    ? 'proPaywall.appStore.storeUnavailableTitle'
+                    : 'proPaywall.storeUnavailableTitle',
+                )}
+              </h2>
               <p>{t('proPaywall.storeUnavailableBody')}</p>
               <button type="button" className="tertiary" onClick={retryChannel}>
                 {t('proPaywall.statusRetry')}
@@ -518,7 +532,9 @@ export function ProPaywallPage({
             <div key={term}>
               <dt>{t(`proPaywall.terms.${term}.title`)}</dt>
               <dd>
-                {t(`proPaywall.terms.${term}.body`)}
+                {term === 'payment' && appStore
+                  ? t('proPaywall.appStore.payment')
+                  : t(`proPaywall.terms.${term}.body`)}
                 {term === 'privacy' ? (
                   <>
                     {' '}

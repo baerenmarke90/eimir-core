@@ -20,9 +20,11 @@ import {
 } from 'vitest';
 import { MemoryWorldId } from '../api/generated/models/MemoryWorldId';
 import { ApiRuntimeProvider } from '../client/apiRuntimeContext';
+import * as config from '../client/config';
 import {
   type BillingChannel,
   currentBillingChannel,
+  type ProPlanOffer,
   type ProPurchaseOutcome,
   REFERENCE_PRO_PLANS,
   unlocksFeature,
@@ -478,6 +480,27 @@ describe('ProPaywallPage', () => {
     ).toBeTruthy();
     expect(screen.getByText('14 Tage kostenlos testen')).toBeTruthy();
     expect(screen.getByText(proPaywall.terms.payment.body)).toBeTruthy();
+  });
+
+  it('names the App Store instead of Google Play in the iOS app', () => {
+    vi.spyOn(config, 'isIosApp').mockReturnValue(true);
+    renderPaywall('/more/pro?context=dateIdeas', {
+      kind: 'available',
+      purchase: vi.fn(),
+      restore: vi.fn(),
+      offers: [
+        {
+          ...REFERENCE_PRO_PLANS[0],
+          source: 'provider',
+          trial: { unit: 'week', count: 2 },
+        },
+        { ...REFERENCE_PRO_PLANS[1], source: 'provider' },
+      ] as ProPlanOffer[],
+    });
+    expect(screen.getByText('2 Wochen kostenlos testen')).toBeTruthy();
+    expect(screen.getByText(proPaywall.appStore.payment)).toBeTruthy();
+    expect(screen.queryByText(proPaywall.terms.payment.body)).toBeNull();
+    vi.restoreAllMocks();
   });
 
   it('reports a restore without purchases as an alert and stays', async () => {

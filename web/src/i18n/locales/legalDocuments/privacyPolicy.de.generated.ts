@@ -4,14 +4,14 @@ import type { LegalDocument } from '../../../legal/legalDocument';
 export const privacyPolicyDe: LegalDocument = {
   document: 'privacy-policy',
   locale: 'de-DE',
-  version: '2026-12-09',
+  version: '2026-12-10',
   status: 'published',
   title: 'Datenschutzhinweise für eimir.',
   placeholders: [],
   blocks: [
     {
       kind: 'paragraph',
-      content: [{ kind: 'text', text: 'Fassung vom 9. Dezember 2026' }],
+      content: [{ kind: 'text', text: 'Fassung vom 10. Dezember 2026' }],
     },
     {
       kind: 'heading',
@@ -1096,8 +1096,13 @@ export const privacyPolicyDe: LegalDocument = {
     },
     {
       kind: 'heading',
-      id: '18-eimir-pro-uber-google-play',
-      content: [{ kind: 'text', text: '18. eimir. Pro über Google Play' }],
+      id: '18-eimir-pro-uber-google-play-und-den-app-store',
+      content: [
+        {
+          kind: 'text',
+          text: '18. eimir. Pro über Google Play und den App Store',
+        },
+      ],
     },
     {
       kind: 'list',
@@ -1146,7 +1151,46 @@ export const privacyPolicyDe: LegalDocument = {
           content: [
             {
               kind: 'text',
-              text: 'Wir verarbeiten die Kaufzuordnung und den Status, um euch Pro bereitzustellen (Art. 6 Abs. 1 lit. b DSGVO). Soweit wir Abrechnungsbelege für gesetzliche Nachweispflichten aufbewahren müssen, ist die Rechtsgrundlage Art. 6 Abs. 1 lit. c DSGVO (Abschnitt 22).',
+              text: 'Wird dir Pro in der iOS-App zum Kauf angeboten, läuft der Kauf über den App Store von Apple. Vertragspartner für den Kauf im App Store im Europäischen Wirtschaftsraum ist Apple Distribution International Ltd., Cork (Irland). Apple verarbeitet die Bestellung und deine Zahlungsdaten im Rahmen des Kaufs in eigener Verantwortung. Zahlungsdaten wie Kartennummern erhält eimir. nicht. Für den Store gelten die ',
+            },
+            {
+              kind: 'link',
+              text: 'Mediendienste-Bedingungen von Apple',
+              href: 'https://www.apple.com/de/legal/internet-services/itunes/de/terms.html',
+            },
+            { kind: 'text', text: ' und die ' },
+            {
+              kind: 'link',
+              text: 'Datenschutzrichtlinie von Apple',
+              href: 'https://www.apple.com/de/legal/privacy/de-ww/',
+            },
+            { kind: 'text', text: '.' },
+          ],
+          children: [],
+        },
+        {
+          content: [
+            {
+              kind: 'text',
+              text: 'Öffnest du den Kauf in der iOS-App, übermittelt eimir. Apple das gewählte Abo und eine zufällige Kaufkennung. Diese Kennung verknüpfen wir intern mit deinem eimir.-Konto und eurem Space. Dein Name, deine E-Mail-Adresse und eure Inhalte werden dabei nicht an Apple übermittelt.',
+            },
+          ],
+          children: [],
+        },
+        {
+          content: [
+            {
+              kind: 'text',
+              text: 'Zur Freischaltung und Wiederherstellung fragen wir mit der Transaktionsnummer, die die App von Apple erhält, den Abo-Status bei Apple ab und prüfen Apples Signatur. Apple teilt uns Änderungen wie Verlängerung, Kündigung oder Erstattung mit; auch dann gleichen wir den Status mit Apple ab. Wir speichern einen Prüfwert der Abo-Kennung, Produkt und Tarif, Status, Laufzeit und Verlängerungseinstellung. Dein Partner sieht, ob Pro für euren Space aktiv ist, nicht aber deine Apple-ID oder Zahlungsdaten.',
+            },
+          ],
+          children: [],
+        },
+        {
+          content: [
+            {
+              kind: 'text',
+              text: 'Pro gilt für euren Space, egal ob es in der Android-App oder in der iOS-App gekauft wurde. Wir verarbeiten die Kaufzuordnung und den Status, um euch Pro bereitzustellen (Art. 6 Abs. 1 lit. b DSGVO). Soweit wir Abrechnungsbelege für gesetzliche Nachweispflichten aufbewahren müssen, ist die Rechtsgrundlage Art. 6 Abs. 1 lit. c DSGVO (Abschnitt 22).',
             },
           ],
           children: [],
@@ -1328,7 +1372,7 @@ export const privacyPolicyDe: LegalDocument = {
           content: [
             {
               kind: 'text',
-              text: 'Google Play für den von dir gestarteten Android-Kauf und die Prüfung des Abos (Abschnitt 18),',
+              text: 'Google Play für den von dir gestarteten Android-Kauf und Apple für den von dir gestarteten Kauf in der iOS-App, jeweils mit der Prüfung des Abos (Abschnitt 18),',
             },
           ],
           children: [],
@@ -1431,7 +1475,7 @@ export const privacyPolicyDe: LegalDocument = {
           content: [
             {
               kind: 'text',
-              text: 'Meldest du dich mit Apple an, verarbeitet Apple die Daten dieser Anmeldung in eigener Verantwortung, auch außerhalb der EU. Angaben dazu findest du in der ',
+              text: 'Meldest du dich mit Apple an oder kaufst du Pro im App Store, verarbeitet Apple die Daten der Anmeldung oder des Kaufs in eigener Verantwortung, auch außerhalb der EU. Angaben dazu findest du in der ',
             },
             {
               kind: 'link',
@@ -1651,7 +1695,7 @@ export const privacyPolicyDe: LegalDocument = {
             { kind: 'strong', text: 'Kaufzuordnung und Abo-Status:' },
             {
               kind: 'text',
-              text: ' Wir speichern die technische Zuordnung zum Space, um Käufe abzugleichen, wiederherzustellen und eine doppelte Freischaltung zu vermeiden. Sie kann nach Aboende und nach Löschung des kaufenden Kontos beim Space erhalten bleiben. Mit der endgültigen Löschung des Space entfallen die dort gespeicherten Zuordnungen. Für gesetzlich aufzubewahrende Abrechnungsbelege gilt die jeweilige gesetzliche Frist. Für Bestellungen im Google-Konto gelten Googles eigene Aufbewahrungsregeln.',
+              text: ' Wir speichern die technische Zuordnung zum Space, um Käufe abzugleichen, wiederherzustellen und eine doppelte Freischaltung zu vermeiden. Sie kann nach Aboende und nach Löschung des kaufenden Kontos beim Space erhalten bleiben. Mit der endgültigen Löschung des Space entfallen die dort gespeicherten Zuordnungen. Für gesetzlich aufzubewahrende Abrechnungsbelege gilt die jeweilige gesetzliche Frist. Für Bestellungen im Google-Konto und in deinem Apple Account gelten die eigenen Aufbewahrungsregeln von Google und Apple.',
             },
           ],
           children: [],
