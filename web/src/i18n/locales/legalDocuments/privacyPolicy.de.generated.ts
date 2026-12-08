@@ -4,14 +4,14 @@ import type { LegalDocument } from '../../../legal/legalDocument';
 export const privacyPolicyDe: LegalDocument = {
   document: 'privacy-policy',
   locale: 'de-DE',
-  version: '2026-12-07',
+  version: '2026-12-08',
   status: 'published',
   title: 'Datenschutzhinweise für eimir.',
   placeholders: [],
   blocks: [
     {
       kind: 'paragraph',
-      content: [{ kind: 'text', text: 'Fassung vom 7. Dezember 2026' }],
+      content: [{ kind: 'text', text: 'Fassung vom 8. Dezember 2026' }],
     },
     {
       kind: 'heading',
@@ -733,6 +733,33 @@ export const privacyPolicyDe: LegalDocument = {
             {
               kind: 'text',
               text: 'Rechtsgrundlage für die von dir gewählte Fotoübernahme und den Kalenderabgleich ist Art. 6 Abs. 1 lit. b DSGVO.',
+            },
+          ],
+          children: [],
+        },
+        {
+          content: [
+            {
+              kind: 'text',
+              text: 'Für Daten, die wir über Schnittstellen von Google erhalten, halten wir die ',
+            },
+            {
+              kind: 'link',
+              text: 'Google API Services User Data Policy',
+              href: 'https://developers.google.com/terms/api-services-user-data-policy',
+            },
+            {
+              kind: 'text',
+              text: ' ein, einschließlich ihrer Anforderungen an die eingeschränkte Nutzung („Limited Use“). Das gilt für ihre Nutzung und für jede Weitergabe. Aus Google Fotos erhalten wir nur die Fotos und Videos, die du dort auswählst. Aus Google Kalender lesen wir die Liste deiner Kalender, die Kennung deines Hauptkalenders, meist deine Google-Adresse, damit du siehst, welches Konto verbunden ist, und die Termine, die eimir. selbst in deinem Zielkalender angelegt hat. Andere Termine lesen wir nicht.',
+            },
+          ],
+          children: [],
+        },
+        {
+          content: [
+            {
+              kind: 'text',
+              text: 'Wir nutzen diese Daten nur für Funktionen von eimir., die du selbst verwendest: für die Fotoübernahme, für den Kalenderabgleich und bei übernommenen Fotos und Videos für alles, was du in eimir. damit machst, so wie bei deinen eigenen Uploads. Wir verwenden Daten von Google nicht für Werbung, verkaufen sie nicht und nutzen sie nicht, um KI-Modelle zu entwickeln, zu trainieren oder zu verbessern. Weitergegeben werden sie nur, soweit es für diese Funktionen nötig ist: an die Menschen in deinem Space, mit denen du übernommene Inhalte teilst, an unsere Dienstleister für Hosting und Speicher (Abschnitt 20) oder wenn wir gesetzlich dazu verpflichtet sind. Menschen sehen sich diese Daten nur in den Fällen an, die Abschnitt 5 Nummer 4 nennt: wenn du uns ausdrücklich darum bittest, wenn wir einem konkreten Hinweis auf einen Rechtsverstoß nachgehen oder wenn wir gesetzlich dazu verpflichtet sind.',
             },
           ],
           children: [],

@@ -1,15 +1,15 @@
 ---
 document: privacy-policy
 locale: de-DE
-version: 2026-12-07
+version: 2026-12-08
 status: published
-effective: 2026-12-07
+effective: 2026-12-08
 legal_review: not-performed
 ---
 
 # Datenschutzhinweise für eimir.
 
-Fassung vom 7. Dezember 2026
+Fassung vom 8. Dezember 2026
 
 ## Das Wichtigste in Kürze
 
@@ -112,6 +112,8 @@ Diese Übersicht soll dir den Einstieg erleichtern. Die Einzelheiten stehen in d
 4. Verbindest du mit Pro einen CalDAV-Kalender oder, sofern angeboten, Google Kalender, kannst du einen Zielkalender für die Pläne eures Space auswählen. Wir lesen dazu die Liste verfügbarer Kalender. Beim Abgleich erhält der gewählte Kalender Titel, Datum oder Uhrzeit und, soweit vorhanden, Beschreibung, Ortsnamen und einen Link zum Plan. Bei diskreten Plänen senden wir nur den Listentitel und den Termin. Wer den Zielkalender lesen darf, kann diese Angaben sehen.
 5. Für die Verbindung speichern wir deine CalDAV-Serveradresse, deinen Benutzernamen und dein Kalenderpasswort oder bei Google einen Schlüssel für die weitere Synchronisation, jeweils verschlüsselt. Außerdem speichern wir den gewählten Kalender und technische Kennungen, um spätere Änderungen dem richtigen Termin zuzuordnen. Trennst du die Verbindung oder löschst du dein Konto, entfernen wir die Zugangsdaten aus eimir. Bereits übertragene Termine bleiben im externen Kalender, bis sie dort gelöscht werden. Googles Zugriffsfreigabe kannst du auch direkt in deinem Google-Konto widerrufen.
 6. Rechtsgrundlage für die von dir gewählte Fotoübernahme und den Kalenderabgleich ist Art. 6 Abs. 1 lit. b DSGVO.
+7. Für Daten, die wir über Schnittstellen von Google erhalten, halten wir die [Google API Services User Data Policy](https://developers.google.com/terms/api-services-user-data-policy) ein, einschließlich ihrer Anforderungen an die eingeschränkte Nutzung („Limited Use“). Das gilt für ihre Nutzung und für jede Weitergabe. Aus Google Fotos erhalten wir nur die Fotos und Videos, die du dort auswählst. Aus Google Kalender lesen wir die Liste deiner Kalender, die Kennung deines Hauptkalenders, meist deine Google-Adresse, damit du siehst, welches Konto verbunden ist, und die Termine, die eimir. selbst in deinem Zielkalender angelegt hat. Andere Termine lesen wir nicht.
+8. Wir nutzen diese Daten nur für Funktionen von eimir., die du selbst verwendest: für die Fotoübernahme, für den Kalenderabgleich und bei übernommenen Fotos und Videos für alles, was du in eimir. damit machst, so wie bei deinen eigenen Uploads. Wir verwenden Daten von Google nicht für Werbung, verkaufen sie nicht und nutzen sie nicht, um KI-Modelle zu entwickeln, zu trainieren oder zu verbessern. Weitergegeben werden sie nur, soweit es für diese Funktionen nötig ist: an die Menschen in deinem Space, mit denen du übernommene Inhalte teilst, an unsere Dienstleister für Hosting und Speicher (Abschnitt 20) oder wenn wir gesetzlich dazu verpflichtet sind. Menschen sehen sich diese Daten nur in den Fällen an, die Abschnitt 5 Nummer 4 nennt: wenn du uns ausdrücklich darum bittest, wenn wir einem konkreten Hinweis auf einen Rechtsverstoß nachgehen oder wenn wir gesetzlich dazu verpflichtet sind.
 
 ## 11. Automatische Vorschläge und lokale KI
 

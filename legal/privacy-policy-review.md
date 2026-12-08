@@ -4,6 +4,8 @@ Status: published by Product Owner decision on 2026-12-07 as version `2026-12-07
 of [`de/privacy-policy.md`](de/privacy-policy.md) (text of `2026-12-06.draft-24` plus the
 effective date), without a lawyer's review; see
 [Publication decision of 2026-12-07](#publication-decision-of-2026-12-07).
+Version `2026-12-08` adds the Google API Limited Use disclosure (§§ 10.7, 10.8); see
+[Google API Limited Use disclosure (2026-12-08)](#google-api-limited-use-disclosure-2026-12-08).
 This file is not legal advice and is not shown to users. It records where each
 statement comes from, which facts the operator must supply and which decisions
 are open, so that the reviewer can check the draft against the product instead
@@ -53,6 +55,7 @@ Where a feature is not yet available, the draft says so explicitly.
 | 9 | „In Google Maps öffnen“ passes coordinates only | `web/src/client/photoPlaces.ts` |
 | 10 | Immich: personal HTTPS origin and API key, encrypted, account-scoped; selected-item copy; 10-min selection | `docs/product/integrations/1444-photo-source-delivery.md`, `backend/src/eimir/photo_sources/service.py` |
 | 10, 15 | Google Photos (Pro, `integration.external_sync`): online-only OAuth (`access_type=online`), Picker selection of chosen items only, copy into eimir.; its OAuth browser binding is the only cookie (`__Host-`, 10 min). Draft-24 words § 10.3 conditionally („Wird dir … angeboten“) because the general gate `google_import_available()` is still hard-coded off (#1467) and only operator-listed test accounts can use it | `docs/product/integrations/1444-google-security-gate.md`, `backend/pro/src/eimir_pro/photo_sources/service.py`, `backend/pro/src/eimir_pro/providers/google_photos.py`, `backend/pro/src/eimir_pro/photo_sources/browser_binding.py` |
+| 10 | Google API Limited Use (version `2026-12-08`): Google Photos returns only Picker-selected items (`photospicker.mediaitems.readonly`); Google Calendar reads the calendar list, the primary calendar id as the account label shown to the connecting person, and only events eimir. created (deterministic event id from the Plan UID); no `events.list`. Google data is not used for advertising, not sold, not used for AI training (tag proposals run locally on bounded shared text only, § 11), transferred only to Space members the person shares imported content with, to the hosting processors and on legal obligation; human access only in the § 5.4 cases | `backend/pro/src/eimir_pro/providers/google_photos.py`, `backend/pro/src/eimir_pro/providers/google_calendar.py` (`SCOPES`, `account_label`, `list_calendars`, `get_event`), `backend/src/eimir/context_tags/jobs.py`, `docs/SERVER-ADMIN.md` |
 | 11 | Local Ollama for shared tag proposals only (the weekly AI review was retired in #2203). Only bounded inputs are sent, and prompts and responses stay out of logs. | `docs/LOCAL-RECAP-AI.md`, `backend/src/eimir/context_tags/jobs.py` |
 | 4, 22 | Daily Check-in retention: only the current Space day for every Space; the hourly cleanup deletes rows of an earlier day (#2210) | `docs/decisions/0007-daily-check-in-and-mutual-reveal.md` (amendment 2026-11-22, #2210), `backend/src/eimir/daily_checkins/retention.py` |
 | 11 | Einblicke (weekly brief, history, recap good-days rhythm) removed and deferred (#2210); retained ratings of the former weekly review deleted with their table (migration 0171); counts frozen into older recaps deleted by a one-off worker job | `backend/alembic/versions/0171_drop_daily_insight_feedback.py`, `backend/src/eimir/recaps/mood_purge.py` |
@@ -160,6 +163,28 @@ sets both documents to `status: published`, version `2026-12-07`, `effective: 20
   database and mail server at netcup Vienna, media in Hetzner Object Storage NBG1, backups
   only with EU providers and pruned after 14 days. A standby host or backup target outside
   the EU, or app servers moved to another provider, need a new version.
+
+## Google API Limited Use disclosure (2026-12-08)
+
+Google's OAuth app verification of the production Google Cloud project (Google Photos Picker
+and Google Calendar, sensitive scopes only) expects the privacy policy to state that the use
+and transfer of information received from Google APIs adheres to the
+[Google API Services User Data Policy](https://developers.google.com/terms/api-services-user-data-policy),
+including the Limited Use requirements. Version `2026-12-08` adds §§ 10.7 and 10.8:
+
+- § 10.7 states the adherence and lists exactly which Google user data eimir. receives
+  (selected photos and videos; calendar list, primary calendar id as account label, and the
+  events eimir. itself created). The account label was not named before; it is stored
+  encrypted in the connection payload and shown only to the connecting person.
+- § 10.8 restricts use to user-facing features the person uses (photo import, calendar sync,
+  and the normal eimir. features for imported photos and videos, like own uploads) and states, as
+  already true per §§ 5.4, 11.3 and 17: no advertising, no sale, no AI model development or
+  training, transfer only as the features need (Space members the person shares with,
+  hosting processors of § 20, legal obligation), human reading only in the § 5.4 cases,
+  which fall within the policy's exceptions (affirmative request, abuse/security
+  investigation, legal compliance).
+- No new processing is introduced; the text describes existing behaviour. The effective date
+  moves to the merge day if the change merges later.
 
 ## Self-review (2026-11-06)
 
