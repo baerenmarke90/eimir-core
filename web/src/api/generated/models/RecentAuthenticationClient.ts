@@ -19,7 +19,8 @@
  */
 export const RecentAuthenticationClient = {
     web: 'web',
-    android: 'android'
+    android: 'android',
+    ios: 'ios'
 } as const;
 export type RecentAuthenticationClient = typeof RecentAuthenticationClient[keyof typeof RecentAuthenticationClient];
 

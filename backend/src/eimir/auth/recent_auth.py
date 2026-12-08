@@ -63,6 +63,7 @@ class RecentAuthenticationMethod(StrEnum):
 class RecentAuthenticationClient(StrEnum):
     WEB = "web"
     ANDROID = "android"
+    IOS = "ios"
 
 
 class RecentAuthenticationErrorCode:
@@ -178,8 +179,9 @@ def capabilities(
     configured_ids = {
         connection.id
         for connection in get_settings().oidc_connections
-        if client != RecentAuthenticationClient.ANDROID
-        or connection.android_redirect_uri is not None
+        if (client != RecentAuthenticationClient.ANDROID or connection.android_redirect_uri)
+        # The iOS app offers only providers with a native sheet (Apple).
+        and (client != RecentAuthenticationClient.IOS or connection.ios_client_id)
     }
     oidc_connections: tuple[str, ...] = ()
     if policy.oidc and configured_ids:

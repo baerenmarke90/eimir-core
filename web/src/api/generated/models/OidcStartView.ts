@@ -26,6 +26,12 @@ export interface OidcStartView {
      */
     authorizationUrl: string;
     /**
+     * Only for `client` `ios`: the nonce the native Apple sheet must put into its request. The app does not open `authorizationUrl`.
+     * @type {string}
+     * @memberof OidcStartView
+     */
+    nonce?: string | null;
+    /**
      * 
      * @type {string}
      * @memberof OidcStartView
@@ -53,6 +59,7 @@ export function OidcStartViewFromJSONTyped(json: any, ignoreDiscriminator: boole
     return {
         
         'authorizationUrl': json['authorizationUrl'],
+        'nonce': json['nonce'] === undefined ? undefined : json['nonce'] === null ? null : json['nonce'],
         'state': json['state'],
     };
 }
@@ -69,6 +76,7 @@ export function OidcStartViewToJSONTyped(value?: OidcStartView | null, ignoreDis
     return {
         
         'authorizationUrl': value['authorizationUrl'],
+        'nonce': value['nonce'],
         'state': value['state'],
     };
 }

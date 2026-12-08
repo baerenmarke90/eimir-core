@@ -6983,12 +6983,26 @@
           "nullable": true,
           "type": "character varying(64)"
         },
+        "native_client_id": {
+          "default": null,
+          "generated": null,
+          "identity": null,
+          "nullable": true,
+          "type": "character varying(256)"
+        },
         "nonce": {
           "default": null,
           "generated": null,
           "identity": null,
           "nullable": false,
           "type": "character varying(128)"
+        },
+        "provider_display_name": {
+          "default": null,
+          "generated": null,
+          "identity": null,
+          "nullable": true,
+          "type": "character varying(200)"
         },
         "redirect_uri": {
           "default": null,
@@ -7023,6 +7037,89 @@
         "ix_oidc_auth_requests_expires_at": "CREATE INDEX ix_oidc_auth_requests_expires_at ON public.oidc_auth_requests USING btree (expires_at)",
         "pk_oidc_auth_requests": "CREATE UNIQUE INDEX pk_oidc_auth_requests ON public.oidc_auth_requests USING btree (id)",
         "uq_oidc_auth_requests_state_hash": "CREATE UNIQUE INDEX uq_oidc_auth_requests_state_hash ON public.oidc_auth_requests USING btree (state_hash)"
+      }
+    },
+    "oidc_provider_grants": {
+      "columns": {
+        "client_id": {
+          "default": null,
+          "generated": null,
+          "identity": null,
+          "nullable": false,
+          "type": "character varying(256)"
+        },
+        "connection_id": {
+          "default": null,
+          "generated": null,
+          "identity": null,
+          "nullable": false,
+          "type": "character varying(64)"
+        },
+        "created_at": {
+          "default": "now()",
+          "generated": null,
+          "identity": null,
+          "nullable": false,
+          "type": "timestamp with time zone"
+        },
+        "crypto_version": {
+          "default": "0",
+          "generated": null,
+          "identity": null,
+          "nullable": false,
+          "type": "smallint"
+        },
+        "id": {
+          "default": null,
+          "generated": null,
+          "identity": null,
+          "nullable": false,
+          "type": "uuid"
+        },
+        "identity_id": {
+          "default": null,
+          "generated": null,
+          "identity": null,
+          "nullable": true,
+          "type": "uuid"
+        },
+        "payload": {
+          "default": null,
+          "generated": null,
+          "identity": null,
+          "nullable": false,
+          "type": "jsonb"
+        },
+        "revocation_attempts": {
+          "default": "0",
+          "generated": null,
+          "identity": null,
+          "nullable": false,
+          "type": "smallint"
+        }
+      },
+      "constraints": {
+        "ck_oidc_provider_grants_crypto_version_is_non_negative": {
+          "definition": "CHECK (crypto_version >= 0)",
+          "kind": "c"
+        },
+        "fk_oidc_provider_grants_identity_id_auth_identities": {
+          "definition": "FOREIGN KEY (identity_id) REFERENCES auth_identities(id) ON DELETE SET NULL",
+          "kind": "f"
+        },
+        "pk_oidc_provider_grants": {
+          "definition": "PRIMARY KEY (id)",
+          "kind": "p"
+        },
+        "uq_oidc_provider_grants_identity_id": {
+          "definition": "UNIQUE (identity_id)",
+          "kind": "u"
+        }
+      },
+      "indexes": {
+        "ix_oidc_provider_grants_pending": "CREATE INDEX ix_oidc_provider_grants_pending ON public.oidc_provider_grants USING btree (created_at) WHERE (identity_id IS NULL)",
+        "pk_oidc_provider_grants": "CREATE UNIQUE INDEX pk_oidc_provider_grants ON public.oidc_provider_grants USING btree (id)",
+        "uq_oidc_provider_grants_identity_id": "CREATE UNIQUE INDEX uq_oidc_provider_grants_identity_id ON public.oidc_provider_grants USING btree (identity_id)"
       }
     },
     "once_devices": {
@@ -11187,6 +11284,13 @@
           "identity": null,
           "nullable": false,
           "type": "uuid"
+        },
+        "native_client_id": {
+          "default": null,
+          "generated": null,
+          "identity": null,
+          "nullable": true,
+          "type": "character varying(256)"
         },
         "purpose": {
           "default": null,

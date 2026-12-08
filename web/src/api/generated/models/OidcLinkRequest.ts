@@ -33,7 +33,8 @@ export interface OidcLinkRequest {
  */
 export const OidcLinkRequestClientEnum = {
     web: 'web',
-    android: 'android'
+    android: 'android',
+    ios: 'ios'
 } as const;
 export type OidcLinkRequestClientEnum = typeof OidcLinkRequestClientEnum[keyof typeof OidcLinkRequestClientEnum];
 

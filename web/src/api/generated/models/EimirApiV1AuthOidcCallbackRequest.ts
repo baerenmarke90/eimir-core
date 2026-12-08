@@ -32,6 +32,12 @@ export interface EimirApiV1AuthOidcCallbackRequest {
      */
     deviceName?: string;
     /**
+     * The name the native Apple sheet returned on the first authorization. Used only for a flow started with `client` `ios`, as the display name of a new Account.
+     * @type {string}
+     * @memberof EimirApiV1AuthOidcCallbackRequest
+     */
+    displayName?: string | null;
+    /**
      * 
      * @type {string}
      * @memberof EimirApiV1AuthOidcCallbackRequest
@@ -66,6 +72,7 @@ export function EimirApiV1AuthOidcCallbackRequestFromJSONTyped(json: any, ignore
         
         'code': json['code'],
         'deviceName': json['deviceName'] == null ? undefined : json['deviceName'],
+        'displayName': json['displayName'] === undefined ? undefined : json['displayName'] === null ? null : json['displayName'],
         'platform': json['platform'] == null ? undefined : json['platform'],
         'state': json['state'],
     };
@@ -84,6 +91,7 @@ export function EimirApiV1AuthOidcCallbackRequestToJSONTyped(value?: EimirApiV1A
         
         'code': value['code'],
         'deviceName': value['deviceName'],
+        'displayName': value['displayName'],
         'platform': value['platform'],
         'state': value['state'],
     };

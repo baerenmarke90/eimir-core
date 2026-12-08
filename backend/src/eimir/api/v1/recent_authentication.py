@@ -15,6 +15,7 @@ from fastapi import APIRouter, Path, Query, Request, status
 from eimir.api.deps import CurrentAccount, CurrentSession, DbSession
 from eimir.api.errors import problem_responses
 from eimir.api.schema import ApiModel
+from eimir.api.v1.auth import OidcStartView
 from eimir.auth import passkey_abuse, recent_auth, recent_oidc, recent_passkeys
 from eimir.auth.policy import AuthPolicy
 
@@ -32,11 +33,6 @@ class PasskeyFinishRequest(ApiModel):
 
 class OidcCallbackRequest(ApiModel):
     code: str
-    state: str
-
-
-class OidcStartView(ApiModel):
-    authorization_url: str
     state: str
 
 
@@ -185,6 +181,7 @@ def start_oidc(
     return OidcStartView(
         authorization_url=started.authorization_url,
         state=started.state,
+        nonce=started.nonce,
     )
 
 

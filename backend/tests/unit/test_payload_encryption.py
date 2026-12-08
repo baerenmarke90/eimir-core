@@ -25,6 +25,7 @@ DIALECT = postgresql.dialect()
 # overriding ``crypto_context``; then update this table in the same change.
 PINNED_CONTEXTS = {
     "accounts": "AccountPayload",
+    "oidc_provider_grants": "OidcProviderGrantPayload",
     "once_messages": "OnceEnvelope",
     "context_tag_suggestions": "TagSuggestionPayload",
     "couple_games": "CoupleGamePayload",

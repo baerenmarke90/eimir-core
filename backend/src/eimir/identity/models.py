@@ -37,7 +37,7 @@ from sqlalchemy.sql.elements import ColumnElement
 from eimir.db.base import Base
 from eimir.db.mixins import IdMixin, TimestampMixin, VersionMixin
 from eimir.db.protected_payload import ProtectedPayloadJSON
-from eimir.domain.payload import ProtectedPayload
+from eimir.domain.payload import CRYPTO_VERSION_PLAINTEXT, ProtectedPayload
 
 
 class AuthProvider(StrEnum):
@@ -551,6 +551,14 @@ class OidcAuthRequest(IdMixin, Base):
     # The terms-of-use version the person accepted before leaving for the
     # provider. A callback never invents an acceptance.
     accepted_terms_version: Mapped[str | None] = mapped_column(String(64))
+    # Set when a native app (the iOS Apple sheet) obtains the authorization code
+    # itself: the code then belongs to this client ID, not the connection's web
+    # client, and is exchanged without a redirect address or PKCE verifier.
+    native_client_id: Mapped[str | None] = mapped_column(String(256))
+    # The name Sign in with Apple sends once, beside the code, on the first
+    # authorization. It is presentation data for a new Account only and lives
+    # as long as this request.
+    provider_display_name: Mapped[str | None] = mapped_column(String(200))
 
     expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
     consumed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
@@ -561,6 +569,61 @@ class OidcAuthRequest(IdMixin, Base):
     __table_args__ = (
         UniqueConstraint("state_hash", name="uq_oidc_auth_requests_state_hash"),
         Index("ix_oidc_auth_requests_expires_at", "expires_at"),
+    )
+
+
+class OidcProviderGrantPayload(ProtectedPayload):
+    """The provider token that lets eimir. end its authorization at the provider."""
+
+    refresh_token: str = Field(min_length=1, max_length=4096)
+
+
+class OidcProviderGrant(IdMixin, Base):
+    """A provider refresh token kept only so the authorization can be revoked.
+
+    Sign in with Apple requires an app to revoke its tokens when the person
+    deletes their account (App Store Review Guideline 5.1.1(v)). The token is
+    never used to call the provider for data. It is encrypted at rest with the
+    payload key ring.
+
+    ``identity_id`` becomes NULL when the identity goes away (unlink, account
+    deletion). Such a row is a pending revocation; maintenance revokes it at
+    the provider and then deletes it.
+    """
+
+    __tablename__ = "oidc_provider_grants"
+
+    identity_id: Mapped[UUID | None] = mapped_column(
+        postgresql.UUID(as_uuid=True),
+        ForeignKey("auth_identities.id", ondelete="SET NULL"),
+    )
+    connection_id: Mapped[str] = mapped_column(String(64), nullable=False)
+    # The OAuth client the token was issued to (web Services ID or bundle ID).
+    client_id: Mapped[str] = mapped_column(String(256), nullable=False)
+    crypto_version: Mapped[int] = mapped_column(
+        SmallInteger,
+        nullable=False,
+        default=CRYPTO_VERSION_PLAINTEXT,
+        server_default=text("0"),
+    )
+    payload: Mapped[OidcProviderGrantPayload] = mapped_column(
+        ProtectedPayloadJSON(OidcProviderGrantPayload), nullable=False
+    )
+    revocation_attempts: Mapped[int] = mapped_column(
+        SmallInteger, nullable=False, default=0, server_default=text("0")
+    )
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, server_default=func.now()
+    )
+
+    __table_args__ = (
+        UniqueConstraint("identity_id", name="uq_oidc_provider_grants_identity_id"),
+        CheckConstraint("crypto_version >= 0", name="crypto_version_is_non_negative"),
+        Index(
+            "ix_oidc_provider_grants_pending",
+            "created_at",
+            postgresql_where=text("identity_id IS NULL"),
+        ),
     )
 
 

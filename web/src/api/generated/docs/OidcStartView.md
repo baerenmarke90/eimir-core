@@ -7,6 +7,7 @@
 Name | Type
 ------------ | -------------
 `authorizationUrl` | string
+`nonce` | string
 `state` | string
 
 ## Example
@@ -17,6 +18,7 @@ import type { OidcStartView } from ''
 // TODO: Update the object below with actual values
 const example = {
   "authorizationUrl": null,
+  "nonce": null,
   "state": null,
 } satisfies OidcStartView
 

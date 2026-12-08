@@ -9,6 +9,7 @@ Name | Type
 ------------ | -------------
 `brand` | string
 `id` | string
+`iosAvailable` | boolean
 `label` | string
 `nativeAvailable` | boolean
 
@@ -21,6 +22,7 @@ import type { OidcConnectionView } from ''
 const example = {
   "brand": null,
   "id": null,
+  "iosAvailable": null,
   "label": null,
   "nativeAvailable": null,
 } satisfies OidcConnectionView

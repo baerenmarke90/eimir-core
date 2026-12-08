@@ -10542,6 +10542,7 @@
           "brand": {
             "enum": [
               "google",
+              "apple",
               "generic"
             ],
             "title": "Brand",
@@ -10551,8 +10552,14 @@
             "title": "Id",
             "type": "string"
           },
+          "iosAvailable": {
+            "default": false,
+            "description": "Whether the iOS app can use this provider through its native sheet (Apple).",
+            "title": "Iosavailable",
+            "type": "boolean"
+          },
           "label": {
-            "description": "Button text for a `generic` provider; empty for `google`.",
+            "description": "Button text for a `generic` provider; empty for `google` and `apple`.",
             "title": "Label",
             "type": "string"
           },
@@ -10577,7 +10584,8 @@
             "default": "web",
             "enum": [
               "web",
-              "android"
+              "android",
+              "ios"
             ],
             "title": "Client",
             "type": "string"
@@ -10602,10 +10610,11 @@
           },
           "client": {
             "default": "web",
-            "description": "Which registered callback to use: the web page or the native Android app.",
+            "description": "Which registered callback to use: the web page, the native Android app, or the native Apple sheet of the iOS app (only for a provider with `iosAvailable`).",
             "enum": [
               "web",
-              "android"
+              "android",
+              "ios"
             ],
             "title": "Client",
             "type": "string"
@@ -10636,6 +10645,18 @@
           "authorizationUrl": {
             "title": "Authorizationurl",
             "type": "string"
+          },
+          "nonce": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Only for `client` `ios`: the nonce the native Apple sheet must put into its request. The app does not open `authorizationUrl`.",
+            "title": "Nonce"
           },
           "state": {
             "title": "State",
@@ -15464,6 +15485,21 @@
         "title": "ProfileVisibility",
         "type": "string"
       },
+      "ProviderNotificationRequest": {
+        "properties": {
+          "payload": {
+            "maxLength": 16384,
+            "minLength": 1,
+            "title": "Payload",
+            "type": "string"
+          }
+        },
+        "required": [
+          "payload"
+        ],
+        "title": "ProviderNotificationRequest",
+        "type": "object"
+      },
       "PushEndpointRegistration": {
         "additionalProperties": false,
         "properties": {
@@ -16628,7 +16664,8 @@
       "RecentAuthenticationClient": {
         "enum": [
           "web",
-          "android"
+          "android",
+          "ios"
         ],
         "title": "RecentAuthenticationClient",
         "type": "string"
@@ -25730,6 +25767,19 @@
             "title": "Devicename",
             "type": "string"
           },
+          "displayName": {
+            "anyOf": [
+              {
+                "maxLength": 400,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The name the native Apple sheet returned on the first authorization. Used only for a flow started with `client` `ios`, as the display name of a new Account.",
+            "title": "Displayname"
+          },
           "platform": {
             "default": "",
             "title": "Platform",
@@ -26875,6 +26925,78 @@
           }
         },
         "summary": "Link Oidc",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/v1/auth/oidc/{connectionId}/notifications": {
+      "post": {
+        "description": "Receive Apple's server-to-server notifications for Sign in with Apple.\n\nA signed event reports that the person stopped using Sign in with Apple for\neimir. or deleted their Apple Account; the linked identity is then removed.\nE-mail relay changes are acknowledged without storing anything.",
+        "operationId": "oidc_provider_notification_api_v1_auth_oidc__connectionId__notifications_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "connectionId",
+            "required": true,
+            "schema": {
+              "title": "Connectionid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProviderNotificationRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Request parameters or domain inputs are invalid."
+          }
+        },
+        "summary": "Oidc Provider Notification",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/v1/auth/oidc/{connectionId}/return": {
+      "post": {
+        "description": "Receive Sign in with Apple's form-post return and forward the browser.\n\nApple posts the result instead of redirecting with query parameters. The\nname it sends once is kept with the started request; only code, state and\nan error code travel on to the return page, as with any other provider.",
+        "operationId": "oidc_form_post_return_api_v1_auth_oidc__connectionId__return_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "connectionId",
+            "required": true,
+            "schema": {
+              "title": "Connectionid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "303": {
+            "description": "Forwards the browser to the web return page."
+          }
+        },
+        "summary": "Oidc Form Post Return",
         "tags": [
           "auth"
         ]

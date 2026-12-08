@@ -24,6 +24,8 @@ All URIs are relative to *http://localhost*
 | [**listSignupClaimsApiV1AuthSignupClaimsPost**](AuthApi.md#listsignupclaimsapiv1authsignupclaimspost) | **POST** /api/v1/auth/signup/claims | List Signup Claims |
 | [**meApiV1AuthMeGet**](AuthApi.md#meapiv1authmeget) | **GET** /api/v1/auth/me | Me |
 | [**noteEmailApiV1AuthEmailClaimPost**](AuthApi.md#noteemailapiv1authemailclaimpost) | **POST** /api/v1/auth/email/claim | Note Email |
+| [**oidcFormPostReturnApiV1AuthOidcConnectionIdReturnPost**](AuthApi.md#oidcformpostreturnapiv1authoidcconnectionidreturnpost) | **POST** /api/v1/auth/oidc/{connectionId}/return | Oidc Form Post Return |
+| [**oidcProviderNotificationApiV1AuthOidcConnectionIdNotificationsPost**](AuthApi.md#oidcprovidernotificationapiv1authoidcconnectionidnotificationspost) | **POST** /api/v1/auth/oidc/{connectionId}/notifications | Oidc Provider Notification |
 | [**passwordApiV1AuthRecentAuthenticationAccountDeletionPasswordPost**](AuthApi.md#passwordapiv1authrecentauthenticationaccountdeletionpasswordpost) | **POST** /api/v1/auth/recent-authentication/account-deletion/password | Password |
 | [**refreshApiV1AuthRefreshPost**](AuthApi.md#refreshapiv1authrefreshpost) | **POST** /api/v1/auth/refresh | Refresh |
 | [**registerApiV1AuthRegisterPost**](AuthApi.md#registerapiv1authregisterpost) | **POST** /api/v1/auth/register | Register |
@@ -84,7 +86,7 @@ example().catch(console.error);
 
 | Name | Type | Description  | Notes |
 |------------- | ------------- | ------------- | -------------|
-| **client** | `RecentAuthenticationClient` |  | [Optional] [Defaults to `undefined`] [Enum: web, android] |
+| **client** | `RecentAuthenticationClient` |  | [Optional] [Defaults to `undefined`] [Enum: web, android, ios] |
 
 ### Return type
 
@@ -1391,6 +1393,144 @@ No authorization required
 [[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
 
 
+## oidcFormPostReturnApiV1AuthOidcConnectionIdReturnPost
+
+> oidcFormPostReturnApiV1AuthOidcConnectionIdReturnPost(connectionId)
+
+Oidc Form Post Return
+
+Receive Sign in with Apple\&#39;s form-post return and forward the browser.  Apple posts the result instead of redirecting with query parameters. The name it sends once is kept with the started request; only code, state and an error code travel on to the return page, as with any other provider.
+
+### Example
+
+```ts
+import {
+  Configuration,
+  AuthApi,
+} from '';
+import type { OidcFormPostReturnApiV1AuthOidcConnectionIdReturnPostRequest } from '';
+
+async function example() {
+  console.log("🚀 Testing  SDK...");
+  const api = new AuthApi();
+
+  const body = {
+    // string
+    connectionId: connectionId_example,
+  } satisfies OidcFormPostReturnApiV1AuthOidcConnectionIdReturnPostRequest;
+
+  try {
+    const data = await api.oidcFormPostReturnApiV1AuthOidcConnectionIdReturnPost(body);
+    console.log(data);
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+// Run the test
+example().catch(console.error);
+```
+
+### Parameters
+
+
+| Name | Type | Description  | Notes |
+|------------- | ------------- | ------------- | -------------|
+| **connectionId** | `string` |  | [Defaults to `undefined`] |
+
+### Return type
+
+`void` (Empty response body)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: Not defined
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **303** | Forwards the browser to the web return page. |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
+
+
+## oidcProviderNotificationApiV1AuthOidcConnectionIdNotificationsPost
+
+> oidcProviderNotificationApiV1AuthOidcConnectionIdNotificationsPost(connectionId, providerNotificationRequest)
+
+Oidc Provider Notification
+
+Receive Apple\&#39;s server-to-server notifications for Sign in with Apple.  A signed event reports that the person stopped using Sign in with Apple for eimir. or deleted their Apple Account; the linked identity is then removed. E-mail relay changes are acknowledged without storing anything.
+
+### Example
+
+```ts
+import {
+  Configuration,
+  AuthApi,
+} from '';
+import type { OidcProviderNotificationApiV1AuthOidcConnectionIdNotificationsPostRequest } from '';
+
+async function example() {
+  console.log("🚀 Testing  SDK...");
+  const api = new AuthApi();
+
+  const body = {
+    // string
+    connectionId: connectionId_example,
+    // ProviderNotificationRequest
+    providerNotificationRequest: ...,
+  } satisfies OidcProviderNotificationApiV1AuthOidcConnectionIdNotificationsPostRequest;
+
+  try {
+    const data = await api.oidcProviderNotificationApiV1AuthOidcConnectionIdNotificationsPost(body);
+    console.log(data);
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+// Run the test
+example().catch(console.error);
+```
+
+### Parameters
+
+
+| Name | Type | Description  | Notes |
+|------------- | ------------- | ------------- | -------------|
+| **connectionId** | `string` |  | [Defaults to `undefined`] |
+| **providerNotificationRequest** | [ProviderNotificationRequest](ProviderNotificationRequest.md) |  | |
+
+### Return type
+
+`void` (Empty response body)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+- **Content-Type**: `application/json`
+- **Accept**: `application/json`
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** | Successful Response |  -  |
+| **422** | Request parameters or domain inputs are invalid. |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
+
+
 ## passwordApiV1AuthRecentAuthenticationAccountDeletionPasswordPost
 
 > RecentAuthenticationView passwordApiV1AuthRecentAuthenticationAccountDeletionPasswordPost(passwordRequest)
@@ -2188,7 +2328,7 @@ example().catch(console.error);
 | Name | Type | Description  | Notes |
 |------------- | ------------- | ------------- | -------------|
 | **connectionId** | `string` |  | [Defaults to `undefined`] |
-| **client** | `RecentAuthenticationClient` |  | [Optional] [Defaults to `undefined`] [Enum: web, android] |
+| **client** | `RecentAuthenticationClient` |  | [Optional] [Defaults to `undefined`] [Enum: web, android, ios] |
 
 ### Return type
 

@@ -26,7 +26,7 @@ export interface OidcStartRequest {
      */
     acceptedTermsVersion?: string | null;
     /**
-     * Which registered callback to use: the web page or the native Android app.
+     * Which registered callback to use: the web page, the native Android app, or the native Apple sheet of the iOS app (only for a provider with `iosAvailable`).
      * @type {OidcStartRequestClientEnum}
      * @memberof OidcStartRequest
      */
@@ -51,7 +51,8 @@ export interface OidcStartRequest {
  */
 export const OidcStartRequestClientEnum = {
     web: 'web',
-    android: 'android'
+    android: 'android',
+    ios: 'ios'
 } as const;
 export type OidcStartRequestClientEnum = typeof OidcStartRequestClientEnum[keyof typeof OidcStartRequestClientEnum];
 

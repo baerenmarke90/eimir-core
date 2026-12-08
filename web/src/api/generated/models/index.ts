@@ -403,6 +403,7 @@ export * from './ProfilePreferenceCreate';
 export * from './ProfilePreferenceUpdate';
 export * from './ProfilePreferenceView';
 export * from './ProfileVisibility';
+export * from './ProviderNotificationRequest';
 export * from './PushEndpointRegistration';
 export * from './PushEndpointRegistrationResult';
 export * from './QuietHoursUpdate';
