@@ -88,6 +88,7 @@ jobs:
             passes: 'light:light:large dark:dark:large'
     env:
       MAESTRO_VERSION: '2.13.0'
+      MAESTRO_CLI_NO_ANALYTICS: '1'
       MAESTRO_SHA256: ccc536679ed35e3a84b7e9e5c364f2371204c291fb331fec8c00e3e496dda5ff
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -104,14 +105,21 @@ jobs:
           npm ci --ignore-scripts --no-audit --no-fund
           npx vite build --config vite.simulator-tour.config.ts
           npx cap sync ios
+      # Ad hoc signed, no account: the app's Keychain session needs a signature.
       - name: Build the iOS app for the simulator
         run: |
           set -euo pipefail
-          xcodebuild -project ios/App/App.xcodeproj -scheme App             -configuration Debug -sdk iphonesimulator             -destination 'generic/platform=iOS Simulator'             -derivedDataPath "$RUNNER_TEMP/ios-screens"             CODE_SIGNING_ALLOWED=NO build > "$RUNNER_TEMP/ios-screens-build.log"
+          xcodebuild -project ios/App/App.xcodeproj -scheme App \
+            -configuration Debug -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath "$RUNNER_TEMP/ios-screens" \
+            CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM= \
+            build > "$RUNNER_TEMP/ios-screens-build.log"
       - name: Install Maestro for the keyboard tap
         run: |
           set -euo pipefail
-          curl -fsSL -o "$RUNNER_TEMP/maestro.zip"             "https://github.com/mobile-dev-inc/Maestro/releases/download/cli-${MAESTRO_VERSION}/maestro.zip"
+          curl -fsSL -o "$RUNNER_TEMP/maestro.zip" \
+            "https://github.com/mobile-dev-inc/Maestro/releases/download/cli-${MAESTRO_VERSION}/maestro.zip"
           echo "${MAESTRO_SHA256}  $RUNNER_TEMP/maestro.zip" | shasum -a 256 -c -
           unzip -q "$RUNNER_TEMP/maestro.zip" -d "$RUNNER_TEMP"
           echo "$RUNNER_TEMP/maestro/bin" >> "$GITHUB_PATH"
@@ -125,7 +133,8 @@ jobs:
           app="$RUNNER_TEMP/ios-screens/Build/Products/Debug-iphonesimulator/App.app"
           eval "devices=($DEVICES)"
           read -r -a passes <<< "$PASSES"
-          bash ios/scripts/simulator-tour.sh "$app" "$RUNNER_TEMP/ios-screens-out"             "$LABEL" "${devices[@]}" -- "${passes[@]}"
+          bash ios/scripts/simulator-tour.sh "$app" "$RUNNER_TEMP/ios-screens-out" \
+            "$LABEL" "${devices[@]}" -- "${passes[@]}"
       - name: Upload screenshots and console logs
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

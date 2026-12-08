@@ -17,6 +17,7 @@ const STEP_KEY = 'eimir-simulator-tour-step';
 const SHOT_HOLD_MS = 4000;
 const SETTLE_MS = 3500;
 const FOCUS_TIMEOUT_MS = 150_000;
+const CONTENT_TIMEOUT_MS = 30_000;
 
 const apiOrigin = new URL(
   String(import.meta.env.VITE_EIMIR_API_BASE_URL ?? window.location.origin),
@@ -86,9 +87,29 @@ function navigate(path: string): void {
   window.scrollTo(0, 0);
 }
 
+/** Wait until the route rendered real content, not a loading placeholder. */
+async function settled(): Promise<void> {
+  const started = Date.now();
+  while (Date.now() - started < CONTENT_TIMEOUT_MS) {
+    const main = document.querySelector('main, .login-shell');
+    const busy = document.querySelector('[aria-busy="true"]');
+    if (main && (main.textContent ?? '').trim().length > 40 && !busy) break;
+    await wait(250);
+  }
+  await wait(SETTLE_MS);
+}
+
+function keyboardShown(): boolean {
+  const viewport = window.visualViewport;
+  return Boolean(viewport && viewport.height < window.innerHeight * 0.85);
+}
+
 async function visit(path: string, name: string): Promise<void> {
   navigate(path);
-  await wait(SETTLE_MS);
+  await settled();
+  if (window.location.pathname !== path) {
+    console.log(`tour: ${path} showed ${window.location.pathname}`);
+  }
   await shot(name);
 }
 
@@ -105,12 +126,24 @@ async function keyboard(name: string): Promise<void> {
   }
   field.scrollIntoView({ block: 'center' });
   await wait(600);
+  // WKWebView may open the keyboard for a programmatic focus; otherwise tap.
+  field.focus();
+  await wait(1500);
+  if (keyboardShown()) {
+    await wait(1000);
+    await shot(name);
+    field.blur();
+    await wait(1200);
+    return;
+  }
+  field.blur();
+  await wait(500);
   const box = field.getBoundingClientRect();
   const x =
     ((box.left + Math.min(box.width / 2, 120)) / window.innerWidth) * 100;
   const y =
     ((box.top + Math.min(box.height / 2, 24)) / window.innerHeight) * 100;
-  marker('TAP', name, x.toFixed(1), y.toFixed(1));
+  marker('TAP', name, Math.round(x), Math.round(y));
   const started = Date.now();
   while (document.activeElement !== field) {
     if (Date.now() - started > FOCUS_TIMEOUT_MS) {
@@ -130,7 +163,7 @@ type Step = () => Promise<'next' | 'reload'>;
 
 const steps: Step[] = [
   async () => {
-    await wait(SETTLE_MS + 2000);
+    await settled();
     await shot('01-sign-in');
     return 'next';
   },
@@ -141,6 +174,10 @@ const steps: Step[] = [
     if (signup) {
       signup.click();
       await wait(SETTLE_MS);
+      // The mode switch focuses the address field and may open the keyboard.
+      if (keyboardShown()) await shot('02-registration-keyboard');
+      (document.activeElement as HTMLElement | null)?.blur();
+      await wait(1500);
       await shot('02-registration');
     } else marker('SKIP', '02-registration', 'no-signup-toggle');
     seedPreviewSession('de');
@@ -148,7 +185,7 @@ const steps: Step[] = [
     return 'reload';
   },
   async () => {
-    await wait(SETTLE_MS + 3000);
+    await settled();
     await shot('03-today');
     await visit('/plan', '04-plan');
     await visit('/story', '05-moments');
