@@ -18,6 +18,7 @@ Notifications V2 are triggers to ask Apple, never proof on their own.
 
 from __future__ import annotations
 
+import base64
 import re
 import stat
 import threading
@@ -189,19 +190,31 @@ def load_signing_key(path_value: str) -> bytes:
         raise StoreProviderError("APP_STORE_CREDENTIALS_INVALID", retryable=False) from None
 
 
+_PEM_HEADER = b"-----BEGIN CERTIFICATE-----\n"
+_PEM_FOOTER = b"-----END CERTIFICATE-----\n"
+
+
+def certificate_bytes(certificate: x509.Certificate) -> bytes:
+    """The binary ASN.1 form of a certificate, as Apple ships and verifies it.
+
+    Derived from the PEM body (base64 of the same bytes).
+    """
+    pem = certificate.public_bytes(serialization.Encoding.PEM)
+    body = b"".join(line for line in pem.splitlines() if not line.startswith(b"-----"))
+    return base64.b64decode(body)
+
+
 def load_root_certificate(path_value: str) -> bytes:
-    """Read Apple's root certificate (DER or PEM) and return it as DER."""
+    """Read Apple's root certificate (binary `.cer` or PEM) in its binary form."""
     try:
         content = _read_bounded(path_value)
-        certificate = (
-            x509.load_pem_x509_certificate(content)
-            if content.lstrip().startswith(b"-----BEGIN")
-            else x509.load_der_x509_certificate(content)
-        )
+        if not content.lstrip().startswith(b"-----BEGIN"):
+            content = _PEM_HEADER + base64.encodebytes(content) + _PEM_FOOTER
+        certificate = x509.load_pem_x509_certificate(content)
         constraints = certificate.extensions.get_extension_for_class(x509.BasicConstraints)
         if not constraints.value.ca:
             raise ValueError("Not a CA certificate.")
-        return certificate.public_bytes(serialization.Encoding.DER)
+        return certificate_bytes(certificate)
     except Exception:
         raise StoreProviderError("APP_STORE_ROOT_CERTIFICATE_INVALID", retryable=False) from None
 

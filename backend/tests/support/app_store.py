@@ -22,6 +22,8 @@ from cryptography.hazmat.primitives import hashes, serialization
 from cryptography.hazmat.primitives.asymmetric import ec
 from cryptography.x509.oid import NameOID
 
+from eimir.billing.app_store import certificate_bytes
+
 _LEAF_OID = x509.ObjectIdentifier("1.2.840.113635.100.6.11.1")
 _INTERMEDIATE_OID = x509.ObjectIdentifier("1.2.840.113635.100.6.2.1")
 BUNDLE_ID = "de.eimir.app"
@@ -80,10 +82,6 @@ def _certificate(
     return builder.sign(issuer_key, hashes.SHA256())
 
 
-def _der(certificate: x509.Certificate) -> bytes:
-    return certificate.public_bytes(serialization.Encoding.DER)
-
-
 @dataclass
 class FakeApple:
     """Root, intermediate and leaf; signs payloads with the leaf key."""
@@ -119,19 +117,19 @@ class FakeApple:
         return cls(root, root_key, intermediate, leaf, leaf_key)
 
     @property
-    def root_der(self) -> bytes:
-        return _der(self.root)
+    def root_bytes(self) -> bytes:
+        return certificate_bytes(self.root)
 
     def write_root(self, directory: Path) -> Path:
         path = directory / "AppleRootCA-G3.cer"
-        path.write_bytes(self.root_der)
+        path.write_bytes(self.root_bytes)
         return path
 
     def sign(
         self, payload: dict[str, Any], *, key: ec.EllipticCurvePrivateKey | None = None
     ) -> str:
         chain = [
-            base64.b64encode(_der(certificate)).decode()
+            base64.b64encode(certificate_bytes(certificate)).decode()
             for certificate in (self.leaf, self.intermediate, self.root)
         ]
         return jwt.encode(payload, key or self.leaf_key, algorithm="ES256", headers={"x5c": chain})

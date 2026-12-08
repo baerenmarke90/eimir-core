@@ -509,7 +509,7 @@ class Settings(IdentityCompatibleSettings):
     billing_app_store_issuer_id: str = ""
     billing_app_store_key_id: str = ""
     billing_app_store_private_key_file: str = ""
-    # Apple Root CA - G3 from apple.com/certificateauthority (DER or PEM).
+    # Apple Root CA - G3 from apple.com/certificateauthority (binary `.cer` or PEM).
     billing_app_store_root_certificate_file: str = ""
     billing_app_store_environment: Literal["sandbox", "production"] = "production"
     # App Review and TestFlight buy in Apple's sandbox even against the

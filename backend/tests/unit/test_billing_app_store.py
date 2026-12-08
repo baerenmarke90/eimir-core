@@ -481,13 +481,13 @@ def test_credentials_and_root_must_be_valid_files(tmp_path: Path) -> None:
         app_store.load_signing_key(str(wrong_curve))
 
     apple = FakeApple.create()
-    der = apple.write_root(tmp_path)
-    assert app_store.load_root_certificate(str(der)) == apple.root_der
+    binary = apple.write_root(tmp_path)
+    assert app_store.load_root_certificate(str(binary)) == apple.root_bytes
     pem = tmp_path / "root.pem"
     pem.write_bytes(apple.root.public_bytes(serialization.Encoding.PEM))
-    assert app_store.load_root_certificate(str(pem)) == apple.root_der
+    assert app_store.load_root_certificate(str(pem)) == apple.root_bytes
     leaf = tmp_path / "leaf.cer"
-    leaf.write_bytes(apple.leaf.public_bytes(serialization.Encoding.DER))
+    leaf.write_bytes(app_store.certificate_bytes(apple.leaf))
     with pytest.raises(StoreProviderError, match="APP_STORE_ROOT_CERTIFICATE_INVALID"):
         app_store.load_root_certificate(str(leaf))
 
