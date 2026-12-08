@@ -69,7 +69,10 @@ maestro_flow() {
   fi
   flow=$(mktemp -t flow).yaml
   printf 'appId: %s\n---\n%s\n' "$bundle_id" "$1" >"$flow"
+  # The first flow on a fresh simulator installs Maestro's XCTest driver,
+  # which can miss its startup timeout on a busy runner: try once more.
   maestro --device "$udid" test "$flow" >>"$out/maestro.log" 2>&1 ||
+    maestro --device "$udid" test "$flow" >>"$out/maestro.log" 2>&1 ||
     echo "::warning::maestro step failed, see maestro.log: $1"
 }
 

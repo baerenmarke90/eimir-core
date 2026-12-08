@@ -92,6 +92,8 @@ jobs:
     env:
       MAESTRO_VERSION: '2.13.0'
       MAESTRO_CLI_NO_ANALYTICS: '1'
+      # Milliseconds; the default is too short for a cold simulator on the runner.
+      MAESTRO_DRIVER_STARTUP_TIMEOUT: '180000'
       MAESTRO_SHA256: ccc536679ed35e3a84b7e9e5c364f2371204c291fb331fec8c00e3e496dda5ff
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
