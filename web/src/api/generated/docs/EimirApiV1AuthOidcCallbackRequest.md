@@ -8,6 +8,7 @@ Name | Type
 ------------ | -------------
 `code` | string
 `deviceName` | string
+`displayName` | string
 `platform` | string
 `state` | string
 
@@ -20,6 +21,7 @@ import type { EimirApiV1AuthOidcCallbackRequest } from ''
 const example = {
   "code": null,
   "deviceName": null,
+  "displayName": null,
   "platform": null,
   "state": null,
 } satisfies EimirApiV1AuthOidcCallbackRequest

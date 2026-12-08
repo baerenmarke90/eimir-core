@@ -37,10 +37,16 @@ class OidcConnectionView(ApiModel):
     """
 
     id: str
-    brand: Literal["google", "generic"]
-    label: str = Field(description="Button text for a `generic` provider; empty for `google`.")
+    brand: Literal["google", "apple", "generic"]
+    label: str = Field(
+        description="Button text for a `generic` provider; empty for `google` and `apple`."
+    )
     native_available: bool = Field(
         description="Whether the Android app has a registered callback for this provider."
+    )
+    ios_available: bool = Field(
+        default=False,
+        description="Whether the iOS app can use this provider through its native sheet (Apple).",
     )
 
 
@@ -141,6 +147,7 @@ def instance_status(
             brand=connection.provider,
             label=connection.label,
             native_available=connection.android_redirect_uri is not None,
+            ios_available=connection.ios_client_id is not None,
         )
         for connection in (config.get_settings().oidc_connections if auth_policy.oidc else [])
     ]

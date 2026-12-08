@@ -25,6 +25,9 @@ Google signup on Cloud needs `account_creation` self-service (the default on Clo
 needs the verified address Google reports and the accepted terms of use. An address that already
 has an Account is never merged: the person signs in another way and links Google in Settings.
 
+Sign in with Apple is configured the same way, as a second provider; see
+[`sign-in-with-apple.md`](sign-in-with-apple.md).
+
 ## 2. Passkeys in the browser
 
 Set `EIMIR_WEBAUTHN_RP_ID` to the registrable domain of the managed origin (for example

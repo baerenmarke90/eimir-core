@@ -9,15 +9,19 @@ from __future__ import annotations
 
 from datetime import datetime
 from typing import Annotated, Any, Literal
+from urllib.parse import parse_qs
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, Path, Request, Response, status
+from fastapi.responses import RedirectResponse
 from pydantic import Field
 
 from eimir.api.deps import CurrentAccount, CurrentSession, DbSession
 from eimir.api.errors import problem_responses
 from eimir.api.schema import ApiModel
 from eimir.auth import (
+    apple,
+    apple_notifications,
     cloud,
     email_claims,
     local,
@@ -195,14 +199,17 @@ class OidcStartRequest(ApiModel):
         default=None,
         description="Terms-of-use version the person accepted before leaving for the provider.",
     )
-    client: Literal["web", "android"] = Field(
+    client: Literal["web", "android", "ios"] = Field(
         default="web",
-        description="Which registered callback to use: the web page or the native Android app.",
+        description=(
+            "Which registered callback to use: the web page, the native Android app, or the "
+            "native Apple sheet of the iOS app (only for a provider with `iosAvailable`)."
+        ),
     )
 
 
 class OidcLinkRequest(ApiModel):
-    client: Literal["web", "android"] = "web"
+    client: Literal["web", "android", "ios"] = "web"
 
 
 class OidcCallbackRequest(ApiModel):
@@ -210,12 +217,31 @@ class OidcCallbackRequest(ApiModel):
     state: str
     device_name: str = ""
     platform: str = ""
+    display_name: str | None = Field(
+        default=None,
+        max_length=400,
+        description=(
+            "The name the native Apple sheet returned on the first authorization. Used only "
+            "for a flow started with `client` `ios`, as the display name of a new Account."
+        ),
+    )
+
+
+class ProviderNotificationRequest(ApiModel):
+    payload: str = Field(min_length=1, max_length=16384)
 
 
 class OidcStartView(ApiModel):
     authorization_url: str
     state: str
     """The client retains state and sends it back on the callback."""
+    nonce: str | None = Field(
+        default=None,
+        description=(
+            "Only for `client` `ios`: the nonce the native Apple sheet must put into its "
+            "request. The app does not open `authorizationUrl`."
+        ),
+    )
 
 
 class RecoveryConsumeRequest(ApiModel):
@@ -691,8 +717,11 @@ def start_oidc(
         allow_signup=request.signup,
         accepted_terms_version=request.accepted_terms_version,
         native=request.client == "android",
+        ios=request.client == "ios",
     )
-    return OidcStartView(authorization_url=started.authorization_url, state=started.state)
+    return OidcStartView(
+        authorization_url=started.authorization_url, state=started.state, nonce=started.nonce
+    )
 
 
 @router.post(
@@ -708,9 +737,17 @@ def link_oidc(
     body: OidcLinkRequest | None = None,
 ) -> OidcStartView:
     """Link an external identity to the authenticated account."""
-    native = body is not None and body.client == "android"
-    started = oidc.start(session, connection_id, account_id=account.id, native=native)
-    return OidcStartView(authorization_url=started.authorization_url, state=started.state)
+    client = body.client if body is not None else "web"
+    started = oidc.start(
+        session,
+        connection_id,
+        account_id=account.id,
+        native=client == "android",
+        ios=client == "ios",
+    )
+    return OidcStartView(
+        authorization_url=started.authorization_url, state=started.state, nonce=started.nonce
+    )
 
 
 @router.post(
@@ -733,8 +770,59 @@ def complete_oidc(
             state=body.state,
             device_name=body.device_name[:MAX_DEVICE_NAME],
             platform=body.platform,
+            native_display_name=body.display_name,
         )
     )
+
+
+async def _form_fields(request: Request) -> dict[str, list[str]]:
+    """Read a small URL-encoded form body without a multipart dependency."""
+    body = await request.body()
+    return parse_qs(
+        body[: apple.MAX_FORM_POST_BYTES].decode("utf-8", errors="replace"), max_num_fields=8
+    )
+
+
+@router.post(
+    "/auth/oidc/{connectionId}/return",
+    status_code=status.HTTP_303_SEE_OTHER,
+    response_class=RedirectResponse,
+    responses={303: {"description": "Forwards the browser to the web return page."}},
+)
+def oidc_form_post_return(
+    session: DbSession,
+    connection_id: Annotated[str, Path(alias="connectionId")],
+    fields: Annotated[dict[str, list[str]], Depends(_form_fields)],
+) -> RedirectResponse:
+    """Receive Sign in with Apple's form-post return and forward the browser.
+
+    Apple posts the result instead of redirecting with query parameters. The
+    name it sends once is kept with the started request; only code, state and
+    an error code travel on to the return page, as with any other provider.
+    """
+    target = apple.form_post_return(session, connection_id, fields)
+    return RedirectResponse(target, status_code=status.HTTP_303_SEE_OTHER)
+
+
+@router.post(
+    "/auth/oidc/{connectionId}/notifications",
+    status_code=status.HTTP_200_OK,
+    response_class=Response,
+    responses=problem_responses(422),
+)
+def oidc_provider_notification(
+    body: ProviderNotificationRequest,
+    session: DbSession,
+    connection_id: Annotated[str, Path(alias="connectionId")],
+) -> Response:
+    """Receive Apple's server-to-server notifications for Sign in with Apple.
+
+    A signed event reports that the person stopped using Sign in with Apple for
+    eimir. or deleted their Apple Account; the linked identity is then removed.
+    E-mail relay changes are acknowledged without storing anything.
+    """
+    apple_notifications.handle(session, connection_id, body.payload)
+    return Response(status_code=status.HTTP_200_OK)
 
 
 @router.get(

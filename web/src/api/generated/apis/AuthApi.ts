@@ -114,6 +114,11 @@ import {
     ProblemDetailsToJSON,
 } from '../models/ProblemDetails';
 import {
+    type ProviderNotificationRequest,
+    ProviderNotificationRequestFromJSON,
+    ProviderNotificationRequestToJSON,
+} from '../models/ProviderNotificationRequest';
+import {
     type RecentAuthenticationClient,
     RecentAuthenticationClientFromJSON,
     RecentAuthenticationClientToJSON,
@@ -244,6 +249,15 @@ export interface ListSignupClaimsApiV1AuthSignupClaimsPostRequest {
 
 export interface NoteEmailApiV1AuthEmailClaimPostRequest {
     emailRequest: EmailRequest;
+}
+
+export interface OidcFormPostReturnApiV1AuthOidcConnectionIdReturnPostRequest {
+    connectionId: string;
+}
+
+export interface OidcProviderNotificationApiV1AuthOidcConnectionIdNotificationsPostRequest {
+    connectionId: string;
+    providerNotificationRequest: ProviderNotificationRequest;
 }
 
 export interface PasswordApiV1AuthRecentAuthenticationAccountDeletionPasswordPostRequest {
@@ -1228,6 +1242,108 @@ export class AuthApi extends runtime.BaseAPI {
      */
     async noteEmailApiV1AuthEmailClaimPost(requestParameters: NoteEmailApiV1AuthEmailClaimPostRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void> {
         await this.noteEmailApiV1AuthEmailClaimPostRaw(requestParameters, initOverrides);
+    }
+
+    /**
+     * Creates request options for oidcFormPostReturnApiV1AuthOidcConnectionIdReturnPost without sending the request
+     */
+    async oidcFormPostReturnApiV1AuthOidcConnectionIdReturnPostRequestOpts(requestParameters: OidcFormPostReturnApiV1AuthOidcConnectionIdReturnPostRequest): Promise<runtime.RequestOpts> {
+        if (requestParameters['connectionId'] == null) {
+            throw new runtime.RequiredError(
+                'connectionId',
+                'Required parameter "connectionId" was null or undefined when calling oidcFormPostReturnApiV1AuthOidcConnectionIdReturnPost().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+
+        let urlPath = `/api/v1/auth/oidc/{connectionId}/return`;
+        urlPath = urlPath.replace('{connectionId}', encodeURIComponent(String(requestParameters['connectionId'])));
+
+        return {
+            path: urlPath,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+        };
+    }
+
+    /**
+     * Receive Sign in with Apple\'s form-post return and forward the browser.  Apple posts the result instead of redirecting with query parameters. The name it sends once is kept with the started request; only code, state and an error code travel on to the return page, as with any other provider.
+     * Oidc Form Post Return
+     */
+    async oidcFormPostReturnApiV1AuthOidcConnectionIdReturnPostRaw(requestParameters: OidcFormPostReturnApiV1AuthOidcConnectionIdReturnPostRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>> {
+        const requestOptions = await this.oidcFormPostReturnApiV1AuthOidcConnectionIdReturnPostRequestOpts(requestParameters);
+        const response = await this.request(requestOptions, initOverrides);
+
+        return new runtime.VoidApiResponse(response);
+    }
+
+    /**
+     * Receive Sign in with Apple\'s form-post return and forward the browser.  Apple posts the result instead of redirecting with query parameters. The name it sends once is kept with the started request; only code, state and an error code travel on to the return page, as with any other provider.
+     * Oidc Form Post Return
+     */
+    async oidcFormPostReturnApiV1AuthOidcConnectionIdReturnPost(requestParameters: OidcFormPostReturnApiV1AuthOidcConnectionIdReturnPostRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void> {
+        await this.oidcFormPostReturnApiV1AuthOidcConnectionIdReturnPostRaw(requestParameters, initOverrides);
+    }
+
+    /**
+     * Creates request options for oidcProviderNotificationApiV1AuthOidcConnectionIdNotificationsPost without sending the request
+     */
+    async oidcProviderNotificationApiV1AuthOidcConnectionIdNotificationsPostRequestOpts(requestParameters: OidcProviderNotificationApiV1AuthOidcConnectionIdNotificationsPostRequest): Promise<runtime.RequestOpts> {
+        if (requestParameters['connectionId'] == null) {
+            throw new runtime.RequiredError(
+                'connectionId',
+                'Required parameter "connectionId" was null or undefined when calling oidcProviderNotificationApiV1AuthOidcConnectionIdNotificationsPost().'
+            );
+        }
+
+        if (requestParameters['providerNotificationRequest'] == null) {
+            throw new runtime.RequiredError(
+                'providerNotificationRequest',
+                'Required parameter "providerNotificationRequest" was null or undefined when calling oidcProviderNotificationApiV1AuthOidcConnectionIdNotificationsPost().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        headerParameters['Content-Type'] = 'application/json';
+
+
+        let urlPath = `/api/v1/auth/oidc/{connectionId}/notifications`;
+        urlPath = urlPath.replace('{connectionId}', encodeURIComponent(String(requestParameters['connectionId'])));
+
+        return {
+            path: urlPath,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+            body: ProviderNotificationRequestToJSON(requestParameters['providerNotificationRequest']),
+        };
+    }
+
+    /**
+     * Receive Apple\'s server-to-server notifications for Sign in with Apple.  A signed event reports that the person stopped using Sign in with Apple for eimir. or deleted their Apple Account; the linked identity is then removed. E-mail relay changes are acknowledged without storing anything.
+     * Oidc Provider Notification
+     */
+    async oidcProviderNotificationApiV1AuthOidcConnectionIdNotificationsPostRaw(requestParameters: OidcProviderNotificationApiV1AuthOidcConnectionIdNotificationsPostRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>> {
+        const requestOptions = await this.oidcProviderNotificationApiV1AuthOidcConnectionIdNotificationsPostRequestOpts(requestParameters);
+        const response = await this.request(requestOptions, initOverrides);
+
+        return new runtime.VoidApiResponse(response);
+    }
+
+    /**
+     * Receive Apple\'s server-to-server notifications for Sign in with Apple.  A signed event reports that the person stopped using Sign in with Apple for eimir. or deleted their Apple Account; the linked identity is then removed. E-mail relay changes are acknowledged without storing anything.
+     * Oidc Provider Notification
+     */
+    async oidcProviderNotificationApiV1AuthOidcConnectionIdNotificationsPost(requestParameters: OidcProviderNotificationApiV1AuthOidcConnectionIdNotificationsPostRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void> {
+        await this.oidcProviderNotificationApiV1AuthOidcConnectionIdNotificationsPostRaw(requestParameters, initOverrides);
     }
 
     /**

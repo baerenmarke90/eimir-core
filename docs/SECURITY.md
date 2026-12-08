@@ -195,6 +195,34 @@ must present or compare them itself. They are not authentication credentials;
 they are binding values. The maintenance job removes them once consumed or
 expired.
 
+### Sign in with Apple
+
+Apple is an `OidcConnection` with `provider: apple` and passes through the same
+checks; `auth.apple` holds only its protocol differences:
+
+- **Client authentication** is a fresh ES256 JWT per token or revocation
+  request (five minutes, `sub` = the client the code belongs to), signed with
+  the operator's key file. A static `client_secret` is refused for Apple.
+- **No PKCE.** Apple documents no PKCE support, so Apple flows send no
+  challenge or verifier. State (server-side hash, single use), nonce and the
+  signed client secret bind the flow.
+- **Form-post return.** Apple posts the code to
+  `/auth/oidc/apple/return`, which forwards only `code`, `state` and an
+  `error` code of a safe shape to the configured return page with 303. It never
+  signs anyone in. The unsigned `user` field is used only as the display name of
+  a new Account created by the signed ID token of the same open request.
+- **Native iOS.** A flow started with `client: ios` returns its nonce to the
+  app's Apple sheet. The code then belongs to the bundle ID: it is exchanged
+  without redirect address and the ID token must carry the bundle ID as its
+  only audience. A token for the web Services ID is refused on such a flow.
+- **Revocation.** Apple's refresh token is kept only for revocation, encrypted
+  with the payload key ring (`oidc_provider_grants`). Removing the identity
+  (unlink, Account deletion) leaves the row pending; the security maintenance
+  job revokes it at Apple and deletes it.
+- **Notifications** at `/auth/oidc/apple/notifications` are verified like an ID
+  token (Apple JWKS, issuer, Services ID or bundle ID audience). Consent
+  revocation and Apple Account deletion remove the linked identity.
+
 ### OIDC sign-in, linking, and invitations
 
 An unknown OIDC identity does **not** freely create an account. Without an

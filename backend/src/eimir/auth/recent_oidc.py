@@ -14,7 +14,6 @@ import hmac
 from datetime import UTC, datetime, timedelta
 from types import SimpleNamespace
 from typing import Any, cast
-from urllib.parse import urlencode
 from uuid import UUID
 
 from sqlalchemy import delete, or_, select
@@ -136,7 +135,15 @@ def start(
     recent_auth.ensure_context(account, device_session)
     configured = oidc.connection(connection_id)
     redirect_uri = configured.redirect_uri
-    if client == recent_auth.RecentAuthenticationClient.ANDROID:
+    native_client_id: str | None = None
+    if client == recent_auth.RecentAuthenticationClient.IOS:
+        if configured.ios_client_id is None:
+            raise ForbiddenError(
+                "OIDC recent authentication is not available for this client.",
+                recent_auth.RecentAuthenticationErrorCode.METHOD_UNAVAILABLE,
+            )
+        native_client_id = configured.ios_client_id
+    elif client == recent_auth.RecentAuthenticationClient.ANDROID:
         if configured.android_redirect_uri is None:
             raise ForbiddenError(
                 "OIDC recent authentication is not available for this client.",
@@ -169,6 +176,7 @@ def start(
             connection_id=configured.id,
             state_hash=hash_token(state),
             redirect_uri=redirect_uri,
+            native_client_id=native_client_id,
             account_id=account.id,
             device_session_id=device_session.id,
             purpose=purpose.value,
@@ -178,22 +186,20 @@ def start(
     )
     session.flush()
 
-    parameters = {
-        "response_type": "code",
-        "client_id": configured.client_id,
-        "redirect_uri": redirect_uri,
-        "scope": configured.scopes,
-        "state": state,
-        "nonce": nonce,
-        "code_challenge": oidc._challenge(verifier),
-        "code_challenge_method": "S256",
-        "prompt": "login",
-        "max_age": "0",
-    }
-    separator = "&" if "?" in discovery.authorization_endpoint else "?"
+    # Apple knows neither ``prompt`` nor ``max_age``; its sheet and web page
+    # always ask the person to confirm, and ``auth_time`` is still checked.
     return oidc.StartedFlow(
-        authorization_url=(f"{discovery.authorization_endpoint}{separator}{urlencode(parameters)}"),
+        authorization_url=oidc.authorization_url(
+            configured,
+            discovery,
+            redirect_uri=redirect_uri,
+            state=state,
+            nonce=nonce,
+            verifier=verifier,
+            extra={"prompt": "login", "max_age": "0"},
+        ),
         state=state,
+        nonce=nonce if native_client_id is not None else None,
     )
 
 
@@ -229,6 +235,7 @@ def complete(
             SimpleNamespace(
                 redirect_uri=request.redirect_uri,
                 code_verifier=verifier,
+                native_client_id=request.native_client_id,
             ),
         ),
     )
@@ -237,6 +244,7 @@ def complete(
         discovery,
         id_token=str(response.get("id_token", "")),
         nonce=_nonce(state),
+        audience=request.native_client_id,
     )
     if not _fresh_auth_time(claims, started_at=request.created_at):
         raise ValidationError(
@@ -262,6 +270,14 @@ def complete(
         )
 
     identity.last_used_at = now()
+    oidc.keep_provider_grant(
+        session,
+        configured,
+        response,
+        issuer=discovery.issuer,
+        subject=subject,
+        client_id=request.native_client_id or configured.client_id,
+    )
     rate_limit.clear(session, oidc.ACTION_OIDC_START, configured.id)
     return recent_auth.issue_grant(
         session,

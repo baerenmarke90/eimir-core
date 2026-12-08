@@ -101,6 +101,8 @@ class RecentAuthenticationOidcRequest(IdMixin, Base):
     connection_id: Mapped[str] = mapped_column(String(64), nullable=False)
     state_hash: Mapped[str] = mapped_column(String(64), nullable=False)
     redirect_uri: Mapped[str] = mapped_column(String(512), nullable=False)
+    # Set for the iOS Apple sheet; see ``OidcAuthRequest.native_client_id``.
+    native_client_id: Mapped[str | None] = mapped_column(String(256))
     account_id: Mapped[UUID] = mapped_column(
         postgresql.UUID(as_uuid=True),
         ForeignKey("accounts.id", ondelete="CASCADE"),

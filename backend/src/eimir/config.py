@@ -86,6 +86,9 @@ class LogFormat(StrEnum):
     JSON = "json"
 
 
+APPLE_ISSUER = "https://appleid.apple.com"
+
+
 class OidcConnection(BaseModel):
     """A configured OIDC connection.
 
@@ -103,11 +106,68 @@ class OidcConnection(BaseModel):
     # select only this preconfigured URI; it can never supply an arbitrary redirect.
     android_redirect_uri: str | None = Field(default=None, min_length=1, max_length=512)
     scopes: str = "openid email profile"
-    # Presentation hint for the public sign-in screen. ``google`` lets clients
-    # show the provider's own button; ``generic`` uses ``label`` instead. It has
-    # no protocol meaning, and Google is otherwise an ordinary OIDC connection.
-    provider: Literal["google", "generic"] = "generic"
+    # Presentation hint for the public sign-in screen. ``google`` and ``apple``
+    # let clients show the provider's own button; ``generic`` uses ``label``
+    # instead. Google is otherwise an ordinary OIDC connection. ``apple`` also
+    # selects Sign in with Apple's protocol differences (see ``eimir.auth.apple``):
+    # a signed client secret instead of a static one, a form-post return, and the
+    # name the provider sends only on the first authorization.
+    provider: Literal["google", "apple", "generic"] = "generic"
     label: str = Field(default="", max_length=64)
+    # Sign in with Apple only. The client secret is a short-lived ES256 JWT that
+    # the server signs per request with the private key Apple issued; the key
+    # stays in a mounted file and is read only when a token request is made.
+    apple_team_id: str | None = None
+    apple_key_id: str | None = None
+    apple_private_key_file: str | None = None
+    # Where the form-post return forwards the browser to: the web return page,
+    # which is also the Android App Link. Apple itself posts to ``redirect_uri``,
+    # an API address, because it sends the result as a form POST.
+    apple_return_uri: str | None = Field(default=None, min_length=1, max_length=512)
+    # The iOS app's bundle ID. When set, the iOS app signs in through the native
+    # Apple sheet; Apple then issues the code and ID token for this client ID.
+    ios_client_id: str | None = Field(default=None, min_length=1, max_length=256)
+
+    @model_validator(mode="after")
+    def provider_settings_match(self) -> Self:
+        apple_values = (
+            self.apple_team_id,
+            self.apple_key_id,
+            self.apple_private_key_file,
+            self.apple_return_uri,
+        )
+        if self.provider != "apple":
+            if any(value is not None for value in (*apple_values, self.ios_client_id)):
+                raise ValueError("Apple settings require provider apple.")
+            return self
+        if self.issuer != APPLE_ISSUER:
+            raise ValueError(f"Sign in with Apple requires the issuer {APPLE_ISSUER}.")
+        if self.client_secret is not None:
+            raise ValueError("Sign in with Apple signs its client secret; set the key instead.")
+        if any(value is None for value in apple_values):
+            raise ValueError(
+                "Sign in with Apple requires apple_team_id, apple_key_id, "
+                "apple_private_key_file and apple_return_uri."
+            )
+        identifiers = (self.apple_team_id or "", self.apple_key_id or "")
+        if any(re.fullmatch(r"[A-Z0-9]{10}", value) is None for value in identifiers):
+            raise ValueError("Apple Team ID and key ID must be valid Apple identifiers.")
+        path = self.apple_private_key_file or ""
+        if not Path(path).is_absolute() or any(
+            ord(character) < 33 or ord(character) == 127 for character in path
+        ):
+            raise ValueError("apple_private_key_file must be an absolute file path.")
+        addresses = (self.redirect_uri, self.apple_return_uri or "", self.android_redirect_uri)
+        if any(value is not None and not value.startswith("https://") for value in addresses):
+            raise ValueError("Sign in with Apple return addresses must be HTTPS URLs.")
+        if self.ios_client_id is not None and (
+            re.fullmatch(r"[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+", self.ios_client_id) is None
+        ):
+            raise ValueError("ios_client_id must be a valid bundle ID.")
+        if "profile" in self.scopes.split():
+            # Apple knows ``name`` and ``email``; an unknown scope fails the flow.
+            self.scopes = "name email"
+        return self
 
     @field_validator("issuer")
     @classmethod

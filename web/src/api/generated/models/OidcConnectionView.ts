@@ -35,7 +35,13 @@ export interface OidcConnectionView {
      */
     id: string;
     /**
-     * Button text for a `generic` provider; empty for `google`.
+     * Whether the iOS app can use this provider through its native sheet (Apple).
+     * @type {boolean}
+     * @memberof OidcConnectionView
+     */
+    iosAvailable?: boolean;
+    /**
+     * Button text for a `generic` provider; empty for `google` and `apple`.
      * @type {string}
      * @memberof OidcConnectionView
      */
@@ -54,6 +60,7 @@ export interface OidcConnectionView {
  */
 export const OidcConnectionViewBrandEnum = {
     google: 'google',
+    apple: 'apple',
     generic: 'generic'
 } as const;
 export type OidcConnectionViewBrandEnum = typeof OidcConnectionViewBrandEnum[keyof typeof OidcConnectionViewBrandEnum];
@@ -82,6 +89,7 @@ export function OidcConnectionViewFromJSONTyped(json: any, ignoreDiscriminator: 
         
         'brand': json['brand'],
         'id': json['id'],
+        'iosAvailable': json['iosAvailable'] == null ? undefined : json['iosAvailable'],
         'label': json['label'],
         'nativeAvailable': json['nativeAvailable'],
     };
@@ -100,6 +108,7 @@ export function OidcConnectionViewToJSONTyped(value?: OidcConnectionView | null,
         
         'brand': value['brand'],
         'id': value['id'],
+        'iosAvailable': value['iosAvailable'],
         'label': value['label'],
         'nativeAvailable': value['nativeAvailable'],
     };

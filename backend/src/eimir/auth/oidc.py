@@ -38,11 +38,11 @@ if TYPE_CHECKING:
 from sqlalchemy.orm import Session
 
 from eimir.administration import service as administration
-from eimir.auth import rate_limit, sessions
+from eimir.auth import apple, rate_limit, sessions
 from eimir.auth.policy import ensure_oidc_signup_supported
 from eimir.auth.sessions import IssuedTokens
 from eimir.auth.tokens import generate_token, hash_token
-from eimir.config import OidcConnection, get_settings
+from eimir.config import APPLE_ISSUER, OidcConnection, get_settings
 from eimir.core.clock import now
 from eimir.core.errors import (
     ConflictError,
@@ -140,6 +140,8 @@ class StartedFlow:
 
     authorization_url: str
     state: str
+    nonce: str | None = None
+    """Only for the iOS Apple sheet, which puts the nonce into its request itself."""
 
 
 @dataclass(frozen=True)
@@ -264,6 +266,7 @@ def start(
     allow_signup: bool = False,
     accepted_terms_version: str | None = None,
     native: bool = False,
+    ios: bool = False,
 ) -> StartedFlow:
     """Start an OIDC authentication flow.
 
@@ -282,10 +285,13 @@ def start(
     stored with the request because the callback must not invent one. A terms
     acceptance sent with an invitation is stored the same way. ``native`` selects
     the connection's registered native-app callback instead of the web one.
+    ``ios`` starts a flow that the iOS app completes with the native Apple
+    sheet; the result carries the nonce the sheet must send.
     """
     configured = connection(connection_id)
     redirect_uri = configured.redirect_uri
-    if native:
+    native_client_id = native_ios_client(configured) if ios else None
+    if native and not ios:
         if configured.android_redirect_uri is None:
             raise ValidationError(
                 "This sign-in method is not available.", OidcErrorCode.UNKNOWN_CONNECTION
@@ -316,11 +322,51 @@ def start(
             invitation_token_hash=(hash_token(invitation_token) if invitation_token else None),
             allow_signup=allow_signup,
             accepted_terms_version=accepted_terms_version,
+            native_client_id=native_client_id,
             expires_at=now() + AUTH_REQUEST_LIFETIME,
         )
     )
     session.flush()
 
+    return StartedFlow(
+        authorization_url=authorization_url(
+            configured,
+            discovery,
+            redirect_uri=redirect_uri,
+            state=state,
+            nonce=nonce,
+            verifier=verifier,
+        ),
+        state=state,
+        nonce=nonce if native_client_id is not None else None,
+    )
+
+
+def native_ios_client(configured: OidcConnection) -> str:
+    """Return the bundle ID for the iOS Apple sheet, or refuse the flow."""
+    if configured.ios_client_id is None:
+        raise ValidationError(
+            "This sign-in method is not available.", OidcErrorCode.UNKNOWN_CONNECTION
+        )
+    return configured.ios_client_id
+
+
+def authorization_url(
+    configured: OidcConnection,
+    discovery: Discovery,
+    *,
+    redirect_uri: str,
+    state: str,
+    nonce: str,
+    verifier: str,
+    extra: dict[str, str] | None = None,
+) -> str:
+    """Build the provider address for one started flow.
+
+    Apple returns by form POST (required when name or e-mail is requested) and
+    documents no PKCE; the state, nonce and signed client secret bind the flow.
+    Every other provider gets the S256 PKCE challenge.
+    """
     parameters = {
         "response_type": "code",
         "client_id": configured.client_id,
@@ -328,14 +374,15 @@ def start(
         "scope": configured.scopes,
         "state": state,
         "nonce": nonce,
-        "code_challenge": _challenge(verifier),
-        "code_challenge_method": "S256",
     }
+    if apple.is_apple(configured):
+        parameters["response_mode"] = "form_post"
+    else:
+        parameters["code_challenge"] = _challenge(verifier)
+        parameters["code_challenge_method"] = "S256"
+        parameters.update(extra or {})
     separator = "&" if "?" in discovery.authorization_endpoint else "?"
-    return StartedFlow(
-        authorization_url=(f"{discovery.authorization_endpoint}{separator}{urlencode(parameters)}"),
-        state=state,
-    )
+    return f"{discovery.authorization_endpoint}{separator}{urlencode(parameters)}"
 
 
 def _open_request(session: Session, connection_id: str, state: str) -> OidcAuthRequest:
@@ -373,15 +420,22 @@ def _exchange_code(
     code: str,
     request: OidcAuthRequest,
 ) -> dict[str, Any]:
+    native_client_id = getattr(request, "native_client_id", None)
+    client_id = native_client_id or configured.client_id
     data = {
         "grant_type": "authorization_code",
         "code": code,
-        "redirect_uri": request.redirect_uri,
-        "client_id": configured.client_id,
-        "code_verifier": request.code_verifier,
+        "client_id": client_id,
     }
-    if configured.client_secret is not None:
-        data["client_secret"] = configured.client_secret.get_secret_value()
+    if native_client_id is None:
+        # A code from the native Apple sheet has no redirect address.
+        data["redirect_uri"] = request.redirect_uri
+    if apple.is_apple(configured):
+        data["client_secret"] = apple.client_secret(configured, client_id)
+    else:
+        data["code_verifier"] = request.code_verifier
+        if configured.client_secret is not None:
+            data["client_secret"] = configured.client_secret.get_secret_value()
 
     try:
         with client() as http:
@@ -425,8 +479,14 @@ def _verified_claims(
     *,
     id_token: str,
     nonce: str,
+    audience: str | None = None,
 ) -> dict[str, Any]:
-    """Verify the ID-token signature and required claims."""
+    """Verify the ID-token signature and required claims.
+
+    ``audience`` is the client the code was issued to; it defaults to the
+    connection's own client ID and differs only for the native Apple sheet.
+    """
+    audience = audience or configured.client_id
     invalid = ValidationError(
         "This sign-in attempt is no longer valid.", OidcErrorCode.INVALID_TOKEN
     )
@@ -441,7 +501,7 @@ def _verified_claims(
             id_token,
             key=key.key,
             algorithms=list(ALLOWED_ALGORITHMS),
-            audience=configured.client_id,
+            audience=audience,
             issuer=discovery.issuer,
             options={"require": ["exp", "iat", "iss", "aud", "sub"]},
         )
@@ -453,7 +513,7 @@ def _verified_claims(
         log.info("oidc nonce mismatch", extra={"connection": configured.id})
         raise invalid
 
-    if not _audience_is_trusted(claims, configured.client_id):
+    if not _audience_is_trusted(claims, audience):
         log.info("oidc audience rejected", extra={"connection": configured.id})
         raise invalid
 
@@ -474,19 +534,31 @@ def _matching_key(key_set: jwt.PyJWKSet, kid: str | None) -> jwt.PyJWK:
     return key_set.keys[0]
 
 
-def _display_name(claims: dict[str, Any]) -> str:
-    """Derive a display name from claims without inventing a required claim."""
+def _display_name(claims: dict[str, Any], provided: str | None = None) -> str:
+    """Derive a display name from claims without inventing a required claim.
+
+    ``provided`` is a name the provider sent beside the token (Apple, first
+    authorization only). Apple's opaque subject is never shown as a name; the
+    Account then gets the neutral fallback, editable in the profile.
+    """
+    if provided:
+        return provided
     for key in ("name", "preferred_username", "given_name"):
         value = claims.get(key)
         if isinstance(value, str) and value.strip():
             return value.strip()
+    if claims.get("iss") == APPLE_ISSUER:
+        return ""
     return str(claims["sub"]).strip()
 
 
 def _verified_email(claims: dict[str, Any]) -> str | None:
     """Accept only an address the provider explicitly marks as verified."""
     value = claims.get("email")
-    if claims.get("email_verified") is True and isinstance(value, str) and value.strip():
+    verified = claims.get("email_verified") is True or (
+        claims.get("iss") == APPLE_ISSUER and apple.email_is_verified(claims)
+    )
+    if verified and isinstance(value, str) and value.strip():
         return value.strip()
     return None
 
@@ -516,7 +588,7 @@ def _onboard_with_invitation(
     def create_account() -> Account:
         account = accounts.create_oidc_account(
             session,
-            display_name=_display_name(claims),
+            display_name=_display_name(claims, request.provider_display_name),
             verified_email=_verified_email(claims),
         )
         identity = accounts.add_oidc_identity(
@@ -590,7 +662,9 @@ def _signup_without_invitation(
         )
 
     account = accounts.create_oidc_account(
-        session, display_name=_display_name(claims), verified_email=address
+        session,
+        display_name=_display_name(claims, request.provider_display_name),
+        verified_email=address,
     )
     identity = accounts.add_oidc_identity(
         session, account, issuer=issuer, subject=subject, connection_id=connection_id
@@ -681,6 +755,7 @@ def complete(
     state: str,
     device_name: str = "",
     platform: str = "",
+    native_display_name: str | None = None,
 ) -> SignedIn:
     """Complete the callback from the provider.
 
@@ -690,9 +765,14 @@ def complete(
 
     The result is always a normal ``DeviceSession``. Token creation has no
     separate path for external authentication.
+
+    ``native_display_name`` is the name the iOS Apple sheet returned on the
+    first authorization; it is used only for a request started for that sheet.
     """
     configured = connection(connection_id)
     request = _open_request(session, configured.id, state)
+    if request.native_client_id is not None and request.provider_display_name is None:
+        request.provider_display_name = apple.name_from_native(native_display_name)
     discovery = discover(configured)
 
     response = _exchange_code(configured, discovery, code=code, request=request)
@@ -705,6 +785,7 @@ def complete(
         discovery,
         id_token=str(response.get("id_token", "")),
         nonce=request.nonce,
+        audience=request.native_client_id,
     )
     subject = str(claims["sub"])
 
@@ -762,11 +843,44 @@ def complete(
 
     if identity is not None:
         identity.last_used_at = now()
+    keep_provider_grant(
+        session,
+        configured,
+        response,
+        issuer=discovery.issuer,
+        subject=subject,
+        client_id=request.native_client_id or configured.client_id,
+    )
 
     rate_limit.clear(session, ACTION_OIDC_START, configured.id)
     _, issued = sessions.start_session(session, account, device_name=device_name, platform=platform)
     session.flush()
     return SignedIn(account=account, tokens=issued)
+
+
+def keep_provider_grant(
+    session: Session,
+    configured: OidcConnection,
+    response: dict[str, Any],
+    *,
+    issuer: str,
+    subject: str,
+    client_id: str,
+) -> None:
+    """Keep Apple's refresh token so the authorization can be revoked later."""
+    if not apple.is_apple(configured):
+        return
+    refresh_token = response.get("refresh_token")
+    identity = accounts.oidc_identity(session, issuer=issuer, subject=subject)
+    if identity is None or not isinstance(refresh_token, str):
+        return
+    apple.keep_grant(
+        session,
+        configured,
+        identity=identity,
+        client_id=client_id,
+        refresh_token=refresh_token,
+    )
 
 
 def prune_auth_requests(session: Session) -> int:
