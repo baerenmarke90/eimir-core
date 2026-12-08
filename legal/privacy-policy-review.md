@@ -6,6 +6,8 @@ effective date), without a lawyer's review; see
 [Publication decision of 2026-12-07](#publication-decision-of-2026-12-07).
 Version `2026-12-08` adds the Google API Limited Use disclosure (§§ 10.7, 10.8); see
 [Google API Limited Use disclosure (2026-12-08)](#google-api-limited-use-disclosure-2026-12-08).
+Version `2026-12-09` adds Sign in with Apple (§§ 3.8, 20, 21.6, 22); see
+[Sign in with Apple (2026-12-09)](#sign-in-with-apple-2026-12-09).
 This file is not legal advice and is not shown to users. It records where each
 statement comes from, which facts the operator must supply and which decisions
 are open, so that the reviewer can check the draft against the product instead
@@ -32,6 +34,7 @@ Where a feature is not yet available, the draft says so explicitly.
 | 3 | Cloud signup needs only the email address; an omitted display name falls back to a neutral default | `backend/src/eimir/api/v1/auth.py` (`SignupConsumeRequest`), `backend/src/eimir/identity/service.py` |
 | 3 | Terms acceptance: version, time and origin (`signup_request` / `signup_redemption`), no IP or device data, deleted with the Account | `backend/src/eimir/legal/models.py`, `docs/product/design/references/terms-of-use-acceptance/README.md` |
 | 3 | Cloud sign-in by emailed link, passkey or optionally a configured Google OpenID Connect provider. Provider signup binds the accepted terms to the verified identity. | `backend/src/eimir/auth/oidc.py`, `backend/tests/integration/test_oidc_cloud_signup.py` |
+| 3, 20–22 | Sign in with Apple (optional, off until configured): verified address (also a private relay address), the name Apple sends once on the first authorization, `(issuer, subject)` link and last use; Apple's refresh token stored encrypted only to revoke the authorization on unlink or Account deletion (revoked by the six-hourly maintenance job, retried for about ten days); Apple's server-to-server notifications remove the link on consent revocation or Apple Account deletion; relay on/off events store nothing | `backend/src/eimir/auth/apple.py`, `backend/src/eimir/auth/apple_notifications.py`, `backend/src/eimir/identity/models.py` (`OidcProviderGrant`), `backend/tests/integration/test_oidc_apple.py`, `docs/operations/sign-in-with-apple.md` |
 | 3 | Link lifetimes 15 min (magic link, signup proof), 24 h (email verification); unredeemed signup proofs, which hold the plain address, are pruned by the six-hourly maintenance job | `backend/src/eimir/auth/action_tokens.py`, `backend/src/eimir/jobs/maintenance.py` |
 | 3 | Passkey record: public key, credential ID, AAGUID, transports, name, flags, last use; biometrics never leave the device | `backend/src/eimir/identity/models.py` (WebAuthn credential) |
 | 3 | Sessions: platform, start, last use, hashed tokens; 60-day sliding and 180-day absolute lifetime | `backend/src/eimir/auth/tokens.py`, `backend/src/eimir/identity/models.py` (`DeviceSession`) |
@@ -185,6 +188,24 @@ including the Limited Use requirements. Version `2026-12-08` adds §§ 10.7 and 
   investigation, legal compliance).
 - No new processing is introduced; the text describes existing behaviour. The effective date
   moves to the merge day if the change merges later.
+
+## Sign in with Apple (2026-12-09)
+
+Product Owner decision of 2026-12-08: Sign in with Apple is offered next to Google and e-mail
+on all surfaces (App Store Review Guideline 4.8). Version `2026-12-09` describes it:
+
+- § 3.8 mirrors the Google paragraph (§ 3.7) and adds what differs: the name only on the first
+  authorization, the private relay address and its forwarding, the encrypted refresh token kept
+  only for revocation (unlink, Account deletion; App Store Review Guideline 5.1.1(v)), and the
+  notifications through which Apple reports consent revocation or Apple Account deletion.
+- § 20 lists Apple among the services a person calls up themselves; § 21.6 points to Apple's
+  privacy policy for processing outside the EU. Apple acts as an independent controller for the
+  sign-in, as Google does. No Data Privacy Framework certification of Apple is asserted because
+  it was not verified.
+- § 22 states the retention of the revocation token.
+- Worded conditionally („Wird dir … angeboten“): the connection is off until the operator
+  configures it (`docs/operations/sign-in-with-apple.md`); the Apple Developer account does not
+  exist yet. The effective date moves to the merge day if the change merges on another day.
 
 ## Self-review (2026-11-06)
 

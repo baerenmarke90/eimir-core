@@ -143,6 +143,8 @@ const de = {
       'Auf diesem Gerät ist kein Passkey für eimir. gespeichert.',
     googleContinue: 'Weiter mit Google',
     googleSignUp: 'Mit Google registrieren',
+    appleContinue: 'Mit Apple fortfahren',
+    appleSignUp: 'Mit Apple registrieren',
     providerContinue: 'Weiter mit {{name}}',
     providerContinueDefault: 'Mit einem anderen Konto anmelden',
     passkeySignIn: 'Weiter mit Passkey',

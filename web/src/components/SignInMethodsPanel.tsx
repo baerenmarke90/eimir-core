@@ -1,8 +1,17 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
+import {
+  AppleSignInCancelledError,
+  providerAvailableHere,
+  usesAppleSheet,
+} from '../client/appleSignIn';
 import { rememberCurrentAuthReturnTarget } from '../client/deepLinks';
 import { loadInstanceAccessStatus } from '../client/instanceStatus';
-import { goToProvider, startOidcLink } from '../client/oidcSignIn';
+import {
+  goToProvider,
+  linkWithAppleSheet,
+  startOidcLink,
+} from '../client/oidcSignIn';
 import {
   PasskeyAlreadyOnDeviceError,
   PasskeyAppNotTrustedError,
@@ -22,7 +31,13 @@ import { resolvedLocale, useTranslation } from '../i18n';
 import { isCapacitorNative } from '../pwa';
 import { AddActionButton } from './AddAction';
 import { PendingEmail } from './PendingEmail';
-import { GoogleMark, IdentityMark, KeyMark, MailMark } from './ProviderChoices';
+import {
+  AppleMark,
+  GoogleMark,
+  IdentityMark,
+  KeyMark,
+  MailMark,
+} from './ProviderChoices';
 import './SignInMethodsPanel.css';
 
 function formatDate(value: Date): string {
@@ -67,7 +82,7 @@ export function SignInMethodsPanel({
   const native = isCapacitorNative();
   const canAddPasskey = passkeysAvailable();
   const connections = (status.data?.oidcConnections ?? []).filter(
-    (connection) => !native || connection.nativeAvailable,
+    providerAvailableHere,
   );
 
   function refresh() {
@@ -163,6 +178,21 @@ export function SignInMethodsPanel({
 
   const link = useMutation({
     mutationFn: async (connectionId: string) => {
+      const connection = connections.find((item) => item.id === connectionId);
+      if (connection && usesAppleSheet(connection)) {
+        try {
+          await linkWithAppleSheet(apiBaseUrl, accessToken, connectionId);
+        } catch (error) {
+          if (error instanceof AppleSignInCancelledError) return;
+          throw error;
+        }
+        setNotice({
+          tone: 'status',
+          text: t('accountSettings.providerLinkedMessage'),
+        });
+        await refresh();
+        return;
+      }
       const url = await startOidcLink(apiBaseUrl, accessToken, connectionId);
       // Bring the person back here after the round trip through the provider.
       rememberCurrentAuthReturnTarget(accountId, spaceId);
@@ -255,12 +285,16 @@ export function SignInMethodsPanel({
           const name =
             connection.brand === 'google'
               ? t('accountSettings.googleTitle')
-              : connection.label || connection.id;
+              : connection.brand === 'apple'
+                ? t('accountSettings.appleTitle')
+                : connection.label || connection.id;
           return (
             <li className="sign-in-method" key={connection.id}>
               <span className="sign-in-method-icon">
                 {connection.brand === 'google' ? (
                   <GoogleMark />
+                ) : connection.brand === 'apple' ? (
+                  <AppleMark />
                 ) : (
                   <IdentityMark />
                 )}
