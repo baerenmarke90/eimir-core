@@ -24,9 +24,12 @@ bank/tax detail or private key belongs in an issue, a pull request or a chat.
    - `yearly`: 1 year, EUR 59.99.
 
    Play derives other countries' prices; review them before activating.
-4. Free trial (Product Owner decision 2026-11-16: **7 days**): add an offer
-   with a 7-day free-trial phase to the base plan(s) that should have one,
-   eligibility "new customers". The app shows a trial only when Google offers
+4. Free trial (Product Owner decisions 2026-11-16 and 2026-12-08): one offer
+   per base plan with a free-trial phase, eligibility "new customers":
+   - `trial-monthly` on `monthly`: **7 days**;
+   - `trial-yearly` on `yearly`: **14 days**.
+
+   The app shows a trial only when Google offers
    it to the signed-in customer, so the duration is configured in Play Console
    only and needs no code change.
 5. Settings → License testing: add the testers' Google accounts. Test track
@@ -126,12 +129,10 @@ account identifiers, order numbers and tokens. [Play Billing tests](https://deve
 
 ## 6. Still open (Product Owner)
 
-- Sections 1–3 except the verified account, the payments profile and the app
-  entry. Next step when work resumes: create the Android **upload key** and
-  store it in the protected `production-release` GitHub environment. Confirm
-  the signed build with the Billing permission is available on the internal track.
+- Sections 1 and 2 were completed on 2026-12-08, except the service account's
+  JSON key. Section 3 remains: create that key and configure the production
+  server with it.
 - Complete the store and device checks in section 5 against the release candidate.
-- The base plans the 7-day trial applies to.
 - Review of regional prices and tax presentation Google derives.
 - Store listing, data-safety form and subscription terms text.
 - Self-Hosted Pro delivery (signed license issuance), defined later.
