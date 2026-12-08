@@ -8,6 +8,7 @@
 
 /* Begin PBXBuildFile section */
 		071126000000000000000001 /* IosAppShortcuts.swift in Sources */ = {isa = PBXBuildFile; fileRef = 071126000000000000000002 /* IosAppShortcuts.swift */; };
+		071208000000000000000001 /* IosAppleSignIn.swift in Sources */ = {isa = PBXBuildFile; fileRef = 071208000000000000000002 /* IosAppleSignIn.swift */; };
 		071126000000000000000003 /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = 071126000000000000000004 /* InfoPlist.strings */; };
 		070E11800000000000000001 /* IosPush.swift in Sources */ = {isa = PBXBuildFile; fileRef = 070E11800000000000000002 /* IosPush.swift */; };
 		070E11800000000000000004 /* IosSessionStorage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 070E11800000000000000005 /* IosSessionStorage.swift */; };
@@ -24,6 +25,7 @@
 
 /* Begin PBXFileReference section */
 		071126000000000000000002 /* IosAppShortcuts.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IosAppShortcuts.swift; sourceTree = "<group>"; };
+		071208000000000000000002 /* IosAppleSignIn.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IosAppleSignIn.swift; sourceTree = "<group>"; };
 		071126000000000000000005 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		071126000000000000000006 /* de */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = de; path = de.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		070E11800000000000000002 /* IosPush.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IosPush.swift; sourceTree = "<group>"; };
@@ -78,6 +80,7 @@
 				070E11800000000000000002 /* IosPush.swift */,
 				070E11800000000000000005 /* IosSessionStorage.swift */,
 				071126000000000000000002 /* IosAppShortcuts.swift */,
+				071208000000000000000002 /* IosAppleSignIn.swift */,
 				071126000000000000000004 /* InfoPlist.strings */,
 				070E11800000000000000003 /* App.entitlements */,
 				50379B222058CBB4000EE86E /* capacitor.config.json */,
@@ -179,6 +182,7 @@
 				070E11800000000000000001 /* IosPush.swift in Sources */,
 				070E11800000000000000004 /* IosSessionStorage.swift in Sources */,
 				071126000000000000000001 /* IosAppShortcuts.swift in Sources */,
+				071208000000000000000001 /* IosAppleSignIn.swift in Sources */,
 				9582B6832FE993A70072D4E8 /* SceneDelegate.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

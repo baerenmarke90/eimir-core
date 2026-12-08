@@ -18,6 +18,10 @@ export function isAndroidApp(): boolean {
   return isCapacitorNativePlatform() && Capacitor.getPlatform() === 'android';
 }
 
+export function isIosApp(): boolean {
+  return isCapacitorNativePlatform() && Capacitor.getPlatform() === 'ios';
+}
+
 export function resolveApiBaseUrl(
   configuredUrl: string,
   origin: string,

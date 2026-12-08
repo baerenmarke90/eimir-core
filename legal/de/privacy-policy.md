@@ -1,15 +1,15 @@
 ---
 document: privacy-policy
 locale: de-DE
-version: 2026-12-08
+version: 2026-12-09
 status: published
-effective: 2026-12-08
+effective: 2026-12-09
 legal_review: not-performed
 ---
 
 # Datenschutzhinweise für eimir.
 
-Fassung vom 8. Dezember 2026
+Fassung vom 9. Dezember 2026
 
 ## Das Wichtigste in Kürze
 
@@ -49,6 +49,7 @@ Diese Übersicht soll dir den Einstieg erleichtern. Die Einzelheiten stehen in d
 5. Wir verarbeiten diese Daten, um den Nutzungsvertrag mit dir zu erfüllen (Art. 6 Abs. 1 lit. b Datenschutz-Grundverordnung, DSGVO). Deine Zustimmung zu den Nutzungsbedingungen halten wir außerdem fest, um den Vertragsschluss belegen zu können (Art. 6 Abs. 1 lit. f DSGVO).
 6. Deine E-Mail-Adresse brauchen wir, um dein Konto anzulegen und dich anzumelden. Ohne sie können wir dir kein Konto bereitstellen. Weitere Profilangaben sind freiwillig.
 7. Wird dir „Mit Google anmelden“ angeboten und wählst du es aus, erfährt Google, dass du dich bei eimir. anmelden möchtest. Wir prüfen Googles Anmeldebestätigung. Bei der Registrierung übernehmen wir die bestätigte E-Mail-Adresse und, soweit vorhanden, einen Namen als Anzeigenamen. Damit wir dich bei der nächsten Anmeldung erkennen, verknüpfen wir dein Konto mit Googles Anbieter- und Nutzerkennung und speichern den Zeitpunkt der letzten Nutzung. Dein Google-Passwort und eure Inhalte werden dabei nicht ausgetauscht. Du kannst Google als Anmeldemethode entfernen, sobald du eine weitere Anmeldemethode eingerichtet hast. Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO.
+8. Wird dir „Mit Apple anmelden“ angeboten und wählst du es aus, erfährt Apple, dass du dich bei eimir. anmelden möchtest. Wir prüfen Apples Anmeldebestätigung. Bei der Registrierung übernehmen wir die von Apple bestätigte E-Mail-Adresse und, wenn du ihn bei Apple freigibst, deinen Namen als Anzeigenamen. Apple sendet den Namen nur bei der ersten Anmeldung. Wählst du bei Apple „E-Mail-Adresse verbergen“, erhalten wir nur eine Weiterleitungsadresse von Apple, die auf „@privaterelay.appleid.com“ endet. Unsere E-Mails an diese Adresse leitet Apple an dein Postfach weiter; schaltest du die Weiterleitung bei Apple ab, kommen sie nicht mehr an. Damit wir dich bei der nächsten Anmeldung erkennen, verknüpfen wir dein Konto mit Apples Anbieter- und Nutzerkennung und speichern den Zeitpunkt der letzten Nutzung. Außerdem speichern wir verschlüsselt einen Schlüssel, den Apple bei der Anmeldung ausstellt. Wir nutzen ihn nur, um die Verknüpfung bei Apple zu beenden: Entfernst du Apple als Anmeldemethode oder löschst du dein Konto, beenden wir die Verknüpfung bei Apple und löschen den Schlüssel. Beendest du „Mit Apple anmelden“ für eimir. in deinen Apple-Einstellungen oder löschst du deinen Apple-Account, teilt Apple uns das mit, und wir entfernen die Verknüpfung. Dein Apple-Passwort und eure Inhalte werden dabei nicht ausgetauscht. Du kannst Apple als Anmeldemethode entfernen, sobald du eine weitere Anmeldemethode eingerichtet hast. Apple verarbeitet die Daten deiner Anmeldung in eigener Verantwortung; dafür gilt die [Datenschutzrichtlinie von Apple](https://www.apple.com/de/legal/privacy/de-ww/). Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO.
 
 ## 4. Euer Space und eure Inhalte
 
@@ -195,7 +196,7 @@ Deine Daten erhalten nur:
 - unsere Dienstleister, die in unserem Auftrag und nach unseren Weisungen handeln (Art. 28 DSGVO): die netcup GmbH, Karlsruhe, für App- und Datenbankserver sowie für den Mailserver, den wir dort selbst betreiben, die Hetzner Online GmbH, Gunzenhausen, für den Speicher eurer Mediendateien, Hosting- und Speicherdienstleister in der EU für verschlüsselte Sicherungen (Abschnitt 16) und die Google Ireland Limited, Dublin (Irland), für die Zustellung von Push-Benachrichtigungen über Firebase Cloud Messaging (Abschnitt 12),
 - die komoot GmbH, Schönefeld, für Adresssuche und Ortsnamen (Abschnitt 9),
 - Hyperknot Software Kft. (OpenFreeMap, Ungarn), wenn du eine Karte oder danach ein Kapitel mit kleiner Karte öffnest (Abschnitt 9),
-- Dienste, die du selbst verbindest oder aufrufst, etwa dein Immich- oder CalDAV-Server, ein UnifiedPush-Dienst, Google für Anmeldung, Kalender, Fotos oder Maps sowie eine verlinkte Website (Abschnitte 3, 9, 10, 12 und 13),
+- Dienste, die du selbst verbindest oder aufrufst, etwa dein Immich- oder CalDAV-Server, ein UnifiedPush-Dienst, Google für Anmeldung, Kalender, Fotos oder Maps, Apple für die Anmeldung sowie eine verlinkte Website (Abschnitte 3, 9, 10, 12 und 13),
 - Google Play für den von dir gestarteten Android-Kauf und die Prüfung des Abos (Abschnitt 18),
 - GitHub und Personen mit Zugriff auf das jeweilige GitHub-Projekt, wenn unser Support dort ein technisches Ticket anlegt (Abschnitt 19),
 - Behörden und Gerichte, wenn wir gesetzlich dazu verpflichtet sind (Art. 6 Abs. 1 lit. c DSGVO).
@@ -207,6 +208,7 @@ Deine Daten erhalten nur:
 3. OpenFreeMap wird in Ungarn betrieben. Angaben zu den für die weltweite Auslieferung der Karten eingesetzten Diensten findest du in den [Datenschutzhinweisen von OpenFreeMap](https://openfreemap.org/privacy/).
 4. Wo Daten bei einem von dir gewählten Immich-Server, CalDAV-Kalender oder anderen verbundenen Dienst verarbeitet werden, hängt vom jeweiligen Betreiber ab. Angaben dazu findest du in dessen Datenschutzhinweisen.
 5. Bei technischen Support-Tickets kann GitHub Daten in den USA verarbeiten. GitHub, Inc. ist nach dem EU-U.S. Data Privacy Framework zertifiziert. GitHub beschreibt die Garantien einschließlich der EU-Standardvertragsklauseln in seinen [Datenschutzhinweisen](https://docs.github.com/de/site-policy/privacy-policies/github-general-privacy-statement).
+6. Meldest du dich mit Apple an, verarbeitet Apple die Daten dieser Anmeldung in eigener Verantwortung, auch außerhalb der EU. Angaben dazu findest du in der [Datenschutzrichtlinie von Apple](https://www.apple.com/de/legal/privacy/de-ww/).
 
 ## 22. Wie lange wir Daten speichern
 
@@ -221,6 +223,7 @@ Wir speichern deine Daten nur so lange, wie wir sie für die beschriebenen Zweck
 - **Entfernung zum Partner:** deine aktuelle gerundete Position höchstens 24 Stunden und beim Beenden des Teilens sofort; deine Einstellung zum Teilen bis zum Löschen deines Kontos.
 - **„Gefühl für heute“ und Akku:** bis zum Ende des Tages, gelöscht spätestens beim nächsten stündlichen Aufräumen.
 - **Sitzungen:** bis zu 60 Tage ohne Nutzung, höchstens 180 Tage.
+- **Schlüssel von Apple zum Beenden der Verknüpfung:** solange Apple als Anmeldemethode verknüpft ist; danach, bis Apple das Beenden bestätigt, höchstens etwa zehn Tage.
 - **Links:** Anmeldelinks 15 Minuten, Links zur Bestätigung deiner Adresse 24 Stunden, Links, mit denen du eine beim Beitreten angegebene Adresse bestätigst, 7 Tage, Einladungen für deinen Partner 7 Tage.
 - **Missbrauchsschutz:** ein Tag.
 - **Datenkopien auf Anfrage:** Wir löschen die für dich erstellte Datei nach der Übergabe.

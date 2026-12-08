@@ -1,6 +1,7 @@
 import { Browser } from '@capacitor/browser';
 import type { SessionView } from '../api/generated/models/SessionView';
-import { isAndroidApp } from './config';
+import { authorizeWithAppleSheet } from './appleSignIn';
+import { isAndroidApp, isIosApp } from './config';
 import { normalizeClientError } from './problemDetails';
 import { createReferenceApis } from './referenceFlow';
 
@@ -8,6 +9,8 @@ const WEB_DEVICE_NAME = 'eimir. Web';
 const WEB_PLATFORM = 'web';
 const NATIVE_DEVICE_NAME = 'eimir. Android';
 const NATIVE_PLATFORM = 'android';
+const IOS_DEVICE_NAME = 'eimir. iOS';
+const IOS_PLATFORM = 'ios';
 
 /** The app returns through its verified App Link; the server picks that callback. */
 function clientKind(): 'web' | 'android' {
@@ -80,11 +83,20 @@ export async function startOidcLink(
   );
 }
 
+function device(): { deviceName: string; platform: string } {
+  if (isIosApp())
+    return { deviceName: IOS_DEVICE_NAME, platform: IOS_PLATFORM };
+  if (isAndroidApp())
+    return { deviceName: NATIVE_DEVICE_NAME, platform: NATIVE_PLATFORM };
+  return { deviceName: WEB_DEVICE_NAME, platform: WEB_PLATFORM };
+}
+
 export async function completeOidcSignIn(
   apiBaseUrl: string,
   connectionId: string,
   code: string,
   state: string,
+  displayName?: string,
 ): Promise<SessionView> {
   try {
     return await createReferenceApis(
@@ -94,12 +106,88 @@ export async function completeOidcSignIn(
       eimirApiV1AuthOidcCallbackRequest: {
         code,
         state,
-        deviceName: isAndroidApp() ? NATIVE_DEVICE_NAME : WEB_DEVICE_NAME,
-        platform: isAndroidApp() ? NATIVE_PLATFORM : WEB_PLATFORM,
+        ...device(),
+        ...(displayName ? { displayName } : {}),
       },
     });
   } catch (error) {
     throw await normalizeClientError(error);
+  }
+}
+
+/**
+ * Sign in or register with the iOS app's Apple sheet. The server starts the
+ * flow and supplies the nonce; the sheet's code returns straight to the
+ * server, so no browser round trip and no entry link is involved.
+ */
+export async function signInWithAppleSheet(
+  apiBaseUrl: string,
+  connectionId: string,
+  options: OidcStartOptions = {},
+): Promise<SessionView> {
+  const { auth } = createReferenceApis(apiBaseUrl);
+  let started: { state: string; nonce?: string | null };
+  try {
+    started = await auth.startOidcApiV1AuthOidcConnectionIdStartPost({
+      connectionId,
+      oidcStartRequest: {
+        client: 'ios',
+        ...(options.signup ? { signup: true } : {}),
+        ...(options.acceptedTermsVersion
+          ? { acceptedTermsVersion: options.acceptedTermsVersion }
+          : {}),
+        ...(options.invitationToken
+          ? { invitationToken: options.invitationToken }
+          : {}),
+      },
+    });
+  } catch (error) {
+    throw await normalizeClientError(error);
+  }
+  if (!started.nonce) throw new Error('Sign in with Apple did not start.');
+  const result = await authorizeWithAppleSheet(started.nonce, true);
+  return completeOidcSignIn(
+    apiBaseUrl,
+    connectionId,
+    result.code,
+    started.state,
+    result.displayName,
+  );
+}
+
+/** Link Apple to the signed-in Account with the iOS app's Apple sheet. */
+export async function linkWithAppleSheet(
+  apiBaseUrl: string,
+  accessToken: string,
+  connectionId: string,
+): Promise<void> {
+  const { auth } = createReferenceApis(apiBaseUrl, accessToken);
+  let started: { state: string; nonce?: string | null };
+  try {
+    started = await auth.linkOidcApiV1AuthOidcConnectionIdLinkPost({
+      connectionId,
+      oidcLinkRequest: { client: 'ios' },
+    });
+  } catch (error) {
+    throw await normalizeClientError(error);
+  }
+  if (!started.nonce) throw new Error('Sign in with Apple did not start.');
+  const result = await authorizeWithAppleSheet(started.nonce, false);
+  // Completing a link flow issues a session for the same Account. This device
+  // keeps its current one, so the extra session is ended right away.
+  const linked = await completeOidcSignIn(
+    apiBaseUrl,
+    connectionId,
+    result.code,
+    started.state,
+  );
+  try {
+    await createReferenceApis(
+      apiBaseUrl,
+      linked.tokens.accessToken,
+    ).auth.signOutApiV1AuthSignOutPost();
+  } catch {
+    // Best effort; the session expires on its own.
   }
 }
 

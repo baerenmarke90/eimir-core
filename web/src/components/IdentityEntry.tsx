@@ -11,6 +11,11 @@ import type { AuthCapabilities } from '../api/generated/models/AuthCapabilities'
 import type { EmailClaimView } from '../api/generated/models/EmailClaimView';
 import type { InstanceAccessStatusAccountCreationEnum } from '../api/generated/models/InstanceAccessStatus';
 import type { OidcConnectionView } from '../api/generated/models/OidcConnectionView';
+import {
+  AppleSignInCancelledError,
+  providerAvailableHere,
+  usesAppleSheet,
+} from '../client/appleSignIn';
 import { isDemoModeConfigured } from '../client/demoMode';
 import type { SensitiveEntryToken } from '../client/entryToken';
 import { identityBuildVariable } from '../client/identityEnvironment';
@@ -40,6 +45,7 @@ import {
 import {
   completeOidcSignIn,
   goToProvider,
+  signInWithAppleSheet,
   startOidcSignIn,
 } from '../client/oidcSignIn';
 import {
@@ -668,6 +674,33 @@ export function IdentityEntry({
 
   function continueWithProvider(connectionId: string, signup: boolean) {
     setPendingConnection(connectionId);
+    const connection = oidcConnections.find((item) => item.id === connectionId);
+    if (connection && usesAppleSheet(connection)) {
+      // The iOS app asks Apple's own sheet; the result returns straight here.
+      void runAction(
+        'oidcStart',
+        async () => {
+          try {
+            return await signInWithAppleSheet(apiBaseUrl, connectionId, {
+              signup,
+              acceptedTermsVersion: termsAccepted ? acceptedTermsVersion : null,
+              invitationToken,
+            });
+          } catch (error) {
+            if (error instanceof AppleSignInCancelledError) return null;
+            throw error;
+          }
+        },
+        (session) => {
+          if (session) onSession(session);
+          else setPendingConnection(null);
+        },
+        (session) => {
+          if (session) discardSession(session);
+        },
+      );
+      return;
+    }
     void runAction(
       'oidcStart',
       () =>
@@ -795,7 +828,7 @@ export function IdentityEntry({
       options.show === false
         ? []
         : native
-          ? oidcConnections.filter((connection) => connection.nativeAvailable)
+          ? oidcConnections.filter(providerAvailableHere)
           : oidcConnections;
     if (connections.length === 0 && !(options.passkey && passkeyOffered))
       return null;

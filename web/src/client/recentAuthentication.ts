@@ -4,8 +4,10 @@ import { AuthApi } from '../api/generated/apis/AuthApi';
 import type { CapabilitiesView } from '../api/generated/models/CapabilitiesView';
 import { RecentAuthenticationClient } from '../api/generated/models/RecentAuthenticationClient';
 import type { RecentAuthenticationView } from '../api/generated/models/RecentAuthenticationView';
-import { Configuration } from './apiConfiguration';
 import { isCapacitorNative } from '../pwa';
+import { Configuration } from './apiConfiguration';
+import { authorizeWithAppleSheet } from './appleSignIn';
+import { isIosApp } from './config';
 import { normalizeClientError } from './problemDetails';
 import { assertionToJson, requestOptionsFromJson } from './webauthnCodec';
 
@@ -35,8 +37,10 @@ export async function loadRecentAuthenticationCapabilities(
   client?: RecentAuthenticationClient,
 ): Promise<CapabilitiesView> {
   const isNative = isCapacitorNative();
-  const effectiveClient =
-    client ?? (isNative ? RecentAuthenticationClient.android : undefined);
+  const nativeClient = isIosApp()
+    ? RecentAuthenticationClient.ios
+    : RecentAuthenticationClient.android;
+  const effectiveClient = client ?? (isNative ? nativeClient : undefined);
 
   const authApi = api(apiBaseUrl, accessToken);
   const capabilities = await normalize(() =>
@@ -239,6 +243,25 @@ export async function authenticateRecentOidc(
 ): Promise<RecentAuthenticationView> {
   return normalize(async () => {
     const authApi = api(apiBaseUrl, accessToken);
+
+    if (isIosApp()) {
+      // The iOS app offers only providers with a native sheet: Apple.
+      const started =
+        await authApi.startOidcApiV1AuthRecentAuthenticationAccountDeletionOidcConnectionIdStartPost(
+          { connectionId, client: RecentAuthenticationClient.ios },
+        );
+      if (!started.nonce) throw new Error('Reauthentication did not start.');
+      const sheet = await authorizeWithAppleSheet(started.nonce, false);
+      return authApi.completeOidcApiV1AuthRecentAuthenticationAccountDeletionOidcConnectionIdCallbackPost(
+        {
+          connectionId,
+          eimirApiV1RecentAuthenticationOidcCallbackRequest: {
+            code: sheet.code,
+            state: started.state,
+          },
+        },
+      );
+    }
 
     if (isCapacitorNative()) {
       const started =

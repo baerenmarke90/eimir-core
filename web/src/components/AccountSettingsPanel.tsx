@@ -1,3 +1,4 @@
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import {
   type FormEvent,
   type KeyboardEvent,
@@ -5,21 +6,20 @@ import {
   useRef,
   useState,
 } from 'react';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { AccountApi } from '../api/generated/apis/AccountApi';
-import type { CapabilitiesView } from '../api/generated/models/CapabilitiesView';
 import { AccountDeletionRequestConfirmationEnum } from '../api/generated/models/AccountDeletionRequest';
+import type { CapabilitiesView } from '../api/generated/models/CapabilitiesView';
 import { SharedContentChoice } from '../api/generated/models/SharedContentChoice';
-import { usePartnerText } from '../client/partnerNickname';
 import { Configuration } from '../client/apiConfiguration';
+import { usePartnerText } from '../client/partnerNickname';
+import { normalizeClientError } from '../client/problemDetails';
+import { clearProductReadCache } from '../client/productReadCache';
 import {
   authenticateRecentOidc,
   authenticateRecentPasskey,
   authenticateRecentPassword,
   loadRecentAuthenticationCapabilities,
 } from '../client/recentAuthentication';
-import { normalizeClientError } from '../client/problemDetails';
-import { clearProductReadCache } from '../client/productReadCache';
 import { clearStoredSession } from '../client/sessionPersistence';
 import {
   releaseEditorHistoryForDocumentNavigation,
@@ -431,7 +431,11 @@ export function AccountSettingsPanel({
                     disabled={recentAuthenticationMutation.isPending}
                   >
                     {t('accountSettings.reauthOidcAction', {
-                      provider: connectionId,
+                      // The Apple connection's id is fixed to `apple` by its Return URL.
+                      provider:
+                        connectionId === 'apple'
+                          ? t('accountSettings.appleTitle')
+                          : connectionId,
                     })}
                   </button>
                 ))}

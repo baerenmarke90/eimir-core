@@ -31,6 +31,26 @@ export function GoogleMark() {
   );
 }
 
+/**
+ * Apple's logo for Sign in with Apple. It takes the text colour, as Apple's
+ * button guidelines require logo and title to share one colour: dark on the
+ * light surface, light on the dark one. Decorative: the button text carries
+ * the name.
+ */
+export function AppleMark() {
+  return (
+    <svg
+      className="provider-mark provider-mark-apple"
+      viewBox="0 0 17 20"
+      aria-hidden="true"
+      focusable="false"
+      fill="currentColor"
+    >
+      <path d="M14.2 10.6c0-2.6 2.1-3.8 2.2-3.9-1.2-1.8-3.1-2-3.7-2-1.6-.2-3.1.9-3.9.9-.8 0-2-.9-3.4-.9C3.7 4.8 2 5.8 1.1 7.4c-1.9 3.3-.5 8.1 1.3 10.8.9 1.3 2 2.8 3.4 2.7 1.4-.1 1.9-.9 3.5-.9s2.1.9 3.5.9c1.5 0 2.4-1.3 3.3-2.6 1-1.5 1.5-3 1.5-3.1-.1 0-2.9-1.1-2.9-4.3zM11.6 3c.7-.9 1.2-2.1 1.1-3.3-1 0-2.3.7-3 1.6-.7.8-1.3 2-1.1 3.2 1.1.1 2.3-.6 3-1.5z" />
+    </svg>
+  );
+}
+
 export function KeyMark() {
   return (
     <svg
@@ -120,11 +140,14 @@ export function ProviderChoices({
     <div className="provider-choices">
       {connections.map((connection) => {
         const google = connection.brand === 'google';
+        const apple = connection.brand === 'apple';
         const label = google
           ? t(signup ? 'identity.googleSignUp' : 'identity.googleContinue')
-          : connection.label
-            ? t('identity.providerContinue', { name: connection.label })
-            : t('identity.providerContinueDefault');
+          : apple
+            ? t(signup ? 'identity.appleSignUp' : 'identity.appleContinue')
+            : connection.label
+              ? t('identity.providerContinue', { name: connection.label })
+              : t('identity.providerContinueDefault');
         const pending = pendingConnection === connection.id;
         return (
           <button
@@ -135,7 +158,7 @@ export function ProviderChoices({
             aria-busy={pending || undefined}
             onClick={() => onProvider(connection.id)}
           >
-            {google ? <GoogleMark /> : <IdentityMark />}
+            {google ? <GoogleMark /> : apple ? <AppleMark /> : <IdentityMark />}
             <span>{label}</span>
           </button>
         );
