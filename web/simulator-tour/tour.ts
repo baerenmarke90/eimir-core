@@ -14,7 +14,7 @@
 import { replayApiRequest, seedPreviewSession } from '../preview/replay';
 
 const STEP_KEY = 'eimir-simulator-tour-step';
-const SHOT_HOLD_MS = 4000;
+const ACK_TIMEOUT_MS = 120_000;
 const SETTLE_MS = 3500;
 const FOCUS_TIMEOUT_MS = 150_000;
 const CONTENT_TIMEOUT_MS = 30_000;
@@ -85,7 +85,19 @@ async function shot(name: string): Promise<void> {
     `tour: ${name} visibility=${document.visibilityState} animations=${running} opacity=${main ? getComputedStyle(main).opacity : 'none'}`,
   );
   marker('SHOT', name);
-  await wait(SHOT_HOLD_MS);
+  // Hold the screen until the script has taken the shot: it writes the step
+  // name to /tour-ack.txt in the app bundle. Without an answer, move on.
+  const started = Date.now();
+  while (Date.now() - started < ACK_TIMEOUT_MS) {
+    const ack = await pageFetch(`/tour-ack.txt?${Date.now()}`, {
+      cache: 'no-store',
+    })
+      .then((response) => (response.ok ? response.text() : ''))
+      .catch(() => '');
+    if (ack.trim() === name) return;
+    await wait(300);
+  }
+  marker('SKIP', name, 'no-ack');
 }
 
 function navigate(path: string): void {

@@ -86,6 +86,12 @@ for pass in "${passes[@]}"; do
   xcrun simctl ui "$udid" appearance "$appearance"
   xcrun simctl ui "$udid" content_size "$content_size"
   xcrun simctl install "$udid" "$app"
+  # Served by the app as /tour-ack.txt (see web/simulator-tour/tour.ts).
+  ack="$(xcrun simctl get_app_container "$udid" "$bundle_id" app)/public/tour-ack.txt"
+  : >"$ack"
+  # The first screenshot after a boot is slow; take it before the tour waits.
+  xcrun simctl io "$udid" screenshot --type=png "$out/.warm-up.png" >/dev/null || true
+  rm -f "$out/.warm-up.png"
   if [ "${orientation:-portrait}" = landscape ]; then
     maestro_flow '- setOrientation: LANDSCAPE_LEFT'
   fi
@@ -111,6 +117,8 @@ for pass in "${passes[@]}"; do
       case "$kind" in
       SHOT)
         xcrun simctl io "$udid" screenshot --type=png "$out/${label}-${name}-${step}.png" >/dev/null
+        # The tour holds the screen until it reads this acknowledgement.
+        printf '%s' "$step" >"$ack"
         echo "captured ${step}"
         ;;
       TAP) tap "$x" "$y" ;;
