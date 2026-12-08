@@ -39,6 +39,10 @@ dependencies = [
     "google-auth[requests]>=2.62,<3",
     # Standard JWE encrypted device previews; never implement JOSE framing here.
     "joserfc==1.7.7",
+    # Apple's official App Store Server library (MIT): signed-data (JWS/x5c)
+    # verification and API token signing for App Store purchases. Bounded:
+    # the adapter replaces its HTTP hook, so a major update needs review.
+    "app-store-server-library>=3.1.2,<4",
 ]
 
 [dependency-groups]

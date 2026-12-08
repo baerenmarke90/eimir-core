@@ -168,6 +168,23 @@ The maintained source is
 the former standalone repository is archived. Sender credentials are operator
 files, not package assets, environment JSON or client APK material.
 
+`app-store-server-library` is Apple's official, MIT-licensed Python library for
+the App Store Server API and App Store Server Notifications (billing strategy
+Slice 2). It verifies Apple's signed transactions, renewal info and
+notifications (ES256 JWS with an `x5c` chain to Apple's root certificate,
+Apple's marker OIDs, optional OCSP revocation checks) and signs the API's
+bearer token. Writing that chain verification ourselves would be custom
+cryptographic trust code at the payment boundary. Alternatives: the deprecated
+`verifyReceipt` endpoint and its unofficial wrappers (end of life), or a
+hand-built JOSE/x509 path on `pyjwt` and `cryptography` (custom trust code).
+The adapter replaces only the library's HTTP hook with the bounded `httpx`
+call used by the Google Play adapter; the version range is capped below 4 so a
+major release is reviewed first. Apple's root certificate is an operator file
+downloaded from apple.com, not a package asset. The library pulls in `asn1`
+(MIT), `cattrs` (MIT) and `enum-compat` (MIT); `pyOpenSSL` and `requests` were
+already locked. If the library were abandoned, the same checks map onto
+`pyjwt`, `cryptography` and `pyOpenSSL`, which stay locked.
+
 `cbor2` is development-only: the virtual Authenticator in tests constructs
 `attestationObject` and COSE keys itself so the suite verifies real signatures
 instead of recorded example data.
@@ -218,6 +235,7 @@ Picker-only access and bounds transport without persisting refresh tokens.
 | cryptography | 50.0.0 | PyPI | Apache-2.0 OR BSD-3-Clause |
 | pywebpush | 2.5.0 | PyPI | MPL-2.0 |
 | google-auth[requests] | 2.62.0 | PyPI | Apache 2.0 |
+| app-store-server-library | 3.1.2 | PyPI | MIT |
 | joserfc | 1.7.7 | PyPI | BSD-3-Clause |
 | webauthn | 3.0.0 | PyPI | BSD-3-Clause |
 | pillow | 13.0.0 | PyPI | MIT-CMU |

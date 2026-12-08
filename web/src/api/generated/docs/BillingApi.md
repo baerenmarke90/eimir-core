@@ -6,6 +6,7 @@ All URIs are relative to *http://localhost*
 |------------- | ------------- | -------------|
 | [**getBillingChannelsApiV1SpacesSpaceIdBillingChannelsGet**](BillingApi.md#getbillingchannelsapiv1spacesspaceidbillingchannelsget) | **GET** /api/v1/spaces/{spaceId}/billing/channels | Get Billing Channels |
 | [**startStorePurchaseApiV1SpacesSpaceIdBillingPurchasesPost**](BillingApi.md#startstorepurchaseapiv1spacesspaceidbillingpurchasespost) | **POST** /api/v1/spaces/{spaceId}/billing/purchases | Start Store Purchase |
+| [**submitAppStorePurchaseApiV1SpacesSpaceIdBillingAppStorePurchasesPost**](BillingApi.md#submitappstorepurchaseapiv1spacesspaceidbillingappstorepurchasespost) | **POST** /api/v1/spaces/{spaceId}/billing/app-store/purchases | Submit App Store Purchase |
 | [**submitGooglePlayPurchaseApiV1SpacesSpaceIdBillingGooglePlayPurchasesPost**](BillingApi.md#submitgoogleplaypurchaseapiv1spacesspaceidbillinggoogleplaypurchasespost) | **POST** /api/v1/spaces/{spaceId}/billing/google-play/purchases | Submit Google Play Purchase |
 
 
@@ -148,6 +149,81 @@ No authorization required
 | **401** | Authentication is missing, invalid, or the session has expired. |  -  |
 | **404** | The resource does not exist or is not visible to the caller. |  -  |
 | **409** | The request conflicts with the current state of the resource. |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
+
+
+## submitAppStorePurchaseApiV1SpacesSpaceIdBillingAppStorePurchasesPost
+
+> StorePurchaseResultView submitAppStorePurchaseApiV1SpacesSpaceIdBillingAppStorePurchasesPost(spaceId, storePurchaseSubmitRequest)
+
+Submit App Store Purchase
+
+Verify an App Store transaction with Apple and update the Space.  &#x60;purchaseToken&#x60; is the StoreKit transaction ID; Apple\&#39;s App Store Server API reports the subscription\&#39;s current state.
+
+### Example
+
+```ts
+import {
+  Configuration,
+  BillingApi,
+} from '';
+import type { SubmitAppStorePurchaseApiV1SpacesSpaceIdBillingAppStorePurchasesPostRequest } from '';
+
+async function example() {
+  console.log("🚀 Testing  SDK...");
+  const api = new BillingApi();
+
+  const body = {
+    // string
+    spaceId: spaceId_example,
+    // StorePurchaseSubmitRequest
+    storePurchaseSubmitRequest: ...,
+  } satisfies SubmitAppStorePurchaseApiV1SpacesSpaceIdBillingAppStorePurchasesPostRequest;
+
+  try {
+    const data = await api.submitAppStorePurchaseApiV1SpacesSpaceIdBillingAppStorePurchasesPost(body);
+    console.log(data);
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+// Run the test
+example().catch(console.error);
+```
+
+### Parameters
+
+
+| Name | Type | Description  | Notes |
+|------------- | ------------- | ------------- | -------------|
+| **spaceId** | `string` |  | [Defaults to `undefined`] |
+| **storePurchaseSubmitRequest** | [StorePurchaseSubmitRequest](StorePurchaseSubmitRequest.md) |  | |
+
+### Return type
+
+[**StorePurchaseResultView**](StorePurchaseResultView.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+- **Content-Type**: `application/json`
+- **Accept**: `application/json`
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** | Successful Response |  -  |
+| **401** | Authentication is missing, invalid, or the session has expired. |  -  |
+| **404** | The resource does not exist or is not visible to the caller. |  -  |
+| **409** | The request conflicts with the current state of the resource. |  -  |
+| **422** | Request parameters or domain inputs are invalid. |  -  |
+| **503** | A capability required for this operation is not configured on this instance. |  -  |
 
 [[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
 

@@ -474,7 +474,7 @@ def test_restore_rebinds_only_after_the_sponsor_left_the_space(  # type: ignore[
     )
 
 
-def test_app_store_source_is_prepared_but_not_offered(client, session, couple, play) -> None:  # type: ignore[no-untyped-def]
+def test_app_store_is_not_offered_without_its_configuration(client, session, couple, play) -> None:  # type: ignore[no-untyped-def]
     response = client.post(
         base(couple) + "/billing/purchases",
         json={"store": "APP_STORE", "plan": "monthly"},

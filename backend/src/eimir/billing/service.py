@@ -1,12 +1,16 @@
-"""Reconcile verified store subscriptions into Space entitlement grants (#1525).
+"""Reconcile verified store subscriptions into Space entitlement grants.
+
+Google Play (#1525) and the Apple App Store (billing strategy Slice 2) share
+this module; each store is an adapter behind ``StoreAdapter``.
 
 The store is the only payment authority and the central entitlement service is
 the only access authority. This module connects them:
 
 1. ``start_purchase`` binds the sponsor Account and the Space to an opaque
    purchase reference before the store sheet opens.
-2. ``submit_purchase`` (app) and ``reconcile_notification`` (RTDN) ask the
-   store for the current state and record it idempotently as one
+2. ``submit_purchase`` (app), ``reconcile_notification`` (Play RTDN) and
+   ``reconcile_app_store_notification`` (App Store Server Notifications V2) ask
+   the store for the current state and record it idempotently as one
    ``EntitlementGrant`` per purchase. A Space grant covers both partners.
 3. The first verified purchase is acknowledged server-side; an interrupted
    acknowledgement is retried by the next submission or notification.
@@ -23,7 +27,7 @@ import json
 import logging
 from dataclasses import dataclass
 from enum import StrEnum
-from typing import Any
+from typing import TYPE_CHECKING, Any
 from uuid import UUID
 
 from sqlalchemy import select
@@ -52,6 +56,9 @@ from eimir.entitlements.models import (
     EntitlementTier,
 )
 from eimir.relationship.models import Membership, MembershipStatus
+
+if TYPE_CHECKING:
+    from eimir.billing.app_store import AppStoreAdapter, AppStoreNotification
 
 logger = logging.getLogger(__name__)
 
@@ -88,6 +95,20 @@ def google_play_adapter(settings: Settings) -> StoreAdapter:
     return GooglePlayAdapter.from_settings(settings)
 
 
+def app_store_adapter(settings: Settings) -> AppStoreAdapter:
+    """Composition root for the App Store adapter; tests replace it with a fake."""
+    from eimir.billing.app_store import AppStoreAdapter
+
+    return AppStoreAdapter.from_settings(settings)
+
+
+# The App Store's own subscription management page (cancel, change plan).
+APP_STORE_MANAGE_URL = "https://apps.apple.com/account/subscriptions"
+# App Store plans are separate products in one subscription group; the channel
+# names the group by this neutral label and each plan carries its product ID.
+APP_STORE_SUBSCRIPTION_GROUP = "eimir_pro"
+
+
 def store_offers(settings: Settings | None = None) -> list[StoreOffer]:
     """Store channels this installation can fulfil. Self-Hosted offers none."""
     settings = settings or get_settings()
@@ -108,6 +129,18 @@ def store_offers(settings: Settings | None = None) -> list[StoreOffer]:
                 ),
             )
         )
+    if settings.app_store_billing_configured:
+        offers.append(
+            StoreOffer(
+                store=StoreChannel.APP_STORE,
+                product_id=APP_STORE_SUBSCRIPTION_GROUP,
+                plans={
+                    StorePlan.MONTHLY: settings.billing_app_store_monthly_product_id,
+                    StorePlan.YEARLY: settings.billing_app_store_yearly_product_id,
+                },
+                manage_url=APP_STORE_MANAGE_URL,
+            )
+        )
     return offers
 
 
@@ -121,11 +154,9 @@ def _offer(store: StoreChannel) -> StoreOffer:
 
 
 def _adapter(store: StoreChannel) -> StoreAdapter:
-    if store is not StoreChannel.GOOGLE_PLAY:
-        raise ConflictError(
-            "This purchase channel is not available here.", BillingErrorCode.CHANNEL_UNAVAILABLE
-        )
-    return google_play_adapter(get_settings())
+    if store is StoreChannel.GOOGLE_PLAY:
+        return google_play_adapter(get_settings())
+    return app_store_adapter(get_settings())
 
 
 def start_purchase(
@@ -222,13 +253,16 @@ def _record(
 
 
 def _acknowledge(adapter: StoreAdapter, token: str, verified: VerifiedStoreSubscription) -> None:
-    """Acknowledge within Google's three days; failures retry on the next event."""
+    """Acknowledge within Google's three days; failures retry on the next event.
+
+    App Store purchases have no server acknowledgement (a no-op there).
+    """
     if verified.acknowledged or verified.status is None:
         return
     try:
         adapter.acknowledge(token, verified.product_id)
     except (StoreProviderError, StorePurchaseInvalidError) as error:
-        code = getattr(error, "code", "PLAY_PURCHASE_UNKNOWN")
+        code = getattr(error, "code", "STORE_PURCHASE_UNKNOWN")
         logger.warning("store_purchase_acknowledge_failed", extra={"code": code})
 
 
@@ -265,6 +299,10 @@ def submit_purchase(
     _offer(store)
     adapter = _adapter(store)
     verified = _verify(adapter, purchase_token)
+    if verified.store is not store:
+        raise ValidationError(
+            "The store does not confirm this purchase.", BillingErrorCode.PURCHASE_INVALID
+        )
     observed_at = clock.now()
     reference = _find_reference(session, verified.purchase_reference)
     if reference.account_id != account_id or reference.store != store.value:
@@ -358,11 +396,13 @@ def parse_play_notification(envelope: object) -> PlayNotification | None:
     return None
 
 
-def _grant_for(session: Session, reference: str) -> EntitlementGrant | None:
+def _grant_for(
+    session: Session, reference: str, store: StoreChannel = StoreChannel.GOOGLE_PLAY
+) -> EntitlementGrant | None:
     return session.execute(
         select(EntitlementGrant)
         .where(
-            EntitlementGrant.source_type == StoreChannel.GOOGLE_PLAY.value,
+            EntitlementGrant.source_type == store.value,
             EntitlementGrant.external_reference == reference,
         )
         .with_for_update()
@@ -416,6 +456,17 @@ def reconcile_notification(session: Session, notification: PlayNotification) -> 
     except StorePurchaseInvalidError:
         logger.info("store_notification_ignored", extra={"code": "PLAY_PURCHASE_UNKNOWN"})
         return
+    _reconcile_verified(session, adapter, token, verified, existing)
+
+
+def _reconcile_verified(
+    session: Session,
+    adapter: StoreAdapter,
+    token: str,
+    verified: VerifiedStoreSubscription,
+    existing: EntitlementGrant | None,
+) -> None:
+    """Record a notified purchase on its grant, or on the Space it was bought for."""
     observed_at = clock.now()
     if verified.status is None:
         return
@@ -437,9 +488,9 @@ def reconcile_notification(session: Session, notification: PlayNotification) -> 
             if verified.purchase_reference is not None
             else None
         )
-        if binding is None or binding.store != StoreChannel.GOOGLE_PLAY.value:
+        if binding is None or binding.store != verified.store.value:
             # A purchase without eimir.'s reference cannot be assigned safely.
-            logger.info("store_notification_ignored", extra={"code": "PLAY_PURCHASE_UNBOUND"})
+            logger.info("store_notification_ignored", extra={"code": "STORE_PURCHASE_UNBOUND"})
             return
         _record(
             session,
@@ -449,3 +500,32 @@ def reconcile_notification(session: Session, notification: PlayNotification) -> 
             observed_at=observed_at,
         )
     _acknowledge(adapter, token, verified)
+
+
+def reconcile_app_store_notification(session: Session, notification: AppStoreNotification) -> None:
+    """Fetch Apple's current state for a notified subscription and record it.
+
+    ``notification`` is already signature-verified. Like Play
+    notifications it is a trigger only: the grant follows Apple's subscription
+    status, which also reports refunds and revocations (access ends at Apple's
+    revocation time). Notifications without a subscription of eimir. Pro
+    (``TEST``, other products) change nothing.
+    """
+    settings = get_settings()
+    original = notification.original_transaction_id
+    if original is None:
+        return
+    from eimir.billing.app_store import products_from
+
+    if notification.product_id not in products_from(settings):
+        logger.info("store_notification_ignored", extra={"code": "APP_STORE_PRODUCT_MISMATCH"})
+        return
+    reference = token_reference(StoreChannel.APP_STORE, original)
+    existing = _grant_for(session, reference, StoreChannel.APP_STORE)
+    adapter = app_store_adapter(settings)
+    try:
+        verified = adapter.verify(original)
+    except StorePurchaseInvalidError:
+        logger.info("store_notification_ignored", extra={"code": "APP_STORE_PURCHASE_UNKNOWN"})
+        return
+    _reconcile_verified(session, adapter, original, verified, existing)

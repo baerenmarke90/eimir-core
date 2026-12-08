@@ -136,4 +136,4 @@ account identifiers, order numbers and tokens. [Play Billing tests](https://deve
 - Review of regional prices and tax presentation Google derives.
 - Store listing, data-safety form and subscription terms text.
 - Self-Hosted Pro delivery (signed license issuance), defined later.
-- App Store (iOS) adapter at the iOS launch.
+- App Store (iOS): adapter implemented; owner setup in [app-store-billing.md](app-store-billing.md).
