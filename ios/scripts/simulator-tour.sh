@@ -3,8 +3,9 @@
 # and save a screenshot per tour step and pass.
 #
 # Usage: simulator-tour.sh <app-bundle> <output-dir> <label> <device-type>... -- <pass>...
-#   device-type  simulator device type names, the first one available wins
-#   pass         <name>:<appearance light|dark>:<content size, e.g. large>
+#   device-type  simulator device type names, the first one available wins;
+#                an exact name first, otherwise the newest name it prefixes
+#   pass         <name>:<appearance light|dark>:<content size, e.g. large>[:landscape]
 #
 # The tour writes markers to the console, which Capacitor's Debug bridge
 # forwards to stdout. `EIMIR_TOUR_TAP` asks for a real tap (Maestro) so that
@@ -28,9 +29,12 @@ mkdir -p "$out"
 runtime=$(xcrun simctl list runtimes --json |
   python3 -c 'import json,sys; r=[x for x in json.load(sys.stdin)["runtimes"] if x["isAvailable"] and x["platform"]=="iOS"]; print(sorted(r,key=lambda x:[int(p) for p in x["version"].split(".")])[-1]["identifier"])')
 device_type=""
+types=$(xcrun simctl list devicetypes)
 for candidate in "${device_types[@]}"; do
-  if xcrun simctl list devicetypes | grep -q "^${candidate} ("; then
-    device_type=$candidate
+  line=$(grep -F "${candidate} (com.apple" <<<"$types" | head -n 1 || true)
+  [ -n "$line" ] || line=$(grep -F "$candidate" <<<"$types" | tail -n 1 || true)
+  if [ -n "$line" ]; then
+    device_type=$(sed -E 's/.*\((com\.apple[^)]*)\)$/\1/' <<<"$line")
     break
   fi
 done
@@ -50,22 +54,27 @@ xcrun simctl status_bar "$udid" override --time 9:41 --dataNetwork wifi \
   --wifiBars 3 --cellularMode active --cellularBars 4 --batteryState charged \
   --batteryLevel 100
 
-tap() {
-  local x=$1 y=$2 flow
+maestro_flow() {
+  local flow
   if ! command -v maestro >/dev/null 2>&1; then
-    echo "maestro is not installed; the keyboard step is skipped" >&2
+    echo "maestro is not installed; skipped: $1" >&2
     return 0
   fi
-  flow=$(mktemp -t tap).yaml
-  printf 'appId: %s\n---\n- tapOn:\n    point: "%s%%,%s%%"\n' "$bundle_id" "$x" "$y" >"$flow"
+  flow=$(mktemp -t flow).yaml
+  printf 'appId: %s\n---\n%s\n' "$bundle_id" "$1" >"$flow"
   maestro --device "$udid" test "$flow" >>"$out/maestro.log" 2>&1 ||
-    echo "maestro tap failed, see maestro.log" >&2
+    echo "::warning::maestro step failed, see maestro.log: $1"
+}
+
+tap() {
+  maestro_flow "- tapOn:
+    point: \"$1%,$2%\""
 }
 
 status=0
 for pass in "${passes[@]}"; do
-  IFS=: read -r name appearance content_size <<<"$pass"
-  echo "::group::Pass ${label}-${name} (${appearance}, ${content_size})"
+  IFS=: read -r name appearance content_size orientation <<<"$pass"
+  echo "::group::Pass ${label}-${name} (${appearance}, ${content_size}, ${orientation:-portrait})"
   xcrun simctl ui "$udid" appearance "$appearance"
   xcrun simctl ui "$udid" content_size "$content_size"
   # A fresh install and keychain: every pass starts signed out.
@@ -73,6 +82,11 @@ for pass in "${passes[@]}"; do
   xcrun simctl uninstall "$udid" "$bundle_id" 2>/dev/null || true
   xcrun simctl keychain "$udid" reset
   xcrun simctl install "$udid" "$app"
+  if [ "${orientation:-portrait}" = landscape ]; then
+    maestro_flow '- setOrientation: LANDSCAPE_LEFT'
+  else
+    maestro_flow '- setOrientation: PORTRAIT'
+  fi
 
   log="$out/${label}-${name}.console.log"
   : >"$log"
