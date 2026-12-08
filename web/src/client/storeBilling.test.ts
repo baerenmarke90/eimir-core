@@ -2,8 +2,13 @@ import { describe, expect, it, type Mock, vi } from 'vitest';
 import type { StorePurchaseResultView } from '../api/generated/models/StorePurchaseResultView';
 import { ResponseError } from '../api/generated/runtime';
 import type { AvailableBillingChannel } from './proBilling';
+import * as config from './config';
+import { currentBillingChannel } from './proBilling';
 import {
+  type AppStoreProductOffer,
+  type AppStorePurchasePort,
   type BillingBackendPort,
+  loadAppStoreChannel,
   loadGooglePlayChannel,
   type StoreProductOffer,
   type StorePurchasePort,
@@ -222,5 +227,211 @@ describe('Google Play channel', () => {
       submit: vi.fn().mockResolvedValue(result('restored')),
     });
     expect(await (await available(test)).purchase('yearly')).toBe('restored');
+  });
+});
+
+const APPLE_PRODUCTS: AppStoreProductOffer[] = [
+  { productId: 'eimir_pro_monthly', amount: 7.99, currency: 'EUR' },
+  {
+    productId: 'eimir_pro_yearly',
+    amount: 59.99,
+    currency: 'EUR',
+    trial: { unit: 'week', count: 2 },
+  },
+];
+
+function appleSetup({
+  products = APPLE_PRODUCTS,
+  purchase = vi
+    .fn<AppStorePurchasePort['purchase']>()
+    .mockResolvedValue('2000000000000777'),
+  purchases = vi.fn<AppStorePurchasePort['purchases']>().mockResolvedValue([]),
+  sync = vi.fn<AppStorePurchasePort['sync']>().mockResolvedValue(undefined),
+  start = vi.fn<BillingBackendPort['start']>().mockResolvedValue({
+    purchaseReference: '6f1c1c43-9f8d-4b6e-9a43-56c7b1e4c0d2',
+    storePlanId: 'eimir_pro_yearly',
+  }),
+  submit = vi
+    .fn<BillingBackendPort['submit']>()
+    .mockResolvedValue(result('confirmed')),
+  channels = [
+    {
+      store: 'APP_STORE' as const,
+      productId: 'eimir_pro',
+      plans: [
+        { plan: 'monthly' as const, storePlanId: 'eimir_pro_monthly' },
+        { plan: 'yearly' as const, storePlanId: 'eimir_pro_yearly' },
+      ],
+      manageUrl: 'https://apps.apple.com/account/subscriptions',
+    },
+  ],
+}: Partial<{
+  products: AppStoreProductOffer[];
+  purchase: Mock<AppStorePurchasePort['purchase']>;
+  purchases: Mock<AppStorePurchasePort['purchases']>;
+  sync: Mock<AppStorePurchasePort['sync']>;
+  start: Mock<BillingBackendPort['start']>;
+  submit: Mock<BillingBackendPort['submit']>;
+  channels: Awaited<ReturnType<BillingBackendPort['channels']>>;
+}> = {}) {
+  const backend: BillingBackendPort = {
+    channels: vi.fn().mockResolvedValue(channels),
+    start,
+    submit,
+  };
+  const finish = vi
+    .fn<AppStorePurchasePort['finish']>()
+    .mockResolvedValue(undefined);
+  const store: AppStorePurchasePort = {
+    supported: vi.fn().mockResolvedValue(true),
+    products: vi.fn().mockResolvedValue(products),
+    purchase,
+    finish,
+    sync,
+    purchases,
+    manage: vi.fn().mockResolvedValue(undefined),
+  };
+  return { backend, store, purchase, purchases, sync, start, submit, finish };
+}
+
+async function appleAvailable(test: ReturnType<typeof appleSetup>) {
+  const channel = await loadAppStoreChannel(test.backend, test.store);
+  expect(channel.kind).toBe('available');
+  return channel as AvailableBillingChannel;
+}
+
+describe('App Store channel', () => {
+  it('shows StoreKit prices and the eligible trial for both products', async () => {
+    const test = appleSetup();
+    const channel = await appleAvailable(test);
+    expect(test.store.products).toHaveBeenCalledWith([
+      'eimir_pro_monthly',
+      'eimir_pro_yearly',
+    ]);
+    expect(channel.offers).toEqual([
+      {
+        id: 'yearly',
+        amount: 59.99,
+        currency: 'EUR',
+        period: 'year',
+        source: 'provider',
+        trial: { unit: 'week', count: 2 },
+      },
+      {
+        id: 'monthly',
+        amount: 7.99,
+        currency: 'EUR',
+        period: 'month',
+        source: 'provider',
+      },
+    ]);
+  });
+
+  it('offers nothing when the server has no App Store channel', async () => {
+    const play = setup();
+    const test = appleSetup({
+      channels: await play.backend.channels(),
+    });
+    expect(await loadAppStoreChannel(test.backend, test.store)).toEqual({
+      kind: 'unavailable',
+      platform: 'native',
+    });
+    expect(test.store.products).not.toHaveBeenCalled();
+  });
+
+  it('reports the store as unavailable when a product is missing', async () => {
+    const test = appleSetup({ products: APPLE_PRODUCTS.slice(1) });
+    expect(await loadAppStoreChannel(test.backend, test.store)).toEqual({
+      kind: 'unavailable',
+      platform: 'native',
+      reason: 'store',
+    });
+  });
+
+  it('buys with the opaque reference, submits the transaction and finishes it', async () => {
+    const test = appleSetup();
+    expect(await (await appleAvailable(test)).purchase('yearly')).toBe(
+      'confirmed',
+    );
+    expect(test.purchase).toHaveBeenCalledWith({
+      productId: 'eimir_pro_yearly',
+      reference: '6f1c1c43-9f8d-4b6e-9a43-56c7b1e4c0d2',
+    });
+    expect(test.submit).toHaveBeenCalledWith('2000000000000777', false);
+    expect(test.finish).toHaveBeenCalledWith('2000000000000777');
+    expect(test.submit.mock.invocationCallOrder[0]).toBeLessThan(
+      test.finish.mock.invocationCallOrder[0] ?? 0,
+    );
+  });
+
+  it('leaves the transaction unfinished while the backend cannot confirm it', async () => {
+    const test = appleSetup({
+      submit: vi
+        .fn()
+        .mockRejectedValue(problem(503, 'BILLING_STORE_UNAVAILABLE')),
+    });
+    expect(await (await appleAvailable(test)).purchase('yearly')).toBe(
+      'pending',
+    );
+    expect(test.finish).not.toHaveBeenCalled();
+  });
+
+  it('maps the partner subscription to partnerActive without opening StoreKit', async () => {
+    const test = appleSetup({
+      start: vi
+        .fn()
+        .mockRejectedValue(problem(409, 'BILLING_SPACE_ALREADY_PREMIUM')),
+    });
+    expect(await (await appleAvailable(test)).purchase('monthly')).toBe(
+      'partnerActive',
+    );
+    expect(test.purchase).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    [{ message: 'User cancelled' }, 'cancelled'],
+    [{ message: 'Transaction pending' }, 'pending'],
+    [{ message: 'Unknown error' }, 'failed'],
+  ])('maps the StoreKit error %j to %s', async (error, outcome) => {
+    const test = appleSetup({ purchase: vi.fn().mockRejectedValue(error) });
+    expect(await (await appleAvailable(test)).purchase('yearly')).toBe(outcome);
+    expect(test.submit).not.toHaveBeenCalled();
+  });
+
+  it('restores after syncing with the App Store', async () => {
+    const none = appleSetup();
+    expect(await (await appleAvailable(none)).restore()).toBe(
+      'nothingToRestore',
+    );
+    expect(none.sync).toHaveBeenCalled();
+
+    const owned = appleSetup({
+      purchases: vi.fn().mockResolvedValue(['2000000000000777']),
+      submit: vi.fn().mockResolvedValue(result('restored')),
+    });
+    expect(await (await appleAvailable(owned)).restore()).toBe('restored');
+    expect(owned.purchases).toHaveBeenCalledWith([
+      'eimir_pro_monthly',
+      'eimir_pro_yearly',
+    ]);
+    expect(owned.submit).toHaveBeenCalledWith('2000000000000777', true);
+
+    const cancelled = appleSetup({
+      sync: vi.fn().mockRejectedValue({ message: 'User cancelled' }),
+    });
+    expect(await (await appleAvailable(cancelled)).restore()).toBe('cancelled');
+  });
+});
+
+describe('runtime platform', () => {
+  it('loads the App Store channel in the iOS app, never in the browser', () => {
+    vi.spyOn(config, 'isAndroidApp').mockReturnValue(false);
+    vi.spyOn(config, 'isIosApp').mockReturnValue(true);
+    expect(currentBillingChannel()).toEqual({ kind: 'loading' });
+    vi.restoreAllMocks();
+    expect(currentBillingChannel()).toEqual({
+      kind: 'unavailable',
+      platform: 'web',
+    });
   });
 });

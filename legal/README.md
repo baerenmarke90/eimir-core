@@ -9,7 +9,7 @@ keys and all tooling stay English, following exception 1 of
 | Document | Locale | File | Status |
 | --- | --- | --- | --- |
 | Terms of use (Nutzungsbedingungen) | de-DE | [`de/terms-of-use.md`](de/terms-of-use.md) | Published, in force since 2026-12-07 (version `2026-12-07`); Product Owner decision, no lawyer's review |
-| Privacy policy (Datenschutzhinweise) | de-DE | [`de/privacy-policy.md`](de/privacy-policy.md) | Published, in force since 2026-12-07; current version `2026-12-09` (Sign in with Apple, § 3.8; before: `2026-12-08`, Google API Limited Use disclosure, § 10.7–10.8); Product Owner decision, no lawyer's review; see [review notes](privacy-policy-review.md) |
+| Privacy policy (Datenschutzhinweise) | de-DE | [`de/privacy-policy.md`](de/privacy-policy.md) | Published, in force since 2026-12-07; current version `2026-12-10` (App Store purchases, § 18; before: `2026-12-09`, Sign in with Apple, § 3.8; `2026-12-08`, Google API Limited Use disclosure, § 10.7–10.8); Product Owner decision, no lawyer's review; see [review notes](privacy-policy-review.md) |
 
 ## Rules
 

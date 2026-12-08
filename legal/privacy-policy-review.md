@@ -8,6 +8,8 @@ Version `2026-12-08` adds the Google API Limited Use disclosure (§§ 10.7, 10.8
 [Google API Limited Use disclosure (2026-12-08)](#google-api-limited-use-disclosure-2026-12-08).
 Version `2026-12-09` adds Sign in with Apple (§§ 3.8, 20, 21.6, 22); see
 [Sign in with Apple (2026-12-09)](#sign-in-with-apple-2026-12-09).
+Version `2026-12-10` adds App Store purchases (§§ 18, 20, 21.6, 22); see
+[App Store purchases (2026-12-10)](#app-store-purchases-2026-12-10).
 This file is not legal advice and is not shown to users. It records where each
 statement comes from, which facts the operator must supply and which decisions
 are open, so that the reviewer can check the draft against the product instead
@@ -206,6 +208,27 @@ on all surfaces (App Store Review Guideline 4.8). Version `2026-12-09` describes
 - Worded conditionally („Wird dir … angeboten“): the connection is off until the operator
   configures it (`docs/operations/sign-in-with-apple.md`); the Apple Developer account does not
   exist yet. The effective date moves to the merge day if the change merges on another day.
+
+## App Store purchases (2026-12-10)
+
+Billing strategy Slice 2: eimir. Pro can be bought in the iOS app through Apple's App Store,
+mirroring Google Play. Version `2026-12-10` describes it:
+
+- § 18 (renamed „… über Google Play und den App Store“) items 4–6 mirror items 1–3 for Apple:
+  Apple Distribution International Ltd. (Cork) is the EEA contracting party and an independent
+  controller for order and payment; eimir. sends Apple only the chosen product and the random
+  purchase reference (`appAccountToken`); the backend asks Apple's App Store Server API for the
+  subscription status with the StoreKit transaction ID, verifies Apple's signature and receives
+  Apple's signed App Store Server Notifications; it stores a hash of the original transaction ID,
+  product, plan, status, validity and auto-renewal. Item 7 states that one Space entitlement covers
+  purchases from both stores.
+  Source: `backend/src/eimir/billing/app_store.py`, `backend/src/eimir/billing/service.py`,
+  `docs/operations/app-store-billing.md`.
+- § 20 names Apple next to Google Play as purchase recipient; § 21.6 extends the Apple pointer
+  to purchases; § 22 names Apple's own retention for orders in the Apple Account.
+- Worded conditionally („Wird dir … angeboten“): the App Store channel is off until the operator
+  configures it; the Apple Developer account does not exist yet. The effective date moves to the
+  merge day if the change merges on another day.
 
 ## Self-review (2026-11-06)
 

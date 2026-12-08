@@ -1,15 +1,15 @@
 ---
 document: privacy-policy
 locale: de-DE
-version: 2026-12-09
+version: 2026-12-10
 status: published
-effective: 2026-12-09
+effective: 2026-12-10
 legal_review: not-performed
 ---
 
 # Datenschutzhinweise für eimir.
 
-Fassung vom 9. Dezember 2026
+Fassung vom 10. Dezember 2026
 
 ## Das Wichtigste in Kürze
 
@@ -166,12 +166,15 @@ Fügst du einen Link ein und lässt dir eine Vorschau anzeigen, ruft unser Serve
 
 Wir setzen in eimir. keine Analyse-, Tracking- oder Werbedienste ein, weder in der Web-App noch in den Apps. Die Android-App enthält keine Bibliotheken für Analyse, Werbung oder Absturzberichte. Fehler- und Geräteangaben erhalten wir nur, wenn du uns selbst ein Problem meldest (Abschnitt 19). Wir verkaufen keine Daten und geben sie nicht für Werbung weiter.
 
-## 18. eimir. Pro über Google Play
+## 18. eimir. Pro über Google Play und den App Store
 
 1. Wird dir Pro in der Android-App zum Kauf angeboten, läuft der Kauf über Google Play. Vertragspartner für den Kauf über Google Play im Europäischen Wirtschaftsraum ist Google Commerce Limited, Dublin (Irland). Google verarbeitet die Bestellung und deine Zahlungsdaten im Rahmen des Kaufs in eigener Verantwortung. Zahlungsdaten wie Kartennummern erhält eimir. nicht. Für den Store gelten die [Google-Play-Bedingungen](https://play.google.com/intl/ALL_de/about/play-terms/) und die [Datenschutzerklärung von Google](https://policies.google.com/privacy?hl=de).
 2. Öffnest du den Kauf, übermittelt eimir. Google den gewählten Tarif und eine zufällige Kaufkennung. Diese Kennung verknüpfen wir intern mit deinem eimir.-Konto und eurem Space. Dein Name, deine E-Mail-Adresse und eure Inhalte werden dabei nicht an Google übermittelt.
 3. Zur Freischaltung und Wiederherstellung prüfen wir den von Google ausgestellten Kaufnachweis bei Google Play. Auch bei Änderungen wie Kündigung oder Erstattung gleichen wir den Abo-Status mit Google ab. Für die Zuordnung speichern wir einen Prüfwert des Kaufnachweises, Produkt und Tarif, Status, Laufzeit und Verlängerungseinstellung. Dein Partner sieht, ob Pro für euren Space aktiv ist. Deine Zahlungsdaten sind für ihn nicht sichtbar.
-4. Wir verarbeiten die Kaufzuordnung und den Status, um euch Pro bereitzustellen (Art. 6 Abs. 1 lit. b DSGVO). Soweit wir Abrechnungsbelege für gesetzliche Nachweispflichten aufbewahren müssen, ist die Rechtsgrundlage Art. 6 Abs. 1 lit. c DSGVO (Abschnitt 22).
+4. Wird dir Pro in der iOS-App zum Kauf angeboten, läuft der Kauf über den App Store von Apple. Vertragspartner für den Kauf im App Store im Europäischen Wirtschaftsraum ist Apple Distribution International Ltd., Cork (Irland). Apple verarbeitet die Bestellung und deine Zahlungsdaten im Rahmen des Kaufs in eigener Verantwortung. Zahlungsdaten wie Kartennummern erhält eimir. nicht. Für den Store gelten die [Mediendienste-Bedingungen von Apple](https://www.apple.com/de/legal/internet-services/itunes/de/terms.html) und die [Datenschutzrichtlinie von Apple](https://www.apple.com/de/legal/privacy/de-ww/).
+5. Öffnest du den Kauf in der iOS-App, übermittelt eimir. Apple das gewählte Abo und eine zufällige Kaufkennung. Diese Kennung verknüpfen wir intern mit deinem eimir.-Konto und eurem Space. Dein Name, deine E-Mail-Adresse und eure Inhalte werden dabei nicht an Apple übermittelt.
+6. Zur Freischaltung und Wiederherstellung fragen wir mit der Transaktionsnummer, die die App von Apple erhält, den Abo-Status bei Apple ab und prüfen Apples Signatur. Apple teilt uns Änderungen wie Verlängerung, Kündigung oder Erstattung mit; auch dann gleichen wir den Status mit Apple ab. Wir speichern einen Prüfwert der Abo-Kennung, Produkt und Tarif, Status, Laufzeit und Verlängerungseinstellung. Dein Partner sieht, ob Pro für euren Space aktiv ist, nicht aber deine Apple-ID oder Zahlungsdaten.
+7. Pro gilt für euren Space, egal ob es in der Android-App oder in der iOS-App gekauft wurde. Wir verarbeiten die Kaufzuordnung und den Status, um euch Pro bereitzustellen (Art. 6 Abs. 1 lit. b DSGVO). Soweit wir Abrechnungsbelege für gesetzliche Nachweispflichten aufbewahren müssen, ist die Rechtsgrundlage Art. 6 Abs. 1 lit. c DSGVO (Abschnitt 22).
 
 ## 19. Wenn du uns schreibst oder ein Problem meldest
 
@@ -197,7 +200,7 @@ Deine Daten erhalten nur:
 - die komoot GmbH, Schönefeld, für Adresssuche und Ortsnamen (Abschnitt 9),
 - Hyperknot Software Kft. (OpenFreeMap, Ungarn), wenn du eine Karte oder danach ein Kapitel mit kleiner Karte öffnest (Abschnitt 9),
 - Dienste, die du selbst verbindest oder aufrufst, etwa dein Immich- oder CalDAV-Server, ein UnifiedPush-Dienst, Google für Anmeldung, Kalender, Fotos oder Maps, Apple für die Anmeldung sowie eine verlinkte Website (Abschnitte 3, 9, 10, 12 und 13),
-- Google Play für den von dir gestarteten Android-Kauf und die Prüfung des Abos (Abschnitt 18),
+- Google Play für den von dir gestarteten Android-Kauf und Apple für den von dir gestarteten Kauf in der iOS-App, jeweils mit der Prüfung des Abos (Abschnitt 18),
 - GitHub und Personen mit Zugriff auf das jeweilige GitHub-Projekt, wenn unser Support dort ein technisches Ticket anlegt (Abschnitt 19),
 - Behörden und Gerichte, wenn wir gesetzlich dazu verpflichtet sind (Art. 6 Abs. 1 lit. c DSGVO).
 
@@ -208,7 +211,7 @@ Deine Daten erhalten nur:
 3. OpenFreeMap wird in Ungarn betrieben. Angaben zu den für die weltweite Auslieferung der Karten eingesetzten Diensten findest du in den [Datenschutzhinweisen von OpenFreeMap](https://openfreemap.org/privacy/).
 4. Wo Daten bei einem von dir gewählten Immich-Server, CalDAV-Kalender oder anderen verbundenen Dienst verarbeitet werden, hängt vom jeweiligen Betreiber ab. Angaben dazu findest du in dessen Datenschutzhinweisen.
 5. Bei technischen Support-Tickets kann GitHub Daten in den USA verarbeiten. GitHub, Inc. ist nach dem EU-U.S. Data Privacy Framework zertifiziert. GitHub beschreibt die Garantien einschließlich der EU-Standardvertragsklauseln in seinen [Datenschutzhinweisen](https://docs.github.com/de/site-policy/privacy-policies/github-general-privacy-statement).
-6. Meldest du dich mit Apple an, verarbeitet Apple die Daten dieser Anmeldung in eigener Verantwortung, auch außerhalb der EU. Angaben dazu findest du in der [Datenschutzrichtlinie von Apple](https://www.apple.com/de/legal/privacy/de-ww/).
+6. Meldest du dich mit Apple an oder kaufst du Pro im App Store, verarbeitet Apple die Daten der Anmeldung oder des Kaufs in eigener Verantwortung, auch außerhalb der EU. Angaben dazu findest du in der [Datenschutzrichtlinie von Apple](https://www.apple.com/de/legal/privacy/de-ww/).
 
 ## 22. Wie lange wir Daten speichern
 
@@ -232,7 +235,7 @@ Wir speichern deine Daten nur so lange, wie wir sie für die beschriebenen Zweck
 - **Lokale Kopien gemeinsamer Ansichten und Entwürfe:** höchstens sieben Tage. **Bilddateien:** bis zu 2.000 Medieneinträge ohne feste Altersgrenze. Die Bereinigung bei Abmeldung, Konto- und Space-Wechsel ist in Abschnitt 15 beschrieben. **Nicht gesendete Meldungen:** bis du sie sendest oder verwirfst, dich abmeldest oder Konto oder Space wechselst. Einstellungen und Merker bleiben, bis du sie im Browser oder in der App löschst.
 - **Protokolle:** 30 Tage.
 - **Sicherungen:** 14 Tage; das Löschprotokoll so lange, wie ältere Sicherungen bestehen können.
-- **Kaufzuordnung und Abo-Status:** Wir speichern die technische Zuordnung zum Space, um Käufe abzugleichen, wiederherzustellen und eine doppelte Freischaltung zu vermeiden. Sie kann nach Aboende und nach Löschung des kaufenden Kontos beim Space erhalten bleiben. Mit der endgültigen Löschung des Space entfallen die dort gespeicherten Zuordnungen. Für gesetzlich aufzubewahrende Abrechnungsbelege gilt die jeweilige gesetzliche Frist. Für Bestellungen im Google-Konto gelten Googles eigene Aufbewahrungsregeln.
+- **Kaufzuordnung und Abo-Status:** Wir speichern die technische Zuordnung zum Space, um Käufe abzugleichen, wiederherzustellen und eine doppelte Freischaltung zu vermeiden. Sie kann nach Aboende und nach Löschung des kaufenden Kontos beim Space erhalten bleiben. Mit der endgültigen Löschung des Space entfallen die dort gespeicherten Zuordnungen. Für gesetzlich aufzubewahrende Abrechnungsbelege gilt die jeweilige gesetzliche Frist. Für Bestellungen im Google-Konto und in deinem Apple Account gelten die eigenen Aufbewahrungsregeln von Google und Apple.
 
 ## 23. Deine Rechte
 
