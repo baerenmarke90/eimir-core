@@ -1469,6 +1469,12 @@
       },
       "CapabilitiesView": {
         "properties": {
+          "emailCode": {
+            "default": false,
+            "description": "A one-time code can be sent to the Account's verified primary email address. Offered where email-link sign-in is enabled.",
+            "title": "Emailcode",
+            "type": "boolean"
+          },
           "expiresInSeconds": {
             "title": "Expiresinseconds",
             "type": "integer"
@@ -4709,6 +4715,21 @@
           "partnerName"
         ],
         "title": "EmailClaimView",
+        "type": "object"
+      },
+      "EmailCodeRequest": {
+        "properties": {
+          "code": {
+            "maxLength": 32,
+            "minLength": 1,
+            "title": "Code",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code"
+        ],
+        "title": "EmailCodeRequest",
         "type": "object"
       },
       "EmailRequest": {
@@ -27411,6 +27432,123 @@
           }
         },
         "summary": "Capabilities",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/v1/auth/recent-authentication/account-deletion/email-code": {
+      "post": {
+        "description": "Send a one-time code to the Account's verified primary address.",
+        "operationId": "send_email_code_api_v1_auth_recent_authentication_account_deletion_email_code_post",
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Authentication is missing, invalid, or the session has expired."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "The caller is authenticated but is not authorized for this operation."
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Too many attempts occurred within the allowed time window."
+          }
+        },
+        "summary": "Send Email Code",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/v1/auth/recent-authentication/account-deletion/email-code/verify": {
+      "post": {
+        "description": "Confirm with the emailed code; a wrong or expired code is a 422.",
+        "operationId": "verify_email_code_api_v1_auth_recent_authentication_account_deletion_email_code_verify_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EmailCodeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecentAuthenticationView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Authentication is missing, invalid, or the session has expired."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "The caller is authenticated but is not authorized for this operation."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Request parameters or domain inputs are invalid."
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Too many attempts occurred within the allowed time window."
+          }
+        },
+        "summary": "Verify Email Code",
         "tags": [
           "auth"
         ]

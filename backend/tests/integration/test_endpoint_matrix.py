@@ -1790,6 +1790,8 @@ AUTHENTICATED_ONLY: tuple[tuple[str, str], ...] = (
     ("GET", "/api/v1/auth/memberships"),
     ("GET", "/api/v1/auth/recent-authentication/account-deletion"),
     ("POST", "/api/v1/auth/recent-authentication/account-deletion/password"),
+    ("POST", "/api/v1/auth/recent-authentication/account-deletion/email-code"),
+    ("POST", "/api/v1/auth/recent-authentication/account-deletion/email-code/verify"),
     ("POST", "/api/v1/auth/recent-authentication/account-deletion/passkeys/start"),
     ("POST", "/api/v1/auth/recent-authentication/account-deletion/passkeys/finish"),
     ("POST", "/api/v1/auth/recent-authentication/account-deletion/oidc/{connectionId}/start"),

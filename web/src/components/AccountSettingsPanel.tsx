@@ -12,13 +12,19 @@ import type { CapabilitiesView } from '../api/generated/models/CapabilitiesView'
 import { SharedContentChoice } from '../api/generated/models/SharedContentChoice';
 import { Configuration } from '../client/apiConfiguration';
 import { usePartnerText } from '../client/partnerNickname';
-import { normalizeClientError } from '../client/problemDetails';
+import {
+  ClientProblemError,
+  normalizeClientError,
+} from '../client/problemDetails';
 import { clearProductReadCache } from '../client/productReadCache';
 import {
+  authenticateRecentEmailCode,
   authenticateRecentOidc,
   authenticateRecentPasskey,
   authenticateRecentPassword,
+  EMAIL_CODE_INVALID,
   loadRecentAuthenticationCapabilities,
+  sendRecentEmailCode,
 } from '../client/recentAuthentication';
 import { clearStoredSession } from '../client/sessionPersistence';
 import {
@@ -54,7 +60,10 @@ const SHARED_CONTENT_CHOICES = [
 type RecentAuthenticationMethod =
   | { kind: 'password'; password: string }
   | { kind: 'passkey' }
-  | { kind: 'oidc'; connectionId: string };
+  | { kind: 'oidc'; connectionId: string }
+  | { kind: 'emailCode'; code: string };
+
+const EMAIL_CODE_LENGTH = 6;
 
 export interface AccountSettingsPanelProps {
   apiBaseUrl: string;
@@ -79,6 +88,8 @@ export function AccountSettingsPanel({
     SharedContentChoice.KEEP,
   );
   const [password, setPassword] = useState('');
+  const [emailCode, setEmailCode] = useState('');
+  const [emailCodeSent, setEmailCodeSent] = useState(false);
   const [capabilities, setCapabilities] = useState<CapabilitiesView | null>(
     null,
   );
@@ -143,6 +154,15 @@ export function AccountSettingsPanel({
     onSuccess: (available) => setCapabilities(available),
   });
 
+  const sendEmailCodeMutation = useMutation({
+    mutationFn: () => sendRecentEmailCode(apiBaseUrl, accessToken),
+    onMutate: () => recentAuthenticationMutation.reset(),
+    onSuccess: () => {
+      setEmailCode('');
+      setEmailCodeSent(true);
+    },
+  });
+
   const recentAuthenticationMutation = useMutation({
     mutationFn: async (method: RecentAuthenticationMethod) => {
       if (method.kind === 'password') {
@@ -155,6 +175,13 @@ export function AccountSettingsPanel({
       if (method.kind === 'passkey') {
         return authenticateRecentPasskey(apiBaseUrl, accessToken);
       }
+      if (method.kind === 'emailCode') {
+        return authenticateRecentEmailCode(
+          apiBaseUrl,
+          accessToken,
+          method.code,
+        );
+      }
       return authenticateRecentOidc(
         apiBaseUrl,
         accessToken,
@@ -163,6 +190,8 @@ export function AccountSettingsPanel({
     },
     onSuccess: () => {
       setPassword('');
+      setEmailCode('');
+      setEmailCodeSent(false);
       setConfirmation('');
       deletionMutation.reset();
       setStep('confirm');
@@ -172,6 +201,7 @@ export function AccountSettingsPanel({
   const busy =
     deletionMutation.isPending ||
     capabilitiesMutation.isPending ||
+    sendEmailCodeMutation.isPending ||
     recentAuthenticationMutation.isPending;
 
   useModalLifecycle({
@@ -181,8 +211,11 @@ export function AccountSettingsPanel({
 
   function resetRecentAuthentication() {
     setPassword('');
+    setEmailCode('');
+    setEmailCodeSent(false);
     setCapabilities(null);
     capabilitiesMutation.reset();
+    sendEmailCodeMutation.reset();
     recentAuthenticationMutation.reset();
   }
 
@@ -228,6 +261,16 @@ export function AccountSettingsPanel({
     recentAuthenticationMutation.mutate({ kind: 'password', password });
   }
 
+  function submitEmailCode(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (
+      emailCode.length !== EMAIL_CODE_LENGTH ||
+      recentAuthenticationMutation.isPending
+    )
+      return;
+    recentAuthenticationMutation.mutate({ kind: 'emailCode', code: emailCode });
+  }
+
   function submitDeletion(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const phrase = t('accountSettings.confirmPhrase');
@@ -242,8 +285,13 @@ export function AccountSettingsPanel({
     capabilities &&
       (capabilities.localPassword ||
         capabilities.passkey ||
+        capabilities.emailCode ||
         capabilities.oidcConnections.length > 0),
   );
+  const reauthError = recentAuthenticationMutation.error;
+  const emailCodeRejected =
+    reauthError instanceof ClientProblemError &&
+    reauthError.code === EMAIL_CODE_INVALID;
 
   return (
     <>
@@ -440,6 +488,70 @@ export function AccountSettingsPanel({
                   </button>
                 ))}
 
+                {capabilities?.emailCode ? (
+                  emailCodeSent ? (
+                    <form onSubmit={submitEmailCode} className="form-grid">
+                      <p className="field-help" role="status">
+                        {t('accountSettings.reauthEmailCodeSent')}
+                      </p>
+                      <div className="field-group">
+                        <label htmlFor="account-deletion-email-code">
+                          {t('accountSettings.reauthEmailCodeLabel')}
+                        </label>
+                        <input
+                          id="account-deletion-email-code"
+                          value={emailCode}
+                          onChange={(event) =>
+                            setEmailCode(
+                              event.currentTarget.value
+                                .replace(/\D/g, '')
+                                .slice(0, EMAIL_CODE_LENGTH),
+                            )
+                          }
+                          inputMode="numeric"
+                          autoComplete="one-time-code"
+                          spellCheck={false}
+                          maxLength={EMAIL_CODE_LENGTH}
+                          disabled={recentAuthenticationMutation.isPending}
+                        />
+                      </div>
+                      <button
+                        type="submit"
+                        disabled={
+                          emailCode.length !== EMAIL_CODE_LENGTH ||
+                          recentAuthenticationMutation.isPending
+                        }
+                      >
+                        {t('accountSettings.reauthEmailCodeAction')}
+                      </button>
+                      <button
+                        type="button"
+                        className="secondary"
+                        onClick={() => sendEmailCodeMutation.mutate()}
+                        disabled={busy}
+                      >
+                        {t('accountSettings.reauthEmailCodeResend')}
+                      </button>
+                    </form>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => sendEmailCodeMutation.mutate()}
+                      disabled={busy}
+                    >
+                      {t('accountSettings.reauthEmailCodeSend')}
+                    </button>
+                  )
+                ) : null}
+                {sendEmailCodeMutation.isPending ? (
+                  <p className="status" role="status" aria-live="polite">
+                    {t('accountSettings.reauthEmailCodeSending')}
+                  </p>
+                ) : null}
+                {sendEmailCodeMutation.error ? (
+                  <ProblemState error={sendEmailCodeMutation.error} />
+                ) : null}
+
                 {capabilities && !hasRecentAuthenticationMethod ? (
                   <div className="inline-message" role="alert">
                     <strong>
@@ -449,8 +561,17 @@ export function AccountSettingsPanel({
                   </div>
                 ) : null}
 
-                {recentAuthenticationMutation.error ? (
-                  <ProblemState error={recentAuthenticationMutation.error} />
+                {emailCodeRejected ? (
+                  <div className="inline-message" role="alert">
+                    <strong>
+                      {t('accountSettings.reauthEmailCodeInvalidTitle')}
+                    </strong>
+                    <span>
+                      {t('accountSettings.reauthEmailCodeInvalidBody')}
+                    </span>
+                  </div>
+                ) : reauthError ? (
+                  <ProblemState error={reauthError} />
                 ) : null}
                 {recentAuthenticationMutation.isPending ? (
                   <p className="status" role="status" aria-live="polite">

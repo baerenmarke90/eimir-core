@@ -34,3 +34,14 @@ def auth_mail(
 ) -> MailMessage:
     """Build the localized HTML and plain-text message for one authentication link."""
     return service_mail(f"auth.{kind.value}", to=to, locale=locale, url=url, lifetime=lifetime)
+
+
+def reauthentication_code_mail(
+    *, to: str, locale: str, code: str, lifetime: timedelta
+) -> MailMessage:
+    """Build the message carrying a one-time code that confirms a high-risk action.
+
+    The person types the code into the app they started from, so the mail has no
+    link; it states the purpose so an unexpected code is recognizable.
+    """
+    return service_mail("auth.reauth", to=to, locale=locale, code=code, lifetime=lifetime)

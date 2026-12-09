@@ -79,6 +79,41 @@ export async function authenticateRecentPassword(
   );
 }
 
+/** Error code of a wrong or expired emailed confirmation code (HTTP 422). */
+export const EMAIL_CODE_INVALID = 'RECENT_AUTHENTICATION_CODE_INVALID';
+
+/**
+ * Send a one-time code to the Account's verified email address. It works in
+ * every client, including the iOS app, for Accounts that sign in only with an
+ * email link or a passkey.
+ */
+export async function sendRecentEmailCode(
+  apiBaseUrl: string,
+  accessToken: string,
+): Promise<void> {
+  await normalize(() =>
+    api(
+      apiBaseUrl,
+      accessToken,
+    ).sendEmailCodeApiV1AuthRecentAuthenticationAccountDeletionEmailCodePost(),
+  );
+}
+
+export async function authenticateRecentEmailCode(
+  apiBaseUrl: string,
+  accessToken: string,
+  code: string,
+): Promise<RecentAuthenticationView> {
+  return normalize(() =>
+    api(
+      apiBaseUrl,
+      accessToken,
+    ).verifyEmailCodeApiV1AuthRecentAuthenticationAccountDeletionEmailCodeVerifyPost(
+      { emailCodeRequest: { code } },
+    ),
+  );
+}
+
 export async function authenticateRecentPasskey(
   apiBaseUrl: string,
   accessToken: string,

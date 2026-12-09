@@ -134,6 +134,7 @@ export * from './EimirApiV1AuthOidcCallbackRequest';
 export * from './EimirApiV1RecentAuthenticationOidcCallbackRequest';
 export * from './EmailClaimDecisionRequest';
 export * from './EmailClaimView';
+export * from './EmailCodeRequest';
 export * from './EmailRequest';
 export * from './EngagementTarget';
 export * from './EntitlementSourceType';
