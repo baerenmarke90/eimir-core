@@ -83,6 +83,16 @@ export default {
   reauthPasswordAction: 'Mit Passwort bestätigen',
   reauthPasskeyAction: 'Mit Passkey bestätigen',
   reauthOidcAction: 'Mit {{provider}} erneut anmelden',
+  reauthEmailCodeSend: 'Code per E-Mail senden',
+  reauthEmailCodeSending: 'Code wird gesendet …',
+  reauthEmailCodeSent:
+    'Wir haben dir einen Code an die E-Mail-Adresse deines Kontos geschickt.',
+  reauthEmailCodeLabel: 'Code aus der E-Mail',
+  reauthEmailCodeAction: 'Mit Code bestätigen',
+  reauthEmailCodeResend: 'Neuen Code senden',
+  reauthEmailCodeInvalidTitle: 'Der Code passt nicht',
+  reauthEmailCodeInvalidBody:
+    'Er ist falsch oder nicht mehr gültig. Prüfe ihn oder lass dir einen neuen schicken.',
   reauthUnavailableTitle: 'Keine Bestätigungsmethode verfügbar',
   reauthUnavailableBody:
     'Für dieses Konto ist aktuell keine Methode zur erneuten Identitätsbestätigung verfügbar. Die Kontolöschung bleibt gesperrt.',

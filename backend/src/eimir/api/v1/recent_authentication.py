@@ -10,13 +10,20 @@ from __future__ import annotations
 from datetime import datetime
 from typing import Annotated, Any
 
-from fastapi import APIRouter, Path, Query, Request, status
+from fastapi import APIRouter, Path, Query, Request, Response, status
+from pydantic import Field
 
 from eimir.api.deps import CurrentAccount, CurrentSession, DbSession
 from eimir.api.errors import problem_responses
 from eimir.api.schema import ApiModel
-from eimir.api.v1.auth import OidcStartView
-from eimir.auth import passkey_abuse, recent_auth, recent_oidc, recent_passkeys
+from eimir.api.v1.auth import Mail, OidcStartView
+from eimir.auth import (
+    passkey_abuse,
+    recent_auth,
+    recent_email_codes,
+    recent_oidc,
+    recent_passkeys,
+)
 from eimir.auth.policy import AuthPolicy
 
 router = APIRouter(tags=["auth"])
@@ -36,10 +43,21 @@ class OidcCallbackRequest(ApiModel):
     state: str
 
 
+class EmailCodeRequest(ApiModel):
+    code: str = Field(min_length=1, max_length=32)
+
+
 class CapabilitiesView(ApiModel):
     local_password: bool
     passkey: bool
     oidc_connections: list[str]
+    email_code: bool = Field(
+        default=False,
+        description=(
+            "A one-time code can be sent to the Account's verified primary email "
+            "address. Offered where email-link sign-in is enabled."
+        ),
+    )
     expires_in_seconds: int
 
 
@@ -78,6 +96,7 @@ def capabilities(
         local_password=available.local_password,
         passkey=available.passkey,
         oidc_connections=list(available.oidc_connections),
+        email_code=available.email_code,
         expires_in_seconds=int(recent_auth.RECENT_AUTH_LIFETIME.total_seconds()),
     )
 
@@ -208,5 +227,49 @@ def complete_oidc(
             purpose=PURPOSE,
             code=body.code,
             state=body.state,
+        )
+    )
+
+
+@router.post(
+    "/auth/recent-authentication/account-deletion/email-code",
+    status_code=status.HTTP_204_NO_CONTENT,
+    response_class=Response,
+    responses=problem_responses(401, 403, 429),
+)
+def send_email_code(
+    account: CurrentAccount,
+    device_session: CurrentSession,
+    session: DbSession,
+    policy: AuthPolicy,
+    mail: Mail,
+) -> Response:
+    """Send a one-time code to the Account's verified primary address."""
+    policy.ensure_magic_link_allowed()
+    recent_email_codes.send(session, account, device_session, purpose=PURPOSE, mail=mail)
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+@router.post(
+    "/auth/recent-authentication/account-deletion/email-code/verify",
+    response_model=RecentAuthenticationView,
+    responses=problem_responses(401, 403, 422, 429),
+)
+def verify_email_code(
+    body: EmailCodeRequest,
+    account: CurrentAccount,
+    device_session: CurrentSession,
+    session: DbSession,
+    policy: AuthPolicy,
+) -> RecentAuthenticationView:
+    """Confirm with the emailed code; a wrong or expired code is a 422."""
+    policy.ensure_magic_link_allowed()
+    return _view(
+        recent_email_codes.verify(
+            session,
+            account,
+            device_session,
+            purpose=PURPOSE,
+            code=body.code,
         )
     )

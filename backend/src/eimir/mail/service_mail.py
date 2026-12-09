@@ -126,13 +126,13 @@ def _footer() -> _Footer:
     )
 
 
-def _validity(lifetime: timedelta, locale: str) -> str:
+def _validity(lifetime: timedelta, locale: str, *, group: str = "validity") -> str:
     minutes = max(1, round(lifetime.total_seconds() / 60))
     if minutes % 60 == 0:
         count, unit = minutes // 60, "hour"
     else:
         count, unit = minutes, "minute"
-    key = f"mail.validity.{unit}{'' if count == 1 else 's'}"
+    key = f"mail.{group}.{unit}{'' if count == 1 else 's'}"
     return text(key, locale, count=str(count))
 
 
@@ -147,13 +147,16 @@ def service_mail(
     locale: str,
     url: str | None = None,
     lifetime: timedelta | None = None,
+    code: str | None = None,
 ) -> MailMessage:
     """Build the localized HTML and plain-text message for one service mail.
 
     ``prefix`` selects the copy: ``<prefix>.subject``, ``.preheader``,
     ``.heading``, ``.intro``, ``.reason`` and ``.ignore`` always, ``.button``
     when ``url`` is given. A ``lifetime`` marks ``url`` as a one-time link: it then
-    also shows the validity, a copyable fallback and the security tip.
+    also shows the validity, a copyable fallback and the security tip. A ``code``
+    with a ``lifetime`` is a one-time code instead: it is shown large with its
+    own validity and security tip, and the mail has no button.
     """
     language = supported_locale(locale) or "de"
     subject = text(f"{prefix}.subject", language)
@@ -164,9 +167,14 @@ def service_mail(
     reason = text(f"{prefix}.reason", language)
     ignore = text(f"{prefix}.ignore", language)
     one_time = url is not None and lifetime is not None
+    one_time_code = code is not None and lifetime is not None
     validity = _validity(lifetime, language) if one_time and lifetime else None
+    if one_time_code and lifetime:
+        validity = _validity(lifetime, language, group="code_validity")
     fallback = text("mail.fallback", language) if one_time else None
     security = text("mail.security", language) if one_time else None
+    if one_time_code:
+        security = text("mail.code_security", language)
     tagline = text("mail.tagline", language)
     footer = _footer()
 
@@ -184,6 +192,8 @@ def service_mail(
     plain_lines = ["eimir.", tagline, "", heading, "", intro, ""]
     if url and button:
         plain_lines += [f"{button}:", url, ""]
+    if code:
+        plain_lines += [code, ""]
     if validity:
         plain_lines += [validity, ""]
     if security:
@@ -206,6 +216,7 @@ def service_mail(
         intro_paragraphs=_paragraphs(intro),
         button=button,
         url=url,
+        code=code,
         validity=validity,
         fallback=fallback,
         security=security,
@@ -249,6 +260,7 @@ def _render_html(
     intro_paragraphs: list[str],
     button: str | None,
     url: str | None,
+    code: str | None,
     validity: str | None,
     fallback: str | None,
     security: str | None,
@@ -311,6 +323,18 @@ def _render_html(
 <p style="margin:0;font-size:13px;line-height:1.5;"><a class="link" href="{safe_url}" style="color:{light.link};word-break:break-all;">{e(url)}</a></p>
 </td></tr></table>
 """
+        if security:
+            action_html += f"""<p class="t2" style="margin:20px 0 0;font-size:14px;line-height:1.55;color:{light.text_secondary};">{e(security)}</p>
+"""
+    if code:
+        # A tinted card holds the code alone, large and spaced, so it is easy to
+        # read and to select for copying; no link, no button.
+        action_html = f"""<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="margin:24px 0 8px;"><tr><td align="center" class="tint" style="background:{light.card_tint};border:1px solid {light.border};border-radius:16px;padding:18px 16px;">
+<p class="t1" style="margin:0;font-family:{_FONT};font-size:32px;font-weight:700;line-height:1.2;letter-spacing:6px;color:{light.text_primary};">{e(code)}</p>
+</td></tr></table>
+"""
+        if validity:
+            action_html += paragraph(validity, tone="t2", size=14, margin=20) + "\n"
         if security:
             action_html += f"""<p class="t2" style="margin:20px 0 0;font-size:14px;line-height:1.55;color:{light.text_secondary};">{e(security)}</p>
 """

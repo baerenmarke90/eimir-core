@@ -28,6 +28,7 @@ from eimir.auth import (
     passkeys,
     rate_limit,
     recent_auth,
+    recent_email_codes,
     recent_oidc,
     recent_passkeys,
     sessions,
@@ -127,6 +128,7 @@ def run_security_retention(session: Session, payload: dict[str, Any]) -> None:
     recent_grants = recent_auth.prune_grants(session)
     recent_oidc_requests = recent_oidc.prune_requests(session)
     recent_passkey_challenges = recent_passkeys.prune_challenges(session)
+    recent_email_codes_removed = recent_email_codes.prune_codes(session)
     signup_proofs = action_tokens.prune_signup_proofs(session)
     email_claims_removed = email_claims.prune(session)
     story_view_aggregates = story_view_service.prune_expired(session)
@@ -150,6 +152,7 @@ def run_security_retention(session: Session, payload: dict[str, Any]) -> None:
             "recent_authentication_grants_removed": recent_grants,
             "recent_authentication_oidc_requests_removed": recent_oidc_requests,
             "recent_authentication_passkey_challenges_removed": recent_passkey_challenges,
+            "recent_authentication_email_codes_removed": recent_email_codes_removed,
             "signup_proofs_removed": signup_proofs,
             "email_claims_removed": email_claims_removed,
             "story_view_aggregates_removed": story_view_aggregates,
