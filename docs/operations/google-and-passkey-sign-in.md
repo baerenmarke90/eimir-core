@@ -74,6 +74,52 @@ When adding a passkey in the app fails, Settings tells the causes apart (message
 Passkeys created in the browser and in the app use the same relying party and are listed together
 in Settings, Sign-in methods.
 
+## 4. The iOS app: Universal Links and HTTPS callbacks
+
+The iOS app declares `applinks:app.eimir.de` and `webcredentials:app.eimir.de` in
+`ios/App/App/App.entitlements` (`com.apple.developer.associated-domains`). iOS acts on them only
+when `https://app.eimir.de/.well-known/apple-app-site-association` names the app as
+`<Apple Team ID>.de.eimir.app`:
+
+- `applinks` opens the same identity and plan links in the app as Android's App Links
+  (`/auth/signup`, `/auth/magic-link`, `/auth/invitation`, `/auth/verify-email`, `/auth/recovery`,
+  `/auth/oidc/*`, `/p/*`). A unit test keeps this list equal to the verified paths in
+  `AndroidManifest.xml`.
+- `webcredentials` lets the app's Google sign-in session claim the HTTPS return
+  `https://app.eimir.de/auth/oidc/google` (iOS 17.4 and later). Without it the session refuses to start.
+
+The versioned file is
+[`deploy/app-links/app.eimir.de.apple-app-site-association.json`](../../deploy/app-links/app.eimir.de.apple-app-site-association.json).
+It holds the marked placeholder `PLACEHOLDER-APPLE-TEAM-ID` until the Apple developer account exists.
+Until then nothing changes: a file that names no real app (or no file at all) makes iOS ignore the
+entitlement, and simulator builds are not signed.
+
+When the Team ID is known (Apple Developer → Membership details, 10 characters):
+
+1. Replace both `PLACEHOLDER-APPLE-TEAM-ID` values in the versioned file and commit it.
+   `python3 scripts/apple_app_site_association.py check` must pass; it fails while the placeholder is there.
+2. The operator's proxy serves the file next to `assetlinks.json` (the Web image does not serve
+   `/.well-known/`): at the exact path `/.well-known/apple-app-site-association` (no extension), status 200
+   with no redirect, `Content-Type: application/json`, no authentication. In the OpenResty / Nginx Proxy
+   Manager host for `app.eimir.de`, an additional location does this:
+
+   ```nginx
+   location = /.well-known/apple-app-site-association {
+       default_type application/json;
+       return 200 '<content of the versioned file on one line>';
+   }
+   ```
+
+3. Check the served copy and Apple's CDN copy (Apple fetches it on install and update):
+
+   ```powershell
+   curl.exe -sI https://app.eimir.de/.well-known/apple-app-site-association
+   curl.exe -s https://app-site-association.cdn-apple.com/a/v1/app.eimir.de
+   ```
+
+The provisioning profile must include the *Associated Domains* capability (eimir-pro
+`docs/IOS-TESTFLIGHT.md`, App ID set-up).
+
 ## Not covered by CI
 
 A real Google round trip and a real passkey ceremony need a configured client, a verified

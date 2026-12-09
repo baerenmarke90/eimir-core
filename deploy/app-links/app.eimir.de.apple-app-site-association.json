@@ -1,0 +1,21 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": ["PLACEHOLDER-APPLE-TEAM-ID.de.eimir.app"],
+        "components": [
+          { "/": "/auth/signup" },
+          { "/": "/auth/magic-link" },
+          { "/": "/auth/invitation" },
+          { "/": "/auth/verify-email" },
+          { "/": "/auth/recovery" },
+          { "/": "/auth/oidc/*" },
+          { "/": "/p/*" }
+        ]
+      }
+    ]
+  },
+  "webcredentials": {
+    "apps": ["PLACEHOLDER-APPLE-TEAM-ID.de.eimir.app"]
+  }
+}
