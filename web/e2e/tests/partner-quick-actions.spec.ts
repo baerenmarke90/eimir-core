@@ -1851,14 +1851,19 @@ test('a failed gesture sinks back into the sheet and flies nowhere', async ({
 const phrases = relationshipComponents.thinkingPhrases;
 
 for (const scenario of [
-  { width: 390, theme: 'light' },
-  { width: 360, theme: 'dark' },
+  { width: 390, theme: 'light', motion: 'no-preference' },
+  { width: 360, theme: 'dark', motion: 'no-preference' },
+  { width: 430, theme: 'light', motion: 'reduce' },
+  { width: 1280, theme: 'dark', motion: 'no-preference' },
 ] as const) {
-  test(`sends Thinking of you with curated words from the sheet at ${scenario.width} ${scenario.theme} (#43)`, async ({
+  test(`sends Thinking of you with curated words from the sheet at ${scenario.width} ${scenario.theme} ${scenario.motion} (#43)`, async ({
     page,
   }, testInfo) => {
     await page.setViewportSize({ width: scenario.width, height: 844 });
-    await page.emulateMedia({ colorScheme: scenario.theme });
+    await page.emulateMedia({
+      colorScheme: scenario.theme,
+      reducedMotion: scenario.motion,
+    });
     const network = await installMocks(page);
     await signIn(page);
     await triggerLocator(page).click();
@@ -1866,7 +1871,9 @@ for (const scenario of [
       name: copy.title.replace('{{partner}}', 'Ben'),
     });
     await expect(sheet).toBeVisible();
-    // The heart keeps the focus and the first place.
+    // The heart keeps the focus and the first place. The Expanded popover is
+    // non-modal: focus stays on its trigger until the first Tab (#1907).
+    if (scenario.width >= 1024) await page.keyboard.press('Tab');
     await expect(
       sheet.getByRole('button', { name: copy.thinking }),
     ).toBeFocused();
@@ -1896,7 +1903,7 @@ for (const scenario of [
     await captureScreenshot(
       page,
       testInfo,
-      `partner-quick-actions-words-${scenario.width}-${scenario.theme}.png`,
+      `partner-quick-actions-words-${scenario.width}-${scenario.theme}-${scenario.motion}.png`,
     );
 
     await words.getByRole('button', { name: phrases.PROUD }).click();
