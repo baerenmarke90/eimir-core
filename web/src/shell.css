@@ -62,6 +62,14 @@
       var(--touch-target-floating-create) +
       var(--space-4)
     );
+    /* Extra room at the end of a horizontal reel (after the page gutter), so
+       its last tile can be swiped out from under the floating create action.
+       Covers a side safe area too, which moves the action inwards. */
+    --shell-floating-create-end-clearance: calc(
+      var(--touch-target-floating-create) +
+      var(--space-3) +
+      max(env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px))
+    );
   }
 }
 

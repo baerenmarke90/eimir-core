@@ -29,6 +29,11 @@
   margin-block: calc(-1 * var(--space-5)) calc(-1 * var(--space-12));
   margin-inline: calc(-1 * var(--page-gutter));
   padding: var(--space-5) var(--page-gutter) var(--space-12);
+  /* Compact with the floating create action: the last tile ends beside it. */
+  padding-inline-end: calc(
+    var(--page-gutter) +
+    var(--shell-floating-create-end-clearance, 0px)
+  );
 }
 .wir-lists-row::-webkit-scrollbar {
   display: none;
