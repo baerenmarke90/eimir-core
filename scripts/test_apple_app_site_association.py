@@ -54,8 +54,8 @@ class DocumentTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "10 upper-case"):
             app_ids(with_team(committed(), "abcde12345"))
         document = with_team(committed(), "ABCDE12345")
-        document["applinks"]["details"][0]["appIDs"] = ["ABCDE12345.de.sidebyside.app"]
-        document["webcredentials"]["apps"] = ["ABCDE12345.de.sidebyside.app"]
+        document["applinks"]["details"][0]["appIDs"] = ["ABCDE12345.org.example.other"]
+        document["webcredentials"]["apps"] = ["ABCDE12345.org.example.other"]
         with self.assertRaisesRegex(ValueError, "not for de.eimir.app"):
             app_ids(document)
 
