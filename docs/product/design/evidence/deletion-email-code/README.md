@@ -1,13 +1,13 @@
 # Account deletion: confirmation by emailed code
 
-Evidence for the email-code method in the "Identität bestätigen" step of the
-"Konto löschen" dialog (App Store Review Guideline 5.1.1(v): an Account without
+Evidence for the email-code method in the re-authentication step of the
+account-deletion dialog (App Store Review Guideline 5.1.1(v): an Account without
 Apple or Google sign-in must be deletable inside the iOS app).
 
 ## Baseline
 
-`main` at `8e35f61f5`. Screen reviewed: Mehr → Einstellungen → Konto →
-"Konto löschen", steps consequences → reauthenticate → final confirmation.
+`main` at `8e35f61f5`. Screen reviewed: More → Settings → Account → delete
+account, steps consequences → reauthenticate → final confirmation.
 The step structure, focus handling, Back/Cancel and the final typed
 confirmation are unchanged. Accounts with password, passkey (Web), Apple or
 Google keep their methods; the code is one additional choice.
