@@ -337,6 +337,10 @@ ALLOWED_LOCALIZED_TEXTS = (
     "Die App-Ansicht konnte nicht weiter ausgeführt werden. Du kannst eimir. erneut öffnen. Bereits gespeicherte Inhalte bleiben erhalten. Nicht gespeicherte Eingaben können verloren sein.",
     "Erneut öffnen",
     "Schließen",
+    # Exact #43 native Thinking-of-you phrase copy; resource localization.
+    "Danke, dass es dich gibt.",
+    "Ich bin stolz auf dich.",
+    "Ich freu mich auf dich.",
     # Exact #1644 native product copy and bilingual presentation fixtures.
     "%1$s hat auf ein Foto in „%2$s“ reagiert.",
     "%1$s hat auf ein Foto reagiert.",

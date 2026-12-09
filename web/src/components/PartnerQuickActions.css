@@ -168,7 +168,7 @@
   margin-left: var(--space-1);
 }
 
-/* "Mit ein paar Worten" (#43): a quiet disclosure under the heart, never a
+/* The curated-words row (#43): a quiet disclosure under the heart, never a
    second primary action. Chips wrap and stay thumb-sized on Compact. */
 .partner-quick-actions-words {
   display: grid;
