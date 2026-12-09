@@ -7,6 +7,10 @@
 #                an exact name first, otherwise the newest name it prefixes
 #   pass         <name>:<appearance light|dark>:<content size, e.g. large>[:landscape]
 #
+# TOUR_LOCALE (optional, e.g. de_DE) sets the simulator's language and region.
+# TOUR_RETAKE (optional) replaces the shot of a step repeated after a WebView
+# reload instead of keeping the first one.
+#
 # The tour writes markers to the console, which Capacitor's Debug bridge
 # forwards to stdout. `EIMIR_TOUR_TAP` asks for a real tap (Maestro) so that
 # iOS shows the software keyboard; without Maestro that step is skipped.
@@ -56,6 +60,10 @@ fresh_device() {
   xcrun simctl erase "$udid"
   xcrun simctl boot "$udid"
   xcrun simctl bootstatus "$udid" -b >/dev/null
+  if [ -n "${TOUR_LOCALE:-}" ]; then
+    xcrun simctl spawn "$udid" defaults write -g AppleLanguages -array "${TOUR_LOCALE/_/-}"
+    xcrun simctl spawn "$udid" defaults write -g AppleLocale "$TOUR_LOCALE"
+  fi
   xcrun simctl status_bar "$udid" override --time 9:41 --dataNetwork wifi \
     --wifiBars 3 --cellularMode active --cellularBars 4 --batteryState charged \
     --batteryLevel 100
@@ -122,10 +130,12 @@ for pass in "${passes[@]}"; do
       read -r _ kind step x y <<<"$(sed -n "${handled}p" "$log.markers")"
       case "$kind" in
       SHOT)
-        # A step repeated after a WebView reload keeps its first shot but is
-        # acknowledged again.
+        # A step repeated after a WebView reload keeps its first shot, unless
+        # TOUR_RETAKE asks for the newer one, but is acknowledged again.
         shot="$out/${label}-${name}-${step}.png"
-        [ -f "$shot" ] || xcrun simctl io "$udid" screenshot --type=png "$shot" >/dev/null
+        if [ ! -f "$shot" ] || [ -n "${TOUR_RETAKE:-}" ]; then
+          xcrun simctl io "$udid" screenshot --type=png "$shot" >/dev/null
+        fi
         # The tour holds the screen until it reads this acknowledgement.
         printf '%s' "$step" >"$ack"
         echo "captured ${step}"
