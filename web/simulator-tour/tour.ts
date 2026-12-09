@@ -334,10 +334,10 @@ async function storeRun(): Promise<'done' | 'leaving'> {
   await until(() => demoJoin() ?? document.querySelector('.product-shell'));
   if (!stillSignedIn()) return 'leaving';
   hideStoreOnly();
-  const screens = storeScreens();
   let index = Number(window.sessionStorage.getItem(STORE_INDEX_KEY) ?? '0');
-  for (; index < screens.length; index += 1) {
-    const screen = screens[index];
+  for (; index < storeScreens().length; index += 1) {
+    // Read anew per screen: the memory's URL comes from the Wir screen.
+    const screen = storeScreens()[index];
     if (!screen.route) throw new Error(`${screen.file}: Wir showed no memory`);
     const here = window.location.pathname + window.location.search;
     if (screen.load && here !== screen.route) {
