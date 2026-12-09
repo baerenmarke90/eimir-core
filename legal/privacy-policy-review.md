@@ -10,6 +10,8 @@ Version `2026-12-09` adds Sign in with Apple (§§ 3.8, 20, 21.6, 22); see
 [Sign in with Apple (2026-12-09)](#sign-in-with-apple-2026-12-09).
 Version `2026-12-10` adds App Store purchases (§§ 18, 20, 21.6, 22); see
 [App Store purchases (2026-12-10)](#app-store-purchases-2026-12-10).
+Version `2026-12-11` adds iOS push notifications through APNs (§§ 12.3, 12.5, 20, 21.6); see
+[iOS push notifications (2026-12-11)](#ios-push-notifications-2026-12-11).
 This file is not legal advice and is not shown to users. It records where each
 statement comes from, which facts the operator must supply and which decisions
 are open, so that the reviewer can check the draft against the product instead
@@ -229,6 +231,32 @@ mirroring Google Play. Version `2026-12-10` describes it:
 - Worded conditionally („Wird dir … angeboten“): the App Store channel is off until the operator
   configures it; the Apple Developer account does not exist yet. The effective date moves to the
   merge day if the change merges on another day.
+
+## iOS push notifications (2026-12-11)
+
+The iOS app delivers push notifications through the Apple Push Notification service; § 12 named
+Android (Firebase Cloud Messaging, UnifiedPush) only. Version `2026-12-11` describes it:
+
+- § 12.3 says push exists in both apps and is off until switched on and allowed by the device;
+  the FCM/UnifiedPush sentence is now scoped to the Android app.
+- § 12.5 (new; the legal-basis item moves to 12.6): what Apple receives. Unlike the Android wake
+  signal, the APNs request is a visible alert with fixed neutral text (`push.neutral`,
+  „Du hast neue Nachrichten.“ / "You have new messages.") plus the random `notificationId` and
+  `activationId`, sent to the device token that iOS issues; no names, account data or Space
+  content. The app loads the notification from the server only when it is opened. Switching push
+  off or signing out marks the endpoint disabled (`revoke_endpoint`, no further sends) and the app
+  calls `unregisterForRemoteNotifications`; Account deletion deletes the endpoint row with the
+  token. Source: `backend/src/eimir/engagement/apns_push.py`, `backend/src/eimir/engagement/push.py`
+  (`revoke_endpoint`), `backend/src/eimir/identity/deletion.py`, `ios/App/App/IosPush.swift`.
+- § 20 lists Apple for APNs delivery; § 21.6 extends the Apple pointer to delivery data.
+- Apple's role: worded as processing „in eigener Verantwortung“, consistent with the Sign in with
+  Apple and App Store paragraphs. No data processing agreement with Apple for APNs is in place; APNs use is governed by the
+  Apple Developer Program License Agreement. Whether APNs is better classified as a processor
+  (as Firebase Cloud Messaging is in § 20) is an open point for a legal review. No Data Privacy
+  Framework certification of Apple is asserted.
+- Worded for the iOS app as such: APNs is configured per operator (`EIMIR_PUSH_APNS_*`); the Apple
+  Developer account does not exist yet, so there is no published iOS app. The effective date moves
+  to the merge day if the change merges on another day.
 
 ## Self-review (2026-11-06)
 

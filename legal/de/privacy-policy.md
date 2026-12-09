@@ -1,15 +1,15 @@
 ---
 document: privacy-policy
 locale: de-DE
-version: 2026-12-10
+version: 2026-12-11
 status: published
-effective: 2026-12-10
+effective: 2026-12-11
 legal_review: not-performed
 ---
 
 # Datenschutzhinweise für eimir.
 
-Fassung vom 10. Dezember 2026
+Fassung vom 11. Dezember 2026
 
 ## Das Wichtigste in Kürze
 
@@ -127,9 +127,10 @@ Diese Übersicht soll dir den Einstieg erleichtern. Die Einzelheiten stehen in d
 
 1. Über neue Aktivitäten in eurem Space informieren wir dich in eimir. Diese Benachrichtigungen löschen wir 90 Tage nach ihrem Eingang. Wartet eine noch auf deine Antwort, zum Beispiel ein Terminvorschlag, bleibt sie, bis das nicht mehr der Fall ist. Entfernst du sie selbst, siehst du sie nicht mehr; gelöscht wird sie mit derselben Frist.
 2. Wir schicken dir E-Mails, die für dein Konto nötig sind, zum Beispiel Anmelde- und Bestätigungslinks. Benachrichtigungen per E-Mail bekommst du nur, wenn du sie in den Einstellungen einschaltest. Sie enthalten keine Inhalte aus eurem Space, nur den Hinweis, dass es etwas Neues gibt, und einen Link zu eimir. Für den Versand nutzen wir unseren eigenen Mailserver, den wir bei unserem Hosting-Anbieter betreiben.
-3. Push-Benachrichtigungen gibt es in der Android-App. Sie sind aus, bis du sie in den Einstellungen einschaltest und dein Gerät sie erlaubt. Für die Zustellung nutzen wir Firebase Cloud Messaging von Google oder, wenn du ihn auf deinem Gerät eingerichtet hast, einen UnifiedPush-Dienst deiner Wahl. Der Zustelldienst erhält nur ein Wecksignal mit einer zufälligen Kennung, keine Inhalte, Namen oder Kontodaten. Die eigentliche Benachrichtigung holt die App danach direkt bei uns ab.
+3. Push-Benachrichtigungen gibt es in der Android-App und in der iOS-App. Sie sind aus, bis du sie in den Einstellungen einschaltest und dein Gerät sie erlaubt. In der Android-App nutzen wir für die Zustellung Firebase Cloud Messaging von Google oder, wenn du ihn auf deinem Gerät eingerichtet hast, einen UnifiedPush-Dienst deiner Wahl. Der Zustelldienst erhält nur ein Wecksignal mit einer zufälligen Kennung, keine Inhalte, Namen oder Kontodaten. Die eigentliche Benachrichtigung holt die App danach direkt bei uns ab.
 4. Bei Firebase Cloud Messaging erhält Google die Installationskennung der App (Firebase-Installations-ID), den Zeitpunkt der Zustellung und technische Verbindungsdaten, einschließlich deiner IP-Adresse. Schaltest du Push aus, meldest du dich ab oder löschst du dein Konto, beenden wir die Registrierung und lassen die Installationskennung löschen. Google löscht sie nach eigenen Angaben innerhalb von 180 Tagen auch aus seinen Sicherungen.
-5. Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO. Die für Push nötigen Kennungen legen wir auf deinem Gerät ab, weil du diesen Dienst ausdrücklich nutzen möchtest (§ 25 Abs. 2 Nr. 2 TDDDG).
+5. In der iOS-App stellt Apple die Benachrichtigungen über den Apple Push Notification Service (APNs) zu. Apple erhält dafür das Gerätetoken, das iOS eimir. auf deinem Gerät zuteilt, eine allgemeine Benachrichtigung ohne Inhalte („Du hast neue Nachrichten.“), zufällige Kennungen der Benachrichtigung und deiner Push-Einrichtung sowie den Zeitpunkt der Zustellung und technische Verbindungsdaten, einschließlich deiner IP-Adresse. Namen, Kontodaten oder Inhalte aus eurem Space erhält Apple nicht. Was neu ist, lädt die App erst, wenn du die Benachrichtigung öffnest, direkt bei uns. Schaltest du Push aus oder meldest du dich ab, beenden wir die Registrierung, senden nichts mehr an dieses Gerätetoken, und die App meldet sich bei Apple ab. Löschst du dein Konto, löschen wir das Gerätetoken. Apple verarbeitet die Daten der Zustellung in eigener Verantwortung; dafür gilt die [Datenschutzrichtlinie von Apple](https://www.apple.com/de/legal/privacy/de-ww/).
+6. Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO. Die für Push nötigen Kennungen legen wir auf deinem Gerät ab, weil du diesen Dienst ausdrücklich nutzen möchtest (§ 25 Abs. 2 Nr. 2 TDDDG).
 
 ## 13. Linkvorschauen
 
@@ -200,6 +201,7 @@ Deine Daten erhalten nur:
 - die komoot GmbH, Schönefeld, für Adresssuche und Ortsnamen (Abschnitt 9),
 - Hyperknot Software Kft. (OpenFreeMap, Ungarn), wenn du eine Karte oder danach ein Kapitel mit kleiner Karte öffnest (Abschnitt 9),
 - Dienste, die du selbst verbindest oder aufrufst, etwa dein Immich- oder CalDAV-Server, ein UnifiedPush-Dienst, Google für Anmeldung, Kalender, Fotos oder Maps, Apple für die Anmeldung sowie eine verlinkte Website (Abschnitte 3, 9, 10, 12 und 13),
+- Apple für die Zustellung von Push-Benachrichtigungen in der iOS-App (Abschnitt 12),
 - Google Play für den von dir gestarteten Android-Kauf und Apple für den von dir gestarteten Kauf in der iOS-App, jeweils mit der Prüfung des Abos (Abschnitt 18),
 - GitHub und Personen mit Zugriff auf das jeweilige GitHub-Projekt, wenn unser Support dort ein technisches Ticket anlegt (Abschnitt 19),
 - Behörden und Gerichte, wenn wir gesetzlich dazu verpflichtet sind (Art. 6 Abs. 1 lit. c DSGVO).
@@ -211,7 +213,7 @@ Deine Daten erhalten nur:
 3. OpenFreeMap wird in Ungarn betrieben. Angaben zu den für die weltweite Auslieferung der Karten eingesetzten Diensten findest du in den [Datenschutzhinweisen von OpenFreeMap](https://openfreemap.org/privacy/).
 4. Wo Daten bei einem von dir gewählten Immich-Server, CalDAV-Kalender oder anderen verbundenen Dienst verarbeitet werden, hängt vom jeweiligen Betreiber ab. Angaben dazu findest du in dessen Datenschutzhinweisen.
 5. Bei technischen Support-Tickets kann GitHub Daten in den USA verarbeiten. GitHub, Inc. ist nach dem EU-U.S. Data Privacy Framework zertifiziert. GitHub beschreibt die Garantien einschließlich der EU-Standardvertragsklauseln in seinen [Datenschutzhinweisen](https://docs.github.com/de/site-policy/privacy-policies/github-general-privacy-statement).
-6. Meldest du dich mit Apple an oder kaufst du Pro im App Store, verarbeitet Apple die Daten der Anmeldung oder des Kaufs in eigener Verantwortung, auch außerhalb der EU. Angaben dazu findest du in der [Datenschutzrichtlinie von Apple](https://www.apple.com/de/legal/privacy/de-ww/).
+6. Meldest du dich mit Apple an, kaufst du Pro im App Store oder nutzt du Push-Benachrichtigungen in der iOS-App, verarbeitet Apple die Daten der Anmeldung, des Kaufs oder der Zustellung in eigener Verantwortung, auch außerhalb der EU. Angaben dazu findest du in der [Datenschutzrichtlinie von Apple](https://www.apple.com/de/legal/privacy/de-ww/).
 
 ## 22. Wie lange wir Daten speichern
 
