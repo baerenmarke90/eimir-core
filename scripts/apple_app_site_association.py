@@ -7,16 +7,16 @@ redirect, `Content-Type: application/json`). iOS opens a link in the app
 (`webcredentials`) only for the app IDs listed there, and only when the app's
 `com.apple.developer.associated-domains` entitlement names the same host.
 
-An app ID is `<Apple Team ID>.de.eimir.app`. The versioned file keeps the
-marked placeholder `PLACEHOLDER-APPLE-TEAM-ID` until the developer account
-exists; a served placeholder matches no app, so iOS simply ignores the file.
+An app ID is `<Apple Team ID>.de.eimir.app`; eimir.'s Team ID is `CD289NT35M`
+(public: it is part of every signed app and of the served file).
 
 Usage:
     python3 scripts/apple_app_site_association.py check [FILE]
 
-`check` fails while the placeholder is still in the file, so it is the gate
-before the operator serves the file. The unit tests accept the placeholder and
-compare the linked paths with the Android App Links in `AndroidManifest.xml`.
+`check` is the gate before the operator serves the file. It rejects the
+former marker `PLACEHOLDER-APPLE-TEAM-ID` and malformed Team IDs. The unit
+tests also compare the linked paths with the Android App Links in
+`AndroidManifest.xml`.
 """
 
 from __future__ import annotations
@@ -31,6 +31,7 @@ from typing import Any
 
 BUNDLE_ID = "de.eimir.app"
 HOST = "app.eimir.de"
+TEAM_ID = "CD289NT35M"
 PLACEHOLDER_TEAM_ID = "PLACEHOLDER-APPLE-TEAM-ID"
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_FILE = ROOT / "deploy/app-links/app.eimir.de.apple-app-site-association.json"

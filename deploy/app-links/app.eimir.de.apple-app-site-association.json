@@ -2,7 +2,7 @@
   "applinks": {
     "details": [
       {
-        "appIDs": ["PLACEHOLDER-APPLE-TEAM-ID.de.eimir.app"],
+        "appIDs": ["CD289NT35M.de.eimir.app"],
         "components": [
           { "/": "/auth/signup" },
           { "/": "/auth/magic-link" },
@@ -16,6 +16,6 @@
     ]
   },
   "webcredentials": {
-    "apps": ["PLACEHOLDER-APPLE-TEAM-ID.de.eimir.app"]
+    "apps": ["CD289NT35M.de.eimir.app"]
   }
 }

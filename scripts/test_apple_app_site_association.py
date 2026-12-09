@@ -17,6 +17,7 @@ from scripts.apple_app_site_association import (
     HOST,
     PLACEHOLDER_TEAM_ID,
     ROOT,
+    TEAM_ID,
     android_app_link_paths,
     app_ids,
     linked_paths,
@@ -40,12 +41,14 @@ def with_team(document: dict, team: str) -> dict:
 
 
 class DocumentTests(unittest.TestCase):
-    def test_committed_file_is_valid_apart_from_the_team_id(self) -> None:
-        self.assertEqual(app_ids(committed(), allow_placeholder=True), [f"{PLACEHOLDER_TEAM_ID}.de.eimir.app"])
+    def test_committed_file_names_eimirs_app(self) -> None:
+        self.assertEqual(app_ids(committed()), [f"{TEAM_ID}.de.eimir.app"])
 
     def test_placeholder_is_rejected_for_serving(self) -> None:
+        placeholder = with_team(committed(), PLACEHOLDER_TEAM_ID)
+        self.assertEqual(app_ids(placeholder, allow_placeholder=True), [f"{PLACEHOLDER_TEAM_ID}.de.eimir.app"])
         with self.assertRaisesRegex(ValueError, "Apple Team ID"):
-            app_ids(committed())
+            app_ids(placeholder)
 
     def test_real_team_id_is_accepted(self) -> None:
         self.assertEqual(app_ids(with_team(committed(), "ABCDE12345")), ["ABCDE12345.de.eimir.app"])
@@ -71,16 +74,16 @@ class DocumentTests(unittest.TestCase):
         self.assertEqual(sorted(linked_paths(committed())), sorted(android_app_link_paths()))
         self.assertIn("/auth/oidc/*", linked_paths(committed()))
 
-    def test_check_command_fails_on_placeholder_and_passes_with_team_id(self) -> None:
-        with redirect_stderr(io.StringIO()) as error:
-            self.assertEqual(main(["check"]), 1)
-        self.assertIn(PLACEHOLDER_TEAM_ID, error.getvalue())
+    def test_check_command_passes_on_the_committed_file_and_fails_on_placeholder(self) -> None:
+        with redirect_stdout(io.StringIO()) as output:
+            self.assertEqual(main(["check"]), 0)
+        self.assertIn(f"{TEAM_ID}.de.eimir.app", output.getvalue())
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "aasa.json"
-            path.write_text(json.dumps(with_team(committed(), "ABCDE12345")), encoding="utf-8")
-            with redirect_stdout(io.StringIO()) as output:
-                self.assertEqual(main(["check", str(path)]), 0)
-        self.assertIn("ABCDE12345.de.eimir.app", output.getvalue())
+            path.write_text(json.dumps(with_team(committed(), PLACEHOLDER_TEAM_ID)), encoding="utf-8")
+            with redirect_stderr(io.StringIO()) as error:
+                self.assertEqual(main(["check", str(path)]), 1)
+        self.assertIn(PLACEHOLDER_TEAM_ID, error.getvalue())
 
 
 class IosProjectTests(unittest.TestCase):

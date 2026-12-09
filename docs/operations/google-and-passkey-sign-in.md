@@ -90,14 +90,13 @@ when `https://app.eimir.de/.well-known/apple-app-site-association` names the app
 
 The versioned file is
 [`deploy/app-links/app.eimir.de.apple-app-site-association.json`](../../deploy/app-links/app.eimir.de.apple-app-site-association.json).
-It holds the marked placeholder `PLACEHOLDER-APPLE-TEAM-ID` until the Apple developer account exists.
-Until then nothing changes: a file that names no real app (or no file at all) makes iOS ignore the
-entitlement, and simulator builds are not signed.
+It names the app as `CD289NT35M.de.eimir.app`: `CD289NT35M` is eimir.'s Apple Team ID
+(Apple Developer → Membership details). The Team ID is public; it is part of every signed app.
+Until the proxy serves the file nothing changes: without a served file iOS ignores the entitlement,
+and simulator builds are not signed.
 
-When the Team ID is known (Apple Developer → Membership details, 10 characters):
-
-1. Replace both `PLACEHOLDER-APPLE-TEAM-ID` values in the versioned file and commit it.
-   `python3 scripts/apple_app_site_association.py check` must pass; it fails while the placeholder is there.
+1. `python3 scripts/apple_app_site_association.py check` must pass on the versioned file. It rejects
+   a malformed Team ID and the former marker `PLACEHOLDER-APPLE-TEAM-ID`.
 2. The operator's proxy serves the file next to `assetlinks.json` (the Web image does not serve
    `/.well-known/`): at the exact path `/.well-known/apple-app-site-association` (no extension), status 200
    with no redirect, `Content-Type: application/json`, no authentication. In the OpenResty / Nginx Proxy
