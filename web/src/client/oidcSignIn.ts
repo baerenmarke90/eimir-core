@@ -52,20 +52,28 @@ export function providerCallback(
   }
 }
 
-async function goToProviderOnIos(url: string): Promise<void> {
+/**
+ * Open a provider address from the iOS app. `cancelled` means the person
+ * closed the authentication sheet; otherwise the return arrives (or already
+ * arrived) as an `appUrlOpen` event.
+ */
+export async function openProviderOnIos(
+  url: string,
+): Promise<'opened' | 'cancelled'> {
   const callback = providerCallback(url);
   if (callback) {
     try {
       await webAuthSession.authenticate({ url, ...callback });
-      return;
+      return 'opened';
     } catch (error) {
-      // Closing the sheet keeps the person on the sign-in screen.
-      if ((error as { code?: unknown } | null)?.code === 'CANCELLED') return;
+      if ((error as { code?: unknown } | null)?.code === 'CANCELLED')
+        return 'cancelled';
       // Before iOS 17.4 (or if the session cannot start) the system browser
       // takes over; its return arrives through the Universal Link.
     }
   }
   await Browser.open({ url });
+  return 'opened';
 }
 
 export interface OidcStartOptions {
@@ -251,7 +259,8 @@ export async function linkWithAppleSheet(
  */
 export async function goToProvider(url: string): Promise<void> {
   if (isIosApp()) {
-    await goToProviderOnIos(url);
+    // Closing the sheet keeps the person on the sign-in screen.
+    await openProviderOnIos(url);
     return;
   }
   if (isAndroidApp()) {

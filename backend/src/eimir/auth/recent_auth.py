@@ -180,8 +180,14 @@ def capabilities(
         connection.id
         for connection in get_settings().oidc_connections
         if (client != RecentAuthenticationClient.ANDROID or connection.android_redirect_uri)
-        # The iOS app offers only providers with a native sheet (Apple).
-        and (client != RecentAuthenticationClient.IOS or connection.ios_client_id)
+        # The iOS app uses the native sheet (Apple) or, for providers that
+        # refuse its web view such as Google, the system authentication
+        # session returning to the registered native callback.
+        and (
+            client != RecentAuthenticationClient.IOS
+            or connection.ios_client_id
+            or connection.android_redirect_uri
+        )
     }
     oidc_connections: tuple[str, ...] = ()
     if policy.oidc and configured_ids:

@@ -136,14 +136,14 @@ def start(
     configured = oidc.connection(connection_id)
     redirect_uri = configured.redirect_uri
     native_client_id: str | None = None
-    if client == recent_auth.RecentAuthenticationClient.IOS:
-        if configured.ios_client_id is None:
-            raise ForbiddenError(
-                "OIDC recent authentication is not available for this client.",
-                recent_auth.RecentAuthenticationErrorCode.METHOD_UNAVAILABLE,
-            )
+    if client == recent_auth.RecentAuthenticationClient.IOS and configured.ios_client_id:
+        # Native sheet: the response carries the nonce the sheet signs.
         native_client_id = configured.ios_client_id
-    elif client == recent_auth.RecentAuthenticationClient.ANDROID:
+    elif client in (
+        recent_auth.RecentAuthenticationClient.ANDROID,
+        recent_auth.RecentAuthenticationClient.IOS,
+    ):
+        # System browser or iOS authentication session; no nonce is returned.
         if configured.android_redirect_uri is None:
             raise ForbiddenError(
                 "OIDC recent authentication is not available for this client.",
