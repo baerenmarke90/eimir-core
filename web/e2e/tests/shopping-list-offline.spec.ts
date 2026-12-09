@@ -1503,7 +1503,7 @@ test('one tap creates a packing list, opens it ready to type and offers common t
 
 test('one tap creates a watchlist and opens it ready to type (#42)', async ({
   page,
-}) => {
+}, testInfo) => {
   await page.setViewportSize({ width: 390, height: 844 });
   const api = await installShoppingMocks(page);
   api.withoutLists();
@@ -1523,6 +1523,10 @@ test('one tap creates a watchlist and opens it ready to type (#42)', async ({
   await expect(
     page.getByText(m5s3.collection.itemsEmptyWatchlist),
   ).toBeVisible();
+  await page.screenshot({
+    path: testInfo.outputPath('watchlist-empty-390-light.png'),
+    animations: 'disabled',
+  });
 });
 
 test('the own list asks for its name and a failure offline creates nothing', async ({

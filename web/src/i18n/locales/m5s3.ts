@@ -388,7 +388,7 @@ const m5s3 = {
       own: { title: 'Eigene Liste', hint: 'Mit deinem eigenen Namen' },
       ownHeading: 'Wie soll sie heißen?',
       ownName: 'Name der Liste',
-      ownPlaceholder: 'z. B. Filme für Regentage',
+      ownPlaceholder: 'z. B. Geschenke für Weihnachten',
       ownAction: 'Anlegen',
     },
     kind: {
