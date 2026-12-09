@@ -7,6 +7,8 @@
 #                an exact name first, otherwise the newest name it prefixes
 #   pass         <name>:<appearance light|dark>:<content size, e.g. large>[:landscape]
 #
+# TOUR_LOCALE (optional, e.g. de_DE) sets the simulator's language and region.
+#
 # The tour writes markers to the console, which Capacitor's Debug bridge
 # forwards to stdout. `EIMIR_TOUR_TAP` asks for a real tap (Maestro) so that
 # iOS shows the software keyboard; without Maestro that step is skipped.
@@ -56,6 +58,10 @@ fresh_device() {
   xcrun simctl erase "$udid"
   xcrun simctl boot "$udid"
   xcrun simctl bootstatus "$udid" -b >/dev/null
+  if [ -n "${TOUR_LOCALE:-}" ]; then
+    xcrun simctl spawn "$udid" defaults write -g AppleLanguages -array "${TOUR_LOCALE/_/-}"
+    xcrun simctl spawn "$udid" defaults write -g AppleLocale "$TOUR_LOCALE"
+  fi
   xcrun simctl status_bar "$udid" override --time 9:41 --dataNetwork wifi \
     --wifiBars 3 --cellularMode active --cellularBars 4 --batteryState charged \
     --batteryLevel 100

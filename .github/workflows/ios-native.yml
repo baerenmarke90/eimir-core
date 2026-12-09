@@ -13,6 +13,11 @@ on:
       - 'web/package-lock.json'
     types: [opened, synchronize, reopened, ready_for_review, labeled]
   workflow_dispatch:
+    inputs:
+      store_screenshots:
+        description: Only the App Store screenshot set (ios/store/README.md), no build check or QA tour
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -24,7 +29,7 @@ concurrency:
 jobs:
   build:
     # Match the repository's heavy native-check policy (#2096).
-    if: github.event_name != 'pull_request' || ((startsWith(github.head_ref, 'release/') || (github.event.pull_request.draft == false && contains(github.event.pull_request.labels.*.name, 'ci:full'))) && (github.event.action != 'labeled' || github.event.label.name == 'ci:full'))
+    if: (github.event_name != 'pull_request' && !inputs.store_screenshots) || (github.event_name == 'pull_request' && (startsWith(github.head_ref, 'release/') || (github.event.pull_request.draft == false && contains(github.event.pull_request.labels.*.name, 'ci:full'))) && (github.event.action != 'labeled' || github.event.label.name == 'ci:full'))
     name: iOS simulator build
     runs-on: macos-latest
     timeout-minutes: 30
@@ -63,7 +68,7 @@ jobs:
 
   screens:
     # Same gate as the build: macOS minutes only for ready, labelled PRs.
-    if: github.event_name != 'pull_request' || ((startsWith(github.head_ref, 'release/') || (github.event.pull_request.draft == false && contains(github.event.pull_request.labels.*.name, 'ci:full'))) && (github.event.action != 'labeled' || github.event.label.name == 'ci:full'))
+    if: (github.event_name != 'pull_request' && !inputs.store_screenshots) || (github.event_name == 'pull_request' && (startsWith(github.head_ref, 'release/') || (github.event.pull_request.draft == false && contains(github.event.pull_request.labels.*.name, 'ci:full'))) && (github.event.action != 'labeled' || github.event.label.name == 'ci:full'))
     name: iOS simulator screens (${{ matrix.label }})
     runs-on: macos-latest
     timeout-minutes: 75
@@ -148,4 +153,83 @@ jobs:
           path: |
             ${{ runner.temp }}/ios-screens-out
             ${{ runner.temp }}/ios-screens-build.log
+          if-no-files-found: ignore
+
+  # The App Store screenshot set (ios/store/README.md), on demand only: the
+  # two required sizes, portrait, Light, de-DE. Two macOS jobs per run.
+  store-screenshots:
+    if: github.event_name == 'workflow_dispatch' && inputs.store_screenshots
+    name: App Store screenshots (${{ matrix.label }})
+    runs-on: macos-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # iPhone 6.9 inch: 1320 x 2868.
+          - label: iphone
+            devices: '"iPhone 17 Pro Max" "iPhone 16 Pro Max"'
+          # iPad 13 inch: 2064 x 2752.
+          - label: ipad
+            devices: '"iPad Pro 13-inch (M5)" "iPad Pro 13-inch (M4)" "iPad Air 13-inch"'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '26.13.1'
+      - name: Build the store tour (real app on the public demo Space)
+        working-directory: web
+        env:
+          VITE_SIMULATOR_TOUR: store
+          # Fictional data only (docs/DEMO-SPACE.md); the tour joins as Lea and only reads.
+          VITE_EIMIR_API_BASE_URL: https://demo.eimir.de
+          VITE_EIMIR_DEMO_MODE: 'true'
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          npx vite build --config vite.simulator-tour.config.ts
+          npx cap sync ios
+      # Ad hoc signed, no account: the app's Keychain session needs a signature.
+      - name: Build the iOS app for the simulator
+        run: |
+          set -euo pipefail
+          xcodebuild -project ios/App/App.xcodeproj -scheme App             -configuration Debug -sdk iphonesimulator             -destination 'generic/platform=iOS Simulator'             -derivedDataPath "$RUNNER_TEMP/ios-store"             CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM=             build > "$RUNNER_TEMP/ios-store-build.log"
+      - name: Capture the screenshots
+        env:
+          DEVICES: ${{ matrix.devices }}
+          LABEL: ${{ matrix.label }}
+          TOUR_LOCALE: de_DE
+        run: |
+          set -euo pipefail
+          app="$RUNNER_TEMP/ios-store/Build/Products/Debug-iphonesimulator/App.app"
+          eval "devices=($DEVICES)"
+          bash ios/scripts/simulator-tour.sh "$app" "$RUNNER_TEMP/ios-store-out"             "$LABEL" "${devices[@]}" -- store:light:large
+      # The fastlane deliver layout: ios/fastlane/screenshots/de-DE/, ordered
+      # by file name; deliver tells iPhone from iPad by the image size.
+      - name: Arrange and check them for fastlane deliver
+        env:
+          LABEL: ${{ matrix.label }}
+        run: |
+          set -euo pipefail
+          target="$RUNNER_TEMP/ios-store-screenshots/de-DE"
+          mkdir -p "$target"
+          for shot in "$RUNNER_TEMP/ios-store-out/${LABEL}-store-"*.png; do
+            name=$(basename "$shot")
+            cp "$shot" "$target/${LABEL}-${name#"${LABEL}-store-"}"
+          done
+          ls -l "$target"
+          count=$(find "$target" -name '*.png' | wc -l | tr -d ' ')
+          if [ "$count" -ne 8 ]; then
+            echo "::error::${LABEL}: ${count} of 8 store screenshots"
+            exit 1
+          fi
+          node ios/store/check-listing.mjs --screenshots "$target"
+      - name: Upload the screenshots and console logs
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ios-store-screenshots-${{ matrix.label }}-attempt-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/ios-store-screenshots
+            ${{ runner.temp }}/ios-store-out
+            ${{ runner.temp }}/ios-store-build.log
           if-no-files-found: ignore

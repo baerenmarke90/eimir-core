@@ -6,6 +6,11 @@
  * a marker to the console; Capacitor's Debug bridge forwards it to the app's
  * stdout, where `ios/scripts/simulator-tour.sh` takes the screenshot.
  *
+ * With `VITE_SIMULATOR_TOUR=store` it captures the App Store screenshot set
+ * instead (`ios/store/README.md`): the real app on the public demo Space,
+ * joined as the persona Lea like the Play screenshots, with the demo banner,
+ * tour offer and one-time hints hidden.
+ *
  * Markers: `EIMIR_TOUR_SHOT <name>`, `EIMIR_TOUR_TAP <name> <x%> <y%>`
  * (the script taps the point so iOS shows the software keyboard, which a
  * programmatic focus never does), `EIMIR_TOUR_SKIP <name> <reason>` and
@@ -18,6 +23,7 @@ const ACK_TIMEOUT_MS = 120_000;
 const SETTLE_MS = 3500;
 const FOCUS_TIMEOUT_MS = 150_000;
 const CONTENT_TIMEOUT_MS = 30_000;
+const STORE_MODE = import.meta.env.VITE_SIMULATOR_TOUR === 'store';
 
 const apiOrigin = new URL(
   String(import.meta.env.VITE_EIMIR_API_BASE_URL ?? window.location.origin),
@@ -48,8 +54,9 @@ const INSTANCE_STATUS = {
 };
 
 // Route every API request, whatever origin the app resolved, to the replay.
+// The store set talks to the demo Space instead.
 const pageFetch = window.fetch.bind(window);
-window.fetch = async (input, init) => {
+const replayFetch: typeof window.fetch = async (input, init) => {
   const request = new Request(input, init);
   const url = new URL(request.url, window.location.href);
   const local = url.host === window.location.host;
@@ -67,6 +74,7 @@ window.fetch = async (input, init) => {
   }
   return replayApiRequest(request.method.toUpperCase(), url);
 };
+if (!STORE_MODE) window.fetch = replayFetch;
 
 function wait(ms: number): Promise<void> {
   return new Promise((resolve) => window.setTimeout(resolve, ms));
@@ -178,9 +186,10 @@ async function keyboard(name: string): Promise<void> {
   await wait(1200);
 }
 
-type Step = () => Promise<'next' | 'reload'>;
+/** `navigated`: the app leaves the page itself; the next step runs after it. */
+type Step = () => Promise<'next' | 'reload' | 'navigated'>;
 
-const steps: Step[] = [
+const qaSteps: Step[] = [
   async () => {
     await settled();
     await shot('01-sign-in');
@@ -225,12 +234,132 @@ const steps: Step[] = [
   },
 ];
 
+// The installed app never shows these demo-only and one-time elements
+// (the same list as android/store/capture.mjs).
+const STORE_ONLY_CSS =
+  '.demo-instance-banner, .demo-tour-offer, .quiet-hint { display: none !important; }';
+
+/** One App Store screen; `file` gives the listing position and name. */
+type StoreScreen = {
+  file: string;
+  route: string;
+  tab?: string;
+  openFirst?: string;
+  settle?: number;
+};
+
+async function until<T>(
+  find: () => T | null | undefined,
+  timeout = CONTENT_TIMEOUT_MS,
+): Promise<T | null> {
+  const started = Date.now();
+  while (Date.now() - started < timeout) {
+    const found = find();
+    if (found) return found;
+    await wait(250);
+  }
+  return null;
+}
+
+function hideStoreOnly(): void {
+  if (document.getElementById('store-only-css')) return;
+  const style = document.createElement('style');
+  style.id = 'store-only-css';
+  style.textContent = STORE_ONLY_CSS;
+  document.head.append(style);
+}
+
+function visible(selector: string): HTMLElement | undefined {
+  return [...document.querySelectorAll<HTMLElement>(selector)].find(
+    (element) => element.getClientRects().length > 0,
+  );
+}
+
+async function storeShot(screen: StoreScreen): Promise<void> {
+  navigate(screen.route);
+  await settled();
+  if (screen.tab) {
+    const tab = await until(() =>
+      [...document.querySelectorAll<HTMLElement>('[role="tab"]')].find(
+        (element) => element.textContent?.trim() === screen.tab,
+      ),
+    );
+    if (!tab) throw new Error(`${screen.file}: no tab ${screen.tab}`);
+    tab.click();
+    await settled();
+  }
+  if (screen.openFirst) {
+    const selector = screen.openFirst;
+    const entry = await until(() => visible(selector));
+    if (!entry) throw new Error(`${screen.file}: nothing to open`);
+    entry.click();
+    await settled();
+  }
+  window.scrollTo(0, 0);
+  await wait(screen.settle ?? 1500);
+  await shot(screen.file);
+}
+
+// Listing order as in ios/store/README.md. Momente (diary and memory) is
+// captured last and after a reload: its media can crash the runner's
+// simulator GPU host (see the QA tour).
+const STORE_SCREENS: StoreScreen[] = [
+  { file: '01_today', route: '/today' },
+  { file: '04_plan', route: '/plan' },
+  { file: '05_lists', route: '/more/collections' },
+  { file: '06_story', route: '/story/our-story' },
+  // The garden scene draws on a canvas after its art has loaded.
+  { file: '07_garden', route: '/games/garden', settle: 6000 },
+  { file: '08_recaps', route: '/story/recaps' },
+];
+const STORE_MOMENTS: StoreScreen[] = [
+  { file: '02_diary', route: '/story', tab: 'Tagebuch' },
+  {
+    file: '03_memory',
+    route: '/story',
+    tab: 'Erinnerungen',
+    openFirst: 'a[href^="/story/memories/"]',
+  },
+];
+
+const storeSteps: Step[] = [
+  async () => {
+    // An erased device is signed out: the demo entry. Joining opens the
+    // sign-in link, which loads the app anew.
+    const join = await until(() =>
+      [...document.querySelectorAll<HTMLButtonElement>('button')].find(
+        (button) => button.textContent?.includes('Lea'),
+      ),
+    );
+    if (!join) throw new Error('no demo entry');
+    join.click();
+    return 'navigated';
+  },
+  async () => {
+    if (!(await until(() => window.location.pathname === '/today', 60_000))) {
+      throw new Error(`signed in at ${window.location.pathname}`);
+    }
+    hideStoreOnly();
+    for (const screen of STORE_SCREENS) await storeShot(screen);
+    window.history.replaceState({}, '', '/story');
+    return 'reload';
+  },
+  async () => {
+    hideStoreOnly();
+    for (const screen of STORE_MOMENTS) await storeShot(screen);
+    return 'next';
+  },
+];
+
+const steps = STORE_MODE ? storeSteps : qaSteps;
+
 async function runTour(): Promise<void> {
   let index = Number(window.sessionStorage.getItem(STEP_KEY) ?? '0');
   while (index < steps.length) {
     const outcome = await steps[index]();
     index += 1;
     window.sessionStorage.setItem(STEP_KEY, String(index));
+    if (outcome === 'navigated') return;
     if (outcome === 'reload') {
       window.location.reload();
       return;
