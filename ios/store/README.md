@@ -27,6 +27,7 @@ Where the two listings differ, the reason is an App Store rule or an iOS fact li
 | `.../privacy_url.txt` | Privacy Policy URL | - |
 | `ios/fastlane/metadata/primary_category.txt` | Primary Category | - |
 | `ios/fastlane/metadata/secondary_category.txt` | Secondary Category | - |
+| `ios/fastlane/metadata/copyright.txt` | Copyright | - |
 | `ios/fastlane/metadata/review_information/notes.txt` | App Review Information → Notes | 4000 |
 
 German (`de-DE`) is the primary language of the app record; `en-US` is its localization. The
@@ -79,7 +80,7 @@ with these additions:
 | Terms of use (EULA) | Custom EULA: `https://app.eimir.de/legal/terms`, or Apple's standard EULA plus the link in the description | Guideline 3.1.2 requires a functional link to the terms in the metadata; the description carries it |
 | Price | Free, with the in-app subscriptions of `docs/operations/app-store-billing.md` | `eimir_pro_monthly`, `eimir_pro_yearly` |
 | Availability | Every storefront where the German and English app makes sense; at least Germany, Austria, Switzerland | Product Owner decision |
-| Copyright | `2026 <legal seller name>` | Must match the organization of the D-U-N-S number; fill in when the account exists |
+| Copyright | `2026 Philipp Reis` (`copyright.txt`) | The Apple Developer Program enrollment is Individual, not an organization, so the copyright names the account holder as entered for 1.0 |
 
 ## Age rating questionnaire
 
@@ -274,6 +275,10 @@ passkey has no confirmation method in the iOS app and cannot be deleted there.
 
 ### Sign-in for App Review
 
+The 1.0 submission used the email-link path with a demo mailbox instead of Google; see
+[Version 1.0 as submitted](#version-10-as-submitted). The Google path below stays documented for a
+later submission.
+
 Product Owner decision (2026-12-09): App Review uses the same demo account as the Google Play
 review. Its primary sign-in is **"Continue with Google"** with the demo Google account; the
 reviewer gets its address and password under Sign-In Information and needs no other mailbox. The
@@ -308,3 +313,21 @@ You then share a space with our demo person.
 ```
 
 A resubmission after the code expired needs a new code.
+
+## Version 1.0 as submitted
+
+The Product Owner submitted iOS 1.0 on 2026-12-09. The files in `ios/fastlane/metadata/` match what
+was entered in App Store Connect; keep them in sync when a value changes there.
+
+| Topic | Value entered | Note |
+| --- | --- | --- |
+| Description, Pro list | Immich only for photo import, CalDAV only for calendar sync | Google Photos and Google Calendar are switched off on production until Google's verification is complete, and Apple rejects descriptions that list unavailable features (Guideline 2.3.1). Add them back in both locales once production offers them |
+| Copyright | `2026 Philipp Reis` | Individual enrollment |
+| App Review sign-in | Demo account "Alex" (space shared with demo partner "Lea") signs in by email link; the reviewer opens the demo mailbox in Safari | The review notes name the address and the webmail URL. The mailbox user name and password exist only under Sign-In Information in App Store Connect, never in this repository |
+| Content rights | "Yes, it contains, shows or accesses third-party content and has the rights to it" | Map tiles (OpenFreeMap, OpenStreetMap data) and public-domain quotes for the daily quote |
+| Availability | All storefronts except China mainland | |
+| DAC7 (EU Digital Platforms) | "No personal services" | eimir. does not arrange services between sellers and buyers |
+
+Known limitation for review and support: Universal Links (`app.eimir.de` sign-in links) open the app
+from Safari, but not from Firefox on iOS, which opens them in the browser. The review notes ask the
+reviewer to use Safari for the mailbox.
