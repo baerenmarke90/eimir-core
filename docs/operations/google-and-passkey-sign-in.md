@@ -14,6 +14,16 @@ repository because it lives at Google, in the Play Console, or in the hosting la
    - The Android app uses the **same** address. It is a verified Android App Link
      (`/auth/oidc/` is registered in the manifest), so the app needs no custom URI scheme and no
      second Google client.
+   - The iOS app uses the same address too. Google refuses sign-in inside the app's web view
+     (`disallowed_useragent`), so the app opens Google in the system authentication session
+     (`ASWebAuthenticationSession`, `ios/App/App/IosWebAuthSession.swift`). The session ends at this
+     HTTPS address, which the app may claim through `webcredentials:app.eimir.de` (iOS 17.4 and later;
+     it needs the served `apple-app-site-association`). Older iOS versions open Safari and return
+     through the Universal Link `/auth/oidc/*`. Google Calendar and Google Photos open in the
+     in-app Safari view and return through `de.eimir.app://` as on Android (`CFBundleURLTypes`).
+   - Confirming an account deletion with Google takes the same route in both apps: the server
+     sends the app to the `android_redirect_uri`, and the waiting re-authentication claims that
+     return so the sign-in intake leaves it alone. Apple keeps its native sheet on iOS.
 3. Put the client into `EIMIR_OIDC_CONNECTIONS` (see `deploy/cloud-managed.env.example`):
    `provider` `google`, `issuer` `https://accounts.google.com`, `client_id`, `client_secret`,
    `redirect_uri` and `android_redirect_uri` both the address above. Without

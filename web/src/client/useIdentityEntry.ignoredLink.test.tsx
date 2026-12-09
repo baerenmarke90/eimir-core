@@ -9,6 +9,7 @@ import { type ReactNode, StrictMode } from 'react';
 import { BrowserRouter } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import * as platform from '../pwa';
+import { claimOidcReturn } from './oidcReturnClaim';
 import { SNACKBAR_EVENT, type SnackbarEventDetail } from './snackbar';
 import {
   isIgnoredIdentityLink,
@@ -117,5 +118,21 @@ describe('ignored mailed link', () => {
     act(() => nativeOpen({ url: 'de.eimir.app://notifications' }));
 
     expect(messages).toEqual([]);
+  });
+});
+
+describe('provider return claimed by a running flow', () => {
+  it('leaves a claimed return to that flow and takes it again once released', async () => {
+    const { result } = await mount();
+    const url = `${APP}/auth/oidc/google?code=c-1&state=reauth-1`;
+    const release = claimOidcReturn('reauth-1');
+
+    act(() => nativeOpen({ url }));
+    expect(result.current.entryToken).toBeNull();
+    expect(messages).toEqual([]);
+
+    release();
+    act(() => nativeOpen({ url }));
+    expect(result.current.entryToken?.kind).toBe('oidc');
   });
 });

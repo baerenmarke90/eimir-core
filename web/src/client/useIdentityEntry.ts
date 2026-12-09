@@ -7,6 +7,7 @@ import {
   type SensitiveEntryToken,
   stripSensitiveEntryToken,
 } from './entryToken';
+import { isClaimedOidcReturn } from './oidcReturnClaim';
 import { postSnackbar } from './snackbar';
 import {
   isDocumentLeaveBlocked,
@@ -193,6 +194,8 @@ export function useIdentityEntry(apiBaseUrl: string) {
     const origin = native ? apiBaseUrl : window.location.origin;
     const receiveUrl = (url: string) => {
       if (cancelled) return false;
+      // A running flow (re-authentication) waits for this return itself.
+      if (isClaimedOidcReturn(url)) return false;
       const entry = readIdentityEntryUrl(url, origin, native);
       if (!entry) {
         // Never silent: the person tapped a mailed link and must learn that it
