@@ -214,8 +214,8 @@ jobs:
               cp "$shot" "$target/${label}-${name#"${label}-store-"}"
             done
             count=$(find "$target" -name "${label}-*.png" | wc -l | tr -d ' ')
-            if [ "$count" -ne 7 ]; then
-              echo "::error::${label}: ${count} of 7 store screenshots"
+            if [ "$count" -ne 6 ]; then
+              echo "::error::${label}: ${count} of 6 store screenshots"
               exit 1
             fi
           done

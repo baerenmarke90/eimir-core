@@ -190,14 +190,20 @@ The iPad set shows the Expanded layout (Product Owner: Universal app with the iP
 portrait; add landscape only if it reads better.
 
 The committed de-DE set is in `ios/fastlane/screenshots/de-DE/`, the
-[fastlane `deliver`](https://docs.fastlane.tools/actions/deliver/) screenshot layout: `iphone-NN_<screen>.png`
-(1320 × 2868) and `ipad-NN_<screen>.png` (2064 × 2752). `deliver` tells the device class by the image
-size and keeps the file-name order. Upload them in App Store Connect by hand (Media Manager, in
-file-name order) or with `deliver` once the account exists.
+[fastlane `deliver`](https://docs.fastlane.tools/actions/deliver/) screenshot layout:
+`iphone-NN_<screen>.png` (1320 × 2868) and `ipad-NN_<screen>.png` (2064 × 2752). `deliver` tells the
+device class by the image size and keeps the file-name order. Upload them in App Store Connect by
+hand (Media Manager, in file-name order) or with `deliver` once the account exists.
 
-It has seven of the eight screens: **the garden is missing.** The simulator's WebView has no WebGL,
-so the garden shows only its fallback sky. Capture it on a device (or a Mac with a GPU) and add it
-as `07_garden`, moving the recap to `08_recaps`.
+It has six of the eight screens, in the order above: today, the memory, planning, lists, the story
+and the recaps. Two need a device (or a Mac with a GPU) and are missing:
+
+- **Diary by month.** Its photo wall crashes or blackens the simulator's GPU host on the CI
+  runners, so the WebView renders it empty or without its paper.
+- **Garden.** The simulator's WebView has no WebGL, so the garden shows only its fallback sky.
+
+Captured on a device later, they go in as `02_diary` and `07_garden`, renumbering the rest to the
+order above.
 
 They come from the iOS simulator screen tour in CI (`.github/workflows/ios-native.yml`, job
 "App Store screenshots", `web/simulator-tour/tour.ts` in its store mode). It runs only on demand:
@@ -206,16 +212,17 @@ They come from the iOS simulator screen tour in CI (`.github/workflows/ios-nativ
 gh workflow run ios-native.yml --ref main -f store_screenshots=true
 ```
 
-That run skips the build check and the QA tour: one macOS job takes the iPhone and then the iPad
-(two Lea sessions in the public demo at once end each other; the tour joins again when signed out). It builds the real app
-against the public demo Space (`https://demo.eimir.de`, fictional data only, `docs/DEMO-SPACE.md`),
-joins as the persona Lea like the Play capture and only reads. It hides the demo banner, the tour
-offer and one-time hints, uses German as the device language and region, and overrides the status
-bar (`xcrun simctl status_bar <device> override --time 9:41 --batteryState charged --batteryLevel 100
---cellularBars 4 --wifiBars 3`; the German region shows it as 09:41). Simulators: iPhone 17 Pro Max
-and iPad Pro 13-inch (M5), portrait, Light. The artifact `ios-store-screenshots-attempt-<n>`
-holds `ios-store-screenshots/de-DE/`, ready to copy into the repository. Refresh the set after the demo
-data or one of the shown screens changes materially.
+That run skips the build check and the QA tour: one macOS job takes the iPhone and then the iPad,
+because two Lea sessions in the public demo at once end each other (the tour joins again when
+signed out). It builds the real app against the public demo Space (`https://demo.eimir.de`,
+fictional data only, `docs/DEMO-SPACE.md`), joins as the persona Lea like the Play capture and only
+reads. It hides the demo banner, the tour offer and one-time hints, uses German as the device
+language and region, and overrides the status bar (`xcrun simctl status_bar <device> override
+--time 9:41 --batteryState charged --batteryLevel 100 --cellularBars 4 --wifiBars 3`; the German
+region shows it as 09:41). Simulators: iPhone 17 Pro Max and iPad Pro 13-inch (M5), portrait,
+Light. The artifact `ios-store-screenshots-attempt-<n>` holds `ios-store-screenshots/de-DE/`, ready
+to copy into the repository. Refresh the set after the demo data or one of the shown screens
+changes materially.
 
 The set has no captions (the Play set has them): either all screenshots carry the localized caption
 or none. Check the final PNGs with `node ios/store/check-listing.mjs --screenshots <dir>`; the job

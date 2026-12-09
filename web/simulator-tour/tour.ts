@@ -288,32 +288,25 @@ const MEMORY_KEY = 'eimir-simulator-tour-memory';
 const MAX_JOINS = 6;
 const MAX_RELOADS = 3;
 
-// The screens of ios/store/README.md, without the garden: the simulator's
-// WebView has no WebGL, so the garden shows only its still fallback. `file`
-// keeps the listing order; the capture order differs. The diary and the
-// memory load directly by their own URL while the WebView is fresh: the
-// Momente start page's photo wall, and later the photo-heavy recaps, can
-// crash or starve the runner's simulator GPU host (see the QA tour). The
-// memory is Wir's moment of the day.
+// The screens of ios/store/README.md that the simulator renders reliably,
+// in listing order. Without the garden: the simulator's WebView has no WebGL,
+// so it shows only its still fallback. Without the diary: its photo wall
+// crashes or blackens the runner's simulator GPU host (see the QA tour). The
+// memory, Wir's moment of the day, loads directly by its URL while the
+// WebView is fresh.
 function storeScreens(): StoreScreen[] {
   return [
     { file: '01_today', route: '/today' },
     {
-      file: '02_diary',
-      route: '/story?tab=timeline',
-      load: true,
-      ready: 'main img',
-    },
-    {
-      file: '03_memory',
+      file: '02_memory',
       route: window.sessionStorage.getItem(MEMORY_KEY) ?? '',
       load: true,
       ready: 'main img',
     },
-    { file: '04_plan', route: '/plan' },
-    { file: '05_lists', route: '/more/collections' },
-    { file: '06_story', route: '/story/our-story' },
-    { file: '07_recaps', route: '/story/recaps' },
+    { file: '03_plan', route: '/plan' },
+    { file: '04_lists', route: '/more/collections' },
+    { file: '05_story', route: '/story/our-story' },
+    { file: '06_recaps', route: '/story/recaps' },
   ];
 }
 
