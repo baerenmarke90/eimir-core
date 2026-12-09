@@ -168,6 +168,20 @@ class SupportGestureKind(StrEnum):
     CHECK_IN = "CHECK_IN"
 
 
+class ThinkingOfYouPhrase(StrEnum):
+    """Closed, curated words a Thinking-of-You signal may carry (#43).
+
+    Codes only: every client localizes the words itself, so no free text is
+    ever stored, sent or shown. A shipped code is never renamed.
+    """
+
+    MISS_YOU = "MISS_YOU"
+    GRATEFUL = "GRATEFUL"
+    PROUD = "PROUD"
+    LOOKING_FORWARD = "LOOKING_FORWARD"
+    HUG = "HUG"
+
+
 class EngagementTarget(StrEnum):
     ONCE_MESSAGE = "ONCE_MESSAGE"
     REMINDER = "REMINDER"
@@ -213,6 +227,7 @@ _ACTIVITY_KIND_VALUES = ", ".join(f"'{value.value}'" for value in ActivityKind)
 _NOTIFICATION_KIND_VALUES = ", ".join(f"'{value.value}'" for value in NotificationKind)
 _NOTIFICATION_CHANNEL_VALUES = ", ".join(f"'{value.value}'" for value in NotificationChannel)
 _TARGET_VALUES = ", ".join(f"'{value.value}'" for value in EngagementTarget)
+_THINKING_PHRASE_VALUES = ", ".join(f"'{value.value}'" for value in ThinkingOfYouPhrase)
 _PUSH_STATUS_VALUES = ", ".join(f"'{value.value}'" for value in PushDeliveryStatus)
 _EMAIL_STATUS_VALUES = ", ".join(f"'{value.value}'" for value in EmailDeliveryStatus)
 
@@ -388,11 +403,18 @@ class Notification(IdMixin, Base):
     in_app_visible: Mapped[bool] = mapped_column(
         Boolean, nullable=False, default=True, server_default=text("true")
     )
+    # The closed phrase code a Thinking-of-You signal carried (#43); never free text.
+    phrase: Mapped[str | None] = mapped_column(String(32))
 
     __table_args__ = (
         CheckConstraint(
             f"kind IN ({_NOTIFICATION_KIND_VALUES})",
             name="notification_kind_allowed",
+        ),
+        CheckConstraint(
+            "phrase IS NULL OR "
+            f"(kind = 'THINKING_OF_YOU' AND phrase IN ({_THINKING_PHRASE_VALUES}))",
+            name="notification_phrase_allowed",
         ),
         CheckConstraint(
             f"target_type IS NULL OR target_type IN ({_TARGET_VALUES})",
@@ -512,6 +534,8 @@ class ThinkingOfYouRequest(IdMixin, Base):
     )
     client_request_id: Mapped[UUID] = mapped_column(postgresql.UUID(as_uuid=True), nullable=False)
     source_event_id: Mapped[UUID] = mapped_column(postgresql.UUID(as_uuid=True), nullable=False)
+    # The optional closed phrase the sender chose (#43); part of the request identity.
+    phrase: Mapped[str | None] = mapped_column(String(32))
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False, server_default=func.now()
     )
@@ -520,6 +544,10 @@ class ThinkingOfYouRequest(IdMixin, Base):
         CheckConstraint(
             "sender_account_id <> recipient_account_id",
             name="thinking_sender_ne_recipient",
+        ),
+        CheckConstraint(
+            f"phrase IS NULL OR phrase IN ({_THINKING_PHRASE_VALUES})",
+            name="thinking_phrase_allowed",
         ),
         UniqueConstraint(
             "source_event_id",

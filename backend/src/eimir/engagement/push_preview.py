@@ -146,6 +146,9 @@ def _detail_content(
 ) -> str:
     """The v3 body of the kinds v2 kept without one; every read is reauthorized."""
     kind = notification.kind
+    if kind == NotificationKind.THINKING_OF_YOU.value:
+        # The closed phrase code the partner chose (#43); the device localizes it.
+        return notification.phrase or ""
     if notification.target_id is None:
         return ""
     if kind in SHARED_NOTE_KINDS and notification.target_type == EngagementTarget.SHARED_NOTE:

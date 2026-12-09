@@ -10179,6 +10179,17 @@
             "description": "The ServerAdmin page a tapped operator notice opens (#2314); set only for OPERATOR_ALERT, without any identifier.",
             "title": "Operatorroute"
           },
+          "phrase": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ThinkingOfYouPhrase"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The curated phrase a THINKING_OF_YOU signal carried (#43); the client localizes the code."
+          },
           "readAt": {
             "anyOf": [
               {
@@ -23418,6 +23429,17 @@
             "format": "uuid",
             "title": "Clientrequestid",
             "type": "string"
+          },
+          "phrase": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ThinkingOfYouPhrase"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "One optional curated phrase from a closed set (#43); never free text. Reusing a clientRequestId with a different phrase is rejected."
           }
         },
         "required": [
@@ -23425,6 +23447,18 @@
         ],
         "title": "ThinkingOfYouCreate",
         "type": "object"
+      },
+      "ThinkingOfYouPhrase": {
+        "description": "Closed, curated words a Thinking-of-You signal may carry (#43).\n\nCodes only: every client localizes the words itself, so no free text is\never stored, sent or shown. A shipped code is never renamed.",
+        "enum": [
+          "MISS_YOU",
+          "GRATEFUL",
+          "PROUD",
+          "LOOKING_FORWARD",
+          "HUG"
+        ],
+        "title": "ThinkingOfYouPhrase",
+        "type": "string"
       },
       "TicketState": {
         "enum": [
@@ -24010,6 +24044,17 @@
             ],
             "description": "The ServerAdmin page a tapped operator notice opens (#2314); set only for OPERATOR_ALERT, without any identifier.",
             "title": "Operatorroute"
+          },
+          "phrase": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ThinkingOfYouPhrase"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The curated phrase a THINKING_OF_YOU signal carried (#43); the client localizes the code."
           },
           "preview": {
             "anyOf": [
@@ -63874,6 +63919,16 @@
               }
             },
             "description": "The resource does not exist or is not visible to the caller."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "The request conflicts with the current state of the resource."
           },
           "422": {
             "content": {

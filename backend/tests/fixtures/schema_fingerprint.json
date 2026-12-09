@@ -6812,6 +6812,13 @@
           "nullable": true,
           "type": "character varying(32)"
         },
+        "phrase": {
+          "default": null,
+          "generated": null,
+          "identity": null,
+          "nullable": true,
+          "type": "character varying(32)"
+        },
         "read_at": {
           "default": null,
           "generated": null,
@@ -6866,6 +6873,10 @@
         },
         "ck_notifications_notification_operator_topic_matches_kind": {
           "definition": "CHECK ((operator_topic IS NULL) = (kind::text <> 'OPERATOR_ALERT'::text))",
+          "kind": "c"
+        },
+        "ck_notifications_notification_phrase_allowed": {
+          "definition": "CHECK (phrase IS NULL OR kind::text = 'THINKING_OF_YOU'::text AND (phrase::text = ANY (ARRAY['MISS_YOU'::character varying, 'GRATEFUL'::character varying, 'PROUD'::character varying, 'LOOKING_FORWARD'::character varying, 'HUG'::character varying]::text[])))",
           "kind": "c"
         },
         "ck_notifications_notification_space_matches_kind": {
@@ -13548,6 +13559,13 @@
           "nullable": false,
           "type": "uuid"
         },
+        "phrase": {
+          "default": null,
+          "generated": null,
+          "identity": null,
+          "nullable": true,
+          "type": "character varying(32)"
+        },
         "recipient_account_id": {
           "default": null,
           "generated": null,
@@ -13578,6 +13596,10 @@
         }
       },
       "constraints": {
+        "ck_thinking_of_you_requests_thinking_phrase_allowed": {
+          "definition": "CHECK (phrase IS NULL OR (phrase::text = ANY (ARRAY['MISS_YOU'::character varying, 'GRATEFUL'::character varying, 'PROUD'::character varying, 'LOOKING_FORWARD'::character varying, 'HUG'::character varying]::text[])))",
+          "kind": "c"
+        },
         "ck_thinking_of_you_requests_thinking_sender_ne_recipient": {
           "definition": "CHECK (sender_account_id <> recipient_account_id)",
           "kind": "c"

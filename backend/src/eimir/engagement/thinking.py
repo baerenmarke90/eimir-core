@@ -1,4 +1,4 @@
-"""Content-free partner-signal commands using one notification/push pipeline."""
+"""Partner-signal commands without authored content, using one notification/push pipeline."""
 
 from __future__ import annotations
 
@@ -11,13 +11,14 @@ from sqlalchemy.orm import Session
 
 from eimir.authorization import AuthorizationContext
 from eimir.core import clock
-from eimir.core.errors import NotFoundError, RateLimitedError
+from eimir.core.errors import ConflictError, ErrorCode, NotFoundError, RateLimitedError
 from eimir.core.ids import new_id
 from eimir.domain.events import DomainEvent, EventType, PublicEventPayload
 from eimir.engagement import notification_preferences
 from eimir.engagement.models import (
     Notification,
     NotificationKind,
+    ThinkingOfYouPhrase,
     ThinkingOfYouRequest,
 )
 from eimir.outbox import service as outbox_service
@@ -80,9 +81,16 @@ def send(
     context: AuthorizationContext,
     *,
     client_request_id: UUID,
+    phrase: ThinkingOfYouPhrase | None = None,
 ) -> ThinkingOfYouRequest:
-    """Accept one idempotent content-free partner nudge."""
-    existing = _existing_request(session, context, client_request_id)
+    """Accept one idempotent partner nudge, optionally with one curated phrase.
+
+    The phrase is a closed code (#43), never free text, and shares the
+    gesture's cooldown. A replay of the same request identity returns the
+    original request; the same identity with a different phrase is a client
+    defect and is rejected rather than merged.
+    """
+    existing = _existing_request(session, context, client_request_id, phrase)
     if existing is not None:
         return existing
 
@@ -100,7 +108,7 @@ def send(
     if sender_membership is None:
         raise NotFoundError("Partner space not available.", PARTNER_NOT_AVAILABLE)
 
-    existing = _existing_request(session, context, client_request_id)
+    existing = _existing_request(session, context, client_request_id, phrase)
     if existing is not None:
         return existing
 
@@ -160,6 +168,7 @@ def send(
         recipient_account_id=recipient_id,
         client_request_id=client_request_id,
         source_event_id=event.id,
+        phrase=phrase.value if phrase is not None else None,
         created_at=current_time,
     )
     session.add(request)
@@ -169,10 +178,19 @@ def send(
 
 def project_notification(session: Session, event: OutboxEvent) -> None:
     """Project the Free/Core Thinking-of-You signal."""
+    # The phrase is read from the sender's own request, never from the event
+    # payload, so the outbox allowlist stays unchanged (#43).
+    phrase = session.execute(
+        select(ThinkingOfYouRequest.phrase).where(
+            ThinkingOfYouRequest.source_event_id == event.id,
+            ThinkingOfYouRequest.space_id == event.space_id,
+        )
+    ).scalar_one_or_none()
     _project_partner_signal_notification(
         session,
         event,
         NotificationKind.THINKING_OF_YOU,
+        phrase=phrase,
     )
 
 
@@ -195,6 +213,8 @@ def _project_partner_signal_notification(
     session: Session,
     event: OutboxEvent,
     kind: NotificationKind,
+    *,
+    phrase: str | None = None,
 ) -> None:
     # Queued gesture effects re-check the authoritative Space switch. The
     # shared Space lock serializes projection with a concurrent disable;
@@ -232,6 +252,7 @@ def _project_partner_signal_notification(
             target_type=None,
             target_id=None,
             created_at=event.created_at,
+            phrase=phrase,
             in_app_visible=notification_preferences.in_app_enabled(
                 session, account_id=recipient_id, kind=kind.value
             ),
@@ -245,11 +266,18 @@ def _existing_request(
     session: Session,
     context: AuthorizationContext,
     client_request_id: UUID,
+    phrase: ThinkingOfYouPhrase | None,
 ) -> ThinkingOfYouRequest | None:
-    return session.execute(
+    existing = session.execute(
         select(ThinkingOfYouRequest).where(
             ThinkingOfYouRequest.space_id == context.space_id,
             ThinkingOfYouRequest.sender_account_id == context.account_id,
             ThinkingOfYouRequest.client_request_id == client_request_id,
         )
     ).scalar_one_or_none()
+    if existing is not None and existing.phrase != (phrase.value if phrase else None):
+        raise ConflictError(
+            "The request identity was already used for a different signal.",
+            ErrorCode.IDEMPOTENCY_KEY_REUSED,
+        )
+    return existing
