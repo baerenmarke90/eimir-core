@@ -233,9 +233,78 @@ These are not settled by this document and must be checked on the first App Stor
 4. **Google sign-in, Google Photos, Google Calendar on iOS.** Google refuses OAuth inside an
    embedded WebView. Confirm on a device that these flows leave the app (system browser or
    `ASWebAuthenticationSession`); if one does not work, hide it on iOS and remove it from the copy.
-5. **Review access.** Fill the placeholders in `review_information/notes.txt` in App Store Connect
-   only: create the invitation code on production shortly before submitting (codes expire after
-   7 days, `INVITATION_LIFETIME`) and never commit credentials, codes or contact data.
+5. **Review access.** Prepare the demo account as described in
+   [App Review access](#app-review-access), enter its Google address and password under Sign-In
+   Information and paste the notes into App Store Connect. Never commit credentials, codes or
+   contact data.
 6. **Name availability.** If the name is taken, choose a fallback and keep it within 30 characters.
 7. **Production configuration.** Sign in with Apple and App Store billing must be enabled on
    `app.eimir.de` (`docs/operations/sign-in-with-apple.md`, `docs/operations/app-store-billing.md`).
+8. **Paywall wording on a device.** Open the paywall in a TestFlight build with a sandbox account:
+   both plans show Apple's price and period, the trial (if eligible), the Apple renewal text with
+   the 24-hour rule, and links to the terms of use and the privacy policy.
+9. **Terms of use cover the App Store.** The paywall links the terms of use (Guideline 3.1.2).
+   Section 12 of `legal/de/terms-of-use.md` describes purchases through Google Play only, and other
+   sections name the Android app. Before the first iOS release, either the terms also cover the
+   App Store, or App Store Connect uses Apple's standard EULA and the description links it too.
+   Product Owner and legal decision.
+
+## App Review access
+
+App Review signs in with the demo account entered under **App Review Information → Sign-In
+Information** and reads `review_information/notes.txt` (**Notes**). eimir. Cloud has no passwords
+of its own (local passwords exist only on Self-Hosted, `backend/src/eimir/auth/policy.py`), so the
+account must use a sign-in method that a reviewer can complete without a private mailbox or a
+second device: an email link or a passkey alone is not enough.
+
+### What the demo account needs on `app.eimir.de`
+
+| Requirement | Why | How to check |
+| --- | --- | --- |
+| An active account in a space with exactly two active members (the second is a demo partner account) | Reviewers must see the shared experience; a space holds two people (`MAX_ACTIVE_PARTNERS`) | Wir shows the partner; "More" → "Settings" → "App and account" offers "Leave space" |
+| Sample content: several memories with photos, at least one plan, one wish and one list; fictional only | An empty space looks unfinished (Guidelines 2.1, 4.2) | Momente, Planen and Listen show content |
+| **No Pro on the space**: no gift code grant, no Google Play subscription (also no license-tester purchase from the Play review), no earlier App Store purchase | With Pro active the paywall says "eimir. Pro is active for you" and the reviewer cannot find the in-app purchase (Guideline 2.1) | "More" → "Settings" → "App and account" shows "eimir. Pro · Explore features and pricing" |
+| Signs in with "Continue with Google" (primary) and by email link (fallback), see below | Guideline 2.1 | Sign in once on an iPhone with exactly the steps in the notes |
+| Sign in with Apple and App Store billing enabled on production | The reviewer creates accounts with Apple and buys in the sandbox | Checklist item 7 |
+
+The reviewer should not delete the demo account; the notes ask them to test account deletion with
+a new Sign in with Apple account. Deleting an account in the iOS app needs a fresh confirmation
+with Apple (or with Google once core#46 is merged). An account that signs in only by email link or
+passkey has no confirmation method in the iOS app and cannot be deleted there.
+
+### Sign-in for App Review
+
+Product Owner decision (2026-12-09): App Review uses the same demo account as the Google Play
+review. Its primary sign-in is **"Continue with Google"** with the demo Google account; the
+reviewer gets its address and password under Sign-In Information and needs no other mailbox. The
+**email sign-in link** is the fallback: the account's address is the Google account's mailbox, so
+the same credentials open it. The notes describe both.
+
+What must be true for the Google path in the iOS app:
+
+| Prerequisite | Where | Verifiable before a device test |
+| --- | --- | --- |
+| core#46 merged: "Continue with Google" opens `ASWebAuthenticationSession` (system sign-in sheet) and returns through the HTTPS callback `/auth/oidc/google` | `ios/App/App/IosWebAuthSession.swift`, `web/src/client/oidcSignIn.ts` | Code and unit tests only |
+| core#45 merged: Associated Domains `applinks:` and `webcredentials:app.eimir.de` in the signed build | `ios/App/App/App.entitlements` | Entitlement in the archive (`codesign -d --entitlements`) |
+| `https://app.eimir.de/.well-known/apple-app-site-association` served with the real Team ID (`webcredentials` and `applinks` incl. `/auth/oidc/*` and `/auth/magic-link`) | eimir-pro proxy, `deploy/app-links/` | `curl` on production after the Team ID exists |
+| The production Google connection has its native callback (`android_redirect_uri`, the same address the Android app uses) | `EIMIR_OIDC_CONNECTIONS` on production | Already true for Android |
+| The Google account has no 2-Step Verification, its OAuth consent screen allows it to sign in, and it was signed in once from a new device beforehand | Google account | No: Google may still ask App Review to verify an unknown device |
+| iOS 17.4 or later on the review device | Apple | Below 17.4 the code falls back to the in-app Safari view, which also needs the Universal Link |
+
+Only verifiable on a device (TestFlight build signed with the Team ID): that the system sheet
+appears and returns to eimir. signed in, that Google accepts the sign-in without a device
+challenge, that the email link opens the app as a Universal Link instead of Safari, and that
+account deletion re-authentication with Google works (#46).
+
+If the Google path cannot be verified on a device before submitting, use the invitation path
+instead: the demo partner account has its own space with the sample content and no second member
+and creates an invitation code in the app shortly before submitting (valid for 7 days,
+`INVITATION_LIFETIME`). Replace the sign-in steps in the notes with:
+
+```text
+1. Tap "Continue with Apple" and create an account.
+2. Choose "I have a code" and enter <INVITATION_CODE> (valid until <INVITATION_EXPIRY_DATE>).
+You then share a space with our demo person.
+```
+
+A resubmission after the code expired needs a new code.

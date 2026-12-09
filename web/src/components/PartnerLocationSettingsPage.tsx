@@ -32,6 +32,7 @@ import {
   syncBackgroundSharing,
   usesNativeLocationSettings,
 } from '../client/approximateLocation';
+import { isIosApp } from '../client/config';
 import { isClientOnline } from '../client/connectivity';
 import { isDemoModeConfigured } from '../client/demoMode';
 import { partnerDistanceQueryKey } from '../client/partnerDistance';
@@ -1065,7 +1066,13 @@ function PermissionRow({
           <RowCopy
             label={text}
             value={
-              unsupported ? '' : t('partnerLocation.permissionChangeBrowser')
+              unsupported
+                ? ''
+                : t(
+                    isIosApp()
+                      ? 'partnerLocation.permissionChangeIos'
+                      : 'partnerLocation.permissionChangeBrowser',
+                  )
             }
           />
         </div>
