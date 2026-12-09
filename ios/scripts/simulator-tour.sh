@@ -8,6 +8,8 @@
 #   pass         <name>:<appearance light|dark>:<content size, e.g. large>[:landscape]
 #
 # TOUR_LOCALE (optional, e.g. de_DE) sets the simulator's language and region.
+# TOUR_RETAKE (optional) replaces the shot of a step repeated after a WebView
+# reload instead of keeping the first one.
 #
 # The tour writes markers to the console, which Capacitor's Debug bridge
 # forwards to stdout. `EIMIR_TOUR_TAP` asks for a real tap (Maestro) so that
@@ -128,10 +130,12 @@ for pass in "${passes[@]}"; do
       read -r _ kind step x y <<<"$(sed -n "${handled}p" "$log.markers")"
       case "$kind" in
       SHOT)
-        # A step repeated after a WebView reload keeps its first shot but is
-        # acknowledged again.
+        # A step repeated after a WebView reload keeps its first shot, unless
+        # TOUR_RETAKE asks for the newer one, but is acknowledged again.
         shot="$out/${label}-${name}-${step}.png"
-        [ -f "$shot" ] || xcrun simctl io "$udid" screenshot --type=png "$shot" >/dev/null
+        if [ ! -f "$shot" ] || [ -n "${TOUR_RETAKE:-}" ]; then
+          xcrun simctl io "$udid" screenshot --type=png "$shot" >/dev/null
+        fi
         # The tour holds the screen until it reads this acknowledgement.
         printf '%s' "$step" >"$ack"
         echo "captured ${step}"

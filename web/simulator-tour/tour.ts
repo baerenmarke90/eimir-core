@@ -235,9 +235,13 @@ const qaSteps: Step[] = [
 ];
 
 // The installed app never shows these demo-only and one-time elements
-// (the same list as android/store/capture.mjs).
-const STORE_ONLY_CSS =
-  '.demo-instance-banner, .demo-tour-offer, .quiet-hint { display: none !important; }';
+// (the same list as android/store/capture.mjs). The demo banner normally
+// takes the status-bar inset from the shell (shell.css); without the banner
+// the shell takes it back, as in the installed app.
+const STORE_ONLY_CSS = `.demo-instance-banner, .demo-tour-offer, .quiet-hint { display: none !important; }
+#root:has(> .demo-instance-banner) .product-shell {
+  --shell-header-safe-top: var(--safe-area-inset-top, env(safe-area-inset-top, 0px));
+}`;
 
 /** One App Store screen; `file` gives the listing position and name. */
 type StoreScreen = {
@@ -300,27 +304,29 @@ async function storeShot(screen: StoreScreen): Promise<void> {
   await shot(screen.file);
 }
 
-// Listing order as in ios/store/README.md. Momente (diary and memory) is
-// captured last and after a reload: its media can crash the runner's
-// simulator GPU host (see the QA tour).
+// Listing order as in ios/store/README.md, without the garden: the
+// simulator's WebView has no WebGL, so the garden shows only its still
+// fallback. Momente (diary and memory) is captured last, each screen after
+// its own reload: its media can crash the runner's simulator GPU host (see
+// the QA tour), and a step interrupted by that is taken again.
 const STORE_SCREENS: StoreScreen[] = [
   { file: '01_today', route: '/today' },
   { file: '04_plan', route: '/plan' },
   { file: '05_lists', route: '/more/collections' },
   { file: '06_story', route: '/story/our-story' },
-  // The garden scene draws on a canvas after its art has loaded.
-  { file: '07_garden', route: '/games/garden', settle: 6000 },
-  { file: '08_recaps', route: '/story/recaps' },
+  { file: '07_recaps', route: '/story/recaps' },
 ];
-const STORE_MOMENTS: StoreScreen[] = [
-  { file: '02_diary', route: '/story', tab: 'Tagebuch' },
-  {
-    file: '03_memory',
-    route: '/story',
-    tab: 'Erinnerungen',
-    openFirst: 'a[href^="/story/memories/"]',
-  },
-];
+const STORE_DIARY: StoreScreen = {
+  file: '02_diary',
+  route: '/story',
+  tab: 'Tagebuch',
+};
+const STORE_MEMORY: StoreScreen = {
+  file: '03_memory',
+  route: '/story',
+  tab: 'Erinnerungen',
+  openFirst: 'a[href^="/story/memories/"]',
+};
 
 const storeSteps: Step[] = [
   async () => {
@@ -346,7 +352,13 @@ const storeSteps: Step[] = [
   },
   async () => {
     hideStoreOnly();
-    for (const screen of STORE_MOMENTS) await storeShot(screen);
+    await storeShot(STORE_DIARY);
+    window.history.replaceState({}, '', '/story');
+    return 'reload';
+  },
+  async () => {
+    hideStoreOnly();
+    await storeShot(STORE_MEMORY);
     return 'next';
   },
 ];

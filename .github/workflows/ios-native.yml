@@ -198,6 +198,9 @@ jobs:
           DEVICES: ${{ matrix.devices }}
           LABEL: ${{ matrix.label }}
           TOUR_LOCALE: de_DE
+          # A Momente step that the runner's GPU host crash interrupted is
+          # taken again after the reload; keep that newer shot.
+          TOUR_RETAKE: '1'
         run: |
           set -euo pipefail
           app="$RUNNER_TEMP/ios-store/Build/Products/Debug-iphonesimulator/App.app"
@@ -218,10 +221,12 @@ jobs:
           done
           ls -l "$target"
           count=$(find "$target" -name '*.png' | wc -l | tr -d ' ')
-          if [ "$count" -ne 8 ]; then
-            echo "::error::${LABEL}: ${count} of 8 store screenshots"
+          if [ "$count" -ne 7 ]; then
+            echo "::error::${LABEL}: ${count} of 7 store screenshots"
             exit 1
           fi
+          # Simulator screenshots carry an alpha channel, which App Store Connect refuses.
+          swift ios/scripts/flatten-png.swift "$target"/*.png
           node ios/store/check-listing.mjs --screenshots "$target"
       - name: Upload the screenshots and console logs
         if: always()
