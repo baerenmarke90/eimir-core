@@ -214,7 +214,7 @@ offer and one-time hints, uses German as the device language and region, and ove
 bar (`xcrun simctl status_bar <device> override --time 9:41 --batteryState charged --batteryLevel 100
 --cellularBars 4 --wifiBars 3`; the German region shows it as 09:41). Simulators: iPhone 17 Pro Max
 and iPad Pro 13-inch (M5), portrait, Light. The artifact `ios-store-screenshots-attempt-<n>`
-hold `ios-store-screenshots/de-DE/`, ready to copy into the repository. Refresh the set after the demo
+holds `ios-store-screenshots/de-DE/`, ready to copy into the repository. Refresh the set after the demo
 data or one of the shown screens changes materially.
 
 The set has no captions (the Play set has them): either all screenshots carry the localized caption

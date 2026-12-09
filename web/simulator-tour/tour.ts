@@ -245,9 +245,14 @@ const STORE_ONLY_CSS = `.demo-instance-banner, .demo-tour-offer, .quiet-hint { d
 /**
  * One App Store screen; `file` gives the listing position and name. `load`
  * screens open by a fresh page load of their URL instead of in-app
- * navigation.
+ * navigation, and are shot once a visible `ready` image has loaded.
  */
-type StoreScreen = { file: string; route: string; load?: boolean };
+type StoreScreen = {
+  file: string;
+  route: string;
+  load?: boolean;
+  ready?: string;
+};
 
 async function until<T>(
   find: () => T | null | undefined,
@@ -278,8 +283,10 @@ function visible(selector: string): HTMLElement | undefined {
 
 const STORE_INDEX_KEY = 'eimir-simulator-tour-store-index';
 const STORE_JOINS_KEY = 'eimir-simulator-tour-store-joins';
+const STORE_RELOADS_KEY = 'eimir-simulator-tour-store-reloads';
 const MEMORY_KEY = 'eimir-simulator-tour-memory';
 const MAX_JOINS = 6;
+const MAX_RELOADS = 3;
 
 // Listing order as in ios/store/README.md, without the garden: the
 // simulator's WebView has no WebGL, so the garden shows only its still
@@ -294,11 +301,17 @@ function storeScreens(): StoreScreen[] {
     { file: '05_lists', route: '/more/collections' },
     { file: '06_story', route: '/story/our-story' },
     { file: '07_recaps', route: '/story/recaps' },
-    { file: '02_diary', route: '/story?tab=timeline', load: true },
+    {
+      file: '02_diary',
+      route: '/story?tab=timeline',
+      load: true,
+      ready: 'main img',
+    },
     {
       file: '03_memory',
       route: window.sessionStorage.getItem(MEMORY_KEY) ?? '',
       load: true,
+      ready: 'main img',
     },
   ];
 }
@@ -346,6 +359,26 @@ async function storeRun(): Promise<'done' | 'leaving'> {
     }
     if (!screen.load) navigate(screen.route);
     await settled();
+    const ready = screen.ready;
+    const shown = () =>
+      [...document.querySelectorAll<HTMLImageElement>(ready ?? '')].some(
+        (image) =>
+          image.getClientRects().length > 0 &&
+          image.complete &&
+          image.naturalWidth > 0,
+      );
+    if (ready && !(await until(shown))) {
+      // The page stayed empty, as after a WebView content crash: load it
+      // once more.
+      const reloads = Number(
+        window.sessionStorage.getItem(STORE_RELOADS_KEY) ?? '0',
+      );
+      if (reloads >= MAX_RELOADS) throw new Error(`${screen.file}: empty`);
+      window.sessionStorage.setItem(STORE_RELOADS_KEY, String(reloads + 1));
+      console.log(`tour: ${screen.file} stayed empty, reloading`);
+      window.location.reload();
+      return 'leaving';
+    }
     await wait(1500);
     if (!stillSignedIn()) return 'leaving';
     await shot(screen.file);
