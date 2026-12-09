@@ -1,4 +1,5 @@
 import { Browser } from '@capacitor/browser';
+import { registerPlugin } from '@capacitor/core';
 import type { SessionView } from '../api/generated/models/SessionView';
 import { authorizeWithAppleSheet } from './appleSignIn';
 import { isAndroidApp, isIosApp } from './config';
@@ -12,9 +13,59 @@ const NATIVE_PLATFORM = 'android';
 const IOS_DEVICE_NAME = 'eimir. iOS';
 const IOS_PLATFORM = 'ios';
 
-/** The app returns through its verified App Link; the server picks that callback. */
+/**
+ * The apps return through their verified link (Android App Link, iOS Universal
+ * Link or authentication-session callback); the server picks that registered
+ * native callback. `android` is the API's name for it, also for iOS.
+ */
 function clientKind(): 'web' | 'android' {
-  return isAndroidApp() ? 'android' : 'web';
+  return isAndroidApp() || isIosApp() ? 'android' : 'web';
+}
+
+/**
+ * The iOS app's system authentication session (`ios/App/App/IosWebAuthSession.swift`).
+ * It resolves once the provider reached the callback; the callback itself is
+ * delivered as an `appUrlOpen` event like a Universal Link.
+ */
+interface WebAuthSessionPlugin {
+  authenticate(options: {
+    url: string;
+    callbackHost: string;
+    callbackPath: string;
+  }): Promise<void>;
+}
+
+const webAuthSession = registerPlugin<WebAuthSessionPlugin>('WebAuthSession');
+
+/** The HTTPS return the provider was asked to use, as host and path. */
+export function providerCallback(
+  url: string,
+): { callbackHost: string; callbackPath: string } | null {
+  try {
+    const raw = new URL(url).searchParams.get('redirect_uri');
+    if (!raw) return null;
+    const callback = new URL(raw);
+    if (callback.protocol !== 'https:' || !callback.hostname) return null;
+    return { callbackHost: callback.hostname, callbackPath: callback.pathname };
+  } catch {
+    return null;
+  }
+}
+
+async function goToProviderOnIos(url: string): Promise<void> {
+  const callback = providerCallback(url);
+  if (callback) {
+    try {
+      await webAuthSession.authenticate({ url, ...callback });
+      return;
+    } catch (error) {
+      // Closing the sheet keeps the person on the sign-in screen.
+      if ((error as { code?: unknown } | null)?.code === 'CANCELLED') return;
+      // Before iOS 17.4 (or if the session cannot start) the system browser
+      // takes over; its return arrives through the Universal Link.
+    }
+  }
+  await Browser.open({ url });
 }
 
 export interface OidcStartOptions {
@@ -193,10 +244,16 @@ export async function linkWithAppleSheet(
 
 /**
  * Leave for the provider. Browsers navigate in this window; the Android app
- * opens the system browser tab. Either way the return arrives as an entry
- * link: a route in the browser, a verified App Link in the app.
+ * opens the system browser tab and the iOS app the system authentication
+ * session, because providers such as Google refuse sign-in inside the app's
+ * web view. Either way the return arrives as an entry link: a route in the
+ * browser, a verified App Link or Universal Link in the app.
  */
 export async function goToProvider(url: string): Promise<void> {
+  if (isIosApp()) {
+    await goToProviderOnIos(url);
+    return;
+  }
   if (isAndroidApp()) {
     await Browser.open({ url });
     return;
