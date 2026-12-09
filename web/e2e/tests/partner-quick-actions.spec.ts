@@ -54,7 +54,11 @@ async function installMocks(
   let notificationListReads = 0;
   let entitlementGetCount = 0;
   const sentActions: Array<{ kind: string; clientRequestId: string }> = [];
-  const gestures: Array<{ kind: string; clientRequestId: string }> = [];
+  const gestures: Array<{
+    kind: string;
+    clientRequestId: string;
+    phrase?: string;
+  }> = [];
   let releaseGesture!: () => void;
   const held = new Promise<void>((resolve) => {
     releaseGesture = resolve;
@@ -313,10 +317,14 @@ async function installMocks(
       method === 'POST' &&
       pathname === `/api/v1/spaces/${SPACE_ID}/thinking-of-you`
     ) {
-      const body = request.postDataJSON() as { clientRequestId: string };
+      const body = request.postDataJSON() as {
+        clientRequestId: string;
+        phrase?: string;
+      };
       gestures.push({
         kind: 'THINKING',
         clientRequestId: body.clientRequestId,
+        ...(body.phrase === undefined ? {} : { phrase: body.phrase }),
       });
       if (holdFirstGesture && gestures.length === 1) await held;
       if (failFirstGesture && gestures.length === 1) {
@@ -1836,4 +1844,105 @@ test('a failed gesture sinks back into the sheet and flies nowhere', async ({
   await expect(page.locator('.wir-checkin-flight-layer')).toHaveCount(0);
   await expect(page.locator('[data-flight-source]')).toHaveCount(0);
   await expect(page.getByTestId('snackbar')).toHaveCount(0);
+});
+
+// A few curated words with "Thinking of you" (#43): the heart stays the
+// one-tap path; the words are a quiet second step below it.
+const phrases = relationshipComponents.thinkingPhrases;
+
+for (const scenario of [
+  { width: 390, theme: 'light' },
+  { width: 360, theme: 'dark' },
+] as const) {
+  test(`sends Thinking of you with curated words from the sheet at ${scenario.width} ${scenario.theme} (#43)`, async ({
+    page,
+  }, testInfo) => {
+    await page.setViewportSize({ width: scenario.width, height: 844 });
+    await page.emulateMedia({ colorScheme: scenario.theme });
+    const network = await installMocks(page);
+    await signIn(page);
+    await triggerLocator(page).click();
+    const sheet = page.getByRole('dialog', {
+      name: copy.title.replace('{{partner}}', 'Ben'),
+    });
+    await expect(sheet).toBeVisible();
+    // The heart keeps the focus and the first place.
+    await expect(
+      sheet.getByRole('button', { name: copy.thinking }),
+    ).toBeFocused();
+
+    const toggle = sheet.getByRole('button', { name: copy.withWords });
+    await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    await expect(sheet.getByRole('button', { name: phrases.HUG })).toHaveCount(
+      0,
+    );
+    await toggle.click();
+    await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+    const words = sheet.getByRole('list', { name: copy.withWords });
+    await expect(words.getByRole('button')).toHaveCount(5);
+    for (const phrase of Object.values(phrases)) {
+      // Layout size: the row's short grow-in scale does not shrink the target.
+      const size = await words
+        .getByRole('button', { name: phrase })
+        .evaluate((chip: HTMLElement) => ({
+          width: chip.offsetWidth,
+          height: chip.offsetHeight,
+        }));
+      expect(size.width).toBeGreaterThanOrEqual(44);
+      expect(size.height).toBeGreaterThanOrEqual(44);
+    }
+    await expectNoHorizontalOverflow(page);
+    await expectNoWcagViolations(page);
+    await captureScreenshot(
+      page,
+      testInfo,
+      `partner-quick-actions-words-${scenario.width}-${scenario.theme}.png`,
+    );
+
+    await words.getByRole('button', { name: phrases.PROUD }).click();
+    await expect(
+      page
+        .getByText(copy.sentThinkingPhrase.replace('{{phrase}}', phrases.PROUD))
+        .first(),
+    ).toBeVisible();
+    expect(network.gestures()).toEqual([
+      {
+        kind: 'THINKING',
+        clientRequestId: expect.any(String),
+        phrase: 'PROUD',
+      },
+    ]);
+  });
+}
+
+test('receipt THINKING_OF_YOU: shows the curated words below its title (#43)', async ({
+  page,
+}, testInfo) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await installMocks(page, {
+    unreadCounts: [0, 1],
+    notificationItems: () => [
+      { ...gestureNotification('g-words', 'THINKING_OF_YOU'), phrase: 'HUG' },
+    ],
+  });
+  await signIn(page);
+  await expect(triggerLocator(page)).toBeVisible();
+  await refreshUnreadCount(page);
+  const receipt = receiptLocator(page);
+  await expect(receipt).toBeVisible();
+  await receipt.hover();
+  await expect(
+    page.getByRole('complementary', { name: receiptTitle('thinking') }),
+  ).toBeVisible();
+  await expect(receipt).toContainText(
+    receiptCopy.thinking.phraseDetail.replace('{{phrase}}', phrases.HUG),
+  );
+  await expect(receipt).not.toContainText(receiptCopy.thinking.detail);
+  await settleReceiptMotion(page);
+  await expectNoWcagViolations(page);
+  await captureScreenshot(
+    page,
+    testInfo,
+    'gesture-receipt-words-390-light.png',
+  );
 });

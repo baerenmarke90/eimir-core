@@ -104,6 +104,24 @@ describe('groupNotifications', () => {
     ]);
   });
 
+  it('keeps a thought with curated words as its own row (#43)', () => {
+    expect(
+      shape([
+        notice('THINKING_OF_YOU', day(29, 14), { phrase: 'HUG' }),
+        notice('THINKING_OF_YOU', day(29, 13)),
+        notice('PARTNER_KISS', day(29, 12)),
+      ]),
+    ).toEqual([
+      [
+        'today',
+        [
+          [null, 1],
+          ['gesture', 2],
+        ],
+      ],
+    ]);
+  });
+
   it('never bundles what has its own content', () => {
     expect(
       shape([

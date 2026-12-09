@@ -27,6 +27,13 @@ import {
     AuthorSummaryToJSON,
     AuthorSummaryToJSONTyped,
 } from './AuthorSummary';
+import type { ThinkingOfYouPhrase } from './ThinkingOfYouPhrase';
+import {
+    ThinkingOfYouPhraseFromJSON,
+    ThinkingOfYouPhraseFromJSONTyped,
+    ThinkingOfYouPhraseToJSON,
+    ThinkingOfYouPhraseToJSONTyped,
+} from './ThinkingOfYouPhrase';
 import type { EngagementTarget } from './EngagementTarget';
 import {
     EngagementTargetFromJSON,
@@ -90,6 +97,12 @@ export interface NotificationItem {
      * @memberof NotificationItem
      */
     operatorRoute?: string | null;
+    /**
+     * The curated phrase a THINKING_OF_YOU signal carried (#43); the client localizes the code.
+     * @type {ThinkingOfYouPhrase}
+     * @memberof NotificationItem
+     */
+    phrase?: ThinkingOfYouPhrase | null;
     /**
      * 
      * @type {Date}
@@ -162,6 +175,7 @@ export function NotificationItemFromJSONTyped(json: any, ignoreDiscriminator: bo
         'id': json['id'],
         'kind': NotificationKindFromJSON(json['kind']),
         'operatorRoute': json['operatorRoute'] === undefined ? undefined : json['operatorRoute'] === null ? null : json['operatorRoute'],
+        'phrase': json['phrase'] === undefined ? undefined : json['phrase'] === null ? null : ThinkingOfYouPhraseFromJSON(json['phrase']),
         'readAt': (json['readAt'] == null ? null : new Date(json['readAt'])),
         'selectionSize': json['selectionSize'] === undefined ? undefined : json['selectionSize'] === null ? null : json['selectionSize'],
         'sourceEventId': json['sourceEventId'],
@@ -189,6 +203,7 @@ export function NotificationItemToJSONTyped(value?: NotificationItem | null, ign
         'id': value['id'],
         'kind': NotificationKindToJSON(value['kind']),
         'operatorRoute': value['operatorRoute'],
+        'phrase': ThinkingOfYouPhraseToJSON(value['phrase']),
         'readAt': value['readAt'] == null ? value['readAt'] : value['readAt'].toISOString(),
         'selectionSize': value['selectionSize'],
         'sourceEventId': value['sourceEventId'],

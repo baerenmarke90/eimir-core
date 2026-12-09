@@ -7,6 +7,7 @@
 Name | Type
 ------------ | -------------
 `clientRequestId` | string
+`phrase` | [ThinkingOfYouPhrase](ThinkingOfYouPhrase.md)
 
 ## Example
 
@@ -16,6 +17,7 @@ import type { ThinkingOfYouCreate } from ''
 // TODO: Update the object below with actual values
 const example = {
   "clientRequestId": null,
+  "phrase": null,
 } satisfies ThinkingOfYouCreate
 
 console.log(example)

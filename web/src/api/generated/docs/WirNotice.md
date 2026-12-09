@@ -13,6 +13,7 @@ Name | Type
 `id` | string
 `kind` | [NotificationKind](NotificationKind.md)
 `operatorRoute` | string
+`phrase` | [ThinkingOfYouPhrase](ThinkingOfYouPhrase.md)
 `preview` | [WirNoticePreview](WirNoticePreview.md)
 `readAt` | Date
 `selectionSize` | number
@@ -35,6 +36,7 @@ const example = {
   "id": null,
   "kind": null,
   "operatorRoute": null,
+  "phrase": null,
   "preview": null,
   "readAt": null,
   "selectionSize": null,

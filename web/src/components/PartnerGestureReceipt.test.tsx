@@ -19,6 +19,7 @@ import '../i18n';
 import type { NotificationItem } from '../api/generated/models/NotificationItem';
 import { NotificationKind } from '../api/generated/models/NotificationKind';
 import { SupportGestureKind } from '../api/generated/models/SupportGestureKind';
+import { ThinkingOfYouPhrase } from '../api/generated/models/ThinkingOfYouPhrase';
 import { dashboardQueryKey } from '../client/dashboardQueries';
 import {
   reportNotificationOpened,
@@ -802,6 +803,41 @@ describe('ForegroundNotificationHost', () => {
     const { rerender } = setup();
     rerender(1);
     expect((await screen.findByText(copy.checkIn.titleAnon)).isConnected).toBe(
+      true,
+    );
+  });
+
+  it('shows the curated words of a thought below its title (#43)', async () => {
+    notifications.getNotifications.mockResolvedValue(
+      page(
+        gesture('g', NotificationKind.THINKING_OF_YOU, {
+          phrase: ThinkingOfYouPhrase.MISS_YOU,
+        }),
+      ),
+    );
+    const { rerender } = setup();
+    rerender(1);
+    expect((await screen.findByText(titleFor('thinking'))).isConnected).toBe(
+      true,
+    );
+    expect(
+      screen.getByText(
+        copy.thinking.phraseDetail.replace(
+          '{{phrase}}',
+          relationshipComponents.thinkingPhrases.MISS_YOU,
+        ),
+      ).isConnected,
+    ).toBe(true);
+    expect(screen.queryByText(copy.thinking.detail)).toBeNull();
+  });
+
+  it('keeps the plain detail for a thought without words', async () => {
+    notifications.getNotifications.mockResolvedValue(
+      page(gesture('g', NotificationKind.THINKING_OF_YOU, { phrase: null })),
+    );
+    const { rerender } = setup();
+    rerender(1);
+    expect((await screen.findByText(copy.thinking.detail)).isConnected).toBe(
       true,
     );
   });

@@ -13,6 +13,14 @@
  */
 
 import { mapValues } from '../runtime';
+import type { ThinkingOfYouPhrase } from './ThinkingOfYouPhrase';
+import {
+    ThinkingOfYouPhraseFromJSON,
+    ThinkingOfYouPhraseFromJSONTyped,
+    ThinkingOfYouPhraseToJSON,
+    ThinkingOfYouPhraseToJSONTyped,
+} from './ThinkingOfYouPhrase';
+
 /**
  * 
  * @export
@@ -25,7 +33,15 @@ export interface ThinkingOfYouCreate {
      * @memberof ThinkingOfYouCreate
      */
     clientRequestId: string;
+    /**
+     * One optional curated phrase from a closed set (#43); never free text. Reusing a clientRequestId with a different phrase is rejected.
+     * @type {ThinkingOfYouPhrase}
+     * @memberof ThinkingOfYouCreate
+     */
+    phrase?: ThinkingOfYouPhrase | null;
 }
+
+
 
 /**
  * Check if a given object implements the ThinkingOfYouCreate interface.
@@ -46,6 +62,7 @@ export function ThinkingOfYouCreateFromJSONTyped(json: any, ignoreDiscriminator:
     return {
         
         'clientRequestId': json['clientRequestId'],
+        'phrase': json['phrase'] === undefined ? undefined : json['phrase'] === null ? null : ThinkingOfYouPhraseFromJSON(json['phrase']),
     };
 }
 
@@ -61,6 +78,7 @@ export function ThinkingOfYouCreateToJSONTyped(value?: ThinkingOfYouCreate | nul
     return {
         
         'clientRequestId': value['clientRequestId'],
+        'phrase': ThinkingOfYouPhraseToJSON(value['phrase']),
     };
 }
 

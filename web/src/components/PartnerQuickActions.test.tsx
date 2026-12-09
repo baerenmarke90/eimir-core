@@ -1001,4 +1001,90 @@ describe('PartnerQuickActions gesture flight', () => {
     cleanup();
     panel.remove();
   });
+
+  describe('a few curated words (#43)', () => {
+    const phrases = relationshipComponents.thinkingPhrases;
+
+    function wordsToggle() {
+      return screen.getByRole('button', { name: copy.withWords });
+    }
+
+    it('keeps the one-tap heart first and phrase-free, with the words behind a disclosure', async () => {
+      const sendThinkingOfYou = vi.fn().mockResolvedValue({
+        thinkingOfYouAvailableAt: new Date(Date.now() + 30 * 60_000),
+      });
+      renderQuickActions({ apis: { sendThinkingOfYou } });
+      openSheet();
+
+      const toggle = wordsToggle();
+      expect(toggle.getAttribute('aria-expanded')).toBe('false');
+      expect(screen.queryByRole('button', { name: phrases.HUG })).toBeNull();
+      const thinkingButton = screen
+        .getByText(copy.thinking)
+        .closest('button') as HTMLButtonElement;
+      expect(
+        thinkingButton.compareDocumentPosition(toggle) &
+          Node.DOCUMENT_POSITION_FOLLOWING,
+      ).toBeTruthy();
+
+      fireEvent.click(thinkingButton);
+      await waitFor(() => expect(sendThinkingOfYou).toHaveBeenCalledTimes(1));
+      expect(
+        sendThinkingOfYou.mock.calls[0][0].thinkingOfYouCreate,
+      ).not.toHaveProperty('phrase');
+    });
+
+    it('sends the gesture with the chosen phrase and names it in the sent feedback', async () => {
+      const sendThinkingOfYou = vi.fn().mockResolvedValue({
+        thinkingOfYouAvailableAt: new Date(Date.now() + 30 * 60_000),
+      });
+      renderQuickActions({ apis: { sendThinkingOfYou } });
+      openSheet();
+
+      fireEvent.click(wordsToggle());
+      expect(wordsToggle().getAttribute('aria-expanded')).toBe('true');
+      const group = screen.getByRole('list', { name: copy.withWords });
+      const chips = Array.from(group.querySelectorAll('button'));
+      expect(chips.map((chip) => chip.textContent)).toEqual([
+        phrases.MISS_YOU,
+        phrases.GRATEFUL,
+        phrases.PROUD,
+        phrases.LOOKING_FORWARD,
+        phrases.HUG,
+      ]);
+
+      fireEvent.click(screen.getByRole('button', { name: phrases.PROUD }));
+
+      await waitFor(() => expect(sendThinkingOfYou).toHaveBeenCalledTimes(1));
+      expect(sendThinkingOfYou.mock.calls[0][0].thinkingOfYouCreate).toEqual({
+        clientRequestId: expect.any(String),
+        phrase: 'PROUD',
+      });
+      expect(
+        await screen.findByText(
+          copy.sentThinkingPhrase.replace('{{phrase}}', phrases.PROUD),
+        ),
+      ).toBeDefined();
+      // One gesture, one cooldown: the heart and every chip wait together.
+      for (const chip of chips) expect(chip.disabled).toBe(true);
+      expect(
+        (screen.getByText(copy.thinking).closest('button') as HTMLButtonElement)
+          .disabled,
+      ).toBe(true);
+    });
+
+    it('disables every phrase during the server-authoritative cooldown', () => {
+      renderQuickActions({
+        thinkingOfYouAvailableAt: new Date(Date.now() + 29 * 60_000),
+      });
+      openSheet();
+      fireEvent.click(wordsToggle());
+
+      for (const phrase of Object.values(phrases))
+        expect(
+          (screen.getByRole('button', { name: phrase }) as HTMLButtonElement)
+            .disabled,
+        ).toBe(true);
+    });
+  });
 });

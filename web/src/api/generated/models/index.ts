@@ -614,6 +614,7 @@ export * from './SupportReportsSeenResult';
 export * from './ThemePreference';
 export * from './ThinkingOfYouAccepted';
 export * from './ThinkingOfYouCreate';
+export * from './ThinkingOfYouPhrase';
 export * from './TicketState';
 export * from './TokenOnlyRequest';
 export * from './TokenView';
