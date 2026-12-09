@@ -381,6 +381,10 @@ const m5s3 = {
       SHOPPING: { title: 'Einkauf', hint: 'Was fehlt, was ist schon im Wagen' },
       TODO: { title: 'To-dos', hint: 'Was ihr gemeinsam erledigen wollt' },
       PACKING: { title: 'Packliste', hint: 'Für die nächste Reise' },
+      WATCHLIST: {
+        title: 'Watchlist',
+        hint: 'Serien und Filme für eure Abende',
+      },
       own: { title: 'Eigene Liste', hint: 'Mit deinem eigenen Namen' },
       ownHeading: 'Wie soll sie heißen?',
       ownName: 'Name der Liste',
@@ -392,6 +396,7 @@ const m5s3 = {
       SHOPPING: 'Einkaufsliste',
       TODO: 'To-do-Liste',
       PACKING: 'Packliste',
+      WATCHLIST: 'Watchlist',
     },
     packingIdeas: {
       heading: 'Oft dabei',
@@ -467,6 +472,7 @@ const m5s3 = {
     newItemPlaceholderShopping: 'Was fehlt noch?',
     newItemPlaceholderTodo: 'Was steht an?',
     newItemPlaceholderPacking: 'Was muss mit?',
+    newItemPlaceholderWatchlist: 'Welche Serie, welcher Film?',
     addItem: 'Eintrag hinzufügen',
     itemTitle: 'Titel des Eintrags',
     itemsEmpty:
@@ -475,6 +481,8 @@ const m5s3 = {
       'Noch nichts auf der Einkaufsliste. Schreibt auf, was fehlt.',
     itemsEmptyTodo: 'Noch nichts zu tun. Schreibt auf, was ansteht.',
     itemsEmptyPacking: 'Noch nichts eingepackt. Schreibt auf, was mit muss.',
+    itemsEmptyWatchlist:
+      'Noch nichts vorgemerkt. Was wollt ihr als Nächstes schauen?',
     markDone: '„{{title}}“ als erledigt markieren',
     markOpen: '„{{title}}“ wieder als offen markieren',
     reorderItem:

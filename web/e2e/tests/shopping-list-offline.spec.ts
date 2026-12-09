@@ -822,7 +822,7 @@ const summaryText = m5s3.collection.summary;
 const templates = m5s3.collection.templates;
 const templateRow = (
   scope: Page | Locator,
-  template: 'SHOPPING' | 'TODO' | 'PACKING' | 'own',
+  template: 'SHOPPING' | 'TODO' | 'PACKING' | 'WATCHLIST' | 'own',
 ) => scope.getByRole('button', { name: new RegExp(templates[template].title) });
 
 for (const view of VIEWS) {
@@ -1430,7 +1430,7 @@ for (const view of [
     await page.goto('/more/collections');
 
     const starter = page.getByRole('region', { name: templates.heading });
-    await expect(starter.getByRole('button')).toHaveCount(4);
+    await expect(starter.getByRole('button')).toHaveCount(5);
     await expect(page.getByText(m5s3.collection.emptyScope)).toHaveCount(0);
     await expectNoOverflow(page);
     await page.screenshot({
@@ -1452,7 +1452,7 @@ test('the templates reflow at 320px with text enlarged to 200%', async ({
   await page.goto('/more/collections');
   await page.addStyleTag({ content: 'html { font-size: 200%; }' });
   const starter = page.getByRole('region', { name: templates.heading });
-  await expect(starter.getByRole('button')).toHaveCount(4);
+  await expect(starter.getByRole('button')).toHaveCount(5);
   await expectNoOverflow(page);
   const results = await new AxeBuilder({ page }).analyze();
   expect(results.violations).toEqual([]);
@@ -1499,6 +1499,30 @@ test('one tap creates a packing list, opens it ready to type and offers common t
   await page.reload();
   await expect(field).toBeVisible();
   await expect(field).not.toBeFocused();
+});
+
+test('one tap creates a watchlist and opens it ready to type (#42)', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const api = await installShoppingMocks(page);
+  api.withoutLists();
+  await signIn(page);
+  await page.goto('/more/collections');
+
+  await templateRow(page, 'WATCHLIST').click();
+  await expect(
+    page.getByRole('heading', { name: templates.WATCHLIST.title, level: 1 }),
+  ).toBeVisible();
+  expect(api.createCollectionBodies()).toEqual([
+    { title: templates.WATCHLIST.title, kind: 'WATCHLIST' },
+  ]);
+  await expect(
+    page.getByPlaceholder(m5s3.collection.newItemPlaceholderWatchlist),
+  ).toBeFocused();
+  await expect(
+    page.getByText(m5s3.collection.itemsEmptyWatchlist),
+  ).toBeVisible();
 });
 
 test('the own list asks for its name and a failure offline creates nothing', async ({

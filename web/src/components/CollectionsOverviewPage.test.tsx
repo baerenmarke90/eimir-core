@@ -95,6 +95,7 @@ describe('CollectionsOverviewPage creating a list from a template (#1808)', () =
     ['SHOPPING', copy.SHOPPING.title],
     ['TODO', copy.TODO.title],
     ['PACKING', copy.PACKING.title],
+    ['WATCHLIST', copy.WATCHLIST.title],
   ])(
     'creates and opens a %s list with one tap on the page',
     async (kind, title) => {
