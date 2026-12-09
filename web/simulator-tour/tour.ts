@@ -275,12 +275,6 @@ function hideStoreOnly(): void {
   document.head.append(style);
 }
 
-function visible(selector: string): HTMLElement | undefined {
-  return [...document.querySelectorAll<HTMLElement>(selector)].find(
-    (element) => element.getClientRects().length > 0,
-  );
-}
-
 const STORE_INDEX_KEY = 'eimir-simulator-tour-store-index';
 const STORE_JOINS_KEY = 'eimir-simulator-tour-store-joins';
 const STORE_RELOADS_KEY = 'eimir-simulator-tour-store-reloads';
@@ -377,8 +371,15 @@ async function storeRun(): Promise<'done' | 'leaving'> {
     if (!stillSignedIn()) return 'leaving';
     await shot(screen.file);
     if (screen.file === '01_today') {
-      const href = visible('a[href^="/story/memories/"]')?.getAttribute('href');
+      // Wir's moment of the day renders near the end of the page, possibly
+      // only once it comes into view.
+      window.scrollTo(0, document.documentElement.scrollHeight);
+      const memory = await until(() =>
+        document.querySelector('a[href^="/story/memories/"]'),
+      );
+      const href = memory?.getAttribute('href');
       if (href) window.sessionStorage.setItem(MEMORY_KEY, href);
+      window.scrollTo(0, 0);
     }
     window.sessionStorage.setItem(STORE_INDEX_KEY, String(index + 1));
   }
