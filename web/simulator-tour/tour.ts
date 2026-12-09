@@ -244,13 +244,7 @@ const STORE_ONLY_CSS = `.demo-instance-banner, .demo-tour-offer, .quiet-hint { d
 }`;
 
 /** One App Store screen; `file` gives the listing position and name. */
-type StoreScreen = {
-  file: string;
-  route: string;
-  tab?: string;
-  openFirst?: string;
-  settle?: number;
-};
+type StoreScreen = { file: string; route: string };
 
 async function until<T>(
   find: () => T | null | undefined,
@@ -282,33 +276,16 @@ function visible(selector: string): HTMLElement | undefined {
 async function storeShot(screen: StoreScreen): Promise<void> {
   navigate(screen.route);
   await settled();
-  if (screen.tab) {
-    const tab = await until(() =>
-      [...document.querySelectorAll<HTMLElement>('[role="tab"]')].find(
-        (element) => element.textContent?.trim() === screen.tab,
-      ),
-    );
-    if (!tab) throw new Error(`${screen.file}: no tab ${screen.tab}`);
-    tab.click();
-    await settled();
-  }
-  if (screen.openFirst) {
-    const selector = screen.openFirst;
-    const entry = await until(() => visible(selector));
-    if (!entry) throw new Error(`${screen.file}: nothing to open`);
-    entry.click();
-    await settled();
-  }
-  window.scrollTo(0, 0);
-  await wait(screen.settle ?? 1500);
+  await wait(1500);
   await shot(screen.file);
 }
 
 // Listing order as in ios/store/README.md, without the garden: the
 // simulator's WebView has no WebGL, so the garden shows only its still
-// fallback. Momente (diary and memory) is captured last, each screen after
-// its own reload: its media can crash the runner's simulator GPU host (see
-// the QA tour), and a step interrupted by that is taken again.
+// fallback. The diary and the memory come last, each loaded directly by its
+// own URL: the Momente start page's photo wall can crash the runner's
+// simulator GPU host (see the QA tour). A step interrupted by such a crash
+// runs again after the WebView reload.
 const STORE_SCREENS: StoreScreen[] = [
   { file: '01_today', route: '/today' },
   { file: '04_plan', route: '/plan' },
@@ -316,17 +293,13 @@ const STORE_SCREENS: StoreScreen[] = [
   { file: '06_story', route: '/story/our-story' },
   { file: '07_recaps', route: '/story/recaps' },
 ];
-const STORE_DIARY: StoreScreen = {
-  file: '02_diary',
-  route: '/story',
-  tab: 'Tagebuch',
-};
-const STORE_MEMORY: StoreScreen = {
-  file: '03_memory',
-  route: '/story',
-  tab: 'Erinnerungen',
-  openFirst: 'a[href^="/story/memories/"]',
-};
+const DIARY_ROUTE = '/story?tab=timeline';
+const MEMORY_KEY = 'eimir-simulator-tour-memory';
+
+function reloadAt(route: string): 'reload' {
+  window.history.replaceState({}, '', route);
+  return 'reload';
+}
 
 const storeSteps: Step[] = [
   async () => {
@@ -346,19 +319,29 @@ const storeSteps: Step[] = [
       throw new Error(`signed in at ${window.location.pathname}`);
     }
     hideStoreOnly();
-    for (const screen of STORE_SCREENS) await storeShot(screen);
-    window.history.replaceState({}, '', '/story');
-    return 'reload';
+    for (const screen of STORE_SCREENS) {
+      await storeShot(screen);
+      // Wir links its moment of the day: the memory screen opens it later.
+      if (screen.file === '01_today') {
+        const memory = visible('a[href^="/story/memories/"]');
+        const href = memory?.getAttribute('href');
+        if (href) window.sessionStorage.setItem(MEMORY_KEY, href);
+      }
+    }
+    return reloadAt(DIARY_ROUTE);
   },
   async () => {
     hideStoreOnly();
-    await storeShot(STORE_DIARY);
-    window.history.replaceState({}, '', '/story');
-    return 'reload';
+    await settled();
+    await shot('02_diary');
+    const memory = window.sessionStorage.getItem(MEMORY_KEY);
+    if (!memory) throw new Error('03_memory: Wir showed no memory');
+    return reloadAt(memory);
   },
   async () => {
     hideStoreOnly();
-    await storeShot(STORE_MEMORY);
+    await settled();
+    await shot('03_memory');
     return 'next';
   },
 ];

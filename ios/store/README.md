@@ -189,21 +189,36 @@ Screens, in this order (same story as the Play set, `android/store/locales/<loca
 The iPad set shows the Expanded layout (Product Owner: Universal app with the iPad layout), in
 portrait; add landscape only if it reads better.
 
-Source: the iOS simulator screen tour of the `ios-simulator-qa` work in eimir-core CI
-(`.github/workflows/ios-native.yml`, job "iOS simulator screens", branch
-`feat/ios-simulator-screens` at the time of writing, artifacts `ios-simulator-screens-<label>-attempt-<n>`).
-Its device matrix is a QA matrix (iPhone 17, iPhone SE, iPad Air, iPad mini) and its tour covers
-sign-in, registration, today, plan, moments, settings, the Pro paywall and the composer. For the
-store set it needs:
+The committed de-DE set is in `ios/fastlane/screenshots/de-DE/`, the
+[fastlane `deliver`](https://docs.fastlane.tools/actions/deliver/) screenshot layout: `iphone-NN_<screen>.png`
+(1320 × 2868) and `ipad-NN_<screen>.png` (2064 × 2752). `deliver` tells the device class by the image
+size and keeps the file-name order. Upload them in App Store Connect by hand (Media Manager, in
+file-name order) or with `deliver` once the account exists.
 
-- one iPhone 6.9" and one iPad 13" simulator entry with the sizes above;
-- the store screens above on the demo Space data (fictional only, `docs/DEMO-SPACE.md`), per
-  locale, without the demo banner, tour offer and one-time hints;
-- the status bar overridden to a clean state (`xcrun simctl status_bar <device> override --time 9:41
-  --batteryState charged --batteryLevel 100 --cellularBars 4 --wifiBars 3`).
+It has seven of the eight screens: **the garden is missing.** The simulator's WebView has no WebGL,
+so the garden shows only its fallback sky. Capture it on a device (or a Mac with a GPU) and add it
+as `07_garden`, moving the recap to `08_recaps`.
 
-Captions follow the Play set's style: either all screenshots carry the localized caption or none.
-Check the final PNGs with `node ios/store/check-listing.mjs --screenshots <dir>`.
+They come from the iOS simulator screen tour in CI (`.github/workflows/ios-native.yml`, job
+"App Store screenshots", `web/simulator-tour/tour.ts` in its store mode). It runs only on demand:
+
+```bash
+gh workflow run ios-native.yml --ref main -f store_screenshots=true
+```
+
+That run skips the build check and the QA tour, so it costs two macOS jobs. It builds the real app
+against the public demo Space (`https://demo.eimir.de`, fictional data only, `docs/DEMO-SPACE.md`),
+joins as the persona Lea like the Play capture and only reads. It hides the demo banner, the tour
+offer and one-time hints, uses German as the device language and region, and overrides the status
+bar (`xcrun simctl status_bar <device> override --time 9:41 --batteryState charged --batteryLevel 100
+--cellularBars 4 --wifiBars 3`; the German region shows it as 09:41). Simulators: iPhone 17 Pro Max
+and iPad Pro 13-inch (M5), portrait, Light. The artifacts `ios-store-screenshots-<iphone|ipad>-attempt-<n>`
+hold `ios-store-screenshots/de-DE/`, ready to copy into the repository. Refresh the set after the demo
+data or one of the shown screens changes materially.
+
+The set has no captions (the Play set has them): either all screenshots carry the localized caption
+or none. Check the final PNGs with `node ios/store/check-listing.mjs --screenshots <dir>`; the job
+does that and removes the simulator's alpha channel first (`ios/scripts/flatten-png.swift`).
 
 ## Differences from the Play listing
 
