@@ -186,8 +186,7 @@ async function keyboard(name: string): Promise<void> {
   await wait(1200);
 }
 
-/** `navigated`: the app leaves the page itself; the next step runs after it. */
-type Step = () => Promise<'next' | 'reload' | 'navigated'>;
+type Step = () => Promise<'next' | 'reload'>;
 
 const qaSteps: Step[] = [
   async () => {
@@ -243,8 +242,12 @@ const STORE_ONLY_CSS = `.demo-instance-banner, .demo-tour-offer, .quiet-hint { d
   --shell-header-safe-top: var(--safe-area-inset-top, env(safe-area-inset-top, 0px));
 }`;
 
-/** One App Store screen; `file` gives the listing position and name. */
-type StoreScreen = { file: string; route: string };
+/**
+ * One App Store screen; `file` gives the listing position and name. `load`
+ * screens open by a fresh page load of their URL instead of in-app
+ * navigation.
+ */
+type StoreScreen = { file: string; route: string; load?: boolean };
 
 async function until<T>(
   find: () => T | null | undefined,
@@ -273,88 +276,98 @@ function visible(selector: string): HTMLElement | undefined {
   );
 }
 
-async function storeShot(screen: StoreScreen): Promise<void> {
-  navigate(screen.route);
-  await settled();
-  await wait(1500);
-  await shot(screen.file);
-}
+const STORE_INDEX_KEY = 'eimir-simulator-tour-store-index';
+const STORE_JOINS_KEY = 'eimir-simulator-tour-store-joins';
+const MEMORY_KEY = 'eimir-simulator-tour-memory';
+const MAX_JOINS = 6;
 
 // Listing order as in ios/store/README.md, without the garden: the
 // simulator's WebView has no WebGL, so the garden shows only its still
 // fallback. The diary and the memory come last, each loaded directly by its
 // own URL: the Momente start page's photo wall can crash the runner's
-// simulator GPU host (see the QA tour). A step interrupted by such a crash
-// runs again after the WebView reload.
-const STORE_SCREENS: StoreScreen[] = [
-  { file: '01_today', route: '/today' },
-  { file: '04_plan', route: '/plan' },
-  { file: '05_lists', route: '/more/collections' },
-  { file: '06_story', route: '/story/our-story' },
-  { file: '07_recaps', route: '/story/recaps' },
-];
-const DIARY_ROUTE = '/story?tab=timeline';
-const MEMORY_KEY = 'eimir-simulator-tour-memory';
-
-function reloadAt(route: string): 'reload' {
-  window.history.replaceState({}, '', route);
-  return 'reload';
+// simulator GPU host (see the QA tour). The memory is Wir's moment of the
+// day.
+function storeScreens(): StoreScreen[] {
+  return [
+    { file: '01_today', route: '/today' },
+    { file: '04_plan', route: '/plan' },
+    { file: '05_lists', route: '/more/collections' },
+    { file: '06_story', route: '/story/our-story' },
+    { file: '07_recaps', route: '/story/recaps' },
+    { file: '02_diary', route: '/story?tab=timeline', load: true },
+    {
+      file: '03_memory',
+      route: window.sessionStorage.getItem(MEMORY_KEY) ?? '',
+      load: true,
+    },
+  ];
 }
 
-const storeSteps: Step[] = [
-  async () => {
-    // An erased device is signed out: the demo entry. Joining opens the
-    // sign-in link, which loads the app anew.
-    const join = await until(() =>
-      [...document.querySelectorAll<HTMLButtonElement>('button')].find(
-        (button) => button.textContent?.includes('Lea'),
-      ),
-    );
-    if (!join) throw new Error('no demo entry');
-    join.click();
-    return 'navigated';
-  },
-  async () => {
-    if (!(await until(() => window.location.pathname === '/today', 60_000))) {
-      throw new Error(`signed in at ${window.location.pathname}`);
-    }
-    hideStoreOnly();
-    for (const screen of STORE_SCREENS) {
-      await storeShot(screen);
-      // Wir links its moment of the day: the memory screen opens it later.
-      if (screen.file === '01_today') {
-        const memory = visible('a[href^="/story/memories/"]');
-        const href = memory?.getAttribute('href');
-        if (href) window.sessionStorage.setItem(MEMORY_KEY, href);
-      }
-    }
-    return reloadAt(DIARY_ROUTE);
-  },
-  async () => {
-    hideStoreOnly();
-    await settled();
-    await shot('02_diary');
-    const memory = window.sessionStorage.getItem(MEMORY_KEY);
-    if (!memory) throw new Error('03_memory: Wir showed no memory');
-    return reloadAt(memory);
-  },
-  async () => {
-    hideStoreOnly();
-    await settled();
-    await shot('03_memory');
-    return 'next';
-  },
-];
+/** The demo entry's join button while signed out, otherwise nothing. */
+function demoJoin(): HTMLButtonElement | undefined {
+  return [
+    ...document.querySelectorAll<HTMLButtonElement>('.login-shell button'),
+  ].find((button) => button.textContent?.includes('Lea'));
+}
 
-const steps = STORE_MODE ? storeSteps : qaSteps;
+/**
+ * Whoever joins the public demo as Lea, a visitor or another capture, ends
+ * the earlier Lea session. Signed out, join again: the sign-in link loads
+ * the app anew and the run resumes at the same screen. False when the page
+ * is leaving.
+ */
+function stillSignedIn(): boolean {
+  const join = demoJoin();
+  if (!join) return true;
+  const joins = Number(window.sessionStorage.getItem(STORE_JOINS_KEY) ?? '0');
+  if (joins >= MAX_JOINS) throw new Error('signed out of the demo too often');
+  window.sessionStorage.setItem(STORE_JOINS_KEY, String(joins + 1));
+  console.log(`tour: joining the demo as Lea (${joins + 1})`);
+  join.click();
+  return false;
+}
+
+/** One page load of the store run: `leaving` when the page goes away. */
+async function storeRun(): Promise<'done' | 'leaving'> {
+  // Wait for either the demo entry or the signed-in shell.
+  await until(() => demoJoin() ?? document.querySelector('.product-shell'));
+  if (!stillSignedIn()) return 'leaving';
+  hideStoreOnly();
+  const screens = storeScreens();
+  let index = Number(window.sessionStorage.getItem(STORE_INDEX_KEY) ?? '0');
+  for (; index < screens.length; index += 1) {
+    const screen = screens[index];
+    if (!screen.route) throw new Error(`${screen.file}: Wir showed no memory`);
+    const here = window.location.pathname + window.location.search;
+    if (screen.load && here !== screen.route) {
+      window.history.replaceState({}, '', screen.route);
+      window.location.reload();
+      return 'leaving';
+    }
+    if (!screen.load) navigate(screen.route);
+    await settled();
+    await wait(1500);
+    if (!stillSignedIn()) return 'leaving';
+    await shot(screen.file);
+    if (screen.file === '01_today') {
+      const href = visible('a[href^="/story/memories/"]')?.getAttribute('href');
+      if (href) window.sessionStorage.setItem(MEMORY_KEY, href);
+    }
+    window.sessionStorage.setItem(STORE_INDEX_KEY, String(index + 1));
+  }
+  return 'done';
+}
 
 async function runTour(): Promise<void> {
+  if (STORE_MODE) {
+    if ((await storeRun()) === 'done') marker('DONE');
+    return;
+  }
   let index = Number(window.sessionStorage.getItem(STEP_KEY) ?? '0');
-  while (index < steps.length) {
-    const outcome = await steps[index]();
+  while (index < qaSteps.length) {
+    const outcome = await qaSteps[index]();
     index += 1;
     window.sessionStorage.setItem(STEP_KEY, String(index));
-    if (outcome === 'navigated') return;
     if (outcome === 'reload') {
       window.location.reload();
       return;

@@ -156,22 +156,14 @@ jobs:
           if-no-files-found: ignore
 
   # The App Store screenshot set (ios/store/README.md), on demand only: the
-  # two required sizes, portrait, Light, de-DE. Two macOS jobs per run.
+  # two required sizes, portrait, Light, de-DE. One macOS job: the devices
+  # run one after the other, because two Lea sessions in the public demo at
+  # once end each other.
   store-screenshots:
     if: github.event_name == 'workflow_dispatch' && inputs.store_screenshots
-    name: App Store screenshots (${{ matrix.label }})
+    name: App Store screenshots
     runs-on: macos-latest
-    timeout-minutes: 60
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          # iPhone 6.9 inch: 1320 x 2868.
-          - label: iphone
-            devices: '"iPhone 17 Pro Max" "iPhone 16 Pro Max"'
-          # iPad 13 inch: 2064 x 2752.
-          - label: ipad
-            devices: '"iPad Pro 13-inch (M5)" "iPad Pro 13-inch (M4)" "iPad Air 13-inch"'
+    timeout-minutes: 75
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
@@ -195,44 +187,47 @@ jobs:
           xcodebuild -project ios/App/App.xcodeproj -scheme App             -configuration Debug -sdk iphonesimulator             -destination 'generic/platform=iOS Simulator'             -derivedDataPath "$RUNNER_TEMP/ios-store"             CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM=             build > "$RUNNER_TEMP/ios-store-build.log"
       - name: Capture the screenshots
         env:
-          DEVICES: ${{ matrix.devices }}
-          LABEL: ${{ matrix.label }}
           TOUR_LOCALE: de_DE
-          # A Momente step that the runner's GPU host crash interrupted is
-          # taken again after the reload; keep that newer shot.
+          # A screen taken again (after a WebView crash or a new demo sign-in)
+          # replaces its earlier shot.
           TOUR_RETAKE: '1'
         run: |
           set -euo pipefail
           app="$RUNNER_TEMP/ios-store/Build/Products/Debug-iphonesimulator/App.app"
-          eval "devices=($DEVICES)"
-          bash ios/scripts/simulator-tour.sh "$app" "$RUNNER_TEMP/ios-store-out"             "$LABEL" "${devices[@]}" -- store:light:large
+          out="$RUNNER_TEMP/ios-store-out"
+          status=0
+          # iPhone 6.9 inch: 1320 x 2868.
+          bash ios/scripts/simulator-tour.sh "$app" "$out" iphone             "iPhone 17 Pro Max" "iPhone 16 Pro Max" -- store:light:large || status=1
+          # iPad 13 inch: 2064 x 2752.
+          bash ios/scripts/simulator-tour.sh "$app" "$out" ipad             "iPad Pro 13-inch (M5)" "iPad Pro 13-inch (M4)" "iPad Air 13-inch"             -- store:light:large || status=1
+          exit "$status"
       # The fastlane deliver layout: ios/fastlane/screenshots/de-DE/, ordered
       # by file name; deliver tells iPhone from iPad by the image size.
       - name: Arrange and check them for fastlane deliver
-        env:
-          LABEL: ${{ matrix.label }}
         run: |
           set -euo pipefail
           target="$RUNNER_TEMP/ios-store-screenshots/de-DE"
           mkdir -p "$target"
-          for shot in "$RUNNER_TEMP/ios-store-out/${LABEL}-store-"*.png; do
-            name=$(basename "$shot")
-            cp "$shot" "$target/${LABEL}-${name#"${LABEL}-store-"}"
+          for label in iphone ipad; do
+            for shot in "$RUNNER_TEMP/ios-store-out/${label}-store-"*.png; do
+              name=$(basename "$shot")
+              cp "$shot" "$target/${label}-${name#"${label}-store-"}"
+            done
+            count=$(find "$target" -name "${label}-*.png" | wc -l | tr -d ' ')
+            if [ "$count" -ne 7 ]; then
+              echo "::error::${label}: ${count} of 7 store screenshots"
+              exit 1
+            fi
           done
-          ls -l "$target"
-          count=$(find "$target" -name '*.png' | wc -l | tr -d ' ')
-          if [ "$count" -ne 7 ]; then
-            echo "::error::${LABEL}: ${count} of 7 store screenshots"
-            exit 1
-          fi
           # Simulator screenshots carry an alpha channel, which App Store Connect refuses.
           swift ios/scripts/flatten-png.swift "$target"/*.png
+          ls -l "$target"
           node ios/store/check-listing.mjs --screenshots "$target"
       - name: Upload the screenshots and console logs
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: ios-store-screenshots-${{ matrix.label }}-attempt-${{ github.run_attempt }}
+          name: ios-store-screenshots-attempt-${{ github.run_attempt }}
           path: |
             ${{ runner.temp }}/ios-store-screenshots
             ${{ runner.temp }}/ios-store-out

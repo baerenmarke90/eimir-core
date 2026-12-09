@@ -206,13 +206,14 @@ They come from the iOS simulator screen tour in CI (`.github/workflows/ios-nativ
 gh workflow run ios-native.yml --ref main -f store_screenshots=true
 ```
 
-That run skips the build check and the QA tour, so it costs two macOS jobs. It builds the real app
+That run skips the build check and the QA tour: one macOS job takes the iPhone and then the iPad
+(two Lea sessions in the public demo at once end each other; the tour joins again when signed out). It builds the real app
 against the public demo Space (`https://demo.eimir.de`, fictional data only, `docs/DEMO-SPACE.md`),
 joins as the persona Lea like the Play capture and only reads. It hides the demo banner, the tour
 offer and one-time hints, uses German as the device language and region, and overrides the status
 bar (`xcrun simctl status_bar <device> override --time 9:41 --batteryState charged --batteryLevel 100
 --cellularBars 4 --wifiBars 3`; the German region shows it as 09:41). Simulators: iPhone 17 Pro Max
-and iPad Pro 13-inch (M5), portrait, Light. The artifacts `ios-store-screenshots-<iphone|ipad>-attempt-<n>`
+and iPad Pro 13-inch (M5), portrait, Light. The artifact `ios-store-screenshots-attempt-<n>`
 hold `ios-store-screenshots/de-DE/`, ready to copy into the repository. Refresh the set after the demo
 data or one of the shown screens changes materially.
 
