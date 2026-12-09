@@ -156,8 +156,8 @@ Notes for the account holder:
   enables it.
 - **App Store purchases** add Purchase History. Apple's own processing of the payment is Apple's
   responsibility and is not declared by eimir.
-- **Push notifications** add Device ID (APNs token). Apple delivers them; the push carries a wake
-  signal, not content.
+- **Push notifications** add Device ID (APNs token). Apple delivers them; the push carries a fixed
+  neutral alert („Du hast neue Nachrichten.“) and random IDs, not content.
 - **Google Photos and Google Calendar** add no new type: selected photos are Photos or Videos, plan
   data sent to a calendar is Other User Content. Google API data follows the Limited Use rules
   (privacy policy 10.7–10.8).
@@ -227,9 +227,9 @@ These are not settled by this document and must be checked on the first App Stor
    audio; `Info.plist` declares neither `NSCameraUsageDescription` nor
    `NSMicrophoneUsageDescription`. iOS terminates an app that asks without them. Check both flows on
    a device and add the localized strings (`de.lproj`, `en.lproj`) if they are reachable.
-3. **Privacy policy for iOS push.** Section 12.3 names push only for Android (FCM, UnifiedPush) and
-   section 20 does not list Apple as the push provider. The iOS app registers with APNs
-   (`IosPush.swift`). Update the policy before an iOS build with push goes live.
+3. **Privacy policy for iOS push.** Done in version `2026-12-11` (§ 12.3, § 12.5, § 20, § 21.6):
+   APNs, what Apple receives and how the registration ends. Check that the published
+   `/legal/privacy` shows that version before the first iOS build with push goes live.
 4. **Google sign-in, Google Photos, Google Calendar on iOS.** Google refuses OAuth inside an
    embedded WebView. Confirm on a device that these flows leave the app (system browser or
    `ASWebAuthenticationSession`); if one does not work, hide it on iOS and remove it from the copy.
