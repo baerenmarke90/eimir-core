@@ -2,5 +2,5 @@
 
 export const legalDocumentVersions = {
   termsOfUseDe: '2026-12-07',
-  privacyPolicyDe: '2026-12-10',
+  privacyPolicyDe: '2026-12-11',
 } as const;
