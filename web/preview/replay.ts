@@ -106,7 +106,11 @@ async function fallbackMedia(url: URL): Promise<Response> {
   });
 }
 
-async function handle(method: string, url: URL): Promise<Response> {
+/** Answer one API request from the recording (also used by `simulator-tour/`). */
+export async function replayApiRequest(
+  method: string,
+  url: URL,
+): Promise<Response> {
   const path = url.pathname;
   if (method === 'GET' || method === 'HEAD') {
     const entry = findEntry('GET', url);
@@ -150,5 +154,5 @@ window.fetch = async (input, init) => {
   ) {
     return realFetch(input, init);
   }
-  return handle(request.method.toUpperCase(), url);
+  return replayApiRequest(request.method.toUpperCase(), url);
 };

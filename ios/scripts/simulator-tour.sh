@@ -1,0 +1,173 @@
+#!/usr/bin/env bash
+# Run the iOS simulator screen tour (web/simulator-tour/) on one device model
+# and save a screenshot per tour step and pass.
+#
+# Usage: simulator-tour.sh <app-bundle> <output-dir> <label> <device-type>... -- <pass>...
+#   device-type  simulator device type names, the first one available wins;
+#                an exact name first, otherwise the newest name it prefixes
+#   pass         <name>:<appearance light|dark>:<content size, e.g. large>[:landscape]
+#
+# The tour writes markers to the console, which Capacitor's Debug bridge
+# forwards to stdout. `EIMIR_TOUR_TAP` asks for a real tap (Maestro) so that
+# iOS shows the software keyboard; without Maestro that step is skipped.
+set -euo pipefail
+
+app=$1
+out=$2
+label=$3
+shift 3
+device_types=()
+while [ "$#" -gt 0 ] && [ "$1" != "--" ]; do
+  device_types+=("$1")
+  shift
+done
+shift
+passes=("$@")
+bundle_id=de.eimir.app
+mkdir -p "$out"
+
+runtime=$(xcrun simctl list runtimes --json |
+  python3 -c 'import json,sys; r=[x for x in json.load(sys.stdin)["runtimes"] if x["isAvailable"] and x["platform"]=="iOS"]; print(sorted(r,key=lambda x:[int(p) for p in x["version"].split(".")])[-1]["identifier"])')
+device_type=""
+types=$(xcrun simctl list devicetypes)
+for candidate in "${device_types[@]}"; do
+  line=$(grep -F "${candidate} (com.apple" <<<"$types" | head -n 1 || true)
+  [ -n "$line" ] || line=$(grep -F "$candidate" <<<"$types" | tail -n 1 || true)
+  if [ -n "$line" ]; then
+    device_type=$(sed -E 's/.*\((com\.apple[^)]*)\)$/\1/' <<<"$line")
+    break
+  fi
+done
+if [ -z "$device_type" ]; then
+  echo "None of these device types is available: ${device_types[*]}" >&2
+  xcrun simctl list devicetypes >&2
+  exit 1
+fi
+echo "Device: ${device_type} on ${runtime}" | tee "$out/device.txt"
+
+# Without a connected hardware keyboard iOS shows the software keyboard.
+defaults write com.apple.iphonesimulator ConnectHardwareKeyboard -bool false
+udid=$(xcrun simctl create "eimir-tour-${label}" "$device_type" "$runtime")
+
+# Every pass starts on an erased, freshly booted device: signed out, no
+# Keychain, and no state left by the previous pass or its Maestro driver.
+fresh_device() {
+  xcrun simctl shutdown "$udid" 2>/dev/null || true
+  xcrun simctl erase "$udid"
+  xcrun simctl boot "$udid"
+  xcrun simctl bootstatus "$udid" -b >/dev/null
+  xcrun simctl status_bar "$udid" override --time 9:41 --dataNetwork wifi \
+    --wifiBars 3 --cellularMode active --cellularBars 4 --batteryState charged \
+    --batteryLevel 100
+}
+
+maestro_flow() {
+  local flow
+  if ! command -v maestro >/dev/null 2>&1; then
+    echo "maestro is not installed; skipped: $1" >&2
+    return 0
+  fi
+  flow=$(mktemp -t flow).yaml
+  printf 'appId: %s\n---\n%s\n' "$bundle_id" "$1" >"$flow"
+  # The first flow on a fresh simulator installs Maestro's XCTest driver,
+  # which can miss its startup timeout on a busy runner: try once more.
+  maestro --device "$udid" test "$flow" >>"$out/maestro.log" 2>&1 ||
+    maestro --device "$udid" test "$flow" >>"$out/maestro.log" 2>&1 ||
+    echo "::warning::maestro step failed, see maestro.log: $1"
+}
+
+tap() {
+  maestro_flow "- tapOn:
+    point: \"$1%,$2%\""
+}
+
+status=0
+for pass in "${passes[@]}"; do
+  IFS=: read -r name appearance content_size orientation <<<"$pass"
+  echo "::group::Pass ${label}-${name} (${appearance}, ${content_size}, ${orientation:-portrait})"
+  fresh_device
+  xcrun simctl ui "$udid" appearance "$appearance"
+  xcrun simctl ui "$udid" content_size "$content_size"
+  xcrun simctl install "$udid" "$app"
+  # Served by the app as /tour-ack.txt (see web/simulator-tour/tour.ts).
+  ack="$(xcrun simctl get_app_container "$udid" "$bundle_id" app)/public/tour-ack.txt"
+  : >"$ack"
+  # The first screenshot after a boot is slow; take it before the tour waits.
+  xcrun simctl io "$udid" screenshot --type=png "$out/.warm-up.png" >/dev/null || true
+  rm -f "$out/.warm-up.png"
+  if [ "${orientation:-portrait}" = landscape ]; then
+    maestro_flow '- setOrientation: LANDSCAPE_LEFT'
+  fi
+
+  log="$out/${label}-${name}.console.log"
+  : >"$log"
+  touch "$log.start"
+  # `script -F` gives simctl a terminal and flushes every line: written to a
+  # plain file, its output arrived in late bursts and the shots lagged behind.
+  script -q -F "$log" xcrun simctl launch --console-pty \
+    --terminate-running-process "$udid" "$bundle_id" >/dev/null 2>&1 </dev/null &
+  launcher=$!
+
+  handled=0
+  # Room for the tour's own focus (150 s) and acknowledgement (120 s)
+  # timeouts on top of the regular steps and WebView reloads.
+  deadline=$((SECONDS + 1200))
+  done=false
+  while [ "$SECONDS" -lt "$deadline" ]; do
+    # Markers in order (macOS ships bash 3.2: no mapfile).
+    grep -ao 'EIMIR_TOUR [A-Z]*[^"]*' "$log" | tr -d '\r' >"$log.markers" || true
+    total=$(wc -l <"$log.markers" | tr -d ' ')
+    while [ "$handled" -lt "$total" ]; do
+      handled=$((handled + 1))
+      read -r _ kind step x y <<<"$(sed -n "${handled}p" "$log.markers")"
+      case "$kind" in
+      SHOT)
+        # A step repeated after a WebView reload keeps its first shot but is
+        # acknowledged again.
+        shot="$out/${label}-${name}-${step}.png"
+        [ -f "$shot" ] || xcrun simctl io "$udid" screenshot --type=png "$shot" >/dev/null
+        # The tour holds the screen until it reads this acknowledgement.
+        printf '%s' "$step" >"$ack"
+        echo "captured ${step}"
+        ;;
+      TAP) tap "$x" "$y" ;;
+      SKIP) echo "::warning::${label}-${name}: skipped ${step} (${x:-})" ;;
+      DONE) done=true ;;
+      esac
+    done
+    if $done; then break; fi
+    sleep 0.4
+  done
+  kill "$launcher" 2>/dev/null || true
+  pkill -f "simctl launch --console-pty" 2>/dev/null || true
+  # Why the WebView content process ended, if it did: crash and jetsam
+  # (memory) reports and the WebKit log of this pass.
+  terminated=$(grep -ac "WebView process terminated" "$log" || true)
+  if [ "${terminated:-0}" -gt 0 ]; then
+    echo "::warning::${label}-${name}: the WebView content process was terminated ${terminated} time(s)"
+    reports="$out/${label}-${name}-reports"
+    mkdir -p "$reports"
+    find "$HOME/Library/Logs/DiagnosticReports" -type f -newer "$log.start" \
+      -exec cp {} "$reports/" \; 2>/dev/null || true
+    xcrun simctl spawn "$udid" log show --last 20m --style compact \
+      --predicate 'process CONTAINS "WebContent" OR process CONTAINS "GPU" OR eventMessage CONTAINS[c] "jetsam"' \
+      >"$reports/webkit.log" 2>/dev/null || true
+  fi
+  if ! $done; then
+    xcrun simctl io "$udid" screenshot --type=png "$out/${label}-${name}-timeout.png" >/dev/null || true
+    # Momente runs last because its media can crash the runner's simulator
+    # GPU host. Losing only that step to a WebView termination is reported,
+    # not failed; anything earlier fails the pass.
+    if [ "${terminated:-0}" -gt 0 ] && grep -aq "EIMIR_TOUR SHOT 09-composer-keyboard" "$log"; then
+      echo "::warning::${label}-${name}: the WebView ended during the final Momente step, see ${log}"
+    else
+      echo "::error::${label}-${name}: the tour did not finish, see ${log}"
+      status=1
+    fi
+  fi
+  echo "::endgroup::"
+done
+
+xcrun simctl shutdown "$udid" || true
+xcrun simctl delete "$udid" || true
+exit "$status"
