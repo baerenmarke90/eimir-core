@@ -317,6 +317,9 @@ const proPaywall = {
     storeUnavailableTitle: 'Der App Store ist gerade nicht erreichbar',
     payment:
       'Bezahlt wird sicher über den App Store von Apple. eimir. sieht keine Zahlungsdaten.',
+    // Apple's renewal disclosure (Guideline 3.1.2): charge, 24-hour rule, where to cancel.
+    renewal:
+      'Die Zahlung wird mit der Bestätigung des Kaufs über deinen Apple Account abgerechnet. Das Abo verlängert sich automatisch um den gewählten Zeitraum, wenn du es nicht mindestens 24 Stunden vor dessen Ende kündigst. Kündigen kannst du jederzeit in den Einstellungen deines Apple Accounts unter „Abonnements“. Nach einer Kündigung bleiben eure Erinnerungen, Wünsche und Pläne vollständig erhalten.',
   },
   webUnavailableBody:
     'Wenn Pro für euren Bereich angeboten wird, könnt ihr es in der Android-App über Google Play abonnieren.',
@@ -332,6 +335,7 @@ const proPaywall = {
     renewal: {
       title: 'Verlängerung',
       body: 'Das Abo verlängert sich automatisch um den gewählten Zeitraum, bis es gekündigt wird. Nach einer Kündigung bleiben eure Erinnerungen, Wünsche und Pläne vollständig erhalten.',
+      link: 'Nutzungsbedingungen',
     },
     payment: {
       title: 'Zahlung',

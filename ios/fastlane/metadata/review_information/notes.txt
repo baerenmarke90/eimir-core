@@ -1,27 +1,24 @@
-eimir. is a private shared space for two people (a couple, best friends or siblings). Everything you see is shared with exactly one other person, or kept private as "Only for me". There is no public feed, no follower graph and no advertising. The app is Universal; please also review it on iPad.
+eimir. is a private shared space for two people (a couple, best friends or siblings). Everything in a space is shared with exactly one other person, or kept private as "Only for me". There is no public feed, no profiles visible to others, no way to find or contact strangers and no advertising. The app is Universal; please also review it on iPad.
 
-SIGNING IN
-The app has no passwords. You can sign in with Sign in with Apple, a passkey or a one-time link sent by email.
-- Easiest for review: tap "Sign in with Apple" and create a new account. "Hide My Email" works; the app then receives only Apple's relay address.
-- Prepared review account with demo content: <REVIEW_ACCOUNT_EMAIL>. Because sign-in links go to that mailbox, please use the invitation code below instead if the link cannot reach you.
-
-SHARED SPACE (TWO PEOPLE)
-A space holds exactly two people. To see a space that already contains memories, plans and lists:
-1. Create an account with Sign in with Apple.
-2. Choose to join with a code and enter: <INVITATION_CODE> (valid for 7 days from <INVITATION_CREATED_DATE>).
-You then share the space with our demo person and can create, edit and delete content. A new account without a code can also start its own space and invite a second person by link or code.
+DEMO SPACE
+A prepared space with a demo partner contains memories with photos, plans, wishes and lists, so every area shows real content. The app has no passwords. To open it:
+<REVIEW_SIGN_IN_STEPS>
+You can also create a new account at any time with "Continue with Apple" (Sign in with Apple; "Hide My Email" works). A new account starts its own empty space and can invite a second person by link or code.
 
 EIMIR. PRO (AUTO-RENEWABLE SUBSCRIPTION)
 - One subscription unlocks Pro for the whole shared space (both people). Products: eimir_pro_monthly (EUR 7.99, 1-week free trial) and eimir_pro_yearly (EUR 59.99, 2-week free trial), one subscription group.
-- Open "More" > "eimir. Pro" to see the plans and to subscribe. The same screen offers "Restore purchase".
-- Purchases in review and TestFlight use Apple's sandbox; our server accepts sandbox transactions so the purchase unlocks Pro for the space.
+- Open "More" > "Settings" > "App and account" > "eimir. Pro" (or tap any feature marked "Pro") to see the plans, prices, trial and renewal terms with links to the terms of use and the privacy policy. "Restore purchase" is on the same screen.
+- The demo space has no Pro subscription, so the purchase can be tested with a sandbox account. Purchases in review and TestFlight use Apple's sandbox; our server accepts sandbox transactions and unlocks Pro for the space.
 - When Pro ends, all content stays readable; only Pro features stop.
 
 ACCOUNT DELETION
-In the app, "More" > "Settings" > "Account" > "Delete account" deletes the account. Removing "Sign in with Apple" as a sign-in method, or deleting the account, also revokes the Apple token.
+"More" > "Settings" > "App and account" > "Delete account". The app asks to confirm the identity first, then deletes the account. If you test deletion, please use a new account created with "Continue with Apple", so the demo account stays available for the rest of the review. Deleting the account, or removing "Sign in with Apple" as a sign-in method, also revokes the Apple token.
+
+USER-GENERATED CONTENT
+Content is visible only to the two members of one private space. A person joins a space only through an invitation link or code that the other member creates and hands over. Either person can leave the space at any time ("More" > "Settings" > "App and account"), which ends all contact with the other person. There is no public or shared-with-strangers content, so no content moderation, reporting or blocking of unknown users applies. "More" > "Help & feedback" reaches us directly.
 
 PERMISSIONS
-Push notifications are off until you turn them on in the app settings; iOS then asks for permission. Photos are chosen with the system photo picker.
+Push notifications are off until you turn them on in the app settings; iOS then asks for permission. Photos are chosen with the system photo picker. Camera and microphone are used only when you take a photo or record a voice message. Location is used only after you turn on distance sharing in "More" > "Settings" > "Location & distance" (Pro); it is rounded on the device.
 
 CONTACT
 <REVIEW_CONTACT_NAME>, <REVIEW_CONTACT_PHONE>, <REVIEW_CONTACT_EMAIL> (entered in App Store Connect only, never in this repository).

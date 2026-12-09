@@ -749,7 +749,10 @@
 .shell-nav-link {
   -webkit-tap-highlight-color: transparent;
   touch-action: manipulation;
+  -webkit-user-select: none;
   user-select: none;
+  /* A long press on a tab opens no link preview or callout in WKWebView. */
+  -webkit-touch-callout: none;
 }
 
 .shell-nav-icon {
