@@ -131,6 +131,13 @@
     <string name="push_garden_words_LOOKING_FORWARD">Can’t wait to see you</string>
     <string name="push_garden_words_GOOD_NIGHT">Good night</string>
     <string name="push_garden_words_FOR_YOU">For you</string>
+    <!-- The curated words a "Thinking of you" carries (#43); an unknown code shows none. -->
+    <string name="push_thinking_phrase_line">“%1$s”</string>
+    <string name="push_thinking_phrase_MISS_YOU">I miss you.</string>
+    <string name="push_thinking_phrase_GRATEFUL">Thank you for being you.</string>
+    <string name="push_thinking_phrase_PROUD">I’m proud of you.</string>
+    <string name="push_thinking_phrase_LOOKING_FORWARD">Can’t wait to see you.</string>
+    <string name="push_thinking_phrase_HUG">Sending you a hug.</string>
     <string name="push_view">View</string>
     <string name="media_transfer_channel">Video uploads</string>
     <string name="media_transfer_title">Uploading video</string>

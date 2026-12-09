@@ -131,6 +131,13 @@
     <string name="push_garden_words_LOOKING_FORWARD">Freu mich auf dich</string>
     <string name="push_garden_words_GOOD_NIGHT">Gute Nacht</string>
     <string name="push_garden_words_FOR_YOU">Für dich</string>
+    <!-- The curated words a "Thinking of you" carries (#43); an unknown code shows none. -->
+    <string name="push_thinking_phrase_line">„%1$s“</string>
+    <string name="push_thinking_phrase_MISS_YOU">Ich vermisse dich.</string>
+    <string name="push_thinking_phrase_GRATEFUL">Danke, dass es dich gibt.</string>
+    <string name="push_thinking_phrase_PROUD">Ich bin stolz auf dich.</string>
+    <string name="push_thinking_phrase_LOOKING_FORWARD">Ich freu mich auf dich.</string>
+    <string name="push_thinking_phrase_HUG">Fühl dich gedrückt.</string>
     <string name="push_view">Ansehen</string>
     <string name="media_transfer_channel">Video-Uploads</string>
     <string name="media_transfer_title">Video wird hochgeladen</string>
