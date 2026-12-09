@@ -216,7 +216,7 @@ test('a visitor name hangs above the visitor and follows it', async ({
 
   /** Where the name and the visitor are, while the name is shown. */
   async function follow(every: number, shot?: string) {
-    const samples: number[] = [];
+    const samples: { x: number; y: number }[] = [];
     for (let i = 0; i < 14; i++) {
       if (i) await page.waitForTimeout(every);
       // Both boxes from one rendered frame: read apart, a leaping visitor
@@ -244,7 +244,8 @@ test('a visitor name hangs above the visitor and follows it', async ({
       expect(tagBox.y + tagBox.height).toBeLessThan(
         animalBox.y + animalBox.height,
       );
-      samples.push(animalX);
+      // The visitor's foot point: a leap may run mostly up or down the lawn.
+      samples.push({ x: animalX, y: animalBox.y + animalBox.height });
       if (shot && samples.length === 3) {
         // The viewport only: a full-page capture would stall the sampling.
         const output = info.outputPath(shot);
@@ -269,7 +270,12 @@ test('a visitor name hangs above the visitor and follows it', async ({
   await expect(tag).toHaveText('Frieda');
   const leap = await follow(90);
   expect(leap.length).toBeGreaterThanOrEqual(4);
-  expect(Math.max(...leap) - Math.min(...leap)).toBeGreaterThan(2);
+  // The open lawn spot is random and may lie straight up or down the lawn
+  // from her, so the leap counts in either direction.
+  const spread = (axis: 'x' | 'y') =>
+    Math.max(...leap.map((p) => p[axis])) -
+    Math.min(...leap.map((p) => p[axis]));
+  expect(Math.max(spread('x'), spread('y'))).toBeGreaterThan(2);
   expect(network.writes).toEqual([]);
   expect(network.unexpected).toEqual([]);
   expect(errors).toEqual([]);
