@@ -121,6 +121,8 @@
   --polaroid-width: 22rem;
   --topbar-height: 72px;
   --safe-area-inset-top: env(safe-area-inset-top, 0px);
+  /* Set by useStatusBarScrim while iOS pans the page for the keyboard. */
+  --visual-viewport-offset-top: 0px;
   /* Full-screen photo viewer: near-opaque, so nothing shows through. */
   --color-media-viewer-backdrop: color-mix(in srgb, #000000 94%, transparent);
   /* Backdrop behind the system status bar once the page scrolls (#2063). */
@@ -176,6 +178,11 @@ html {
   /* No font inflation after a rotation to landscape on iOS. */
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
+  /* The shared press feedback (`data-control-pressed`) is the touch response.
+     WebKit and the Android WebView otherwise add a grey box over the tapped
+     control, square on rounded pills and also on rows that deliberately show
+     no press (#2450). Keyboard focus keeps its own visible ring. */
+  -webkit-tap-highlight-color: transparent;
 }
 
 body {
@@ -198,6 +205,9 @@ body::after {
   background: var(--color-status-bar-scrim);
   opacity: 0;
   pointer-events: none;
+  /* iOS pans the visual viewport for the keyboard; stay under the status bar
+     (useStatusBarScrim). */
+  transform: translateY(var(--visual-viewport-offset-top));
   transition: opacity var(--duration-transition) var(--easing-standard);
 }
 
