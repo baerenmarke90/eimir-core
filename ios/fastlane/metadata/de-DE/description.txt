@@ -1,7 +1,7 @@
-eimir. ist ein privater Ort für zwei Menschen, die zusammengehören: als Paar, als beste Freunde oder als Geschwister. Du hältst mit deiner zweiten Person Erinnerungen fest, führst ein gemeinsames Tagebuch, sammelst Wünsche und planst, was ihr vorhabt. Euer Space gehört nur euch beiden: kein Feed, keine Follower, keine Werbung.
+eimir. ist ein privater Ort für euch als Paar. Du hältst mit deinem Partner oder deiner Partnerin Erinnerungen fest, führst ein gemeinsames Tagebuch, sammelst Wünsche und planst, was ihr vorhabt. Was ihr festhaltet, gehört nur euch beiden: kein Feed, keine Follower, keine Werbung.
 
 WIR
-Euer Startpunkt zeigt, wie lange es euch schon gibt, eure Stimmung und euren Akkustand von heute und einen Moment aus eurer Geschichte.
+Euer Startpunkt zeigt, wie lange ihr schon zusammen seid, eure Stimmung und euren Akkustand von heute und einen Moment aus eurer Geschichte.
 
 MOMENTE
 • Erinnerungen, Gefühle und Meilensteine mit Fotos, Text und Ort
@@ -30,15 +30,15 @@ EIMIR. PRO
 • Pläne im gemeinsamen Kalender per CalDAV
 • Kurze Videos und 50 GB statt 5 GB Speicher
 
-Ein Pro-Abo gilt für euren gemeinsamen Space, ihr braucht also nur eines. Es kostet 7,99 € im Monat oder 59,99 € im Jahr; maßgeblich sind die Preise im Kaufdialog des App Store. Du bezahlst über deinen Apple Account. Das Abo verlängert sich automatisch, wenn du es nicht spätestens 24 Stunden vor Ende des Zeitraums in den Abo-Einstellungen deines Apple Account kündigst. Pro bleibt dann bis zum Ende des bezahlten Zeitraums aktiv. Endet Pro, bleiben eure Erinnerungen, Fotos und fertigen Rückblicke lesbar.
+Ein Pro-Abo gilt für euch beide, ihr braucht also nur eines. Es kostet 7,99 € im Monat oder 59,99 € im Jahr; maßgeblich sind die Preise im Kaufdialog des App Store. Du bezahlst über deinen Apple Account. Das Abo verlängert sich automatisch, wenn du es nicht spätestens 24 Stunden vor Ende des Zeitraums in den Abo-Einstellungen deines Apple Account kündigst. Pro bleibt dann bis zum Ende des bezahlten Zeitraums aktiv. Endet Pro, bleiben eure Erinnerungen, Fotos und fertigen Rückblicke lesbar.
 
 DATENSCHUTZ
-• Eure Inhalte und Fotos speichern wir verschlüsselt, die Verbindung läuft über TLS. Das ist keine Ende-zu-Ende-Verschlüsselung.
-• Die App enthält keine Werbung und keine Bibliotheken für Tracking oder Analyse. Wir verkaufen keine Daten.
+• Eure Inhalte und Fotos werden verschlüsselt gespeichert, die Verbindung läuft über TLS. Das ist keine Ende-zu-Ende-Verschlüsselung.
+• Die App enthält keine Werbung und keine Bibliotheken für Tracking oder Analyse. Eure Daten werden nicht verkauft.
 • Eine Kopie deiner Daten bekommst du jederzeit kostenlos. Dein Konto löschst du selbst in der App.
 
 AUCH IM BROWSER
-Unter app.eimir.de nutzt du dasselbe Konto am Computer. Deine zweite Person lädst du mit einem Link oder Code ein. Du meldest dich mit einem Link per E-Mail, einem Passkey oder mit Apple an.
+Unter app.eimir.de nutzt du dasselbe Konto am Computer. Deinen Partner oder deine Partnerin lädst du mit einem Link oder Code ein. Du meldest dich mit einem Link per E-Mail, einem Passkey oder mit Apple an.
 
 eimir. ist für Erwachsene ab 18 Jahren.
 Nutzungsbedingungen: https://app.eimir.de/legal/terms
