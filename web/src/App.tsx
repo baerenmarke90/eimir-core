@@ -226,6 +226,7 @@ import { deferredComponent } from './deferredModules';
 import { useTranslation } from './i18n';
 import { legalDocumentIdForRoute } from './legal/legalDocuments';
 import { isCapacitorNative } from './pwa';
+import { useStoreRatingUseDays } from './client/storeRating';
 
 // Activity and notifications ("Neuigkeiten") load on first visit; the app
 // entry stays under its budget (scripts/check-entry-size.mjs).
@@ -559,6 +560,8 @@ function AuthenticatedApp({
   storyStartupReads?: StoryStartupReads;
 }) {
   useAppShortcuts();
+  // Native app only: the local use days of the store rating rule.
+  useStoreRatingUseDays();
   const { t } = useTranslation();
   const location = useLocation();
   const queryClient = useQueryClient();

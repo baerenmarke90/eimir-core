@@ -118,7 +118,8 @@ account), its purpose is **App Functionality** only, and it is **not used for tr
 
 **Tracking: No.** The app contains no advertising, analytics, attribution or crash-reporting SDK
 (privacy policy section 17). The native dependencies are Capacitor and
-`@capgo/native-purchases` (StoreKit only); see `ios/App/CapApp-SPM/Package.swift`. No data is shared
+`@capgo/native-purchases` (StoreKit only) and `@capacitor-community/in-app-review` (the StoreKit
+rating sheet only); see `ios/App/CapApp-SPM/Package.swift`. No data is shared
 with data brokers or used for third-party advertising, so App Tracking Transparency is not needed.
 
 | Apple data type | Collected | Source in the product | Depends on |
