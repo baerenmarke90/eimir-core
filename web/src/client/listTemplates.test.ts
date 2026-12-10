@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   freeListTitle,
   knownListKind,
+  LIST_TEMPLATES,
   listKindIcon,
   requestListEntryFocus,
   takeListEntryFocus,
@@ -19,6 +20,18 @@ describe('list templates', () => {
     expect(knownListKind('RECIPES')).toBe('GENERIC');
     expect(listKindIcon('RECIPES')).toBe('listen');
     expect(listKindIcon('PACKING')).toBe('suitcase');
+  });
+
+  it('knows the watchlist and offers it before the own list (#42)', () => {
+    expect(knownListKind('WATCHLIST')).toBe('WATCHLIST');
+    expect(listKindIcon('WATCHLIST')).toBe('play');
+    expect(LIST_TEMPLATES).toEqual([
+      'SHOPPING',
+      'TODO',
+      'PACKING',
+      'WATCHLIST',
+      'own',
+    ]);
   });
 
   it('hands the focus wish to the right list, once', () => {

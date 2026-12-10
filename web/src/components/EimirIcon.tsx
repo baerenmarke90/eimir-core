@@ -22,6 +22,7 @@ export const EIMIR_ICON_NAMES = [
   'checklist',
   'checkbox',
   'suitcase',
+  'play',
   'microphone',
   'photo-library',
   'tag',
@@ -117,6 +118,14 @@ const OUTLINE: Record<EimirIconName, ReactNode> = {
     <>
       <path d="M5 8h14v12H5zM9 8V5h6v3" />
       <path className="accent" d="M9 12v4M15 12v4" />
+    </>
+  ),
+  // #42: a screen with a play mark, for series and films.
+  play: (
+    <>
+      <rect x="3" y="4.5" width="18" height="12.5" rx="2.5" />
+      <path d="M9 20.5h6" />
+      <path className="accent" d="M10.5 8.4v5.7l4.6-2.85Z" />
     </>
   ),
   download: (
