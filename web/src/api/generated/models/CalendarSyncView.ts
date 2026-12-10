@@ -78,7 +78,8 @@ export interface CalendarSyncView {
  */
 export const CalendarSyncViewServicesEnum = {
     CALDAV: 'CALDAV',
-    GOOGLE: 'GOOGLE'
+    GOOGLE: 'GOOGLE',
+    DEVICE: 'DEVICE'
 } as const;
 export type CalendarSyncViewServicesEnum = typeof CalendarSyncViewServicesEnum[keyof typeof CalendarSyncViewServicesEnum];
 

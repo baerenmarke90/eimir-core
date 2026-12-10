@@ -1271,7 +1271,7 @@
       },
       "constraints": {
         "ck_calendar_connections_provider_is_known": {
-          "definition": "CHECK (provider::text = ANY (ARRAY['CALDAV'::character varying, 'GOOGLE'::character varying]::text[]))",
+          "definition": "CHECK (provider::text = ANY (ARRAY['CALDAV'::character varying, 'GOOGLE'::character varying, 'DEVICE'::character varying]::text[]))",
           "kind": "c"
         },
         "ck_calendar_connections_status_is_known": {

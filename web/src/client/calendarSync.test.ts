@@ -1,7 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import type { SpaceCalendarTargetView } from '../api/generated/models/SpaceCalendarTargetView';
 import { ClientProblemError } from './problemDetails';
-import { calendarSyncErrorKey, calendarSyncStatus } from './calendarSync';
+import {
+  calendarSyncErrorKey,
+  calendarSyncStatus,
+  isIcloudConnection,
+} from './calendarSync';
 
 const target: SpaceCalendarTargetView = {
   service: 'CALDAV',
@@ -70,5 +74,17 @@ describe('calendar sync presentation', () => {
       'PREMIUM_ENTITLEMENT_REQUIRED',
     );
     expect(await calendarSyncErrorKey(pro)).toBe('calendarSync.proRequired');
+  });
+});
+
+describe('iCloud connections (#55)', () => {
+  it('recognises iCloud from the connection label only', () => {
+    expect(isIcloudConnection('anna@icloud.com · caldav.icloud.com')).toBe(
+      true,
+    );
+    expect(isIcloudConnection('anna · p42-caldav.icloud.com')).toBe(true);
+    expect(isIcloudConnection('anna · dav.example.org')).toBe(false);
+    expect(isIcloudConnection('anna · icloud.com.evil.example')).toBe(false);
+    expect(isIcloudConnection(null)).toBe(false);
   });
 });

@@ -44,6 +44,7 @@ import {
   rememberCurrentAuthReturnTarget,
   restoreAuthReturnTarget,
 } from './client/deepLinks';
+import { useDeviceCalendarSync } from './client/deviceCalendar';
 import {
   androidNotificationTray,
   stopNativePushForSignedOutAccount,
@@ -591,6 +592,8 @@ function AuthenticatedApp({
   });
   useGentleUse({ account, spaceId, api: m4Apis.notifications });
   useSystemTimeZone(apiBaseUrl, tokens.accessToken, account.id, spaceId);
+  // iPhone with Apple Calendar (#55, Pro): write changed Plans on start and resume.
+  useDeviceCalendarSync(apiBaseUrl, tokens.accessToken, spaceId);
   useVideoTransferNavigation({
     instance: apiBaseUrl,
     accountId: account.id,
