@@ -3,20 +3,36 @@
 from __future__ import annotations
 
 import re
+import struct
 import sys
 import tempfile
 import unittest
+import xml.etree.ElementTree as ElementTree
+from html.parser import HTMLParser
 from pathlib import Path
 from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[2]
 SITE = ROOT / "site"
+# Occasion landing pages: German path, English path.
+TOPICS = (
+    ("valentinstag", "valentines-day"),
+    ("fernbeziehung", "long-distance-relationship"),
+    ("jahrestag", "anniversary"),
+    ("hochzeit", "wedding"),
+)
+TOPIC_PAGES = tuple(
+    page for german, english in TOPICS for page in (SITE / german / "index.html", SITE / "en" / english / "index.html")
+)
 PAGES = (
     SITE / "index.html",
     SITE / "en/index.html",
     SITE / "impressum/index.html",
     SITE / "konto-loeschen/index.html",
+    *TOPIC_PAGES,
 )
+BASE_URL = "https://eimir.de"
+SITEMAP_NAMESPACE = "{http://www.sitemaps.org/schemas/sitemap/0.9}"
 
 sys.path.insert(0, str(ROOT / "tools/site"))
 import build_main_site
@@ -42,6 +58,47 @@ def _blocks(css: str) -> tuple[str, str, str]:
 
 def _values(body: str) -> dict[str, str]:
     return {name: value.strip().lower() for name, value in DECLARATION.findall(body)}
+
+
+class _HeadParser(HTMLParser):
+    """Collect the meta properties/names, the canonical URL and the hreflang alternates of a page."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.meta: dict[str, str] = {}
+        self.alternates: dict[str, str] = {}
+        self.canonical = ""
+        self.robots = ""
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        values = {name: value or "" for name, value in attrs}
+        if tag == "meta":
+            key = values.get("property") or values.get("name")
+            if key == "robots":
+                self.robots = values.get("content", "")
+            elif key:
+                self.meta[key] = values.get("content", "")
+        elif tag == "link" and values.get("rel") == "canonical":
+            self.canonical = values.get("href", "")
+        elif tag == "link" and values.get("rel") == "alternate" and "hreflang" in values:
+            self.alternates[values["hreflang"]] = values.get("href", "")
+
+
+def _head(page: Path) -> _HeadParser:
+    parser = _HeadParser()
+    parser.feed(page.read_text(encoding="utf-8"))
+    return parser
+
+
+def _url(page: Path) -> str:
+    directory = page.parent.relative_to(SITE).as_posix()
+    return f"{BASE_URL}/" if directory == "." else f"{BASE_URL}/{directory}/"
+
+
+def _png_size(path: Path) -> tuple[int, int]:
+    header = path.read_bytes()[:24]
+    assert header[:8] == b"\x89PNG\r\n\x1a\n", path
+    return struct.unpack(">II", header[16:24])
 
 
 class MainSiteTests(unittest.TestCase):
@@ -156,11 +213,81 @@ class MainSiteTests(unittest.TestCase):
             ["preview/index.html: broken local reference /preview/missing.js"],
         )
 
+    def test_every_page_has_social_and_canonical_metadata(self) -> None:
+        for page in PAGES:
+            name = page.relative_to(SITE).as_posix()
+            head = _head(page)
+            language = "en" if name.startswith("en/") else "de"
+            self.assertEqual(head.canonical, _url(page), name)
+            meta = head.meta
+            self.assertEqual(meta.get("og:url"), head.canonical, name)
+            self.assertEqual(meta.get("og:type"), "website", name)
+            self.assertEqual(meta.get("og:site_name"), "eimir.", name)
+            self.assertEqual(meta.get("og:locale"), {"de": "de_DE", "en": "en_US"}[language], name)
+            for key in ("og:title", "og:description", "og:image:alt", "twitter:title", "twitter:description", "twitter:image:alt"):
+                self.assertTrue(meta.get(key, "").strip(), f"{name}: {key} is empty")
+            self.assertEqual(meta.get("twitter:card"), "summary_large_image", name)
+            image = meta.get("og:image", "")
+            self.assertEqual(image, f"{BASE_URL}/assets/share/eimir-{language}.png", name)
+            self.assertEqual(meta.get("twitter:image"), image, name)
+            self.assertEqual((meta.get("og:image:width"), meta.get("og:image:height")), ("1200", "630"), name)
+            if head.alternates:
+                self.assertEqual(set(head.alternates), {"de", "en", "x-default"}, name)
+                self.assertIn(head.canonical, head.alternates.values(), name)
+                self.assertEqual(head.alternates["x-default"], head.alternates["de"], name)
+                self.assertEqual(meta.get("og:locale:alternate"), {"de": "en_US", "en": "de_DE"}[language], name)
+                for target in head.alternates.values():
+                    linked = SITE / target.removeprefix(BASE_URL + "/") / "index.html"
+                    self.assertTrue(linked.is_file(), f"{name}: hreflang target {target} does not exist")
+                    self.assertIn(head.canonical, _head(linked).alternates.values(), f"{name}: {target} does not link back")
+
+    def test_share_images_are_1200_by_630(self) -> None:
+        for language in ("de", "en"):
+            self.assertEqual(_png_size(SITE / f"assets/share/eimir-{language}.png"), (1200, 630))
+
+    def test_robots_and_sitemap_list_every_indexable_page(self) -> None:
+        robots = (SITE / "robots.txt").read_text(encoding="utf-8")
+        self.assertIn("User-agent: *", robots)
+        self.assertIn("Allow: /", robots)
+        self.assertNotIn("Disallow", robots)
+        self.assertIn(f"Sitemap: {BASE_URL}/sitemap.xml", robots)
+        root = ElementTree.parse(SITE / "sitemap.xml").getroot()
+        self.assertEqual(root.tag, f"{SITEMAP_NAMESPACE}urlset")
+        listed = [element.text for element in root.iter(f"{SITEMAP_NAMESPACE}loc")]
+        self.assertEqual(len(listed), len(set(listed)), "the sitemap lists a page twice")
+        indexable = {_url(page) for page in PAGES if "noindex" not in _head(page).robots}
+        self.assertEqual(set(listed), indexable)
+        self.assertNotIn(f"{BASE_URL}/impressum/", listed, "noindex pages stay out of the sitemap")
+
+    def test_topic_pages_link_the_store_and_follow_the_copy_rules(self) -> None:
+        for page in TOPIC_PAGES:
+            name = page.relative_to(SITE).as_posix()
+            text = page.read_text(encoding="utf-8")
+            self.assertGreaterEqual(text.count(f'href="{APP_STORE_LISTING}"'), 2, name)
+            # The Play badge stays prepared as a comment, as on the home page, until the listing is public.
+            self.assertIn("<!-- google-play: ", text, name)
+            self.assertNotIn("play.google.com", re.sub(r"<!--.*?-->", "", text, flags=re.S), name)
+            self.assertIn('class="button" href="https://app.eimir.de"', text, name)
+            visible = re.sub(r"<!--.*?-->|<[^>]+>", " ", text, flags=re.S)
+            for forbidden in (
+                "Space", "Google Photos", "Google Fotos", "Google Calendar", "Google Kalender",
+                "Ende-zu-Ende", "end-to-end", "Freunde", "Geschwister", "friends", "siblings",
+                # Held features (wish bucket list, words on the greeting) are not advertised.
+                "Bucket", "bucket",
+            ):
+                self.assertNotIn(forbidden, visible, f"{name}: {forbidden}")
+        for landing, prefix, column in ((SITE / "index.html", "/", 0), (SITE / "en/index.html", "/en/", 1)):
+            text = landing.read_text(encoding="utf-8")
+            for pair in TOPICS:
+                self.assertIn(f'href="{prefix}{pair[column]}/"', text, landing)
+
     def test_built_site_does_not_ship_server_configuration(self) -> None:
         self.assertEqual(build_main_site.build(production=False), [])
         for name in ("Dockerfile", "nginx.conf", "security-headers.conf", "security-headers-preview.conf"):
             self.assertFalse((self.dist / name).exists(), f"{name} must not be served")
         self.assertTrue((self.dist / "index.html").is_file())
+        for name in ("robots.txt", "sitemap.xml", "assets/share/eimir-de.png", "assets/share/eimir-en.png"):
+            self.assertTrue((self.dist / name).is_file(), f"{name} must be served")
 
     def test_container_reuses_the_pinned_web_image_and_sends_security_headers(self) -> None:
         dockerfile = (SITE / "Dockerfile").read_text()
