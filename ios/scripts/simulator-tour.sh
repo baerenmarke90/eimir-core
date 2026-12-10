@@ -121,10 +121,9 @@ allow_calendar() {
 pick_photo() {
   sleep 3
   xcrun simctl io "$udid" screenshot --type=png "$out/${label}-${name}-$1.png" >/dev/null || true
+  # By position: a text match on the out-of-process picker can wait for
+  # minutes before it fails.
   maestro_try '- tapOn:
-    text: "Photo, .*"
-    index: 0' ||
-    maestro_try '- tapOn:
     point: "16%,47%"' ||
     echo "::warning::${label}-${name}: could not pick a photo, see maestro.log"
   sleep 1
