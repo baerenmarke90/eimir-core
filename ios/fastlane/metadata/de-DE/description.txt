@@ -1,7 +1,7 @@
 eimir. ist ein privater Ort für euch als Paar. Du hältst mit deinem Partner oder deiner Partnerin Erinnerungen fest, führst ein gemeinsames Tagebuch, sammelst Wünsche und planst, was ihr vorhabt. Was ihr festhaltet, gehört nur euch beiden: kein Feed, keine Follower, keine Werbung.
 
 WIR
-Euer Startpunkt zeigt, wie lange ihr schon zusammen seid, eure Stimmung und euren Akkustand von heute und einen Moment aus eurer Geschichte.
+Euer Startpunkt zeigt, wie lange ihr schon zusammen seid, eure Stimmung und euren Akkustand von heute und einen Moment aus eurer Geschichte. Mit „Ich denke an dich“ schickst du einen kleinen Gruß, auf Wunsch mit ein paar Worten wie „Ich vermisse dich.“
 
 MOMENTE
 • Erinnerungen, Gefühle und Meilensteine mit Fotos, Text und Ort
@@ -10,12 +10,13 @@ MOMENTE
 • Ein Überblick über jedes eurer Jahre
 
 PLANEN
-• Wünsche sammeln und daraus Pläne machen
+• Wünsche als eure gemeinsame Bucketlist sammeln und daraus Pläne machen
 • Anlässe, Geburtstage und wichtige Tage im Blick behalten
 • „Was machen wir?“ hilft, wenn ihr euch nicht einigen könnt
 
 LISTEN UND NOTIZEN
 • Gemeinsame Einkaufs-, Pack- und To-do-Listen
+• Eine Watchlist für Serien und Filme, die ihr zusammen schauen wollt
 • Geteilte Notizen
 • Private Notizen und Geschenkideen, die nur du siehst
 
@@ -27,7 +28,7 @@ EIMIR. PRO
 • Einmal-Nachrichten
 • Erinnerungswelten und weitere Designs
 • Fotos aus Immich übernehmen
-• Pläne im gemeinsamen Kalender per CalDAV
+• Eure Pläne im Kalender: auf dem iPhone direkt in Apple Kalender, ohne Passwort
 • Kurze Videos und 50 GB statt 5 GB Speicher
 
 Ein Pro-Abo gilt für euch beide, ihr braucht also nur eines. Es kostet 7,99 € im Monat oder 59,99 € im Jahr; maßgeblich sind die Preise im Kaufdialog des App Store. Du bezahlst über deinen Apple Account. Das Abo verlängert sich automatisch, wenn du es nicht spätestens 24 Stunden vor Ende des Zeitraums in den Abo-Einstellungen deines Apple Account kündigst. Pro bleibt dann bis zum Ende des bezahlten Zeitraums aktiv. Endet Pro, bleiben eure Erinnerungen, Fotos und fertigen Rückblicke lesbar.
