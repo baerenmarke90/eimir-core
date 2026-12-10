@@ -91,10 +91,11 @@ The iOS app declares `applinks:app.eimir.de` and `webcredentials:app.eimir.de` i
 when `https://app.eimir.de/.well-known/apple-app-site-association` names the app as
 `<Apple Team ID>.de.eimir.app`:
 
-- `applinks` opens the same identity and plan links in the app as Android's App Links
+- `applinks` opens the same identity, plan and date ideas links in the app as Android's App Links
   (`/auth/signup`, `/auth/magic-link`, `/auth/invitation`, `/auth/verify-email`, `/auth/recovery`,
-  `/auth/oidc/*`, `/p/*`). A unit test keeps this list equal to the verified paths in
-  `AndroidManifest.xml`.
+  `/auth/oidc/*`, `/p/*`, `/plan/ideas`). A unit test keeps this list equal to the verified paths in
+  `AndroidManifest.xml`. `https://app.eimir.de/plan/ideas` is the deep link of App Store In-App
+  Events about date ideas (#63); without the app it opens the web date ideas screen.
 - `webcredentials` lets the app's Google sign-in session claim the HTTPS return
   `https://app.eimir.de/auth/oidc/google` (iOS 17.4 and later). Without it the session refuses to start.
 

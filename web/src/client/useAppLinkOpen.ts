@@ -2,15 +2,16 @@ import { App } from '@capacitor/app';
 import { useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { isCapacitorNative } from '../pwa';
-import { readPlanShortLinkUrl } from './planShortLink';
-import { planDetailPath } from './routes';
+import { appOpenLinkTarget } from './appOpenLink';
 
 /**
- * Android app: a plan link from a calendar event (`https://<instance>/p/<id>`)
- * opens the plan in the app instead of the browser. Mounted once at the app
- * root so a cold start from the calendar works too.
+ * Native apps: an HTTPS link that opened the app (Android App Link, iOS
+ * Universal Link) shows its screen in the app instead of the browser. Handles
+ * plan links from calendar events (`https://<instance>/p/<id>`) and the date
+ * ideas link of the App Store In-App Event (`https://app.eimir.de/plan/ideas`).
+ * Mounted once at the app root so a cold start from the link works too.
  */
-export function usePlanShortLinkAppOpen(apiBaseUrl: string) {
+export function useAppLinkOpen(apiBaseUrl: string) {
   const navigate = useNavigate();
   const navigateRef = useRef(navigate);
   navigateRef.current = navigate;
@@ -19,9 +20,9 @@ export function usePlanShortLinkAppOpen(apiBaseUrl: string) {
     if (!isCapacitorNative()) return;
     let cancelled = false;
     const receive = (url: string) => {
-      const planId = cancelled ? null : readPlanShortLinkUrl(url, apiBaseUrl);
-      if (!planId) return false;
-      navigateRef.current(planDetailPath(planId));
+      const target = cancelled ? null : appOpenLinkTarget(url, apiBaseUrl);
+      if (!target) return false;
+      navigateRef.current(target);
       return true;
     };
     let warmReceived = false;
