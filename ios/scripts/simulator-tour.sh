@@ -12,6 +12,8 @@
 # reload instead of keeping the first one.
 # TOUR_MEDIA (optional) adds these image files to the simulator's photo
 # library before the app starts (the native check picks one).
+# TOUR_GRANT (optional) grants these privacy services (simctl privacy)
+# before the app starts, so no permission alert can cover later steps.
 # TOUR_CALENDAR_APP (optional) shows the iOS Calendar app after the tour.
 #
 # The tour writes markers to the console, which Capacitor's Debug bridge
@@ -105,9 +107,11 @@ maestro_try() {
 }
 
 # iOS asks for full calendar access: shoot the alert, then allow it.
+# With TOUR_GRANT the access is already granted and there is no alert.
 allow_calendar() {
   sleep 2
   xcrun simctl io "$udid" screenshot --type=png "$out/${label}-${name}-$1.png" >/dev/null || true
+  case " ${TOUR_GRANT:-} " in *" calendar "*) return 0 ;; esac
   maestro_try '- tapOn: "Allow Full Access"' ||
     maestro_try '- tapOn: "Allow Full Access"' ||
     echo "::warning::${label}-${name}: could not allow calendar access, see maestro.log"
@@ -141,6 +145,9 @@ for pass in "${passes[@]}"; do
   xcrun simctl ui "$udid" appearance "$appearance"
   xcrun simctl ui "$udid" content_size "$content_size"
   xcrun simctl install "$udid" "$app"
+  for service in ${TOUR_GRANT:-}; do
+    xcrun simctl privacy "$udid" grant "$service" "$bundle_id"
+  done
   if [ -n "${TOUR_MEDIA:-}" ]; then
     # shellcheck disable=SC2086 # a list of files
     xcrun simctl addmedia "$udid" $TOUR_MEDIA

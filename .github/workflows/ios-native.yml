@@ -208,6 +208,9 @@ jobs:
         env:
           TOUR_MEDIA: ${{ github.workspace }}/backend/demo_assets/images/cabin-lake.jpg
           TOUR_CALENDAR_APP: '1'
+          # The alert appears with a varying delay and then covers the photo
+          # picker; granted up front, EventKit still does the real writing.
+          TOUR_GRANT: calendar
         run: |
           set -euo pipefail
           app="$RUNNER_TEMP/ios-native-check/Build/Products/Debug-iphonesimulator/App.app"
