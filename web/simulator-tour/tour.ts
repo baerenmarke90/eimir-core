@@ -11,12 +11,16 @@
  * joined as the persona Lea like the Play screenshots, with the demo banner,
  * tour offer and one-time hints hidden.
  *
+ * With `VITE_SIMULATOR_TOUR=native` it checks Apple Calendar and Apple
+ * Fotos through their native code instead (`./native.ts`).
+ *
  * Markers: `EIMIR_TOUR_SHOT <name>`, `EIMIR_TOUR_TAP <name> <x%> <y%>`
  * (the script taps the point so iOS shows the software keyboard, which a
  * programmatic focus never does), `EIMIR_TOUR_SKIP <name> <reason>` and
  * `EIMIR_TOUR_DONE`.
  */
 import { replayApiRequest, seedPreviewSession } from '../preview/replay';
+import { nativeStubs } from './native';
 
 const STEP_KEY = 'eimir-simulator-tour-step';
 const ACK_TIMEOUT_MS = 120_000;
@@ -24,6 +28,10 @@ const SETTLE_MS = 3500;
 const FOCUS_TIMEOUT_MS = 150_000;
 const CONTENT_TIMEOUT_MS = 30_000;
 const STORE_MODE = import.meta.env.VITE_SIMULATOR_TOUR === 'store';
+// The native feature check (./native.ts): Apple Calendar and Apple Fotos.
+const NATIVE_MODE = import.meta.env.VITE_SIMULATOR_TOUR === 'native';
+const NATIVE_TIMEOUT_MS = 120_000;
+const stubs = NATIVE_MODE ? nativeStubs() : null;
 
 const apiOrigin = new URL(
   String(import.meta.env.VITE_EIMIR_API_BASE_URL ?? window.location.origin),
@@ -72,7 +80,10 @@ const replayFetch: typeof window.fetch = async (input, init) => {
       headers: { 'Content-Type': 'application/json' },
     });
   }
-  return replayApiRequest(request.method.toUpperCase(), url);
+  const method = request.method.toUpperCase();
+  const stubbed = await stubs?.answer(method, url, request);
+  if (stubbed) return stubbed;
+  return replayApiRequest(method, url);
 };
 if (!STORE_MODE) window.fetch = replayFetch;
 
@@ -229,6 +240,133 @@ const qaSteps: Step[] = [
   async () => {
     await settled();
     await shot('05-moments');
+    return 'next';
+  },
+];
+
+function fail(name: string, reason: string): void {
+  marker('FAIL', name, reason.replaceAll(/\s+/g, '_'));
+}
+
+function visible(element: Element): boolean {
+  return element.getClientRects().length > 0;
+}
+
+function buttonWith(root: ParentNode, text: string): HTMLButtonElement | null {
+  return (
+    [...root.querySelectorAll<HTMLButtonElement>('button')].find(
+      (button) => visible(button) && (button.textContent ?? '').includes(text),
+    ) ?? null
+  );
+}
+
+/** Apple Calendar on the iPhone (#55): permission, calendar, EventKit. */
+async function nativeCalendar(): Promise<void> {
+  await settled();
+  await shot('n01-calendar');
+  const apple = buttonWith(document, 'Apple');
+  if (!apple) return fail('n01-calendar', 'no-apple-calendar-entry');
+  apple.click();
+  await wait(2500);
+  // iOS asks for full calendar access; the script allows it.
+  marker('ALLOW', 'n02-calendar-permission');
+  const radio = await until(
+    () =>
+      [
+        ...document.querySelectorAll<HTMLInputElement>(
+          '.calendar-sync-calendars input[type="radio"]',
+        ),
+      ].find((input) => !input.disabled && visible(input)),
+    NATIVE_TIMEOUT_MS,
+  );
+  if (!radio) {
+    const shown = document.querySelector('[role="alert"]')?.textContent ?? '';
+    return fail('n03-calendar-choose', `no-writable-calendar ${shown}`);
+  }
+  radio.click();
+  await wait(1500);
+  await shot('n03-calendar-choose');
+  const sheet = radio.closest('[role="dialog"]') ?? document;
+  const confirm = [...sheet.querySelectorAll<HTMLButtonElement>('button')]
+    .filter((button) => visible(button) && !button.disabled)
+    .at(-1);
+  console.log(`tour: confirming with "${confirm?.textContent ?? ''}"`);
+  confirm?.click();
+  const results = await until(
+    () => stubs?.calendarResults(),
+    NATIVE_TIMEOUT_MS,
+  );
+  if (!results) return fail('n04-calendar-synced', 'no-device-results');
+  const written = results.filter(
+    (result) => result.outcome === 'SYNCED' && result.eventRef,
+  );
+  if (written.length !== 2)
+    return fail('n04-calendar-synced', JSON.stringify(results));
+  console.log('tour: calendar check passed, 2 events written by EventKit');
+  await wait(SETTLE_MS);
+  await shot('n04-calendar-synced');
+}
+
+/** Apple Fotos (#56): Apple's picker returns the original into the draft. */
+async function nativePhotos(): Promise<void> {
+  navigate('/story/memories/new');
+  await settled();
+  const intake =
+    document.querySelector<HTMLButtonElement>(
+      '.composer-diary-intake [aria-haspopup="dialog"]',
+    ) ??
+    [
+      ...document.querySelectorAll<HTMLButtonElement>(
+        '.composer-tool-row button',
+      ),
+    ].find((button) => button.querySelector('.eimir-icon-foto')) ??
+    buttonWith(document, 'Medien hinzufügen');
+  if (!intake) return fail('n05-media-sheet', 'no-media-intake');
+  intake.click();
+  const sheet = await until(() =>
+    [...document.querySelectorAll('.photo-source-sheet')].find(visible),
+  );
+  if (!sheet) return fail('n05-media-sheet', 'no-source-sheet');
+  await wait(1500);
+  await shot('n05-media-sheet');
+  const apple = buttonWith(sheet, 'Apple Fotos');
+  if (!apple) return fail('n05-media-sheet', 'no-apple-photos-entry');
+  apple.click();
+  await wait(3000);
+  // Apple's picker is system UI; the script picks the first photo.
+  marker('PICK', 'n06-apple-picker');
+  const image = await until(
+    () =>
+      [...document.querySelectorAll<HTMLImageElement>('main img')].find(
+        (candidate) =>
+          visible(candidate) &&
+          candidate.src.startsWith('blob:') &&
+          candidate.complete &&
+          candidate.naturalWidth > 0,
+      ),
+    NATIVE_TIMEOUT_MS,
+  );
+  if (!image) return fail('n07-photo-in-draft', 'no-photo-in-draft');
+  console.log(
+    `tour: picked photo ${image.naturalWidth}x${image.naturalHeight}, upload ${JSON.stringify(stubs?.photoUpload() ?? null)}`,
+  );
+  await wait(SETTLE_MS);
+  await shot('n07-photo-in-draft');
+}
+
+const nativeSteps: Step[] = [
+  async () => {
+    await settled();
+    seedPreviewSession('de');
+    window.history.replaceState({}, '', '/more/settings/calendar');
+    return 'reload';
+  },
+  async () => {
+    await nativeCalendar();
+    return 'next';
+  },
+  async () => {
+    await nativePhotos();
     return 'next';
   },
 ];
@@ -391,9 +529,10 @@ async function runTour(): Promise<void> {
     if ((await storeRun()) === 'done') marker('DONE');
     return;
   }
+  const steps = NATIVE_MODE ? nativeSteps : qaSteps;
   let index = Number(window.sessionStorage.getItem(STEP_KEY) ?? '0');
-  while (index < qaSteps.length) {
-    const outcome = await qaSteps[index]();
+  while (index < steps.length) {
+    const outcome = await steps[index]();
     index += 1;
     window.sessionStorage.setItem(STEP_KEY, String(index));
     if (outcome === 'reload') {
