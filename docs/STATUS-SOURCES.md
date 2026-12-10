@@ -34,8 +34,8 @@ being duplicated into prose across several documents.
 
 These surfaces are intentionally **not** independent living status sources:
 
-- root `README.md` — stable product/repository overview plus links to the
-  authoritative status and roadmap;
+- root `README.md` — stable product/repository overview; it carries no status and no
+  roadmap;
 - `docs/ROADMAP.md` — milestone sequence, scope boundaries, dependencies, and
   Release Gate definitions;
 - `docs/assets/roadmap/roadmap-overview.svg` — visual release sequence only.
