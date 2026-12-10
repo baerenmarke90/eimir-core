@@ -2,6 +2,27 @@
 
 These rules apply to AI-assisted and human implementation work in this repository.
 
+## Private project handbook
+
+Project facts that this public repository does not hold live in the master handbook of the
+private repository `baerenmarke90/eimir-pro`: `MASTER.md` and the chapters in `docs/handbook/`.
+It owns the release procedure for both stores, server operations, the demo, the development
+environment, marketing, the Product Owner's decisions and standing instructions, and dated
+follow-ups.
+
+A session that can read that repository reads `MASTER.md` and the chapter that owns its task
+before other work, and records new project facts and Product Owner decisions there before it
+ends:
+
+```sh
+gh api repos/baerenmarke90/eimir-pro/contents/MASTER.md -H "Accept: application/vnd.github.raw"
+gh api repos/baerenmarke90/eimir-pro/contents/docs/handbook/<chapter>.md -H "Accept: application/vnd.github.raw"
+```
+
+A session without access to that repository says so in its first reply, works from this
+repository's documentation, and asks the Product Owner for the facts it lacks. Handbook
+content stays private: keep it out of this repository, its issues, and its pull requests.
+
 ## Task continuity and delivery evidence
 
 - **Establish the current baseline.** Before implementation or release work, inspect
