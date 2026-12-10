@@ -307,6 +307,9 @@ img { max-width: 100%; }
 .closing-card > :not(.ring) { position: relative; }
 .closing-card h2 { font-size: clamp(1.875rem, 1.4rem + 2vw, 2.75rem); line-height: 1.12; letter-spacing: -0.015em; max-width: 18ch; margin-inline: auto; }
 .closing-card .button { margin-top: var(--space-8); }
+/* Topic pages repeat the store link and the Pro note under the closing action. */
+.closing-card .stores { justify-content: center; }
+.closing-card .hint { max-width: 32rem; margin-inline: auto; }
 
 /* Legal pages */
 .legal .bar { flex-wrap: wrap; row-gap: var(--space-1); }
@@ -319,6 +322,10 @@ img { max-width: 100%; }
 footer { border-top: 1px solid var(--color-border); padding-block: 28px var(--space-10); color: var(--color-text-secondary); font-size: 0.875rem; line-height: 1.45; }
 footer ul { list-style: none; display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-5); padding: 0; margin: 0 0 14px; }
 footer a { display: inline-flex; align-items: center; min-height: var(--size-touch); }
+/* The occasion pages, listed above the legal links. */
+.footer-topics { margin-bottom: var(--space-2); }
+.footer-topics p { color: var(--color-text); font-weight: 600; }
+.footer-topics a[aria-current="page"] { color: var(--color-text); text-decoration: none; }
 
 /* Breakpoints follow layout.breakpoint: medium from 600px, expanded from 840px. */
 @media (min-width: 600px) {
