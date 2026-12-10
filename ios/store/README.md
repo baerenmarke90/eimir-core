@@ -171,13 +171,25 @@ Notes for the account holder:
 
 ## Screenshot plan
 
-App Store Connect needs at least one set per device class; the largest size is used for smaller
-devices automatically. Upload up to 10 per locale.
+App Store Connect groups screenshots by display category, not by inch size. Check the current
+[screenshot specifications](https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications)
+before producing a set. Upload up to 10 per locale; PNG or JPEG, no alpha channel.
 
-| Device class | Required size (portrait) | Simulator |
+| Category in App Store Connect | Accepted size (portrait) | Status |
 | --- | --- | --- |
-| iPhone 6.9" | 1320 × 2868 (or 1290 × 2796) | iPhone 17 Pro Max / iPhone 16 Pro Max |
-| iPad 13" | 2064 × 2752 (or 2048 × 2732) | iPad Pro 13-inch (M4 or later) |
+| iPhone with Dynamic Island, medium display | **1206 × 2622** or 1179 × 2556 | **required**; it is the first iPhone tab |
+| iPhone with Dynamic Island, large display | 1320 × 2868, 1290 × 2796 or 1260 × 2736 | optional |
+| iPad 13" | 2064 × 2752 (or 2048 × 2732) | required for the iPad app |
+
+**A 1320 × 2868 image is rejected in the required medium-display tab** with an "invalid file dimensions"
+error (this happened twice on 2026-12-10: the v1.1 set and the Valentine custom product
+page). Every iPhone set handed over for upload therefore includes a 1206 × 2622 version. The
+committed sets are captured at 1320 × 2868 on the iPhone 17 Pro Max simulator; derive the medium
+version by scaling to 1207 × 2622 and cropping one pixel column (the aspect ratios differ by 0.07 %):
+
+```bash
+python -c "import sys;from PIL import Image;Image.open(sys.argv[1]).convert('RGB').resize((1207,2622),Image.LANCZOS).crop((0,0,1206,2622)).save(sys.argv[2])" in.png out.png
+```
 
 Screens, in this order (same story as the Play set, `android/store/locales/<locale>.json` captions):
 
@@ -195,7 +207,7 @@ portrait; add landscape only if it reads better.
 
 The committed de-DE set is in `ios/fastlane/screenshots/de-DE/`, the
 [fastlane `deliver`](https://docs.fastlane.tools/actions/deliver/) screenshot layout:
-`iphone-NN_<screen>.png` (1320 × 2868) and `ipad-NN_<screen>.png` (2064 × 2752). `deliver` tells the
+`iphone-NN_<screen>.png` (1320 × 2868, large display; derive the required 1206 × 2622 version as above) and `ipad-NN_<screen>.png` (2064 × 2752). `deliver` tells the
 device class by the image size and keeps the file-name order. Upload them in App Store Connect by
 hand (Media Manager, in file-name order) or with `deliver` once the account exists.
 
