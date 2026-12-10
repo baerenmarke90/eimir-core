@@ -1,4 +1,4 @@
-"""Migration 0208 allows on-device calendar connections (#55) and is reversible."""
+"""Migration 0209 allows on-device calendar connections (#55) and is reversible."""
 
 from __future__ import annotations
 
@@ -16,12 +16,12 @@ pytestmark = [pytest.mark.integration, requires_database]
 
 _DEFINITION = text(
     "SELECT pg_get_constraintdef(oid) FROM pg_constraint "
-    "WHERE conrelid = 'calendar_connections'::regclass AND conname = 'ck_calendar_connections_provider_is_known'"
-)
+    "WHERE conrelid = 'calendar_connections'::regclass AND conname = :name"
+).bindparams(name="ck_calendar_connections_provider_is_known")
 
 
 def test_device_provider_is_allowed_only_after_the_upgrade(session):  # type: ignore[no-untyped-def]
-    migration = ScriptDirectory.from_config(Config("alembic.ini")).get_revision("0208").module
+    migration = ScriptDirectory.from_config(Config("alembic.ini")).get_revision("0209").module
     context = MigrationContext.configure(
         session.connection(), opts={"target_metadata": Base.metadata}
     )

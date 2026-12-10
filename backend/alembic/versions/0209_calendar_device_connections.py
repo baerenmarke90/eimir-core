@@ -5,16 +5,16 @@ EventKit. Its ``calendar_connections`` row has the provider ``DEVICE`` and no
 credentials; the protected payload holds only the hash of a key the device
 keeps.
 
-Revision ID: 0208
-Revises: 0207
+Revision ID: 0209
+Revises: 0208
 """
 
 from __future__ import annotations
 
 from alembic import op
 
-revision = "0208"
-down_revision = "0207"
+revision = "0209"
+down_revision = "0208"
 branch_labels = None
 depends_on = None
 
