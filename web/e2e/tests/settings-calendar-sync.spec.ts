@@ -1,9 +1,9 @@
-import AxeBuilder from '../support/axe';
 import { expect, type Page, type Route, test } from '@playwright/test';
 import calendarSync from '../../src/i18n/locales/calendarSync';
 import de from '../../src/i18n/locales/de';
 import proPaywall from '../../src/i18n/locales/proPaywall';
 import { fulfillDefaultAppIcon } from '../support/appIcon';
+import AxeBuilder from '../support/axe';
 import { fulfillEmptyMomentPlaces } from '../support/photoSources';
 import { fulfillDefaultProductContext } from '../support/productContext';
 import {
@@ -152,9 +152,10 @@ async function installApiMocks(
         return;
       }
       state.connected = true;
-      const icloud = String(
-        (request.postDataJSON() as { url?: string }).url,
-      ).includes('icloud.com');
+      const { url } = request.postDataJSON() as { url?: string };
+      const icloud = url
+        ? new URL(url).hostname.endsWith('.icloud.com')
+        : false;
       await fulfillJson(
         {
           connection: {
