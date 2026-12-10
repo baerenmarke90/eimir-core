@@ -17,6 +17,7 @@ from eimir.milestones.models import Milestone
 from eimir.people.models import RelatedPerson
 from eimir.plans.models import WITH_RESTING, Plan
 from eimir.plugins.manifest import AttachmentRule, PluginTable, attachment_rules
+from eimir.wishes.models import Wish
 
 
 class OwnerAttachmentBinding(StrEnum):
@@ -32,7 +33,14 @@ class OwnerAttachmentBinding(StrEnum):
 def _resource_binding(
     session: Session,
     *,
-    model: (type[Memory] | type[HeartMoment] | type[Milestone] | type[RelatedPerson] | type[Plan]),
+    model: (
+        type[Memory]
+        | type[HeartMoment]
+        | type[Milestone]
+        | type[RelatedPerson]
+        | type[Plan]
+        | type[Wish]
+    ),
     parent_id: UUID,
     account_id: UUID,
     attachment_space_id: UUID | None,
@@ -146,6 +154,14 @@ def classify_owner_attachment(
         return _resource_binding(
             session,
             model=RelatedPerson,
+            parent_id=parent_id,
+            account_id=account_id,
+            attachment_space_id=attachment.space_id,
+        )
+    if parent_type == "WISH":
+        return _resource_binding(
+            session,
+            model=Wish,
             parent_id=parent_id,
             account_id=account_id,
             attachment_space_id=attachment.space_id,

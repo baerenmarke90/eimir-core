@@ -14907,6 +14907,13 @@
           "nullable": false,
           "type": "jsonb"
         },
+        "photo_attachment_id": {
+          "default": null,
+          "generated": null,
+          "identity": null,
+          "nullable": true,
+          "type": "uuid"
+        },
         "privacy_class": {
           "default": null,
           "generated": null,
@@ -14986,6 +14993,10 @@
           "definition": "FOREIGN KEY (owner_id) REFERENCES accounts(id) ON DELETE RESTRICT",
           "kind": "f"
         },
+        "fk_wishes_photo_attachment_id_attachments": {
+          "definition": "FOREIGN KEY (photo_attachment_id) REFERENCES attachments(id) ON DELETE SET NULL",
+          "kind": "f"
+        },
         "fk_wishes_space_id_spaces": {
           "definition": "FOREIGN KEY (space_id) REFERENCES spaces(id) ON DELETE CASCADE",
           "kind": "f"
@@ -14997,6 +15008,10 @@
         "uq_wishes_id_space_id": {
           "definition": "UNIQUE (id, space_id)",
           "kind": "u"
+        },
+        "uq_wishes_photo_attachment": {
+          "definition": "UNIQUE (photo_attachment_id)",
+          "kind": "u"
         }
       },
       "indexes": {
@@ -15007,7 +15022,8 @@
         "ix_wishes_space_id_series_id": "CREATE INDEX ix_wishes_space_id_series_id ON public.wishes USING btree (space_id, series_id)",
         "ix_wishes_space_id_status": "CREATE INDEX ix_wishes_space_id_status ON public.wishes USING btree (space_id, status)",
         "pk_wishes": "CREATE UNIQUE INDEX pk_wishes ON public.wishes USING btree (id)",
-        "uq_wishes_id_space_id": "CREATE UNIQUE INDEX uq_wishes_id_space_id ON public.wishes USING btree (id, space_id)"
+        "uq_wishes_id_space_id": "CREATE UNIQUE INDEX uq_wishes_id_space_id ON public.wishes USING btree (id, space_id)",
+        "uq_wishes_photo_attachment": "CREATE UNIQUE INDEX uq_wishes_photo_attachment ON public.wishes USING btree (photo_attachment_id)"
       }
     },
     "worker_heartbeats": {

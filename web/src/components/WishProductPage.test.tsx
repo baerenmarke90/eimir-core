@@ -41,6 +41,8 @@ const OPEN_WISH: WishDetail = {
   plan: null,
   hasMemory: false,
   followedFromWishId: null,
+  linkUrl: null,
+  photoAttachmentId: null,
   seriesId: 'wish-1',
   seriesPosition: 1,
   id: 'wish-1',
@@ -216,6 +218,8 @@ describe('WishProductPage actions menu', () => {
         i18n.t('m5s3.wish.planAction'),
         i18n.t('m5s3.wish.experiencedAction'),
         i18n.t('common.edit'),
+        // Browsers without the Web Share API copy the protected Wish link.
+        i18n.t('wishShare.copyLink'),
         i18n.t('m5s3.wish.reminder.action'),
         i18n.t('common.delete'),
       ]),
@@ -254,6 +258,7 @@ describe('WishProductPage actions menu', () => {
     await openMenu(user);
     expect(menuRowTitles()).toEqual([
       i18n.t('common.edit'),
+      i18n.t('wishShare.copyLink'),
       i18n.t('common.delete'),
     ]);
   });

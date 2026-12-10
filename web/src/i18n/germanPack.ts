@@ -37,6 +37,7 @@ import memoryMap from './locales/memoryMap';
 import memoryProduct from './locales/memoryProduct';
 import memoryWorldSettings from './locales/memoryWorldSettings';
 import memoryWorlds from './locales/memoryWorlds';
+import momentEditor from './locales/momentEditor';
 import motionSettings from './locales/motionSettings';
 import navigation from './locales/navigation';
 import notificationSettings from './locales/notificationSettings';
@@ -77,7 +78,6 @@ import taskBoundary from './locales/taskBoundary';
 import taskSheets from './locales/taskSheets';
 import uploadFailure from './locales/uploadFailure';
 import video from './locales/video';
-import momentEditor from './locales/momentEditor';
 import voiceNotes from './locales/voiceNotes';
 import webViewNotice from './locales/webViewNotice';
 import wirCheckIn from './locales/wirCheckIn';
@@ -90,6 +90,7 @@ import wishFacts from './locales/wishFacts';
 import wishJourney from './locales/wishJourney';
 import wishRepeat from './locales/wishRepeat';
 import wishSelection from './locales/wishSelection';
+import wishShare from './locales/wishShare';
 
 export const germanResources = {
   ...de,
@@ -117,6 +118,7 @@ export const germanResources = {
   wishJourney,
   wishDateProposal,
   wishRepeat,
+  wishShare,
   wishFacts,
   wishConcealment,
   memoryConcealment,

@@ -17,7 +17,9 @@ Name | Type
 `hasRestingPlan` | boolean
 `hiddenDuringGame` | boolean
 `id` | string
+`linkUrl` | string
 `memoryPhoto` | [WishMemoryPhoto](WishMemoryPhoto.md)
+`photoAttachmentId` | string
 `plan` | [WishPlanReference](WishPlanReference.md)
 `seriesId` | string
 `seriesPosition` | number
@@ -46,7 +48,9 @@ const example = {
   "hasRestingPlan": null,
   "hiddenDuringGame": null,
   "id": null,
+  "linkUrl": null,
   "memoryPhoto": null,
+  "photoAttachmentId": null,
   "plan": null,
   "seriesId": null,
   "seriesPosition": null,

@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import type { WishDetail } from '../api/generated/models/WishDetail';
-import { groupCompletedSeries } from './wishSeries';
 import {
   completedYears,
   matchesPlanningSearch,
@@ -8,6 +7,7 @@ import {
   wishAge,
   wishTags,
 } from './wishList';
+import { groupCompletedSeries } from './wishSeries';
 
 const LEA = { id: 'lea', displayName: 'Lea', isFormerMember: false };
 
@@ -28,6 +28,8 @@ function wish(
     status: 'OPEN',
     version: 1,
     tags: [],
+    linkUrl: null,
+    photoAttachmentId: null,
     followedFromWishId: null,
     seriesId: id,
     seriesPosition: 1,

@@ -32,11 +32,11 @@ import {
 } from '../client/discreetPlans';
 import { formatCalendarDate } from '../client/formatRecency';
 import { photoPlaceMapUrl } from '../client/photoPlaces';
-import { usePlanStoryCapture } from '../client/planStoryCapture';
 import {
   planScheduleLabel,
   planStatusWord,
 } from '../client/planningPresentation';
+import { usePlanStoryCapture } from '../client/planStoryCapture';
 import {
   ClientProblemError,
   normalizeClientError,
@@ -51,7 +51,6 @@ import {
   planContentsSentence,
 } from '../client/restingPlan';
 import { appRoutePath, planDetailPath, wishDetailPath } from '../client/routes';
-import { postSnackbar } from '../client/snackbar';
 import {
   dateFromInput,
   dateOnlyInput,
@@ -64,6 +63,7 @@ import {
   planScheduleTimeInput,
   type SharedPlanningApis,
 } from '../client/sharedPlanning';
+import { postSnackbar } from '../client/snackbar';
 import { useTaskOrigin } from '../client/taskOrigin';
 import { usePlanFileDrafts } from '../client/usePlanFileDrafts';
 import { planPhotos, usePlanPhotoDrafts } from '../client/usePlanPhotoDrafts';
@@ -92,11 +92,12 @@ import { MomentMapLink } from './MomentMapLink';
 import { NativeDateInput } from './NativeDateField';
 import {
   ComposerDescriptionField,
-  ComposerTool,
   ComposerMoreTools,
+  ComposerTool,
   ComposerToolRow,
 } from './PageComposer';
 import { PlaceChoicePicker } from './PlaceChoicePicker';
+import { PlanAnticipationChoice } from './PlanAnticipationChoice';
 import { PlanCalendarSheet } from './PlanCalendarSheet';
 import { PlanCollectionLinks } from './PlanCollectionLinks';
 import { PlanCover } from './PlanCover';
@@ -115,7 +116,6 @@ import {
 import { PlanStoryContinuation } from './PlanStoryContinuation';
 import { PlanStoryLinks } from './PlanStoryLinks';
 import { PlanWishLink } from './PlanWishLink';
-import { PlanAnticipationChoice } from './PlanAnticipationChoice';
 import { ProblemState } from './ProblemState';
 import { ShortTaskSheet, type ShortTaskSheetHandle } from './ShortTaskSheet';
 import { ComposerHeader } from './StoryFormPageShell';
@@ -124,6 +124,7 @@ import { UiState } from './UiState';
 import { usePlanCompletion } from './usePlanCompletion';
 import { useTransientFlag } from './useTransientFlag';
 import { WishOriginMark } from './WishJourney';
+import { WishOriginMedia } from './WishOriginMedia';
 import './SharedPlanningPages.css';
 import './PlanningReference.css';
 
@@ -872,6 +873,15 @@ export function PlanProductPage({
                 {t('wishJourney.fromWish')}
               </WishOriginMark>
             </Link>
+          ) : null}
+          {plan.sourceWishId && !concealed ? (
+            <WishOriginMedia
+              wishId={plan.sourceWishId}
+              spaceId={spaceId}
+              apis={apis}
+              apiBaseUrl={apiBaseUrl}
+              accessToken={accessToken}
+            />
           ) : null}
           {concealed ? (
             <section className="discreet-panel">

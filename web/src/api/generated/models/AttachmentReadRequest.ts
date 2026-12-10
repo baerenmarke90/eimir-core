@@ -49,6 +49,7 @@ export const AttachmentReadRequestParentTypeEnum = {
     MILESTONE: 'MILESTONE',
     RELATED_PERSON: 'RELATED_PERSON',
     PLAN: 'PLAN',
+    WISH: 'WISH',
     HEART_HUNT_ROUND: 'HEART_HUNT_ROUND',
     NONE: 'NONE'
 } as const;
