@@ -71,7 +71,7 @@ with these additions:
 
 | Field | Value | Note |
 | --- | --- | --- |
-| Name | `eimir. – Euer Ort zu zweit` / `eimir. – A place for two` | Must be unique in the App Store; if taken, fall back to `eimir. – zu zweit` |
+| Name | `eimir. – die App für Paare` / `eimir. – the app for couples` | Same as the Google Play title (both stores stay in sync, PO 2026-12-10). Changes only with a new version (1.1) |
 | Bundle ID | `de.eimir.app` | Same as Android; see `docs/operations/app-store-billing.md` |
 | SKU | `de.eimir.app` | Internal, not shown |
 | Primary category | Lifestyle (`LIFESTYLE`) | Same intent as the Play listing; private life together |
