@@ -110,7 +110,7 @@ export function nativeStubs(): NativeStubs {
           expectedVersion: null,
           overwrite: false,
           event: {
-            title: 'Abendessen am See',
+            title: 'Dinner by the lake',
             notes: 'eimir. simulator check',
             location: null,
             url: null,
@@ -128,7 +128,7 @@ export function nativeStubs(): NativeStubs {
           expectedVersion: null,
           overwrite: false,
           event: {
-            title: 'Wandertag',
+            title: 'Hiking day',
             notes: null,
             location: null,
             url: null,

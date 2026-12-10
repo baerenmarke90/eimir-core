@@ -20,6 +20,7 @@
  * `EIMIR_TOUR_DONE`.
  */
 import { replayApiRequest, seedPreviewSession } from '../preview/replay';
+import photoSources from '../src/i18n/locales/photoSources';
 import { nativeStubs } from './native';
 
 const STEP_KEY = 'eimir-simulator-tour-step';
@@ -320,7 +321,7 @@ async function nativePhotos(): Promise<void> {
         '.composer-tool-row button',
       ),
     ].find((button) => button.querySelector('.eimir-icon-foto')) ??
-    buttonWith(document, 'Medien hinzufügen');
+    buttonWith(document, photoSources.addMedia);
   if (!intake) return fail('n05-media-sheet', 'no-media-intake');
   intake.click();
   const sheet = await until(() =>
@@ -329,7 +330,7 @@ async function nativePhotos(): Promise<void> {
   if (!sheet) return fail('n05-media-sheet', 'no-source-sheet');
   await wait(1500);
   await shot('n05-media-sheet');
-  const apple = buttonWith(sheet, 'Apple Fotos');
+  const apple = buttonWith(sheet, photoSources.apple);
   if (!apple) return fail('n05-media-sheet', 'no-apple-photos-entry');
   apple.click();
   await wait(3000);
