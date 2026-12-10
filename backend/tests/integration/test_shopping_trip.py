@@ -410,9 +410,9 @@ class TestEvents:
 
         finish(client, couple, collection["id"], [item["id"] for item in items])
 
-        events = session.scalars(select(OutboxEvent).order_by(OutboxEvent.created_at)).all()[
-            before:
-        ]
+        events = session.scalars(
+            select(OutboxEvent).order_by(OutboxEvent.created_at, OutboxEvent.id)
+        ).all()[before:]
         types = [event.event_type for event in events]
         assert types.count("COLLECTION_ITEM_DELETED") == 2
         assert types.count("COLLECTION_UPDATED") == 1
