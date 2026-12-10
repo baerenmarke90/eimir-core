@@ -489,9 +489,9 @@ class TestIdempotency:
         event_types = [
             event.event_type
             for event in session.execute(
-                select(OutboxEvent).where(
-                    OutboxEvent.event_type.in_(["PLAN_CREATED", "WISH_PLANNED"])
-                )
+                select(OutboxEvent)
+                .where(OutboxEvent.event_type.in_(["PLAN_CREATED", "WISH_PLANNED"]))
+                .order_by(OutboxEvent.created_at, OutboxEvent.id)
             ).scalars()
         ]
         assert event_types == ["PLAN_CREATED", "WISH_PLANNED"]
@@ -540,9 +540,9 @@ class TestSourceCompletion:
         event_types = [
             event.event_type
             for event in session.execute(
-                select(OutboxEvent).where(
-                    OutboxEvent.event_type.in_(["PLAN_COMPLETED", "WISH_COMPLETED"])
-                )
+                select(OutboxEvent)
+                .where(OutboxEvent.event_type.in_(["PLAN_COMPLETED", "WISH_COMPLETED"]))
+                .order_by(OutboxEvent.created_at, OutboxEvent.id)
             ).scalars()
         ]
         assert event_types == ["PLAN_COMPLETED", "WISH_COMPLETED"]
@@ -714,9 +714,11 @@ class TestReturnToWish:
 
         latest = list(
             session.execute(
-                select(OutboxEvent).where(
+                select(OutboxEvent)
+                .where(
                     OutboxEvent.event_type.in_(["PLAN_UPDATED", "PLAN_DELETED", "WISH_REOPENED"])
                 )
+                .order_by(OutboxEvent.created_at, OutboxEvent.id)
             ).scalars()
         )
         assert [event.event_type for event in latest] == ["PLAN_UPDATED", "WISH_REOPENED"]
