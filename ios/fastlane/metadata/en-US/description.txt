@@ -16,6 +16,7 @@ PLANNING
 
 LISTS AND NOTES
 • Shared shopping, packing and to-do lists
+• A watchlist for the series and films you want to watch together
 • Shared notes
 • Private notes and gift ideas that only you see
 
@@ -27,7 +28,7 @@ EIMIR. PRO
 • One-time messages
 • Memory worlds and more designs
 • Photos from Immich
-• Plans in your shared calendar via CalDAV
+• Your plans in your calendar: on iPhone straight into Apple Calendar, no password needed
 • Short videos and 50 GB instead of 5 GB of storage
 
 One Pro subscription covers both of you, so you need only one. It costs €7.99 a month or €59.99 a year; the prices in the App Store purchase dialog apply. Payment is charged to your Apple Account. The subscription renews automatically unless you cancel it in your Apple Account's subscription settings at least 24 hours before the end of the current period. Pro then stays active until the end of the paid period. When Pro ends, your memories, photos and finished recaps stay readable.

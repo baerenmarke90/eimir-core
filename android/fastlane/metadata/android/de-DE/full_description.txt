@@ -16,6 +16,7 @@ Euer Startpunkt zeigt, wie lange ihr schon zusammen seid, eure Stimmung und eure
 
 <b>Listen und Notizen</b>
 • Gemeinsame Einkaufs-, Pack- und To-do-Listen
+• Eine Watchlist für Serien und Filme, die ihr zusammen schauen wollt
 • Geteilte Notizen
 • Private Notizen und Geschenkideen, die nur sieht, wer sie angelegt hat
 

@@ -19,5 +19,9 @@ ACCOUNT DELETION
 USER-GENERATED CONTENT
 Content is visible only to the two members of one private space. A person joins a space only through an invitation link or code that the other member creates and hands over. Either person can leave the space at any time ("More" > "Settings" > "App and account"), which ends all contact with the other person. There is no public or shared-with-strangers content, so no content moderation, reporting or blocking of unknown users applies.
 
+NEW IN 1.1
+- Apple Calendar (Pro): in the plan calendar settings, "Apple Kalender (iCloud)" asks for full calendar access. The app writes the space's plans into the calendar the user picks and reads them back only to notice edits made in the Calendar app; it never deletes events changed there. Requires Pro (sandbox purchase, see above).
+- The Universal Link https://app.eimir.de/plan/ideas opens the date ideas screen in the app. It is used as the deep link of an In-App Event.
+
 PERMISSIONS
-Push notifications are off until you turn them on in the app settings; iOS then asks for permission. Photos are chosen with the system photo picker. Camera and microphone are used only when you take a photo or record a voice message. Location is used only after you turn on distance sharing (Pro); it is rounded on the device.
+Push notifications are off until you turn them on in the app settings; iOS then asks for permission. Photos are chosen with the system photo picker. Camera and microphone are used only when you take a photo or record a voice message. Location is used only after you turn on distance sharing (Pro); it is rounded on the device. Calendar access is requested only when you connect Apple Calendar (Pro).

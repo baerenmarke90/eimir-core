@@ -1,0 +1,8 @@
+New in eimir. 1.1:
+
+• Watchlist: a list for the series and films you want to watch together.
+• Apple Calendar (Pro): your plans go straight into your iPhone's calendar, no extra password needed.
+• Photos: the large 48-megapixel photos from current iPhones can now be added.
+• Links to the date ideas open the app directly.
+
+Plus many small improvements.

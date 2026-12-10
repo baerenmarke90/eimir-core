@@ -16,6 +16,7 @@ PLANEN
 
 LISTEN UND NOTIZEN
 • Gemeinsame Einkaufs-, Pack- und To-do-Listen
+• Eine Watchlist für Serien und Filme, die ihr zusammen schauen wollt
 • Geteilte Notizen
 • Private Notizen und Geschenkideen, die nur du siehst
 
@@ -27,7 +28,7 @@ EIMIR. PRO
 • Einmal-Nachrichten
 • Erinnerungswelten und weitere Designs
 • Fotos aus Immich übernehmen
-• Pläne im gemeinsamen Kalender per CalDAV
+• Eure Pläne im Kalender: auf dem iPhone direkt in Apple Kalender, ohne Passwort
 • Kurze Videos und 50 GB statt 5 GB Speicher
 
 Ein Pro-Abo gilt für euch beide, ihr braucht also nur eines. Es kostet 7,99 € im Monat oder 59,99 € im Jahr; maßgeblich sind die Preise im Kaufdialog des App Store. Du bezahlst über deinen Apple Account. Das Abo verlängert sich automatisch, wenn du es nicht spätestens 24 Stunden vor Ende des Zeitraums in den Abo-Einstellungen deines Apple Account kündigst. Pro bleibt dann bis zum Ende des bezahlten Zeitraums aktiv. Endet Pro, bleiben eure Erinnerungen, Fotos und fertigen Rückblicke lesbar.
