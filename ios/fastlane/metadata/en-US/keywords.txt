@@ -1,1 +1,1 @@
-partner,relationship,long distance,anniversary,date ideas,countdown,journal,photo album,bucket list
+partner,relationship,long distance,anniversary,date ideas,countdown,journal,photo album,wish list
