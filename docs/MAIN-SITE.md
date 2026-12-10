@@ -71,8 +71,8 @@ The occasion pages (Valentinstag, Fernbeziehung, Jahrestag, Hochzeit) reuse the 
 classes: an intro with the two phones, two feature sections with a device frame each, and a closing
 call to action with the App Store link and a note on what Pro covers. The Google Play link is
 prepared as the same `google-play:` comment as on the home page. They are linked from the footer of
-the home pages and of each other. Copy follows the marketing rules: couples only, the reader as "du",
-the other person as "dein Partner oder deine Partnerin", only features production offers, Pro
+the home pages and of each other. Copy follows the marketing rules: couples only, the reader addressed
+informally, the other person named with the gendered German pair, only features production offers, Pro
 features marked, no "Space", no end-to-end claim, no Google Photos or Google Calendar.
 `tools/ci/test_main_site.py` checks the tags, the sitemap, the store links and the forbidden words.
 
