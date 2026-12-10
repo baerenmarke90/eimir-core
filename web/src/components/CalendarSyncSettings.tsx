@@ -24,9 +24,16 @@ import {
   useCalendarSync,
 } from '../client/calendarSync';
 import { isClientOnline } from '../client/connectivity';
+import {
+  connectDeviceCalendar,
+  DeviceCalendarAccessError,
+  deviceCalendarChosen,
+  deviceCalendarSupported,
+  runDeviceCalendarSync,
+} from '../client/deviceCalendar';
 import { planListTitle } from '../client/discreetPlans';
-import { proPaywallPath } from '../client/routes';
 import { usePartnerText } from '../client/partnerNickname';
+import { proPaywallPath } from '../client/routes';
 import { resolvedLocale, useTranslation } from '../i18n';
 import { isCapacitorNative } from '../pwa';
 import { EimirIcon } from './EimirIcon';
@@ -55,6 +62,7 @@ type Step =
       label: string | null;
       calendars: CalendarOption[];
       switching: boolean;
+      device?: boolean;
     };
 
 const GOOGLE_RETURN = 'calendarGoogle';
@@ -134,7 +142,10 @@ export function CalendarSyncSettings(props: Props) {
       const next = await action();
       if (next) replace(next);
     } catch (failure) {
-      const key = await calendarSyncErrorKey(failure);
+      const key =
+        failure instanceof DeviceCalendarAccessError
+          ? 'calendarSync.device.accessDenied'
+          : await calendarSyncErrorKey(failure);
       // Apple refuses the normal Apple ID password; say which one it needs.
       setProblem(
         t(
@@ -173,9 +184,13 @@ export function CalendarSyncSettings(props: Props) {
   const sponsorConnection = view.connections.find(
     (connection) => connection.id === target?.connectionId,
   );
+  // The iOS app writes device calendars itself (#55); elsewhere they stay on the phone.
+  const onDevice = deviceCalendarSupported();
   const openConnections = view.connections.filter(
     (connection) =>
-      connection.status === 'ACTIVE' && connection.id !== target?.connectionId,
+      connection.status === 'ACTIVE' &&
+      connection.id !== target?.connectionId &&
+      (onDevice || connection.service !== 'DEVICE'),
   );
   const pendingGoogle = view.connections.filter(
     (connection) => connection.status === 'PENDING',
@@ -222,6 +237,22 @@ export function CalendarSyncSettings(props: Props) {
         label: confirmed.connection.label,
         calendars: confirmed.calendars,
         switching: Boolean(target),
+      });
+      await refresh().catch(() => {});
+    });
+  }
+
+  // iPhone: the system calendar permission instead of a password (#55, Pro).
+  async function startDevice(switching: boolean) {
+    await run(async () => {
+      const created = await connectDeviceCalendar(api, props.spaceId);
+      setStep({
+        kind: 'choose',
+        connectionId: created.connection.id,
+        label: null,
+        calendars: created.calendars,
+        switching,
+        device: true,
       });
       await refresh().catch(() => {});
     });
@@ -311,29 +342,33 @@ export function CalendarSyncSettings(props: Props) {
           run={run}
           providerName={providerName(target.service, sponsorConnection?.label)}
           onChooseCalendar={() =>
-            sponsorConnection
-              ? void chooseFrom(
-                  sponsorConnection.id,
-                  sponsorConnection.label,
-                  true,
-                )
-              : setStep({
-                  kind: 'choose',
-                  connectionId: '',
-                  label: null,
-                  calendars: [],
-                  switching: true,
-                })
+            target.service === 'DEVICE' && onDevice
+              ? void startDevice(true)
+              : sponsorConnection && target.service !== 'DEVICE'
+                ? void chooseFrom(
+                    sponsorConnection.id,
+                    sponsorConnection.label,
+                    true,
+                  )
+                : setStep({
+                    kind: 'choose',
+                    connectionId: '',
+                    label: null,
+                    calendars: [],
+                    switching: true,
+                  })
           }
           onReconnect={() =>
             target.service === 'GOOGLE'
               ? void startGoogle()
-              : setStep({
-                  kind: 'credentials',
-                  preset: isIcloudConnection(sponsorConnection?.label)
-                    ? 'APPLE'
-                    : 'CALDAV',
-                })
+              : target.service === 'DEVICE'
+                ? void (onDevice ? startDevice(true) : undefined)
+                : setStep({
+                    kind: 'credentials',
+                    preset: isIcloudConnection(sponsorConnection?.label)
+                      ? 'APPLE'
+                      : 'CALDAV',
+                  })
           }
         />
       ) : view.canSync ? (
@@ -346,7 +381,9 @@ export function CalendarSyncSettings(props: Props) {
               className="calendar-sync-choice"
               disabled={busy || offline}
               onClick={() =>
-                void chooseFrom(connection.id, connection.label, false)
+                connection.service === 'DEVICE'
+                  ? void startDevice(false)
+                  : void chooseFrom(connection.id, connection.label, false)
               }
             >
               <span>
@@ -358,17 +395,27 @@ export function CalendarSyncSettings(props: Props) {
               <span aria-hidden="true">›</span>
             </button>
           ))}
-          {view.services.includes('CALDAV') ? (
+          {onDevice || view.services.includes('CALDAV') ? (
             <button
               ref={appleTrigger}
               type="button"
               className="calendar-sync-choice"
               disabled={busy || offline}
-              onClick={() => setStep({ kind: 'credentials', preset: 'APPLE' })}
+              onClick={() =>
+                onDevice
+                  ? void startDevice(false)
+                  : setStep({ kind: 'credentials', preset: 'APPLE' })
+              }
             >
               <span>
                 <strong>{t('calendarSync.providers.APPLE')}</strong>
-                <span>{t('calendarSync.providers.APPLE_hint')}</span>
+                <span>
+                  {t(
+                    onDevice
+                      ? 'calendarSync.providers.APPLE_device_hint'
+                      : 'calendarSync.providers.APPLE_hint',
+                  )}
+                </span>
               </span>
               <span aria-hidden="true">›</span>
             </button>
@@ -455,13 +502,29 @@ export function CalendarSyncSettings(props: Props) {
         }}
         onConfirm={(connectionId, calendarRef) =>
           run(async () => {
+            const device = step.kind === 'choose' && step.device === true;
+            const calendarName = device
+              ? step.calendars.find((calendar) => calendar.ref === calendarRef)
+                  ?.name
+              : undefined;
             const next = await api.setCalendarSyncTarget({
               spaceId: props.spaceId,
               ifMatch,
-              spaceCalendarTargetSave: { connectionId, calendarRef },
+              spaceCalendarTargetSave: {
+                connectionId,
+                calendarRef,
+                calendarName,
+              },
             });
             setStep({ kind: 'closed' });
             setConfirmation(true);
+            if (device) {
+              deviceCalendarChosen(props.spaceId);
+              // Write right away, then show the confirmed counts.
+              void runDeviceCalendarSync(api, props.spaceId)
+                .then(() => refresh())
+                .catch(() => {});
+            }
             return next;
           })
         }
@@ -558,6 +621,9 @@ function TargetState(
           <span aria-hidden="true" className="calendar-sync-dot" />
           {statusText}
         </p>
+        {target.service === 'DEVICE' ? (
+          <p className="field-help">{t('calendarSync.device.updatesOnOpen')}</p>
+        ) : null}
         {status === 'broken' ? (
           <p>
             {target.sponsoredByMe
@@ -963,10 +1029,10 @@ function ChooseSheet(props: {
   } | null;
   busy: boolean;
   problem: string;
-  services: Array<'CALDAV' | 'GOOGLE'>;
+  services: ReadonlyArray<string>;
   restoreFocusRef: RefObject<HTMLButtonElement | null>;
   onClose: () => void;
-  onOtherConnection: (service: 'CALDAV' | 'GOOGLE') => void;
+  onOtherConnection: (service: string) => void;
   onConfirm: (connectionId: string, calendarRef: string) => void;
 }) {
   const { t } = useTranslation();

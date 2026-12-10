@@ -1,4 +1,3 @@
-import { MomentCreateRedirect } from './components/MomentCreateRedirect';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   lazy,
@@ -45,6 +44,7 @@ import {
   rememberCurrentAuthReturnTarget,
   restoreAuthReturnTarget,
 } from './client/deepLinks';
+import { useDeviceCalendarSync } from './client/deviceCalendar';
 import {
   androidNotificationTray,
   stopNativePushForSignedOutAccount,
@@ -197,6 +197,7 @@ import { IdentityEntry } from './components/IdentityEntry';
 import { LegacyPathRedirect } from './components/LegacyPathRedirect';
 import { LegalDocumentPage } from './components/LegalDocumentPage';
 import { SearchProductPage } from './components/M4ProductPages';
+import { MomentCreateRedirect } from './components/MomentCreateRedirect';
 import { MoreOverviewPage } from './components/MoreOverviewPage';
 import { OnceMessagesPage } from './components/OnceMessages';
 import { PartnerLocationOnboarding } from './components/PartnerLocationOnboarding';
@@ -591,6 +592,8 @@ function AuthenticatedApp({
   });
   useGentleUse({ account, spaceId, api: m4Apis.notifications });
   useSystemTimeZone(apiBaseUrl, tokens.accessToken, account.id, spaceId);
+  // iPhone with Apple Calendar (#55, Pro): write changed Plans on start and resume.
+  useDeviceCalendarSync(apiBaseUrl, tokens.accessToken, spaceId);
   useVideoTransferNavigation({
     instance: apiBaseUrl,
     accountId: account.id,
