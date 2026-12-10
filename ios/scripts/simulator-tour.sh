@@ -125,7 +125,10 @@ pick_photo() {
     echo "::warning::${label}-${name}: could not pick a photo, see maestro.log"
   sleep 1
   xcrun simctl io "$udid" screenshot --type=png "$out/${label}-${name}-$1-selected.png" >/dev/null || true
-  maestro_try '- tapOn: "Add"' ||
+  # iOS 26 confirms with a checkmark at the top right; older versions say Add.
+  maestro_try '- tapOn: "Done|Add"' ||
+    maestro_try '- tapOn:
+    point: "90%,16%"' ||
     echo "::warning::${label}-${name}: could not confirm the picker, see maestro.log"
 }
 
@@ -203,6 +206,7 @@ for pass in "${passes[@]}"; do
     xcrun simctl launch "$udid" com.apple.mobilecal >/dev/null 2>&1 || true
     sleep 6
     maestro_try '- tapOn: "Continue"' || true
+    maestro_try '- tapOn: "Don.t Allow"' || true
     sleep 2
     xcrun simctl io "$udid" screenshot --type=png "$out/${label}-${name}-calendar-app.png" >/dev/null || true
   fi
