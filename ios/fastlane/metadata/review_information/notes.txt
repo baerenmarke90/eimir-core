@@ -1,4 +1,4 @@
-eimir. is a private shared space for two people (a couple, best friends or siblings). Everything in a space is shared with exactly one other person, or kept private as "Only for me". There is no public feed, no profiles visible to others, no way to find or contact strangers and no advertising. The app is Universal; please also review it on iPad.
+eimir. is a private shared space for couples. Everything in a space is shared with exactly one other person, or kept private as "Only for me". There is no public feed, no profiles visible to others, no way to find or contact strangers and no advertising. The app is Universal; please also review it on iPad.
 
 DEMO ACCOUNT
 The demo account "Alex" already shares a space with the demo partner "Lea". The space contains memories with photos, places and people, plans with comments, wishes, lists, preferences and important dates, so every area shows real content. eimir. has no passwords of its own; the demo account signs in with a one-time sign-in link sent by email:

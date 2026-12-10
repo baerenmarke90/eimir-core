@@ -1,1 +1,1 @@
-couple,partner,relationship,friends,siblings,anniversary,countdown,journal,photo album,wish list
+couple,partner,relationship,love,anniversary,date ideas,countdown,journal,photo album,wish list

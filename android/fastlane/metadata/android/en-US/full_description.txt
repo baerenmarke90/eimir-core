@@ -26,15 +26,15 @@ Your starting point shows how long you have been together, today's mood and batt
 • 200 date ideas and a daily quote
 • Share distance and location, one-time messages
 • Memory worlds and more designs
-• Photos from Immich or Google Photos
-• Plans in your shared calendar, via CalDAV or Google
+• Photos from Immich
+• Plans in your shared calendar via CalDAV
 • Short videos and 50 GB instead of 5 GB of storage
 
 One Pro subscription covers your shared space. It costs €7.99 a month or €59.99 a year; the prices in the Google Play purchase dialog apply. The subscription renews automatically until you cancel it in Google Play. Pro then stays active until the end of the paid period. When Pro ends, your memories, photos and finished recaps stay readable.
 
 <b>Privacy</b>
-• We store your content and photos encrypted, and the connection uses TLS. This is not end-to-end encryption.
-• The app contains no ads and no tracking or analytics libraries. We do not sell data.
+• Your content and photos are stored encrypted, and the connection uses TLS. This is not end-to-end encryption.
+• The app contains no ads and no tracking or analytics libraries. Your data is never sold.
 • You can get a copy of your data at any time, free of charge. You delete your account yourself in the app.
 
 <b>Also in the browser</b>

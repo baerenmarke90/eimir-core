@@ -1,7 +1,7 @@
-eimir. is a private place for two people who belong together: as a couple, as best friends or as siblings. You and your person keep memories, write a shared diary, collect wishes and plan what you want to do. Your space belongs to the two of you only: no feed, no followers, no ads.
+eimir. is a private place for the two of you as a couple. You and your partner keep memories, write a shared diary, collect wishes and plan what you want to do. What you keep belongs to the two of you only: no feed, no followers, no ads.
 
 US
-Your starting point shows how long you have had each other, today's mood and battery level and a moment from your story.
+Your starting point shows how long you have been together, today's mood and battery level and a moment from your story.
 
 MOMENTS
 • Memories, feelings and milestones with photos, text and place
@@ -30,15 +30,15 @@ EIMIR. PRO
 • Plans in your shared calendar via CalDAV
 • Short videos and 50 GB instead of 5 GB of storage
 
-One Pro subscription covers your shared space, so you need only one. It costs €7.99 a month or €59.99 a year; the prices in the App Store purchase dialog apply. Payment is charged to your Apple Account. The subscription renews automatically unless you cancel it in your Apple Account's subscription settings at least 24 hours before the end of the current period. Pro then stays active until the end of the paid period. When Pro ends, your memories, photos and finished recaps stay readable.
+One Pro subscription covers both of you, so you need only one. It costs €7.99 a month or €59.99 a year; the prices in the App Store purchase dialog apply. Payment is charged to your Apple Account. The subscription renews automatically unless you cancel it in your Apple Account's subscription settings at least 24 hours before the end of the current period. Pro then stays active until the end of the paid period. When Pro ends, your memories, photos and finished recaps stay readable.
 
 PRIVACY
-• We store your content and photos encrypted, and the connection uses TLS. This is not end-to-end encryption.
-• The app contains no ads and no tracking or analytics libraries. We do not sell data.
+• Your content and photos are stored encrypted, and the connection uses TLS. This is not end-to-end encryption.
+• The app contains no ads and no tracking or analytics libraries. Your data is never sold.
 • You can get a copy of your data at any time, free of charge. You delete your account yourself in the app.
 
 ALSO IN THE BROWSER
-At app.eimir.de you use the same account on a computer. You invite your person with a link or a code. You sign in with a link by email, a passkey or with Apple.
+At app.eimir.de you use the same account on a computer. You invite your partner with a link or a code. You sign in with a link by email, a passkey or with Apple.
 
 eimir. is for adults aged 18 and over. It is currently available in German and English.
 Terms of use: https://app.eimir.de/legal/terms
