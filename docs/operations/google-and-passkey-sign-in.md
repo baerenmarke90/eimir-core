@@ -53,6 +53,13 @@ The app asks Android Credential Manager directly, so the relying party must trus
    statement with the relation `delegate_permission/common.get_login_creds` for the same
    package (`de.eimir.app`) and the same signing-certificate SHA-256 fingerprints. Use the Play App
    Signing certificate for store builds and the test-channel certificate for test builds.
+   **Play Console can hold several app-signing certificates.** After a key upgrade, *App integrity → App
+   signing* shows the key in use (a classic certificate and, for a quantum-ready key, a post-quantum
+   certificate) and the previous app-signing keys. List every SHA-256 that *Copy all certificate
+   fingerprints* returns: a device presents the upgraded key or the previous one depending on its Android
+   version. The snippet Play Console shows under *Digital Asset Links JSON file* named only the previous
+   key on 2026-12-10, and a file with only that key left the store build without verified App Links and
+   without passkeys. Re-read the page before every store release.
 2. **Accepted origin.** A ceremony started by a native app carries the origin
    `android:apk-key-hash:<base64url of the SHA-256 of the signing certificate>`. Add that origin
    for each signing certificate to `EIMIR_WEBAUTHN_ORIGINS`, next to the web origin(s):
