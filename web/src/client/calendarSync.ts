@@ -7,6 +7,17 @@ import { Configuration } from './apiConfiguration';
 import { openPhotoBrowser } from './photoSources';
 import { normalizeClientError } from './problemDetails';
 
+/** iCloud's CalDAV entry point; discovery moves to the account's own host (#55). */
+export const ICLOUD_CALDAV_URL = 'https://caldav.icloud.com';
+/** Apple's guide for app-specific passwords; it follows the reader's locale. */
+export const APPLE_APP_PASSWORD_HELP_URL = 'https://support.apple.com/102654';
+
+/** A CalDAV connection to iCloud, read from its "user · host" label. */
+export function isIcloudConnection(label: string | null | undefined): boolean {
+  const host = label?.split(' · ').pop()?.trim().toLowerCase() ?? '';
+  return host === 'icloud.com' || host.endsWith('.icloud.com');
+}
+
 export function calendarSyncApi(apiBaseUrl: string, accessToken: string) {
   return new CalendarSyncApi(
     new Configuration({

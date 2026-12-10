@@ -1,3 +1,4 @@
+import { Browser } from '@capacitor/browser';
 import { useQueries } from '@tanstack/react-query';
 import {
   type RefObject,
@@ -13,8 +14,11 @@ import type { CalendarOption } from '../api/generated/models/CalendarOption';
 import type { CalendarSyncView } from '../api/generated/models/CalendarSyncView';
 import { Configuration } from '../client/apiConfiguration';
 import {
+  APPLE_APP_PASSWORD_HELP_URL,
   calendarSyncErrorKey,
   calendarSyncStatus,
+  ICLOUD_CALDAV_URL,
+  isIcloudConnection,
   openGoogleConsent,
   openGoogleConsentHere,
   useCalendarSync,
@@ -39,9 +43,12 @@ type Props = {
   spaceId: string;
 };
 
+/** Apple is the CalDAV sheet with iCloud's address and Apple's words (#55). */
+type CredentialsPreset = 'CALDAV' | 'APPLE';
+
 type Step =
   | { kind: 'closed' }
-  | { kind: 'credentials' }
+  | { kind: 'credentials'; preset: CredentialsPreset }
   | {
       kind: 'choose';
       connectionId: string;
@@ -70,6 +77,7 @@ export function CalendarSyncSettings(props: Props) {
   const [awaitingGoogle, setAwaitingGoogle] = useState(false);
   const inFlight = useRef(false);
   const trigger = useRef<HTMLButtonElement>(null);
+  const appleTrigger = useRef<HTMLButtonElement>(null);
   const refreshRef = useRef(refresh);
   refreshRef.current = refresh;
 
@@ -114,7 +122,10 @@ export function CalendarSyncSettings(props: Props) {
     return () => window.clearTimeout(timer);
   }, [confirmation]);
 
-  async function run(action: () => Promise<CalendarSyncView | void>) {
+  async function run(
+    action: () => Promise<CalendarSyncView | void>,
+    preset?: CredentialsPreset,
+  ) {
     if (inFlight.current) return;
     inFlight.current = true;
     setBusy(true);
@@ -124,7 +135,14 @@ export function CalendarSyncSettings(props: Props) {
       if (next) replace(next);
     } catch (failure) {
       const key = await calendarSyncErrorKey(failure);
-      setProblem(t(key));
+      // Apple refuses the normal Apple ID password; say which one it needs.
+      setProblem(
+        t(
+          preset === 'APPLE' && key.endsWith('CALENDAR_AUTH_FAILED')
+            ? 'calendarSync.apple.authFailed'
+            : key,
+        ),
+      );
       if (key.endsWith('CALENDAR_TARGET_CHANGED'))
         await refresh().catch(() => {});
     } finally {
@@ -162,6 +180,12 @@ export function CalendarSyncSettings(props: Props) {
   const pendingGoogle = view.connections.filter(
     (connection) => connection.status === 'PENDING',
   );
+  const providerName = (service: string, label?: string | null) =>
+    service === 'CALDAV' && isIcloudConnection(label)
+      ? t('calendarSync.providers.APPLE')
+      : t(`calendarSync.providers.${service}`);
+  const credentialsPreset: CredentialsPreset =
+    step.kind === 'credentials' ? step.preset : 'CALDAV';
 
   async function startGoogle() {
     if (!isCapacitorNative()) {
@@ -285,6 +309,7 @@ export function CalendarSyncSettings(props: Props) {
           busy={busy || offline}
           ifMatch={ifMatch}
           run={run}
+          providerName={providerName(target.service, sponsorConnection?.label)}
           onChooseCalendar={() =>
             sponsorConnection
               ? void chooseFrom(
@@ -303,7 +328,12 @@ export function CalendarSyncSettings(props: Props) {
           onReconnect={() =>
             target.service === 'GOOGLE'
               ? void startGoogle()
-              : setStep({ kind: 'credentials' })
+              : setStep({
+                  kind: 'credentials',
+                  preset: isIcloudConnection(sponsorConnection?.label)
+                    ? 'APPLE'
+                    : 'CALDAV',
+                })
           }
         />
       ) : view.canSync ? (
@@ -321,13 +351,28 @@ export function CalendarSyncSettings(props: Props) {
             >
               <span>
                 <strong>
-                  {t(`calendarSync.providers.${connection.service}`)}
+                  {providerName(connection.service, connection.label)}
                 </strong>
                 <span>{connection.label}</span>
               </span>
               <span aria-hidden="true">›</span>
             </button>
           ))}
+          {view.services.includes('CALDAV') ? (
+            <button
+              ref={appleTrigger}
+              type="button"
+              className="calendar-sync-choice"
+              disabled={busy || offline}
+              onClick={() => setStep({ kind: 'credentials', preset: 'APPLE' })}
+            >
+              <span>
+                <strong>{t('calendarSync.providers.APPLE')}</strong>
+                <span>{t('calendarSync.providers.APPLE_hint')}</span>
+              </span>
+              <span aria-hidden="true">›</span>
+            </button>
+          ) : null}
           {view.services.map((provider) => (
             <button
               key={provider}
@@ -338,7 +383,7 @@ export function CalendarSyncSettings(props: Props) {
               onClick={() =>
                 provider === 'GOOGLE'
                   ? void startGoogle()
-                  : setStep({ kind: 'credentials' })
+                  : setStep({ kind: 'credentials', preset: 'CALDAV' })
               }
             >
               <span>
@@ -361,10 +406,13 @@ export function CalendarSyncSettings(props: Props) {
       )}
 
       <CalDavSheet
+        // A fresh form per preset: Apple starts with iCloud's address.
+        key={credentialsPreset}
+        preset={credentialsPreset}
         open={step.kind === 'credentials'}
         busy={busy}
         problem={problem}
-        restoreFocusRef={trigger}
+        restoreFocusRef={credentialsPreset === 'APPLE' ? appleTrigger : trigger}
         onClose={() => {
           if (!busy) {
             setStep({ kind: 'closed' });
@@ -385,7 +433,7 @@ export function CalendarSyncSettings(props: Props) {
               switching: Boolean(target),
             });
             await refresh().catch(() => {});
-          })
+          }, credentialsPreset)
         }
       />
       <ChooseSheet
@@ -403,7 +451,7 @@ export function CalendarSyncSettings(props: Props) {
         onOtherConnection={(service) => {
           setStep({ kind: 'closed' });
           if (service === 'GOOGLE') void startGoogle();
-          else setStep({ kind: 'credentials' });
+          else setStep({ kind: 'credentials', preset: 'CALDAV' });
         }}
         onConfirm={(connectionId, calendarRef) =>
           run(async () => {
@@ -431,6 +479,7 @@ function TargetState(
     run: (action: () => Promise<CalendarSyncView | void>) => Promise<void>;
     onChooseCalendar: () => void;
     onReconnect: () => void;
+    providerName: string;
   },
 ) {
   const { t } = useTranslation();
@@ -438,7 +487,7 @@ function TargetState(
   const [confirmEnd, setConfirmEnd] = useState(false);
   const target = view.target!;
   const status = calendarSyncStatus(target);
-  const provider = t(`calendarSync.providers.${target.service}`);
+  const provider = props.providerName;
   const name = target.calendarPrimary
     ? t('calendarSync.target.primaryCalendar')
     : target.calendarName;
@@ -726,6 +775,7 @@ function TargetState(
 }
 
 function CalDavSheet(props: {
+  preset: CredentialsPreset;
   open: boolean;
   busy: boolean;
   problem: string;
@@ -740,17 +790,45 @@ function CalDavSheet(props: {
   const { t } = useTranslation();
   const partnerText = usePartnerText();
   const id = useId();
-  const [url, setUrl] = useState('https://');
+  const apple = props.preset === 'APPLE';
+  const [url, setUrl] = useState(apple ? ICLOUD_CALDAV_URL : 'https://');
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [consent, setConsent] = useState(false);
   const ready =
     url.trim().length > 10 && username.trim() && password && consent;
+  const addressField = (
+    <>
+      <label htmlFor={`${id}-url`}>{t('calendarSync.caldav.address')}</label>
+      <input
+        id={`${id}-url`}
+        type="url"
+        inputMode="url"
+        autoComplete="url"
+        autoCapitalize="off"
+        spellCheck={false}
+        value={url}
+        aria-describedby={`${id}-url-hint`}
+        onChange={(event) => setUrl(event.target.value)}
+      />
+      <p id={`${id}-url-hint`} className="field-help">
+        {t(
+          apple
+            ? 'calendarSync.apple.addressHint'
+            : 'calendarSync.caldav.addressHint',
+        )}
+      </p>
+    </>
+  );
   return (
     <ShortTaskSheet
       id={`${id}-caldav`}
       open={props.open}
-      title={t('calendarSync.caldav.sheetTitle')}
+      title={t(
+        apple
+          ? 'calendarSync.apple.sheetTitle'
+          : 'calendarSync.caldav.sheetTitle',
+      )}
       restoreFocusRef={props.restoreFocusRef}
       isCloseBlocked={props.busy}
       onClose={() => {
@@ -785,46 +863,79 @@ function CalDavSheet(props: {
         }}
       >
         <p>{partnerText('calendarSync.caldav.privateConnection')}</p>
-        <label htmlFor={`${id}-url`}>{t('calendarSync.caldav.address')}</label>
-        <input
-          id={`${id}-url`}
-          type="url"
-          inputMode="url"
-          autoComplete="url"
-          autoCapitalize="off"
-          spellCheck={false}
-          value={url}
-          aria-describedby={`${id}-url-hint`}
-          onChange={(event) => setUrl(event.target.value)}
-        />
-        <p id={`${id}-url-hint`} className="field-help">
-          {t('calendarSync.caldav.addressHint')}
-        </p>
+        {apple ? null : addressField}
         <label htmlFor={`${id}-user`}>
-          {t('calendarSync.caldav.username')}
+          {t(
+            apple
+              ? 'calendarSync.apple.appleId'
+              : 'calendarSync.caldav.username',
+          )}
         </label>
         <input
           id={`${id}-user`}
+          type={apple ? 'email' : 'text'}
+          inputMode={apple ? 'email' : undefined}
           autoComplete="username"
           autoCapitalize="off"
           spellCheck={false}
           value={username}
+          aria-describedby={apple ? `${id}-user-hint` : undefined}
           onChange={(event) => setUsername(event.target.value)}
         />
+        {apple ? (
+          <p id={`${id}-user-hint`} className="field-help">
+            {t('calendarSync.apple.appleIdHint')}
+          </p>
+        ) : null}
         <label htmlFor={`${id}-password`}>
-          {t('calendarSync.caldav.password')}
+          {t(
+            apple
+              ? 'calendarSync.apple.password'
+              : 'calendarSync.caldav.password',
+          )}
         </label>
         <input
           id={`${id}-password`}
           type="password"
-          autoComplete="current-password"
+          autoComplete={apple ? 'off' : 'current-password'}
           value={password}
           aria-describedby={`${id}-password-hint`}
           onChange={(event) => setPassword(event.target.value)}
         />
         <p id={`${id}-password-hint`} className="field-help">
-          {t('calendarSync.caldav.passwordHint')}
+          {t(
+            apple
+              ? 'calendarSync.apple.passwordHint'
+              : 'calendarSync.caldav.passwordHint',
+          )}
         </p>
+        {apple ? (
+          <section
+            className="calendar-sync-guide"
+            aria-labelledby={`${id}-guide`}
+          >
+            <h3 id={`${id}-guide`}>{t('calendarSync.apple.guideTitle')}</h3>
+            <ol>
+              <li>{t('calendarSync.apple.guideStep1')}</li>
+              <li>{t('calendarSync.apple.guideStep2')}</li>
+              <li>{t('calendarSync.apple.guideStep3')}</li>
+            </ol>
+            <a
+              href={APPLE_APP_PASSWORD_HELP_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={(event) => {
+                // The native shell must not navigate away from the app.
+                if (!isCapacitorNative()) return;
+                event.preventDefault();
+                void Browser.open({ url: APPLE_APP_PASSWORD_HELP_URL });
+              }}
+            >
+              {t('calendarSync.apple.guideLink')}
+            </a>
+          </section>
+        ) : null}
+        {apple ? addressField : null}
         <label className="choice-row">
           <input
             type="checkbox"

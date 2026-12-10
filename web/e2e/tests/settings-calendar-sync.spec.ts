@@ -152,12 +152,17 @@ async function installApiMocks(
         return;
       }
       state.connected = true;
+      const icloud = String(
+        (request.postDataJSON() as { url?: string }).url,
+      ).includes('icloud.com');
       await fulfillJson(
         {
           connection: {
             id: CONNECTION_ID,
             service: 'CALDAV',
-            label: 'anna · dav.example.org',
+            label: icloud
+              ? 'anna@icloud.com · caldav.icloud.com'
+              : 'anna · dav.example.org',
             status: 'ACTIVE',
           },
           calendars: [
@@ -523,6 +528,108 @@ for (const [width, colorScheme] of [
     );
   });
 }
+
+for (const [width, colorScheme] of [
+  [360, 'dark'],
+  [390, 'light'],
+  [1280, 'light'],
+] as const) {
+  test(`Apple Calendar connects with the Apple ID and an app-specific password (#55, ${width} ${colorScheme})`, async ({
+    page,
+  }, testInfo) => {
+    const state = scenario();
+    await page.setViewportSize({ width, height: 900 });
+    await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
+    await openCalendarSettings(page, state);
+    await page
+      .getByRole('button', {
+        name: new RegExp(calendarSync.providers.APPLE_hint),
+      })
+      .click();
+    const sheet = page.getByRole('dialog', {
+      name: calendarSync.apple.sheetTitle,
+    });
+    await expect(sheet).toBeVisible();
+    // iCloud's address is already there; the person types only Apple's two values.
+    await expect(sheet.getByLabel(calendarSync.caldav.address)).toHaveValue(
+      'https://caldav.icloud.com',
+    );
+    await expect(
+      sheet.getByRole('link', { name: calendarSync.apple.guideLink }),
+    ).toHaveAttribute('href', 'https://support.apple.com/102654');
+    await sheet
+      .getByLabel(calendarSync.apple.appleId, { exact: true })
+      .fill('anna@icloud.com');
+    await sheet
+      .getByLabel(calendarSync.apple.password, { exact: true })
+      .fill('abcd-efgh-ijkl-mnop');
+    await sheet.getByLabel(calendarSync.caldav.consent).check();
+    await expectNoHorizontalOverflow(page);
+    await captureScreenshot(
+      page,
+      testInfo,
+      `calendar-sync-apple-sheet-${width}-${colorScheme}.png`,
+    );
+    if (width === 390) {
+      const result = await new AxeBuilder({ page })
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+        .analyze();
+      expect(result.violations).toEqual([]);
+    }
+    await sheet
+      .getByRole('button', { name: calendarSync.caldav.check })
+      .click();
+
+    const chooser = page.getByRole('dialog', {
+      name: calendarSync.choose.title,
+    });
+    await chooser
+      .getByRole('button', { name: calendarSync.choose.confirm })
+      .click();
+    await expect(page.getByText(calendarSync.connected.title)).toBeVisible();
+    expect(
+      state.requests.find((entry) => entry.path === '/connections/caldav')
+        ?.body,
+    ).toEqual({
+      url: 'https://caldav.icloud.com',
+      username: 'anna@icloud.com',
+      password: 'abcd-efgh-ijkl-mnop',
+      consent: true,
+    });
+    await expectNoHorizontalOverflow(page);
+  });
+}
+
+test('a rejected Apple password explains that an app-specific one is needed (#55)', async ({
+  page,
+}) => {
+  const state = scenario({ rejectCredentials: true });
+  await page.setViewportSize({ width: 320, height: 720 });
+  await openCalendarSettings(page, state);
+  await page
+    .getByRole('button', {
+      name: new RegExp(calendarSync.providers.APPLE_hint),
+    })
+    .click();
+  const sheet = page.getByRole('dialog', {
+    name: calendarSync.apple.sheetTitle,
+  });
+  await sheet
+    .getByLabel(calendarSync.apple.appleId, { exact: true })
+    .fill('anna@icloud.com');
+  await sheet
+    .getByLabel(calendarSync.apple.password, { exact: true })
+    .fill('my-normal-password');
+  await sheet.getByLabel(calendarSync.caldav.consent).check();
+  await sheet.getByRole('button', { name: calendarSync.caldav.check }).click();
+  await expect(sheet.getByRole('alert')).toHaveText(
+    calendarSync.apple.authFailed,
+  );
+  await expect(
+    sheet.getByLabel(calendarSync.apple.appleId, { exact: true }),
+  ).toHaveValue('anna@icloud.com');
+  await expectNoHorizontalOverflow(page);
+});
 
 test('the partner sees the shared status, resolves a conflict and holds no credentials', async ({
   page,
