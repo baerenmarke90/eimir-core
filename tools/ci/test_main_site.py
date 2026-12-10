@@ -264,9 +264,9 @@ class MainSiteTests(unittest.TestCase):
             name = page.relative_to(SITE).as_posix()
             text = page.read_text(encoding="utf-8")
             self.assertGreaterEqual(text.count(f'href="{APP_STORE_LISTING}"'), 2, name)
-            # The Play badge stays prepared as a comment, as on the home page, until the listing is public.
-            self.assertIn("<!-- google-play: ", text, name)
-            self.assertNotIn("play.google.com", re.sub(r"<!--.*?-->", "", text, flags=re.S), name)
+            # The Play listing is public since 2026-12-10, so both store links are live, not commented out.
+            self.assertGreaterEqual(text.count(f'href="{STORE_LISTINGS[1]}"'), 2, name)
+            self.assertNotIn("google-play:", text, name)
             self.assertIn('class="button" href="https://app.eimir.de"', text, name)
             visible = re.sub(r"<!--.*?-->|<[^>]+>", " ", text, flags=re.S)
             for forbidden in (

@@ -34,7 +34,7 @@ remote resources. Only the framed product preview (see below) runs JavaScript, a
 Smartphone/Compact is the reference composition; the Expanded layout adapts the same
 hierarchy. The page order is: intro with two device frames, the three app areas (Wir, Momente,
 Planen), four feature highlights (diary, garden, recaps, our story), the product preview, Free and
-Pro with the prices, how to use eimir. (iPhone and iPad app from the App Store, browser, PWA; the Google Play link is prepared as an HTML comment `google-play:` in the intro and goes live once the listing is public), security, FAQ and
+Pro with the prices, how to use eimir. (iPhone and iPad app from the App Store, Android app from Google Play, browser, PWA; both store links are live since the Play listing went public on 2026-12-10), security, FAQ and
 a closing call to action. The site offers eimir. Cloud only; Self-Hosted is not offered or advertised
 at launch ([Decision 0018](decisions/0018-cloud-first-self-hosted-later.md)). Pro features carry a
 Pro mark, and the Free/Pro lists follow `docs/FREEMIUM-FEATURE-MATRIX.md`. Besides the eimir. hosts,
@@ -69,8 +69,7 @@ through its default MIME types, so the container needs no change.
 
 The occasion pages (Valentinstag, Fernbeziehung, Jahrestag, Hochzeit) reuse the home page's layout and
 classes: an intro with the two phones, two feature sections with a device frame each, and a closing
-call to action with the App Store link and a note on what Pro covers. The Google Play link is
-prepared as the same `google-play:` comment as on the home page. They are linked from the footer of
+call to action with the App Store and Google Play links and a note on what Pro covers. They are linked from the footer of
 the home pages and of each other. Copy follows the marketing rules: couples only, the reader addressed
 informally, the other person named with the gendered German pair, only features production offers, Pro
 features marked, no "Space", no end-to-end claim, no Google Photos or Google Calendar.
