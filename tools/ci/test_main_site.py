@@ -21,6 +21,10 @@ PAGES = (
 sys.path.insert(0, str(ROOT / "tools/site"))
 import build_main_site
 
+# The only third-party pages the site may link to: the app's own store listings.
+APP_STORE_LISTING = "https://apps.apple.com/app/eimir/id6844996649"
+STORE_LISTINGS = (APP_STORE_LISTING, "https://play.google.com/store/apps/details?id=de.eimir.app")
+
 DECLARATION = re.compile(r"(--color-[a-z0-9-]+)\s*:\s*([^;]+);")
 
 
@@ -73,13 +77,13 @@ class MainSiteTests(unittest.TestCase):
             self.assertNotIn("<script", text, name)
             self.assertIn("default-src 'none'", text, name)
             self.assertRegex(text, r'<html lang="(de|en)"', name)
-            # Pages load nothing from elsewhere; links may only lead to eimir. hosts and the store listing.
+            # Pages load nothing from elsewhere; links may only lead to eimir. hosts and the store listings.
             for target in re.findall(r'src="(https?://[^"]+)"', text):
                 self.fail(f"{name}: external resource {target}")
             for target in re.findall(r'href="(https?://[^"]+)"', text):
                 self.assertTrue(
                     target.startswith(("https://app.eimir.de", "https://eimir.de", "https://demo.eimir.de"))
-                    or target == "https://play.google.com/store/apps/details?id=de.eimir.app",
+                    or target in STORE_LISTINGS,
                     f"{name}: unexpected external link {target}",
                 )
         css = (SITE / "assets/site.css").read_text()
@@ -96,6 +100,12 @@ class MainSiteTests(unittest.TestCase):
             self.assertIn("sandbox=", frames[0], name)
             self.assertIn('loading="lazy"', frames[0], name)
         self.assertIn("frame-src 'self'", (SITE / "security-headers.conf").read_text())
+
+    def test_both_languages_link_the_app_store_listing(self) -> None:
+        for page in (SITE / "index.html", SITE / "en/index.html"):
+            text = page.read_text(encoding="utf-8")
+            # Once in the intro and once in the access section.
+            self.assertGreaterEqual(text.count(f'href="{APP_STORE_LISTING}"'), 2, page.name)
 
     def test_privacy_and_terms_links_use_the_application_origin(self) -> None:
         for page in PAGES[:2]:

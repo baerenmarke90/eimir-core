@@ -223,6 +223,11 @@ img { max-width: 100%; }
 .intro h1 em { font-style: normal; background: linear-gradient(transparent 64%, color-mix(in srgb, var(--color-private) 24%, transparent) 64% 92%, transparent 92%); }
 .lead { margin-top: var(--space-5); max-width: 32rem; font-size: 1.1875rem; line-height: 1.55; color: var(--color-text-secondary); }
 .actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-6); margin-top: var(--space-8); }
+.stores { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-top: var(--space-5); }
+/* Store links: secondary outlined pills, so "Zur App" stays the single primary action. */
+.store-link { display: inline-flex; align-items: center; min-height: var(--size-touch); padding-inline: var(--space-5); border: 1px solid var(--color-border); border-radius: var(--radius-pill); background: var(--color-surface); color: var(--color-text); font: 600 0.9375rem/1.2 var(--font-ui); text-decoration: none; }
+.store-link:hover { background: var(--color-surface-subtle); }
+.store-link:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 3px; border-radius: var(--radius-pill); }
 .hint { margin-top: var(--space-4); font-size: 0.875rem; line-height: 1.45; color: var(--color-text-secondary); }
 
 .stage { position: relative; height: 430px; overflow: hidden; -webkit-mask-image: linear-gradient(#000 78%, transparent); mask-image: linear-gradient(#000 78%, transparent); }
@@ -356,8 +361,8 @@ footer a { display: inline-flex; align-items: center; min-height: var(--size-tou
 :root[data-theme="dark"] .brand-logo-dark { display: block; }
 @media (prefers-reduced-motion: no-preference) {
   html { scroll-behavior: smooth; }
-  .button, .bar-action { transition: background-color var(--duration-standard) var(--ease-standard), scale var(--duration-fast) var(--ease-standard); }
-  .button:active { scale: var(--pressed-scale); }
+  .button, .bar-action, .store-link { transition: background-color var(--duration-standard) var(--ease-standard), scale var(--duration-fast) var(--ease-standard); }
+  .button:active, .store-link:active { scale: var(--pressed-scale); }
   .stage .phone { animation: rise var(--duration-emphasized) var(--ease-enter) both; }
   .stage .back { animation-delay: var(--duration-fast); }
   @keyframes rise { from { opacity: 0; translate: 0 var(--space-6); } }
