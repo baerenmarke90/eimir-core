@@ -187,10 +187,8 @@ export function PhotoSourcePicker({
     accountId,
     spaceId,
   });
-  // Apple Fotos (#56): the iOS app's own picker in the composers, Free.
-  const apple = unified && applePhotosAvailable();
   const externalAvailable = Boolean(
-    apple || availability?.enabled || availability?.immichConnected,
+    availability?.enabled || availability?.immichConnected,
   );
   useEffect(() => {
     onExternalAvailability?.(externalAvailable);
@@ -686,6 +684,8 @@ export function PhotoSourcePicker({
   )
     return null;
   const canImport = Boolean(availability?.enabled && availability.canImport);
+  // Apple Fotos (#56): Pro like Google Fotos, in the iOS app's composers only.
+  const apple = unified && canImport && applePhotosAvailable();
   const activeTask = task.current;
   const openChooser = (external = false) => {
     if (disabled || remaining <= 0) return;
@@ -876,19 +876,7 @@ export function PhotoSourcePicker({
             {unified && !externalOnly ? (
               <div className="photo-source-device-slot" ref={setDeviceTarget} />
             ) : null}
-            {apple ? (
-              <MediaIntakeButton
-                label={t('photoSources.apple')}
-                description={t('photoSources.appleHint')}
-                icon="photo-library"
-                className="photo-source-trigger"
-                disabled={busy || disabled || remaining <= 0}
-                aria-busy={busy}
-                onClick={() => void pickFromApple()}
-              />
-            ) : null}
             {externalOnly &&
-            !apple &&
             !availability?.enabled &&
             !availability?.immichConnected ? (
               <p role="status">
@@ -905,6 +893,16 @@ export function PhotoSourcePicker({
                 className="photo-source-trigger"
                 disabled={busy || disabled}
                 onClick={() => void start('google')}
+              />
+            ) : null}
+            {apple ? (
+              <MediaIntakeButton
+                label={t('photoSources.apple')}
+                icon="photo-library"
+                proLabel={t('photoSources.pro')}
+                className="photo-source-trigger"
+                disabled={busy || disabled || remaining <= 0}
+                onClick={() => void pickFromApple()}
               />
             ) : null}
             {availability?.enabled || availability?.immichConnected ? (

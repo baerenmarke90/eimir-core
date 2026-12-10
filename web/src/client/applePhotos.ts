@@ -4,8 +4,8 @@ import { isIosApp } from './config';
 /**
  * Apple Fotos (#56): Apple's own photo picker in the iOS app
  * (`ios/App/App/IosApplePhotos.swift`). It shows the photo library including
- * iCloud, needs no library permission and returns the picked originals. Free:
- * picking one's own photos is never a Pro connection.
+ * iCloud, needs no library permission and returns the picked originals.
+ * eimir. Pro, offered exactly like Google Fotos (Product Owner, 2026-12-10).
  */
 interface PickedPhoto {
   webPath?: string;

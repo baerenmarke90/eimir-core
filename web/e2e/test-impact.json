@@ -373,6 +373,8 @@
         "web/src/components/HeartMomentProductPage.tsx",
         "web/src/components/PlanningCreatePage.tsx",
         "web/src/components/PhotoSourceSettingsPanel.tsx",
+        "web/src/components/PhotoSourcePicker.tsx",
+        "web/src/client/applePhotos.ts",
         "web/src/client/memoryDiaryDraft.ts",
         "web/src/client/selectedMediaRetention.ts",
         "web/src/client/sessionPersistence.ts",

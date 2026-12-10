@@ -2894,7 +2894,7 @@ for (const [width, colorScheme] of [
   [390, 'light'],
   [1280, 'light'],
 ] as const) {
-  test(`Apple Fotos picks originals into the moment in the iOS app, Free (#56, ${width} ${colorScheme})`, async ({
+  test(`Apple Fotos picks originals into the moment in the iOS app, Pro like Google Fotos (#56, ${width} ${colorScheme})`, async ({
     page,
   }, testInfo) => {
     await page.setViewportSize({ width, height: 900 });
@@ -2902,21 +2902,30 @@ for (const [width, colorScheme] of [
     const picks = { count: 0 };
     await iosAppWithApplePhotos(page, picks);
     const photos = emptyPhotoBatch();
-    // Free Space: no Pro source is available, Apple Fotos still is.
-    await signInAndOpenMemoryCreate(page, photos, sourceScenario(false, false));
+    const source = sourceScenario(true, true);
+    source.googleAvailable = true;
+    await signInAndOpenMemoryCreate(page, photos, source);
     const sheet = await openComposerMediaSources(page);
     const apple = sheet.getByRole('button', {
-      name: new RegExp(`^${photoSources.apple}`),
+      name: photoSources.apple,
+      exact: true,
+    });
+    const google = sheet.getByRole('button', {
+      name: photoSources.google,
+      exact: true,
     });
     await expect(apple).toBeVisible();
-    await expect(apple).toContainText(photoSources.appleHint);
-    // Free, not an account connection: no Pro mark and no connect action.
-    await expect(
-      apple.getByText(photoSources.pro, { exact: true }),
-    ).toHaveCount(0);
-    await expect(
-      sheet.getByRole('button', { name: photoSources.link, exact: true }),
-    ).toHaveCount(0);
+    // The same entry as Google Fotos: the same row, icon and Pro mark.
+    await expect(apple).toHaveClass(/photo-source-trigger/);
+    await expect(google).toHaveClass(/photo-source-trigger/);
+    await expect(apple.locator('.eimir-icon-photo-library')).toHaveCount(1);
+    const rowShape = (row: typeof apple) =>
+      row.evaluate((element) => ({
+        className: element.className,
+        children: element.children.length,
+        height: element.getBoundingClientRect().height,
+      }));
+    expect(await rowShape(apple)).toEqual(await rowShape(google));
     await expectNoHorizontalOverflow(page);
     await captureScreenshot(
       page,
@@ -2941,6 +2950,22 @@ for (const [width, colorScheme] of [
   });
 }
 
+test('Apple Fotos is hidden without Pro in the iOS app (#56)', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 900 });
+  await iosAppWithApplePhotos(page, { count: 0 });
+  const photos = emptyPhotoBatch();
+  await signInAndOpenMemoryCreate(page, photos, sourceScenario(false, false));
+  const sheet = await openComposerMediaSources(page);
+  await expect(
+    sheet.getByRole('button', { name: photoSources.apple, exact: true }),
+  ).toHaveCount(0);
+  await expect(
+    sheet.getByRole('button', { name: photoSources.google, exact: true }),
+  ).toHaveCount(0);
+});
+
 test('Apple Fotos stays hidden on the Web (#56)', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 900 });
   const photos = emptyPhotoBatch();
@@ -2950,6 +2975,6 @@ test('Apple Fotos stays hidden on the Web (#56)', async ({ page }) => {
     sheet.getByRole('button', { name: photoSources.immich, exact: true }),
   ).toBeVisible();
   await expect(
-    sheet.getByRole('button', { name: new RegExp(`^${photoSources.apple}`) }),
+    sheet.getByRole('button', { name: photoSources.apple, exact: true }),
   ).toHaveCount(0);
 });
