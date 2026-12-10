@@ -2,6 +2,7 @@ import { type ReactNode, useEffect, useRef, useState } from 'react';
 import type { PhotoSourcesApi } from '../api/generated/apis/PhotoSourcesApi';
 import type { PhotoSelectionItemView } from '../api/generated/models/PhotoSelectionItemView';
 import type { PhotoSelectionView } from '../api/generated/models/PhotoSelectionView';
+import { applePhotosAvailable, pickApplePhotos } from '../client/applePhotos';
 import {
   createOwnedObjectUrl,
   type OwnedObjectUrl,
@@ -186,8 +187,10 @@ export function PhotoSourcePicker({
     accountId,
     spaceId,
   });
+  // Apple Fotos (#56): the iOS app's own picker in the composers, Free.
+  const apple = unified && applePhotosAvailable();
   const externalAvailable = Boolean(
-    availability?.enabled || availability?.immichConnected,
+    apple || availability?.enabled || availability?.immichConnected,
   );
   useEffect(() => {
     onExternalAvailability?.(externalAvailable);
@@ -661,6 +664,22 @@ export function PhotoSourcePicker({
     }
   }
 
+  async function pickFromApple() {
+    if (busy || disabled || remaining <= 0) return;
+    setBusy(true);
+    setMessage('');
+    try {
+      const files = await pickApplePhotos(remaining);
+      if (!files.length) return;
+      // The same draft and upload checks as a file chosen on the device.
+      if (beginSelection().commit(files)) close();
+    } catch {
+      setMessage(t('photoSources.appleFailed'));
+    } finally {
+      setBusy(false);
+    }
+  }
+
   if (
     !devicePicker &&
     (!availability || (!availability.enabled && !availability.immichConnected))
@@ -857,7 +876,19 @@ export function PhotoSourcePicker({
             {unified && !externalOnly ? (
               <div className="photo-source-device-slot" ref={setDeviceTarget} />
             ) : null}
+            {apple ? (
+              <MediaIntakeButton
+                label={t('photoSources.apple')}
+                description={t('photoSources.appleHint')}
+                icon="photo-library"
+                className="photo-source-trigger"
+                disabled={busy || disabled || remaining <= 0}
+                aria-busy={busy}
+                onClick={() => void pickFromApple()}
+              />
+            ) : null}
             {externalOnly &&
+            !apple &&
             !availability?.enabled &&
             !availability?.immichConnected ? (
               <p role="status">

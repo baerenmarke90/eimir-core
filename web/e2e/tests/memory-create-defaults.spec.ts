@@ -1,17 +1,18 @@
 import { readFileSync } from 'node:fs';
-import AxeBuilder from '../support/axe';
 import { expect, type Page, test } from '@playwright/test';
 import composer from '../../src/i18n/locales/composer';
 import contextTags from '../../src/i18n/locales/contextTags';
 import de from '../../src/i18n/locales/de';
-import momentEditor from '../../src/i18n/locales/momentEditor';
 import m5s3 from '../../src/i18n/locales/m5s3';
+import momentEditor from '../../src/i18n/locales/momentEditor';
 import photoSources from '../../src/i18n/locales/photoSources';
 import storyProducts from '../../src/i18n/locales/storyProducts';
 import taskBoundary from '../../src/i18n/locales/taskBoundary';
 import { expectLabeledComposerTool } from '../support/addAction';
 import { fulfillDefaultAppIcon } from '../support/appIcon';
+import AxeBuilder from '../support/axe';
 import { pinDiaryLayout } from '../support/diaryLayout';
+import { editViaMenu } from '../support/itemMenu';
 import { resumeLegacyMemoryAttempt } from '../support/legacyMemoryDraft';
 import {
   expectInlineDraftActions,
@@ -35,7 +36,6 @@ import {
 } from '../support/memoryDiary';
 import { fulfillEmptyMomentPlaces } from '../support/photoSources';
 import { captureScreenshot } from '../support/storyTimelineFixture';
-import { editViaMenu } from '../support/itemMenu';
 
 const ACCOUNT_ID = '11111111-1111-4111-8111-111111111111';
 const SPACE_ID = '22222222-2222-4222-8222-222222222222';
@@ -2809,3 +2809,147 @@ for (const kind of ['plan', 'heart'] as const) {
     );
   });
 }
+
+/** The iOS app runtime with Apple's photo picker returning one original (#56). */
+async function iosAppWithApplePhotos(page: Page, picks: { count: number }) {
+  await page.addInitScript(() => {
+    const host = window as unknown as {
+      CapacitorCustomPlatform: unknown;
+      Capacitor: unknown;
+      applePicks: number;
+    };
+    host.CapacitorCustomPlatform = { name: 'ios' };
+    host.applePicks = 0;
+    // The packaged app uploads binary bodies through the retained browser XHR.
+    (
+      window as unknown as { CapacitorWebXMLHttpRequest: unknown }
+    ).CapacitorWebXMLHttpRequest = XMLHttpRequest.prototype;
+    host.Capacitor = {
+      PluginHeaders: [
+        {
+          name: 'App',
+          methods: [
+            { name: 'addListener', rtype: 'callback' },
+            ...['removeListener', 'getLaunchUrl', 'minimizeApp'].map(
+              (name) => ({ name, rtype: 'promise' }),
+            ),
+          ],
+        },
+        {
+          name: 'NativeSessionStorage',
+          methods: ['read', 'write', 'clear', 'clearMediaKey'].map((name) => ({
+            name,
+            rtype: 'promise',
+          })),
+        },
+        { name: 'ApplePhotos', methods: [{ name: 'pick', rtype: 'promise' }] },
+      ],
+      nativeCallback: () => String(Math.random()),
+      nativePromise: async (
+        plugin: string,
+        method: string,
+        options: Record<string, string> = {},
+      ) => {
+        if (plugin === 'NativeSessionStorage') {
+          if (method === 'write')
+            sessionStorage.setItem('native-test-session', options.value);
+          if (method === 'clear')
+            sessionStorage.removeItem('native-test-session');
+          return {
+            value: sessionStorage.getItem('native-test-session') ?? undefined,
+          };
+        }
+        if (plugin === 'ApplePhotos' && method === 'pick') {
+          host.applePicks += 1;
+          return {
+            files: [
+              {
+                webPath: 'https://apple-photos.test/IMG_0001.jpg',
+                name: 'IMG_0001.jpg',
+                mimeType: 'image/jpeg',
+              },
+            ],
+          };
+        }
+        return undefined;
+      },
+    };
+  });
+  await page.route('https://apple-photos.test/**', async (route) => {
+    picks.count += 1;
+    await route.fulfill({
+      contentType: 'image/jpeg',
+      body: readFileSync(
+        new URL(
+          '../../../backend/demo_assets/images/cabin-lake.jpg',
+          import.meta.url,
+        ),
+      ),
+    });
+  });
+}
+
+for (const [width, colorScheme] of [
+  [360, 'dark'],
+  [390, 'light'],
+  [1280, 'light'],
+] as const) {
+  test(`Apple Fotos picks originals into the moment in the iOS app, Free (#56, ${width} ${colorScheme})`, async ({
+    page,
+  }, testInfo) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
+    const picks = { count: 0 };
+    await iosAppWithApplePhotos(page, picks);
+    const photos = emptyPhotoBatch();
+    // Free Space: no Pro source is available, Apple Fotos still is.
+    await signInAndOpenMemoryCreate(page, photos, sourceScenario(false, false));
+    const sheet = await openComposerMediaSources(page);
+    const apple = sheet.getByRole('button', {
+      name: new RegExp(`^${photoSources.apple}`),
+    });
+    await expect(apple).toBeVisible();
+    await expect(apple).toContainText(photoSources.appleHint);
+    // Free, not an account connection: no Pro mark and no connect action.
+    await expect(
+      apple.getByText(photoSources.pro, { exact: true }),
+    ).toHaveCount(0);
+    await expect(
+      sheet.getByRole('button', { name: photoSources.link, exact: true }),
+    ).toHaveCount(0);
+    await expectNoHorizontalOverflow(page);
+    await captureScreenshot(
+      page,
+      testInfo,
+      `apple-photos-sheet-${width}-${colorScheme}.png`,
+    );
+    if (width === 390) {
+      const accessibility = await new AxeBuilder({ page })
+        .include('.photo-source-sheet')
+        .analyze();
+      expect(accessibility.violations).toEqual([]);
+    }
+    await apple.click();
+    await expect(sheet).toBeHidden();
+    await expect.poll(() => photos.finalized.length).toBe(1);
+    expect(picks.count).toBe(1);
+    expect(
+      await page.evaluate(
+        () => (window as unknown as { applePicks: number }).applePicks,
+      ),
+    ).toBe(1);
+  });
+}
+
+test('Apple Fotos stays hidden on the Web (#56)', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 900 });
+  const photos = emptyPhotoBatch();
+  await signInAndOpenMemoryCreate(page, photos, sourceScenario(true, true));
+  const sheet = await openComposerMediaSources(page);
+  await expect(
+    sheet.getByRole('button', { name: photoSources.immich, exact: true }),
+  ).toBeVisible();
+  await expect(
+    sheet.getByRole('button', { name: new RegExp(`^${photoSources.apple}`) }),
+  ).toHaveCount(0);
+});
