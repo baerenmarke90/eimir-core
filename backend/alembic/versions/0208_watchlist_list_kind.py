@@ -3,14 +3,14 @@
 Existing lists keep their kind. The downgrade turns watchlists into generic
 lists, which is how every reader that does not know the kind treats them anyway.
 
-Revision ID: 0207
-Revises: 0206
+Revision ID: 0208
+Revises: 0207
 """
 
 from alembic import op
 
-revision = "0207"
-down_revision = "0206"
+revision = "0208"
+down_revision = "0207"
 branch_labels = None
 depends_on = None
 

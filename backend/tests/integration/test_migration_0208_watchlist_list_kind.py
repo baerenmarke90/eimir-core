@@ -1,4 +1,4 @@
-"""Migration 0207 leaves existing lists alone; its downgrade keeps every list readable."""
+"""Migration 0208 leaves existing lists alone; its downgrade keeps every list readable."""
 
 from __future__ import annotations
 
@@ -36,7 +36,7 @@ def test_downgrade_turns_watchlists_into_plain_lists(session):  # type: ignore[n
     def kinds() -> list[str]:
         return sorted(session.execute(text("SELECT kind FROM collections")).scalars())
 
-    migration = ScriptDirectory.from_config(Config("alembic.ini")).get_revision("0207").module
+    migration = ScriptDirectory.from_config(Config("alembic.ini")).get_revision("0208").module
     context = MigrationContext.configure(
         session.connection(), opts={"target_metadata": Base.metadata}
     )
