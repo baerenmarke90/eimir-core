@@ -826,20 +826,25 @@
           "title": "Packing list",
           "hint": "For your next trip"
         },
+        "WATCHLIST": {
+          "title": "Watchlist",
+          "hint": "Series and films for your evenings"
+        },
         "own": {
           "title": "Your own list",
           "hint": "With a name you choose"
         },
         "ownHeading": "What should it be called?",
         "ownName": "Name of the list",
-        "ownPlaceholder": "e.g. Films for rainy days",
+        "ownPlaceholder": "e.g. Christmas presents",
         "ownAction": "Create"
       },
       "kind": {
         "GENERIC": "List",
         "SHOPPING": "Shopping list",
         "TODO": "To-do list",
-        "PACKING": "Packing list"
+        "PACKING": "Packing list",
+        "WATCHLIST": "Watchlist"
       },
       "packingIdeas": {
         "heading": "Often packed",
@@ -874,12 +879,14 @@
       "newItemPlaceholderShopping": "What is missing?",
       "newItemPlaceholderTodo": "What needs doing?",
       "newItemPlaceholderPacking": "What needs to come along?",
+      "newItemPlaceholderWatchlist": "Which series, which film?",
       "addItem": "Add item",
       "itemTitle": "Entry title",
       "itemsEmpty": "Nothing on this list yet. Add your first shared entry.",
       "itemsEmptyShopping": "Nothing on the shopping list yet. Write down what is missing.",
       "itemsEmptyTodo": "Nothing to do yet. Write down what is coming up.",
       "itemsEmptyPacking": "Nothing packed yet. Write down what needs to come along.",
+      "itemsEmptyWatchlist": "Nothing saved yet. What do you want to watch next?",
       "markDone": "Mark “{{title}}” as done",
       "markOpen": "Mark “{{title}}” as open again",
       "reorderItem": "Move “{{title}}”. Drag or use the arrow keys to reorder.",

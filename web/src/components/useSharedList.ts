@@ -64,6 +64,10 @@ export const LIST_COPY = {
     placeholder: 'm5s3.collection.newItemPlaceholderPacking',
     empty: 'm5s3.collection.itemsEmptyPacking',
   },
+  WATCHLIST: {
+    placeholder: 'm5s3.collection.newItemPlaceholderWatchlist',
+    empty: 'm5s3.collection.itemsEmptyWatchlist',
+  },
 } as const;
 
 async function apiCall<T>(request: () => Promise<T>): Promise<T> {

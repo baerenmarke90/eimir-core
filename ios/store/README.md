@@ -47,12 +47,14 @@ after every change.
 The Play listing's rules apply ([android/store/README.md](../../android/store/README.md#rules-for-the-copy)),
 with these additions:
 
-- **Who it is for.** eimir. is a shared space, not only for couples. A space holds exactly two
-  people (`MAX_ACTIVE_PARTNERS` in `backend/src/eimir/relationship/invitations.py`), so the copy
-  names pairs that fit a two-person space (couple, best friends, siblings) and promises no groups
-  or families of more than two. Widen it only when the product does.
+- **Who it is for.** eimir. is aimed at couples for now (Product Owner, 2026-12-10, also for the
+  App Store; this supersedes the earlier wording for couples, best friends and siblings, which
+  shipped with 1.0). A space holds exactly two people (`MAX_ACTIVE_PARTNERS` in
+  `backend/src/eimir/relationship/invitations.py`); the copy promises no groups or families.
 - **Address the reader as "du"/"you".** The pair is "ihr"/"you two" where the text speaks about
-  both. The other person is "deine zweite Person"/"your person", never only "Partner".
+  both. Store copy has no partner name, so the other person is "dein Partner oder deine
+  Partnerin"/"your partner". Following the writing guideline, the app does not speak as "wir"/"we"
+  and the copy does not name the "Space"; feature names such as „Was machen wir?“ stay.
 - **No other platforms.** App Review Guideline 2.3.10 forbids naming other mobile platforms or
   stores in the metadata, so the iOS copy does not mention Android or Google Play. Google Photos and
   Google Calendar are services the app connects to and stay.
@@ -233,7 +235,7 @@ does that and removes the simulator's alpha channel first (`ios/scripts/flatten-
 
 | Topic | Play listing | App Store listing | Reason |
 | --- | --- | --- | --- |
-| Audience | "die App für Paare" | "Euer Ort zu zweit": couple, best friends, siblings | Product Owner: shared spaces, not couples only; a space holds two people |
+| Audience | "die App für Paare" | "Euer Ort zu zweit", for couples | Both for couples (Product Owner, 2026-12-10); the App Store name stays as entered for 1.0 |
 | Address | "ihr" | "du", "ihr" for both | Product Owner |
 | Location sharing (Pro) | Listed | Left out | `ios/App/App/Info.plist` declares no `NSLocationWhenInUseUsageDescription`, so WKWebView cannot ask for the location on iOS. Add the line back once the iOS build asks for it and it is verified on a device |
 | "Also in the browser" | Names the iPhone | Names the computer only | Guideline 2.3.10 |
@@ -354,3 +356,11 @@ was entered in App Store Connect; keep them in sync when a value changes there.
 Known limitation for review and support: Universal Links (`app.eimir.de` sign-in links) open the app
 from Safari, but not from Firefox on iOS, which opens them in the browser. The review notes ask the
 reviewer to use Safari for the mailbox.
+
+## Version 1.1: couples only
+
+Product Owner decision 2026-12-10: the app is aimed at couples for now, also in the App Store. For
+1.1, the description, promotional text, keywords and review notes address couples only. Name and
+subtitle are unchanged. The same change removes the app "wir"/"we" from the privacy lines of both
+store listings. Because Google Photos and Google Calendar are still switched off on production,
+they are also removed from the Play description (Play is not live yet).
