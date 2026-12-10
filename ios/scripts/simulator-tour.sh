@@ -126,10 +126,11 @@ pick_photo() {
   sleep 1
   xcrun simctl io "$udid" screenshot --type=png "$out/${label}-${name}-$1-selected.png" >/dev/null || true
   # iOS 26 confirms with a checkmark at the top right; older versions say Add.
-  maestro_try '- tapOn: "Done|Add"' ||
-    maestro_try '- tapOn:
+  maestro_try '- tapOn:
     point: "90%,16%"' ||
     echo "::warning::${label}-${name}: could not confirm the picker, see maestro.log"
+  sleep 3
+  xcrun simctl io "$udid" screenshot --type=png "$out/${label}-${name}-$1-confirmed.png" >/dev/null || true
 }
 
 status=0
@@ -143,6 +144,10 @@ for pass in "${passes[@]}"; do
   if [ -n "${TOUR_MEDIA:-}" ]; then
     # shellcheck disable=SC2086 # a list of files
     xcrun simctl addmedia "$udid" $TOUR_MEDIA
+    # Start Maestro's driver now: its first start takes minutes, longer
+    # than the app waits at the calendar permission.
+    maestro_try '- waitForAnimationToEnd' ||
+      echo "::warning::${label}-${name}: Maestro warm-up failed, see maestro.log"
   fi
   # Served by the app as /tour-ack.txt (see web/simulator-tour/tour.ts).
   ack="$(xcrun simctl get_app_container "$udid" "$bundle_id" app)/public/tour-ack.txt"

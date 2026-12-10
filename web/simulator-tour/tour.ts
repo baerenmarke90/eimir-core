@@ -31,7 +31,7 @@ const CONTENT_TIMEOUT_MS = 30_000;
 const STORE_MODE = import.meta.env.VITE_SIMULATOR_TOUR === 'store';
 // The native feature check (./native.ts): Apple Calendar and Apple Fotos.
 const NATIVE_MODE = import.meta.env.VITE_SIMULATOR_TOUR === 'native';
-const NATIVE_TIMEOUT_MS = 120_000;
+const NATIVE_TIMEOUT_MS = 240_000;
 const stubs = NATIVE_MODE ? nativeStubs() : null;
 
 const apiOrigin = new URL(
