@@ -488,7 +488,7 @@ haptic feedback; people turn haptics off with the in-app switch.
 | @capgo/native-purchases | 8.9.16 | npm / [upstream](https://github.com/Cap-go/capacitor-native-purchases) | MPL-2.0 |
 | com.android.billingclient:billing (via @capgo/native-purchases) | 9.1.0 | Google Maven | Android Software Development Kit License |
 | @capacitor-community/in-app-review | 8.0.0 | npm / [upstream](https://github.com/capacitor-community/in-app-review) | MIT |
-| com.google.android.play:review, com.google.android.play:core-common (via @capacitor-community/in-app-review) | 2.0.2 / 2.0.4 | Google Maven | Play Core Software Development Kit Terms of Service |
+| com.google.android.play:review, com.google.android.play:core-common (app `StoreReviewPlugin`) | 2.0.2 / 2.0.4 | Google Maven | Play Core Software Development Kit Terms of Service |
 | org.unifiedpush.android:connector | 3.3.3 | Maven Central | Apache-2.0 |
 | com.google.firebase:firebase-bom | 35.2.0 | Google Maven | Apache-2.0 |
 | com.google.firebase:firebase-messaging | 26.0.2 (BoM-managed) | Google Maven | Apache-2.0 |
@@ -547,12 +547,14 @@ runs on the eimir. Cloud backend with the already adopted `google-auth` and
 
 ### Store rating prompt (2026-12-10)
 
-`@capacitor-community/in-app-review` 8.0.0 (MIT) is used unmodified to open
-the platforms' own rating sheets: `AppStore.requestReview` (StoreKit, iOS 17+,
-`SKStoreReviewController` before) and the Google Play In-App Review API
-(`com.google.android.play:review`). It was selected over two small local
-plugins because it is the maintained Capacitor 8 bridge for exactly these two
-platform calls. The Play libraries declare no permission and no
+`@capacitor-community/in-app-review` 8.0.0 (MIT) is used unmodified for its
+JS interface and its iOS module: `AppStore.requestReview` (StoreKit, iOS 17+,
+`SKStoreReviewController` before). Its Android module does not build with the
+project's Android Gradle Plugin 9 (its release build type uses the removed
+`proguard-android.txt`), so `capacitor.config.ts` excludes it from the Android
+sync and the app's own `StoreReviewPlugin` serves the same `InAppReview`
+interface with the Google Play In-App Review API
+(`com.google.android.play:review`). The Play libraries declare no permission and no
 advertising ID (the app manifest still removes `AD_ID`); they talk only to
 the installed Play Store app. No data from eimir. is passed to either store
 and there is no account, cost or rate limit beyond the platforms' own
