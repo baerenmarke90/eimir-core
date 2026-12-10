@@ -20,6 +20,12 @@ import { mapValues } from '../runtime';
  */
 export interface SpaceCalendarTargetSave {
     /**
+     * Only for a DEVICE connection: the server cannot list device calendars.
+     * @type {string}
+     * @memberof SpaceCalendarTargetSave
+     */
+    calendarName?: string | null;
+    /**
      * 
      * @type {string}
      * @memberof SpaceCalendarTargetSave
@@ -52,6 +58,7 @@ export function SpaceCalendarTargetSaveFromJSONTyped(json: any, ignoreDiscrimina
     }
     return {
         
+        'calendarName': json['calendarName'] === undefined ? undefined : json['calendarName'] === null ? null : json['calendarName'],
         'calendarRef': json['calendarRef'],
         'connectionId': json['connectionId'],
     };
@@ -68,6 +75,7 @@ export function SpaceCalendarTargetSaveToJSONTyped(value?: SpaceCalendarTargetSa
 
     return {
         
+        'calendarName': value['calendarName'],
         'calendarRef': value['calendarRef'],
         'connectionId': value['connectionId'],
     };

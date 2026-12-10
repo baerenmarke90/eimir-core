@@ -39,6 +39,26 @@ import {
     CalendarSyncViewToJSON,
 } from '../models/CalendarSyncView';
 import {
+    type DeviceCalendarConnectionCreate,
+    DeviceCalendarConnectionCreateFromJSON,
+    DeviceCalendarConnectionCreateToJSON,
+} from '../models/DeviceCalendarConnectionCreate';
+import {
+    type DeviceCalendarResults,
+    DeviceCalendarResultsFromJSON,
+    DeviceCalendarResultsToJSON,
+} from '../models/DeviceCalendarResults';
+import {
+    type DeviceCalendarWork,
+    DeviceCalendarWorkFromJSON,
+    DeviceCalendarWorkToJSON,
+} from '../models/DeviceCalendarWork';
+import {
+    type DeviceCalendarWorkRequest,
+    DeviceCalendarWorkRequestFromJSON,
+    DeviceCalendarWorkRequestToJSON,
+} from '../models/DeviceCalendarWorkRequest';
+import {
     type GoogleCalendarStart,
     GoogleCalendarStartFromJSON,
     GoogleCalendarStartToJSON,
@@ -74,6 +94,11 @@ export interface ConnectCalDavCalendarRequest {
     calDavConnectionCreate: CalDavConnectionCreate;
 }
 
+export interface ConnectDeviceCalendarRequest {
+    spaceId: string;
+    deviceCalendarConnectionCreate: DeviceCalendarConnectionCreate;
+}
+
 export interface EndCalendarSyncTargetRequest {
     spaceId: string;
     ifMatch: string;
@@ -81,6 +106,11 @@ export interface EndCalendarSyncTargetRequest {
 
 export interface GetCalendarSyncRequest {
     spaceId: string;
+}
+
+export interface GetDeviceCalendarWorkRequest {
+    spaceId: string;
+    deviceCalendarWorkRequest: DeviceCalendarWorkRequest;
 }
 
 export interface GetPlanCalendarSyncRequest {
@@ -101,6 +131,11 @@ export interface PauseCalendarSyncTargetRequest {
 export interface RemoveCalendarConnectionRequest {
     connectionId: string;
     spaceId: string;
+}
+
+export interface ReportDeviceCalendarResultsRequest {
+    spaceId: string;
+    deviceCalendarResults: DeviceCalendarResults;
 }
 
 export interface RequestCalendarSyncRequest {
@@ -243,6 +278,63 @@ export class CalendarSyncApi extends runtime.BaseAPI {
     }
 
     /**
+     * Creates request options for connectDeviceCalendar without sending the request
+     */
+    async connectDeviceCalendarRequestOpts(requestParameters: ConnectDeviceCalendarRequest): Promise<runtime.RequestOpts> {
+        if (requestParameters['spaceId'] == null) {
+            throw new runtime.RequiredError(
+                'spaceId',
+                'Required parameter "spaceId" was null or undefined when calling connectDeviceCalendar().'
+            );
+        }
+
+        if (requestParameters['deviceCalendarConnectionCreate'] == null) {
+            throw new runtime.RequiredError(
+                'deviceCalendarConnectionCreate',
+                'Required parameter "deviceCalendarConnectionCreate" was null or undefined when calling connectDeviceCalendar().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        headerParameters['Content-Type'] = 'application/json';
+
+
+        let urlPath = `/api/v1/spaces/{spaceId}/calendar-sync/connections/device`;
+        urlPath = urlPath.replace('{spaceId}', encodeURIComponent(String(requestParameters['spaceId'])));
+
+        return {
+            path: urlPath,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+            body: DeviceCalendarConnectionCreateToJSON(requestParameters['deviceCalendarConnectionCreate']),
+        };
+    }
+
+    /**
+     * The iOS app\'s own calendars (#55); the device lists them, the server never sees them.
+     * Connect Device
+     */
+    async connectDeviceCalendarRaw(requestParameters: ConnectDeviceCalendarRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<CalendarConnectionCreated>> {
+        const requestOptions = await this.connectDeviceCalendarRequestOpts(requestParameters);
+        const response = await this.request(requestOptions, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => CalendarConnectionCreatedFromJSON(jsonValue));
+    }
+
+    /**
+     * The iOS app\'s own calendars (#55); the device lists them, the server never sees them.
+     * Connect Device
+     */
+    async connectDeviceCalendar(requestParameters: ConnectDeviceCalendarRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<CalendarConnectionCreated> {
+        const response = await this.connectDeviceCalendarRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
      * Creates request options for endCalendarSyncTarget without sending the request
      */
     async endCalendarSyncTargetRequestOpts(requestParameters: EndCalendarSyncTargetRequest): Promise<runtime.RequestOpts> {
@@ -340,6 +432,63 @@ export class CalendarSyncApi extends runtime.BaseAPI {
      */
     async getCalendarSync(requestParameters: GetCalendarSyncRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<CalendarSyncView> {
         const response = await this.getCalendarSyncRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * Creates request options for getDeviceCalendarWork without sending the request
+     */
+    async getDeviceCalendarWorkRequestOpts(requestParameters: GetDeviceCalendarWorkRequest): Promise<runtime.RequestOpts> {
+        if (requestParameters['spaceId'] == null) {
+            throw new runtime.RequiredError(
+                'spaceId',
+                'Required parameter "spaceId" was null or undefined when calling getDeviceCalendarWork().'
+            );
+        }
+
+        if (requestParameters['deviceCalendarWorkRequest'] == null) {
+            throw new runtime.RequiredError(
+                'deviceCalendarWorkRequest',
+                'Required parameter "deviceCalendarWorkRequest" was null or undefined when calling getDeviceCalendarWork().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        headerParameters['Content-Type'] = 'application/json';
+
+
+        let urlPath = `/api/v1/spaces/{spaceId}/calendar-sync/device/work`;
+        urlPath = urlPath.replace('{spaceId}', encodeURIComponent(String(requestParameters['spaceId'])));
+
+        return {
+            path: urlPath,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+            body: DeviceCalendarWorkRequestToJSON(requestParameters['deviceCalendarWorkRequest']),
+        };
+    }
+
+    /**
+     * The writes the sponsoring iPhone must apply now, computed by the server\'s sync rules.
+     * Device Work
+     */
+    async getDeviceCalendarWorkRaw(requestParameters: GetDeviceCalendarWorkRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<DeviceCalendarWork>> {
+        const requestOptions = await this.getDeviceCalendarWorkRequestOpts(requestParameters);
+        const response = await this.request(requestOptions, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => DeviceCalendarWorkFromJSON(jsonValue));
+    }
+
+    /**
+     * The writes the sponsoring iPhone must apply now, computed by the server\'s sync rules.
+     * Device Work
+     */
+    async getDeviceCalendarWork(requestParameters: GetDeviceCalendarWorkRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<DeviceCalendarWork> {
+        const response = await this.getDeviceCalendarWorkRaw(requestParameters, initOverrides);
         return await response.value();
     }
 
@@ -555,6 +704,60 @@ export class CalendarSyncApi extends runtime.BaseAPI {
      */
     async removeCalendarConnection(requestParameters: RemoveCalendarConnectionRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void> {
         await this.removeCalendarConnectionRaw(requestParameters, initOverrides);
+    }
+
+    /**
+     * Creates request options for reportDeviceCalendarResults without sending the request
+     */
+    async reportDeviceCalendarResultsRequestOpts(requestParameters: ReportDeviceCalendarResultsRequest): Promise<runtime.RequestOpts> {
+        if (requestParameters['spaceId'] == null) {
+            throw new runtime.RequiredError(
+                'spaceId',
+                'Required parameter "spaceId" was null or undefined when calling reportDeviceCalendarResults().'
+            );
+        }
+
+        if (requestParameters['deviceCalendarResults'] == null) {
+            throw new runtime.RequiredError(
+                'deviceCalendarResults',
+                'Required parameter "deviceCalendarResults" was null or undefined when calling reportDeviceCalendarResults().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        headerParameters['Content-Type'] = 'application/json';
+
+
+        let urlPath = `/api/v1/spaces/{spaceId}/calendar-sync/device/results`;
+        urlPath = urlPath.replace('{spaceId}', encodeURIComponent(String(requestParameters['spaceId'])));
+
+        return {
+            path: urlPath,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+            body: DeviceCalendarResultsToJSON(requestParameters['deviceCalendarResults']),
+        };
+    }
+
+    /**
+     * Device Results
+     */
+    async reportDeviceCalendarResultsRaw(requestParameters: ReportDeviceCalendarResultsRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>> {
+        const requestOptions = await this.reportDeviceCalendarResultsRequestOpts(requestParameters);
+        const response = await this.request(requestOptions, initOverrides);
+
+        return new runtime.VoidApiResponse(response);
+    }
+
+    /**
+     * Device Results
+     */
+    async reportDeviceCalendarResults(requestParameters: ReportDeviceCalendarResultsRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void> {
+        await this.reportDeviceCalendarResultsRaw(requestParameters, initOverrides);
     }
 
     /**

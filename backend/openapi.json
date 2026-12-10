@@ -1341,7 +1341,8 @@
           "service": {
             "enum": [
               "CALDAV",
-              "GOOGLE"
+              "GOOGLE",
+              "DEVICE"
             ],
             "title": "Service",
             "type": "string"
@@ -1435,7 +1436,8 @@
             "items": {
               "enum": [
                 "CALDAV",
-                "GOOGLE"
+                "GOOGLE",
+                "DEVICE"
               ],
               "type": "string"
             },
@@ -4340,6 +4342,359 @@
         ],
         "title": "DeliveryClass",
         "type": "string"
+      },
+      "DeviceCalendarConnectionCreate": {
+        "additionalProperties": false,
+        "properties": {
+          "consent": {
+            "const": true,
+            "title": "Consent",
+            "type": "boolean"
+          },
+          "deviceKey": {
+            "description": "Random key that only this app install keeps; binds the device work to it.",
+            "format": "password",
+            "maxLength": 128,
+            "minLength": 32,
+            "title": "Devicekey",
+            "type": "string",
+            "writeOnly": true
+          },
+          "label": {
+            "description": "The device name, e.g. iPhone.",
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Label",
+            "type": "string"
+          }
+        },
+        "required": [
+          "deviceKey",
+          "label",
+          "consent"
+        ],
+        "title": "DeviceCalendarConnectionCreate",
+        "type": "object"
+      },
+      "DeviceCalendarEvent": {
+        "properties": {
+          "allDay": {
+            "title": "Allday",
+            "type": "boolean"
+          },
+          "end": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "End"
+          },
+          "endDate": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "All-day end, exclusive.",
+            "title": "Enddate"
+          },
+          "location": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Location"
+          },
+          "notes": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notes"
+          },
+          "start": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Start"
+          },
+          "startDate": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "All-day start, inclusive.",
+            "title": "Startdate"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The Plan link; absent for discreet Plans.",
+            "title": "Url"
+          }
+        },
+        "required": [
+          "title",
+          "allDay"
+        ],
+        "title": "DeviceCalendarEvent",
+        "type": "object"
+      },
+      "DeviceCalendarOperation": {
+        "properties": {
+          "action": {
+            "enum": [
+              "UPSERT",
+              "DELETE"
+            ],
+            "title": "Action",
+            "type": "string"
+          },
+          "event": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DeviceCalendarEvent"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "eventRef": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The device's event identifier.",
+            "title": "Eventref"
+          },
+          "expectedVersion": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Last-modified stamp eimir. wrote; any other means a change.",
+            "title": "Expectedversion"
+          },
+          "overwrite": {
+            "default": false,
+            "description": "A person chose to replace the changed event.",
+            "title": "Overwrite",
+            "type": "boolean"
+          },
+          "planId": {
+            "format": "uuid",
+            "title": "Planid",
+            "type": "string"
+          },
+          "planVersion": {
+            "title": "Planversion",
+            "type": "integer"
+          },
+          "uid": {
+            "description": "Stable per Plan and target; the device keys unconfirmed writes by it.",
+            "title": "Uid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "planId",
+          "planVersion",
+          "action",
+          "uid"
+        ],
+        "title": "DeviceCalendarOperation",
+        "type": "object"
+      },
+      "DeviceCalendarResult": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "enum": [
+              "UPSERT",
+              "DELETE"
+            ],
+            "title": "Action",
+            "type": "string"
+          },
+          "eventRef": {
+            "anyOf": [
+              {
+                "maxLength": 1024,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Eventref"
+          },
+          "outcome": {
+            "enum": [
+              "SYNCED",
+              "DELETED",
+              "CHANGED",
+              "MISSING",
+              "CALENDAR_GONE"
+            ],
+            "title": "Outcome",
+            "type": "string"
+          },
+          "planId": {
+            "format": "uuid",
+            "title": "Planid",
+            "type": "string"
+          },
+          "planVersion": {
+            "minimum": 0.0,
+            "title": "Planversion",
+            "type": "integer"
+          },
+          "version": {
+            "anyOf": [
+              {
+                "maxLength": 128,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Version"
+          }
+        },
+        "required": [
+          "planId",
+          "planVersion",
+          "action",
+          "outcome"
+        ],
+        "title": "DeviceCalendarResult",
+        "type": "object"
+      },
+      "DeviceCalendarResults": {
+        "additionalProperties": false,
+        "properties": {
+          "deviceKey": {
+            "description": "Random key that only this app install keeps; binds the device work to it.",
+            "format": "password",
+            "maxLength": 128,
+            "minLength": 32,
+            "title": "Devicekey",
+            "type": "string",
+            "writeOnly": true
+          },
+          "results": {
+            "items": {
+              "$ref": "#/components/schemas/DeviceCalendarResult"
+            },
+            "maxItems": 200,
+            "title": "Results",
+            "type": "array"
+          }
+        },
+        "required": [
+          "deviceKey",
+          "results"
+        ],
+        "title": "DeviceCalendarResults",
+        "type": "object"
+      },
+      "DeviceCalendarWork": {
+        "properties": {
+          "calendarRef": {
+            "title": "Calendarref",
+            "type": "string"
+          },
+          "operations": {
+            "items": {
+              "$ref": "#/components/schemas/DeviceCalendarOperation"
+            },
+            "title": "Operations",
+            "type": "array"
+          },
+          "targetStatus": {
+            "enum": [
+              "ACTIVE",
+              "PAUSED",
+              "SUSPENDED"
+            ],
+            "title": "Targetstatus",
+            "type": "string"
+          }
+        },
+        "required": [
+          "calendarRef",
+          "targetStatus",
+          "operations"
+        ],
+        "title": "DeviceCalendarWork",
+        "type": "object"
+      },
+      "DeviceCalendarWorkRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "deviceKey": {
+            "description": "Random key that only this app install keeps; binds the device work to it.",
+            "format": "password",
+            "maxLength": 128,
+            "minLength": 32,
+            "title": "Devicekey",
+            "type": "string",
+            "writeOnly": true
+          }
+        },
+        "required": [
+          "deviceKey"
+        ],
+        "title": "DeviceCalendarWorkRequest",
+        "type": "object"
       },
       "DeviceContextUpdate": {
         "additionalProperties": false,
@@ -21296,6 +21651,19 @@
       "SpaceCalendarTargetSave": {
         "additionalProperties": false,
         "properties": {
+          "calendarName": {
+            "anyOf": [
+              {
+                "maxLength": 256,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Only for a DEVICE connection: the server cannot list device calendars.",
+            "title": "Calendarname"
+          },
           "calendarRef": {
             "maxLength": 1024,
             "minLength": 1,
@@ -21374,7 +21742,8 @@
           "service": {
             "enum": [
               "CALDAV",
-              "GOOGLE"
+              "GOOGLE",
+              "DEVICE"
             ],
             "title": "Service",
             "type": "string"
@@ -35851,6 +36220,119 @@
         ]
       }
     },
+    "/api/v1/spaces/{spaceId}/calendar-sync/connections/device": {
+      "post": {
+        "description": "The iOS app's own calendars (#55); the device lists them, the server never sees them.",
+        "operationId": "connectDeviceCalendar",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "spaceId",
+            "required": true,
+            "schema": {
+              "title": "Spaceid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeviceCalendarConnectionCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CalendarConnectionCreated"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Authentication is missing, invalid, or the session has expired."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "The caller is authenticated but is not authorized for this operation."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "The resource does not exist or is not visible to the caller."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "The request conflicts with the current state of the resource."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Request parameters or domain inputs are invalid."
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Too many attempts occurred within the allowed time window."
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "A capability required for this operation is not configured on this instance."
+          }
+        },
+        "summary": "Connect Device",
+        "tags": [
+          "calendar-sync"
+        ]
+      }
+    },
     "/api/v1/spaces/{spaceId}/calendar-sync/connections/google": {
       "post": {
         "operationId": "startGoogleCalendarConnection",
@@ -36184,6 +36666,164 @@
           }
         },
         "summary": "Confirm Connection",
+        "tags": [
+          "calendar-sync"
+        ]
+      }
+    },
+    "/api/v1/spaces/{spaceId}/calendar-sync/device/results": {
+      "post": {
+        "operationId": "reportDeviceCalendarResults",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "spaceId",
+            "required": true,
+            "schema": {
+              "title": "Spaceid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeviceCalendarResults"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Authentication is missing, invalid, or the session has expired."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "The resource does not exist or is not visible to the caller."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Request parameters or domain inputs are invalid."
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "A capability required for this operation is not configured on this instance."
+          }
+        },
+        "summary": "Device Results",
+        "tags": [
+          "calendar-sync"
+        ]
+      }
+    },
+    "/api/v1/spaces/{spaceId}/calendar-sync/device/work": {
+      "post": {
+        "description": "The writes the sponsoring iPhone must apply now, computed by the server's sync rules.",
+        "operationId": "getDeviceCalendarWork",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "spaceId",
+            "required": true,
+            "schema": {
+              "title": "Spaceid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeviceCalendarWorkRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeviceCalendarWork"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Authentication is missing, invalid, or the session has expired."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "The resource does not exist or is not visible to the caller."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Request parameters or domain inputs are invalid."
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "A capability required for this operation is not configured on this instance."
+          }
+        },
+        "summary": "Device Work",
         "tags": [
           "calendar-sync"
         ]
