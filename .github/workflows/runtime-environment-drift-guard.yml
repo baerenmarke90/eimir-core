@@ -18,7 +18,12 @@ on:
       - scripts/test_check_runtime_environment.py
       - scripts/android_asset_links.py
       - scripts/test_android_asset_links.py
+      - scripts/apple_app_site_association.py
+      - scripts/test_apple_app_site_association.py
       - deploy/app-links/**
+      - ios/App/App/App.entitlements
+      - ios/App/App/Info.plist
+      - android/app/src/main/AndroidManifest.xml
       - docs/operations/google-and-passkey-sign-in.md
       - backend/src/eimir/identity/deletion_bootstrap.py
       - docs/ACCOUNT-DELETION-SELF-HOSTED.md
@@ -61,7 +66,8 @@ jobs:
             scripts.test_build_self_hosted_source \
             scripts.test_compose_checked \
             scripts.test_check_runtime_environment \
-            scripts.test_android_asset_links
+            scripts.test_android_asset_links \
+            scripts.test_apple_app_site_association
 
       - name: Account-deletion bootstrap guidance stays canonical
         run: |

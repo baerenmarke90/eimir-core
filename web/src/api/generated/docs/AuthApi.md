@@ -34,6 +34,7 @@ All URIs are relative to *http://localhost*
 | [**requestMagicLinkApiV1AuthMagicLinkRequestPost**](AuthApi.md#requestmagiclinkapiv1authmagiclinkrequestpost) | **POST** /api/v1/auth/magic-link/request | Request Magic Link |
 | [**requestRecoveryApiV1AuthRecoveryRequestPost**](AuthApi.md#requestrecoveryapiv1authrecoveryrequestpost) | **POST** /api/v1/auth/recovery/request | Request Recovery |
 | [**requestSignupApiV1AuthSignupRequestPost**](AuthApi.md#requestsignupapiv1authsignuprequestpost) | **POST** /api/v1/auth/signup/request | Request Signup |
+| [**sendEmailCodeApiV1AuthRecentAuthenticationAccountDeletionEmailCodePost**](AuthApi.md#sendemailcodeapiv1authrecentauthenticationaccountdeletionemailcodepost) | **POST** /api/v1/auth/recent-authentication/account-deletion/email-code | Send Email Code |
 | [**signInApiV1AuthSignInPost**](AuthApi.md#signinapiv1authsigninpost) | **POST** /api/v1/auth/sign-in | Sign In |
 | [**signOutApiV1AuthSignOutPost**](AuthApi.md#signoutapiv1authsignoutpost) | **POST** /api/v1/auth/sign-out | Sign Out |
 | [**startOidcApiV1AuthOidcConnectionIdStartPost**](AuthApi.md#startoidcapiv1authoidcconnectionidstartpost) | **POST** /api/v1/auth/oidc/{connectionId}/start | Start Oidc |
@@ -42,6 +43,7 @@ All URIs are relative to *http://localhost*
 | [**startPasskeyAuthenticationApiV1AuthPasskeysAuthenticationStartPost**](AuthApi.md#startpasskeyauthenticationapiv1authpasskeysauthenticationstartpost) | **POST** /api/v1/auth/passkeys/authentication/start | Start Passkey Authentication |
 | [**startPasskeyRegistrationApiV1AuthPasskeysRegistrationStartPost**](AuthApi.md#startpasskeyregistrationapiv1authpasskeysregistrationstartpost) | **POST** /api/v1/auth/passkeys/registration/start | Start Passkey Registration |
 | [**unlinkOidcApiV1AuthOidcConnectionIdDelete**](AuthApi.md#unlinkoidcapiv1authoidcconnectioniddelete) | **DELETE** /api/v1/auth/oidc/{connectionId} | Unlink Oidc |
+| [**verifyEmailCodeApiV1AuthRecentAuthenticationAccountDeletionEmailCodeVerifyPost**](AuthApi.md#verifyemailcodeapiv1authrecentauthenticationaccountdeletionemailcodeverifypost) | **POST** /api/v1/auth/recent-authentication/account-deletion/email-code/verify | Verify Email Code |
 
 
 
@@ -2083,6 +2085,68 @@ No authorization required
 [[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
 
 
+## sendEmailCodeApiV1AuthRecentAuthenticationAccountDeletionEmailCodePost
+
+> sendEmailCodeApiV1AuthRecentAuthenticationAccountDeletionEmailCodePost()
+
+Send Email Code
+
+Send a one-time code to the Account\&#39;s verified primary address.
+
+### Example
+
+```ts
+import {
+  Configuration,
+  AuthApi,
+} from '';
+import type { SendEmailCodeApiV1AuthRecentAuthenticationAccountDeletionEmailCodePostRequest } from '';
+
+async function example() {
+  console.log("🚀 Testing  SDK...");
+  const api = new AuthApi();
+
+  try {
+    const data = await api.sendEmailCodeApiV1AuthRecentAuthenticationAccountDeletionEmailCodePost();
+    console.log(data);
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+// Run the test
+example().catch(console.error);
+```
+
+### Parameters
+
+This endpoint does not need any parameter.
+
+### Return type
+
+`void` (Empty response body)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: `application/json`
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **204** | Successful Response |  -  |
+| **401** | Authentication is missing, invalid, or the session has expired. |  -  |
+| **403** | The caller is authenticated but is not authorized for this operation. |  -  |
+| **429** | Too many attempts occurred within the allowed time window. |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
+
+
 ## signInApiV1AuthSignInPost
 
 > SessionView signInApiV1AuthSignInPost(signInRequest)
@@ -2604,6 +2668,77 @@ No authorization required
 | **401** | Authentication is missing, invalid, or the session has expired. |  -  |
 | **404** | The resource does not exist or is not visible to the caller. |  -  |
 | **409** | The request conflicts with the current state of the resource. |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
+
+
+## verifyEmailCodeApiV1AuthRecentAuthenticationAccountDeletionEmailCodeVerifyPost
+
+> RecentAuthenticationView verifyEmailCodeApiV1AuthRecentAuthenticationAccountDeletionEmailCodeVerifyPost(emailCodeRequest)
+
+Verify Email Code
+
+Confirm with the emailed code; a wrong or expired code is a 422.
+
+### Example
+
+```ts
+import {
+  Configuration,
+  AuthApi,
+} from '';
+import type { VerifyEmailCodeApiV1AuthRecentAuthenticationAccountDeletionEmailCodeVerifyPostRequest } from '';
+
+async function example() {
+  console.log("🚀 Testing  SDK...");
+  const api = new AuthApi();
+
+  const body = {
+    // EmailCodeRequest
+    emailCodeRequest: ...,
+  } satisfies VerifyEmailCodeApiV1AuthRecentAuthenticationAccountDeletionEmailCodeVerifyPostRequest;
+
+  try {
+    const data = await api.verifyEmailCodeApiV1AuthRecentAuthenticationAccountDeletionEmailCodeVerifyPost(body);
+    console.log(data);
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+// Run the test
+example().catch(console.error);
+```
+
+### Parameters
+
+
+| Name | Type | Description  | Notes |
+|------------- | ------------- | ------------- | -------------|
+| **emailCodeRequest** | [EmailCodeRequest](EmailCodeRequest.md) |  | |
+
+### Return type
+
+[**RecentAuthenticationView**](RecentAuthenticationView.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+- **Content-Type**: `application/json`
+- **Accept**: `application/json`
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** | Successful Response |  -  |
+| **401** | Authentication is missing, invalid, or the session has expired. |  -  |
+| **403** | The caller is authenticated but is not authorized for this operation. |  -  |
+| **422** | Request parameters or domain inputs are invalid. |  -  |
+| **429** | Too many attempts occurred within the allowed time window. |  -  |
 
 [[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
 

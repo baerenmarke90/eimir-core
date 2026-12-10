@@ -1,6 +1,7 @@
 import { type ReactNode, useState } from 'react';
 import type { MediaType } from '../api/generated/models/MediaType';
 import type { AttachmentDraft } from '../client/attachmentDraftState';
+import { isIosApp } from '../client/config';
 import type { ObjectUrlSource } from '../client/objectUrlResource';
 import { selectedPhotoUnavailable } from '../client/selectedMediaRetention';
 import type { VideoSource } from '../client/video';
@@ -641,7 +642,9 @@ export function PhotoDraftGallery({
             />
           ) : null}
           {isVideo(selected) && pending ? (
-            <p className="field-help">{t('video.volatile')}</p>
+            <p className="field-help">
+              {t(isIosApp() ? 'video.volatileIos' : 'video.volatile')}
+            </p>
           ) : null}
           {draft?.status === 'failed' ? (
             <div className="photo-draft-error">

@@ -142,6 +142,7 @@ const partnerLocation = {
   permissionChangeApp: 'In den Android-Einstellungen ändern',
   permissionChangeBrowser:
     'Änderbar in den Website-Einstellungen deines Browsers.',
+  permissionChangeIos: 'Änderbar in den iOS-Einstellungen unter „eimir.“.',
   permissionAllow: 'Standort erlauben',
   sourceTitle: 'Dein Standort kommt von',
   sourceThis: 'Diesem Gerät',

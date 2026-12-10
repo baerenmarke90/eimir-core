@@ -1445,6 +1445,14 @@
     "reauthPasswordAction": "Confirm with password",
     "reauthPasskeyAction": "Confirm with passkey",
     "reauthOidcAction": "Sign in again with {{provider}}",
+    "reauthEmailCodeSend": "Send a code by email",
+    "reauthEmailCodeSending": "Sending the code …",
+    "reauthEmailCodeSent": "We sent a code to your account's email address.",
+    "reauthEmailCodeLabel": "Code from the email",
+    "reauthEmailCodeAction": "Confirm with code",
+    "reauthEmailCodeResend": "Send a new code",
+    "reauthEmailCodeInvalidTitle": "The code does not match",
+    "reauthEmailCodeInvalidBody": "It is wrong or no longer valid. Check it or ask for a new one.",
     "reauthUnavailableTitle": "No confirmation method available",
     "reauthUnavailableBody": "No method for confirming your identity again is currently available for this account. Account deletion stays locked.",
     "reauthPending": "Confirming identity …",
@@ -2828,6 +2836,7 @@
     "missing": "Please remove this video and choose it again.",
     "failedNotSaved": "Your selection is kept. Retry the upload or remove the video to save your moment without it.",
     "volatile": "The video is being prepared for upload. Then you can save your moment. In the Android app it continues uploading in the background; in a browser keep the tab open.",
+    "volatileIos": "The video is being prepared for upload. Then you can save your moment. Keep eimir. open until it finishes.",
     "uploading": "Uploading video …",
     "startFailed": "The video upload could not start.",
     "uploadFailed": "The video upload was interrupted. You can resume it.",
@@ -6807,6 +6816,7 @@
     "permissionUnsupported": "Not available on this device",
     "permissionChangeApp": "Change in the Android settings",
     "permissionChangeBrowser": "You can change this in your browser's site settings.",
+    "permissionChangeIos": "You can change this in the iOS Settings under “eimir.”.",
     "permissionAllow": "Allow location",
     "sourceTitle": "Your location comes from",
     "sourceThis": "This device",
@@ -7440,7 +7450,8 @@
       "manage": "Manage subscription in the App Store",
       "loadingOffers": "Loading current prices from the App Store …",
       "storeUnavailableTitle": "The App Store cannot be reached right now",
-      "payment": "Payment is handled securely by Apple's App Store. eimir. never sees payment details."
+      "payment": "Payment is handled securely by Apple's App Store. eimir. never sees payment details.",
+      "renewal": "Payment is charged to your Apple Account when you confirm the purchase. The subscription renews automatically for the chosen period unless you cancel it at least 24 hours before the period ends. You can cancel at any time in your Apple Account settings under “Subscriptions”. After cancelling, your memories, wishes and plans stay fully intact."
     },
     "webUnavailableBody": "When Pro is available for your space, you can subscribe in the Android app through Google Play.",
     "active": {
@@ -7453,7 +7464,8 @@
     "terms": {
       "renewal": {
         "title": "Renewal",
-        "body": "The subscription renews automatically for the chosen period until it is cancelled. After cancelling, your memories, wishes and plans stay fully intact."
+        "body": "The subscription renews automatically for the chosen period until it is cancelled. After cancelling, your memories, wishes and plans stay fully intact.",
+        "link": "Terms of use"
       },
       "privacy": {
         "title": "Privacy",

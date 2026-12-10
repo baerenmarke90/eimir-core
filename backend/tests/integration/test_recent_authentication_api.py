@@ -45,6 +45,8 @@ def test_capabilities_are_server_derived_for_the_current_account(
         "localPassword": True,
         "passkey": False,
         "oidcConnections": [],
+        # The address of an Account created with a password is not verified yet.
+        "emailCode": False,
         "expiresInSeconds": int(recent_auth.RECENT_AUTH_LIFETIME.total_seconds()),
     }
 

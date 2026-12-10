@@ -6,6 +6,11 @@
  * a marker to the console; Capacitor's Debug bridge forwards it to the app's
  * stdout, where `ios/scripts/simulator-tour.sh` takes the screenshot.
  *
+ * With `VITE_SIMULATOR_TOUR=store` it captures the App Store screenshot set
+ * instead (`ios/store/README.md`): the real app on the public demo Space,
+ * joined as the persona Lea like the Play screenshots, with the demo banner,
+ * tour offer and one-time hints hidden.
+ *
  * Markers: `EIMIR_TOUR_SHOT <name>`, `EIMIR_TOUR_TAP <name> <x%> <y%>`
  * (the script taps the point so iOS shows the software keyboard, which a
  * programmatic focus never does), `EIMIR_TOUR_SKIP <name> <reason>` and
@@ -18,6 +23,7 @@ const ACK_TIMEOUT_MS = 120_000;
 const SETTLE_MS = 3500;
 const FOCUS_TIMEOUT_MS = 150_000;
 const CONTENT_TIMEOUT_MS = 30_000;
+const STORE_MODE = import.meta.env.VITE_SIMULATOR_TOUR === 'store';
 
 const apiOrigin = new URL(
   String(import.meta.env.VITE_EIMIR_API_BASE_URL ?? window.location.origin),
@@ -48,8 +54,9 @@ const INSTANCE_STATUS = {
 };
 
 // Route every API request, whatever origin the app resolved, to the replay.
+// The store set talks to the demo Space instead.
 const pageFetch = window.fetch.bind(window);
-window.fetch = async (input, init) => {
+const replayFetch: typeof window.fetch = async (input, init) => {
   const request = new Request(input, init);
   const url = new URL(request.url, window.location.href);
   const local = url.host === window.location.host;
@@ -67,6 +74,7 @@ window.fetch = async (input, init) => {
   }
   return replayApiRequest(request.method.toUpperCase(), url);
 };
+if (!STORE_MODE) window.fetch = replayFetch;
 
 function wait(ms: number): Promise<void> {
   return new Promise((resolve) => window.setTimeout(resolve, ms));
@@ -180,7 +188,7 @@ async function keyboard(name: string): Promise<void> {
 
 type Step = () => Promise<'next' | 'reload'>;
 
-const steps: Step[] = [
+const qaSteps: Step[] = [
   async () => {
     await settled();
     await shot('01-sign-in');
@@ -225,10 +233,167 @@ const steps: Step[] = [
   },
 ];
 
+// The installed app never shows these demo-only and one-time elements
+// (the same list as android/store/capture.mjs). The demo banner normally
+// takes the status-bar inset from the shell (shell.css); without the banner
+// the shell takes it back, as in the installed app.
+const STORE_ONLY_CSS = `.demo-instance-banner, .demo-tour-offer, .quiet-hint { display: none !important; }
+#root:has(> .demo-instance-banner) .product-shell {
+  --shell-header-safe-top: var(--safe-area-inset-top, env(safe-area-inset-top, 0px));
+}`;
+
+/**
+ * One App Store screen; `file` gives the listing position and name. `load`
+ * screens open by a fresh page load of their URL instead of in-app
+ * navigation, and are shot once a visible `ready` image has loaded.
+ */
+type StoreScreen = {
+  file: string;
+  route: string;
+  load?: boolean;
+  ready?: string;
+};
+
+async function until<T>(
+  find: () => T | null | undefined,
+  timeout = CONTENT_TIMEOUT_MS,
+): Promise<T | null> {
+  const started = Date.now();
+  while (Date.now() - started < timeout) {
+    const found = find();
+    if (found) return found;
+    await wait(250);
+  }
+  return null;
+}
+
+function hideStoreOnly(): void {
+  if (document.getElementById('store-only-css')) return;
+  const style = document.createElement('style');
+  style.id = 'store-only-css';
+  style.textContent = STORE_ONLY_CSS;
+  document.head.append(style);
+}
+
+const STORE_INDEX_KEY = 'eimir-simulator-tour-store-index';
+const STORE_JOINS_KEY = 'eimir-simulator-tour-store-joins';
+const STORE_RELOADS_KEY = 'eimir-simulator-tour-store-reloads';
+const MEMORY_KEY = 'eimir-simulator-tour-memory';
+const MAX_JOINS = 6;
+const MAX_RELOADS = 3;
+
+// The screens of ios/store/README.md that the simulator renders reliably,
+// in listing order. Without the garden: the simulator's WebView has no WebGL,
+// so it shows only its still fallback. Without the diary: its photo wall
+// crashes or blackens the runner's simulator GPU host (see the QA tour). The
+// memory, Wir's moment of the day, loads directly by its URL while the
+// WebView is fresh.
+function storeScreens(): StoreScreen[] {
+  return [
+    { file: '01_today', route: '/today' },
+    {
+      file: '02_memory',
+      route: window.sessionStorage.getItem(MEMORY_KEY) ?? '',
+      load: true,
+      ready: 'main img',
+    },
+    { file: '03_plan', route: '/plan' },
+    { file: '04_lists', route: '/more/collections' },
+    { file: '05_story', route: '/story/our-story' },
+    { file: '06_recaps', route: '/story/recaps' },
+  ];
+}
+
+/** The demo entry's join button while signed out, otherwise nothing. */
+function demoJoin(): HTMLButtonElement | undefined {
+  return [
+    ...document.querySelectorAll<HTMLButtonElement>('.login-shell button'),
+  ].find((button) => button.textContent?.includes('Lea'));
+}
+
+/**
+ * Whoever joins the public demo as Lea, a visitor or another capture, ends
+ * the earlier Lea session. Signed out, join again: the sign-in link loads
+ * the app anew and the run resumes at the same screen. False when the page
+ * is leaving.
+ */
+function stillSignedIn(): boolean {
+  const join = demoJoin();
+  if (!join) return true;
+  const joins = Number(window.sessionStorage.getItem(STORE_JOINS_KEY) ?? '0');
+  if (joins >= MAX_JOINS) throw new Error('signed out of the demo too often');
+  window.sessionStorage.setItem(STORE_JOINS_KEY, String(joins + 1));
+  console.log(`tour: joining the demo as Lea (${joins + 1})`);
+  join.click();
+  return false;
+}
+
+/** One page load of the store run: `leaving` when the page goes away. */
+async function storeRun(): Promise<'done' | 'leaving'> {
+  // Wait for either the demo entry or the signed-in shell.
+  await until(() => demoJoin() ?? document.querySelector('.product-shell'));
+  if (!stillSignedIn()) return 'leaving';
+  hideStoreOnly();
+  let index = Number(window.sessionStorage.getItem(STORE_INDEX_KEY) ?? '0');
+  for (; index < storeScreens().length; index += 1) {
+    // Read anew per screen: the memory's URL comes from the Wir screen.
+    const screen = storeScreens()[index];
+    if (!screen.route) throw new Error(`${screen.file}: Wir showed no memory`);
+    const here = window.location.pathname + window.location.search;
+    if (screen.load && here !== screen.route) {
+      window.history.replaceState({}, '', screen.route);
+      window.location.reload();
+      return 'leaving';
+    }
+    if (!screen.load) navigate(screen.route);
+    await settled();
+    const ready = screen.ready;
+    const shown = () =>
+      [...document.querySelectorAll<HTMLImageElement>(ready ?? '')].some(
+        (image) =>
+          image.getClientRects().length > 0 &&
+          image.complete &&
+          image.naturalWidth > 0,
+      );
+    if (ready && !(await until(shown))) {
+      // The page stayed empty, as after a WebView content crash: load it
+      // once more.
+      const reloads = Number(
+        window.sessionStorage.getItem(STORE_RELOADS_KEY) ?? '0',
+      );
+      if (reloads >= MAX_RELOADS) throw new Error(`${screen.file}: empty`);
+      window.sessionStorage.setItem(STORE_RELOADS_KEY, String(reloads + 1));
+      console.log(`tour: ${screen.file} stayed empty, reloading`);
+      window.location.reload();
+      return 'leaving';
+    }
+    await wait(1500);
+    if (!stillSignedIn()) return 'leaving';
+    await shot(screen.file);
+    if (screen.file === '01_today') {
+      // Wir's moment of the day renders near the end of the page, possibly
+      // only once it comes into view.
+      window.scrollTo(0, document.documentElement.scrollHeight);
+      const memory = await until(() =>
+        document.querySelector('a[href^="/story/memories/"]'),
+      );
+      const href = memory?.getAttribute('href');
+      if (href) window.sessionStorage.setItem(MEMORY_KEY, href);
+      window.scrollTo(0, 0);
+    }
+    window.sessionStorage.setItem(STORE_INDEX_KEY, String(index + 1));
+  }
+  return 'done';
+}
+
 async function runTour(): Promise<void> {
+  if (STORE_MODE) {
+    if ((await storeRun()) === 'done') marker('DONE');
+    return;
+  }
   let index = Number(window.sessionStorage.getItem(STEP_KEY) ?? '0');
-  while (index < steps.length) {
-    const outcome = await steps[index]();
+  while (index < qaSteps.length) {
+    const outcome = await qaSteps[index]();
     index += 1;
     window.sessionStorage.setItem(STEP_KEY, String(index));
     if (outcome === 'reload') {

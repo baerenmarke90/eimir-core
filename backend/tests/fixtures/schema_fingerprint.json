@@ -11149,6 +11149,85 @@
         "pk_recap_sources": "CREATE UNIQUE INDEX pk_recap_sources ON public.recap_sources USING btree (edition_id, kind, source_id)"
       }
     },
+    "recent_auth_email_codes": {
+      "columns": {
+        "account_id": {
+          "default": null,
+          "generated": null,
+          "identity": null,
+          "nullable": false,
+          "type": "uuid"
+        },
+        "code_hash": {
+          "default": null,
+          "generated": null,
+          "identity": null,
+          "nullable": false,
+          "type": "character varying(64)"
+        },
+        "consumed_at": {
+          "default": null,
+          "generated": null,
+          "identity": null,
+          "nullable": true,
+          "type": "timestamp with time zone"
+        },
+        "created_at": {
+          "default": "now()",
+          "generated": null,
+          "identity": null,
+          "nullable": false,
+          "type": "timestamp with time zone"
+        },
+        "device_session_id": {
+          "default": null,
+          "generated": null,
+          "identity": null,
+          "nullable": false,
+          "type": "uuid"
+        },
+        "expires_at": {
+          "default": null,
+          "generated": null,
+          "identity": null,
+          "nullable": false,
+          "type": "timestamp with time zone"
+        },
+        "id": {
+          "default": null,
+          "generated": null,
+          "identity": null,
+          "nullable": false,
+          "type": "uuid"
+        },
+        "purpose": {
+          "default": null,
+          "generated": null,
+          "identity": null,
+          "nullable": false,
+          "type": "character varying(64)"
+        }
+      },
+      "constraints": {
+        "fk_recent_auth_email_codes_account_id_accounts": {
+          "definition": "FOREIGN KEY (account_id) REFERENCES accounts(id) ON DELETE CASCADE",
+          "kind": "f"
+        },
+        "fk_recent_auth_email_codes_device_session_id_device_sessions": {
+          "definition": "FOREIGN KEY (device_session_id) REFERENCES device_sessions(id) ON DELETE CASCADE",
+          "kind": "f"
+        },
+        "pk_recent_auth_email_codes": {
+          "definition": "PRIMARY KEY (id)",
+          "kind": "p"
+        }
+      },
+      "indexes": {
+        "ix_recent_auth_email_codes_context": "CREATE INDEX ix_recent_auth_email_codes_context ON public.recent_auth_email_codes USING btree (account_id, device_session_id)",
+        "ix_recent_auth_email_codes_expires_at": "CREATE INDEX ix_recent_auth_email_codes_expires_at ON public.recent_auth_email_codes USING btree (expires_at)",
+        "pk_recent_auth_email_codes": "CREATE UNIQUE INDEX pk_recent_auth_email_codes ON public.recent_auth_email_codes USING btree (id)"
+      }
+    },
     "recent_auth_grants": {
       "columns": {
         "account_id": {
@@ -11207,7 +11286,7 @@
           "kind": "c"
         },
         "ck_recent_auth_grants_method_known": {
-          "definition": "CHECK (method::text = ANY (ARRAY['LOCAL_PASSWORD'::character varying, 'PASSKEY'::character varying, 'OIDC'::character varying]::text[]))",
+          "definition": "CHECK (method::text = ANY (ARRAY['LOCAL_PASSWORD'::character varying, 'PASSKEY'::character varying, 'OIDC'::character varying, 'EMAIL_CODE'::character varying]::text[]))",
           "kind": "c"
         },
         "fk_recent_auth_grants_account_id_accounts": {

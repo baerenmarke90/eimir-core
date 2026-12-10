@@ -17,7 +17,7 @@ from eimir.i18n import catalogs, text
 from eimir.mail import MailMessage, SmtpMailSender
 from eimir.mail import smtp as smtp_module
 from eimir.mail.account_mail import deletion_confirmation_mail, notification_mail
-from eimir.mail.auth_mail import AuthMailKind, auth_mail
+from eimir.mail.auth_mail import AuthMailKind, auth_mail, reauthentication_code_mail
 from eimir.mail.service_mail import DARK, LIGHT, LOGO_CONTENT_ID
 
 LINK = "https://eimir.example/auth/signup?token=abc_DEF-123&x=%3Cscript%3E"
@@ -307,6 +307,40 @@ def test_every_kind_has_complete_copy_in_every_locale() -> None:
         for kind in AuthMailKind:
             for part in ("subject", "preheader", "heading", "intro", "button", "reason", "ignore"):
                 assert messages[f"auth.{kind.value}.{part}"].strip(), (language, kind, part)
+
+
+@pytest.mark.parametrize("language", ["de", "en"])
+def test_confirmation_code_mail_shows_the_code_and_no_link(
+    monkeypatch: pytest.MonkeyPatch, language: str
+) -> None:
+    _configure(monkeypatch, cloud=True)
+    message = reauthentication_code_mail(
+        to="a@example.org", locale=language, code="042917", lifetime=timedelta(minutes=10)
+    )
+    assert message.html is not None
+    assert "042917" in message.body.splitlines()
+    assert "042917" in message.html
+    assert text("mail.code_validity.minutes", language, count="10") in message.body
+    assert text("mail.code_security", language) in message.body
+    assert text("mail.security", language) not in message.body
+    # Only the footer's legal links; no button, no action link, no tracking.
+    parsed = _parse(message.html)
+    hrefs = [value for name, value in parsed.attributes if name == "href"]
+    assert all(value and "/legal/" in value for value in hrefs), hrefs
+    assert not any(
+        line.startswith("https://") and "/auth/" in line for line in message.body.splitlines()
+    )
+    assert parsed.tags.count("img") == 1
+    assert "<script" not in message.html
+
+
+def test_confirmation_code_mail_has_complete_copy_in_every_locale() -> None:
+    for language, messages in catalogs().items():
+        for part in ("subject", "preheader", "heading", "intro", "reason", "ignore"):
+            assert messages[f"auth.reauth.{part}"].strip(), (language, part)
+        for unit in ("minute", "minutes", "hour", "hours"):
+            assert "{count}" in messages[f"mail.code_validity.{unit}"], (language, unit)
+        assert messages["mail.code_security"].strip(), language
 
 
 def _tokens() -> dict[str, Any]:

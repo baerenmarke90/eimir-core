@@ -4,10 +4,11 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { AccountApi } from '../api/generated/apis/AccountApi';
 import { AccountDeletionStatus } from '../api/generated/models/AccountDeletionStatus';
+import { ClientProblemError } from '../client/problemDetails';
 import * as recentAuthentication from '../client/recentAuthentication';
 import accountSettings from '../i18n/locales/accountSettings';
-import { AccountSettingsPanel } from './AccountSettingsPanel';
 import germanUi from '../i18n/locales/de';
+import { AccountSettingsPanel } from './AccountSettingsPanel';
 
 function renderPanel(demoMode = false, onDeletionAccepted = vi.fn()) {
   const queryClient = new QueryClient({
@@ -229,6 +230,111 @@ describe('AccountSettingsPanel', () => {
 
     expect(screen.queryByText(accountSettings.finalTitle)).toBeNull();
     expect(deleteSpy).not.toHaveBeenCalled();
+  });
+
+  it('confirms an email-link-only Account with an emailed code', async () => {
+    vi.mocked(
+      recentAuthentication.loadRecentAuthenticationCapabilities,
+    ).mockResolvedValue({
+      expiresInSeconds: 300,
+      localPassword: false,
+      oidcConnections: [],
+      passkey: false,
+      emailCode: true,
+    });
+    const send = vi
+      .spyOn(recentAuthentication, 'sendRecentEmailCode')
+      .mockResolvedValue();
+    const verify = vi
+      .spyOn(recentAuthentication, 'authenticateRecentEmailCode')
+      .mockRejectedValueOnce(
+        new ClientProblemError(
+          'validation',
+          422,
+          recentAuthentication.EMAIL_CODE_INVALID,
+        ),
+      )
+      .mockResolvedValueOnce({
+        purpose: 'ACCOUNT_DELETION',
+        method: 'EMAIL_CODE',
+        achievedAt: new Date('2026-12-09T12:00:00Z'),
+        expiresAt: new Date('2026-12-09T12:05:00Z'),
+      });
+    renderPanel();
+
+    openConsequences();
+    fireEvent.click(
+      screen.getByRole('button', { name: germanUi.common.continue }),
+    );
+    fireEvent.click(
+      await screen.findByRole('button', {
+        name: accountSettings.reauthEmailCodeSend,
+      }),
+    );
+    const input = await screen.findByLabelText(
+      accountSettings.reauthEmailCodeLabel,
+    );
+    expect(send).toHaveBeenCalledWith(
+      'http://api.example.test',
+      'session-token',
+    );
+    expect(
+      screen.queryByText(accountSettings.reauthUnavailableTitle),
+    ).toBeNull();
+    expect(input.getAttribute('autocomplete')).toBe('one-time-code');
+    expect(input.getAttribute('inputmode')).toBe('numeric');
+
+    const confirm = screen.getByRole('button', {
+      name: accountSettings.reauthEmailCodeAction,
+    }) as HTMLButtonElement;
+    fireEvent.change(input, { target: { value: '12 34a5' } });
+    expect((input as HTMLInputElement).value).toBe('12345');
+    expect(confirm.disabled).toBe(true);
+
+    fireEvent.change(input, { target: { value: '123456' } });
+    fireEvent.click(confirm);
+    await screen.findByText(accountSettings.reauthEmailCodeInvalidTitle);
+    expect(screen.queryByText(accountSettings.finalTitle)).toBeNull();
+
+    fireEvent.click(confirm);
+    await screen.findByText(accountSettings.finalTitle);
+    expect(verify).toHaveBeenLastCalledWith(
+      'http://api.example.test',
+      'session-token',
+      '123456',
+    );
+  });
+
+  it('offers a new code after the first one', async () => {
+    vi.mocked(
+      recentAuthentication.loadRecentAuthenticationCapabilities,
+    ).mockResolvedValue({
+      expiresInSeconds: 300,
+      localPassword: false,
+      oidcConnections: [],
+      passkey: false,
+      emailCode: true,
+    });
+    const send = vi
+      .spyOn(recentAuthentication, 'sendRecentEmailCode')
+      .mockResolvedValue();
+    renderPanel();
+
+    openConsequences();
+    fireEvent.click(
+      screen.getByRole('button', { name: germanUi.common.continue }),
+    );
+    fireEvent.click(
+      await screen.findByRole('button', {
+        name: accountSettings.reauthEmailCodeSend,
+      }),
+    );
+    fireEvent.click(
+      await screen.findByRole('button', {
+        name: accountSettings.reauthEmailCodeResend,
+      }),
+    );
+    await waitFor(() => expect(send).toHaveBeenCalledTimes(2));
   });
 
   it('points to a copy on request instead of an export detour', () => {
