@@ -32,8 +32,22 @@ class MediaRule:
 
 
 IMAGE_MAX_SIZE = 25 * MEBIBYTE
-IMAGE_MAX_PIXELS = 40_000_000
-IMAGE_MAX_EDGE = 12_000
+IMAGE_MAX_PIXELS = 210_000_000
+"""Decompression-bomb cap, not a product limit (#56, Product Owner 2026-12-10).
+
+Every JPEG, PNG or WebP photo a current phone camera produces fits, up to
+200 MP sensors (16,320 x 12,240, about 199.8 MP). Processing re-encodes the
+photo; measured at about 9.5 bytes per pixel for JPEG (470 MiB peak for 48 MP),
+so the cap bounds one job at about 2 GB. The 25 MiB byte limit stays the
+practical bound for real photos.
+"""
+HEIF_MAX_PIXELS = 64_000_000
+"""HEIC/HEIF cap: the HEVC re-encode needs about 28 bytes per pixel (1.45 GiB
+peak measured for a 48 MP iPhone "HEIF Max" photo), so the general cap would
+allow about 6 GB. 64 MP covers 48 MP and 50 MP phone HEIF photos (#56).
+"""
+IMAGE_MAX_EDGE = 65_535
+"""JPEG's format maximum, so panoramas fit; memory is bounded by the pixel cap."""
 
 PDF_MIME_TYPE = "application/pdf"
 DOCUMENT_MAX_SIZE = 25 * MEBIBYTE
@@ -46,12 +60,12 @@ VIDEO_MAX_DURATION_SECONDS = 180
 VIDEO_MAX_EDGE = 3840
 
 
-def _image(mime_type: str) -> MediaRule:
+def _image(mime_type: str, max_pixels: int = IMAGE_MAX_PIXELS) -> MediaRule:
     return MediaRule(
         mime_type=mime_type,
         media_type=MediaType.IMAGE,
         max_size=IMAGE_MAX_SIZE,
-        max_pixels=IMAGE_MAX_PIXELS,
+        max_pixels=max_pixels,
         max_edge=IMAGE_MAX_EDGE,
     )
 
@@ -73,8 +87,8 @@ RULES: dict[str, MediaRule] = {
         _image("image/jpeg"),
         _image("image/png"),
         _image("image/webp"),
-        _image("image/heic"),
-        _image("image/heif"),
+        _image("image/heic", HEIF_MAX_PIXELS),
+        _image("image/heif", HEIF_MAX_PIXELS),
         MediaRule(PDF_MIME_TYPE, MediaType.DOCUMENT, DOCUMENT_MAX_SIZE),
         *(
             MediaRule(

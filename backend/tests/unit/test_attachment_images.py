@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import io
+from dataclasses import replace
 
 import pytest
 from PIL import Image
@@ -148,6 +149,47 @@ def test_oversized_dimensions_are_rejected() -> None:
     with pytest.raises(images.ImageRejectedError) as error:
         images.process(buffer.getvalue(), constrained_rule)
     assert error.value.code == "IMAGE_TOO_LARGE"
+
+
+def test_too_large_dimensions_are_rejected_before_the_pixels_are_decoded(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    # Pillow only warns between one and two times its bomb threshold, so the
+    # cap has to hold before load() allocates the decoded image.
+    buffer = io.BytesIO()
+    Image.new("RGB", (64, 64)).save(buffer, "JPEG")
+    loaded: list[object] = []
+    original_load = Image.Image.load
+
+    def tracking_load(self: Image.Image) -> object:
+        loaded.append(self.size)
+        return original_load(self)
+
+    monkeypatch.setattr(Image.Image, "load", tracking_load)
+    with pytest.raises(images.ImageRejectedError, match="IMAGE_TOO_LARGE"):
+        images.process(buffer.getvalue(), replace(_rule(), max_pixels=64 * 64 - 1))
+    assert loaded == []
+
+
+def test_a_48_megapixel_phone_photo_is_accepted() -> None:
+    # iPhone Pro "HEIF Max": 8064 x 6048, about 48.8 MP (#56).
+    buffer = io.BytesIO()
+    Image.new("RGB", (8064, 6048), (180, 120, 90)).save(buffer, "JPEG", quality=70)
+    result = images.process(buffer.getvalue(), _rule())
+    assert (result.width, result.height) == (8064, 6048)
+    assert result.thumbnail is not None
+    assert max(Image.open(io.BytesIO(result.thumbnail)).size) == images.THUMBNAIL_EDGE
+
+
+def test_the_thumbnail_of_a_large_photo_keeps_its_orientation() -> None:
+    exif = Image.Exif()
+    exif[0x0112] = 6  # rotate 90 degrees clockwise for display
+    buffer = io.BytesIO()
+    Image.new("RGB", (4000, 1000)).save(buffer, "JPEG", exif=exif.tobytes())
+    result = images.process(buffer.getvalue(), _rule(), preserve_metadata=True)
+    assert result.thumbnail is not None
+    width, height = Image.open(io.BytesIO(result.thumbnail)).size
+    assert height > width
 
 
 def test_heif_goes_through_the_same_path() -> None:

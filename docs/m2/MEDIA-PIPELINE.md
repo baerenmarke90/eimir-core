@@ -129,12 +129,14 @@ M2 deliberately supports a small positive allowlist:
 
 | Category | MIME | Max individual size | additional limit |
 |---|---|---:|---|
-| JPEG | `image/jpeg` | 25 MiB | max 40 MP, max 12,000 px per edge |
-| PNG | `image/png` | 25 MiB | max 40 MP, max 12,000 px per edge |
-| WebP | `image/webp` | 25 MiB | max 40 MP, max 12,000 px per edge |
-| HEIC/HEIF | `image/heic`, `image/heif` | 25 MiB | max 40 MP, max 12,000 px per edge |
+| JPEG | `image/jpeg` | 25 MiB | max 210 MP, max 65,535 px per edge (safety cap, #56) |
+| PNG | `image/png` | 25 MiB | max 210 MP, max 65,535 px per edge (safety cap, #56) |
+| WebP | `image/webp` | 25 MiB | max 210 MP, max 65,535 px per edge (safety cap, #56) |
+| HEIC/HEIF | `image/heic`, `image/heif` | 25 MiB | max 64 MP, max 65,535 px per edge (safety cap, #56) |
 | MP4 Video | `video/mp4` | 250 MiB | max 180 s, max 3840×2160 |
 | QuickTime Video | `video/quicktime` | 250 MiB | max 180 s, max 3840×2160 |
+
+Since #56 (Product Owner, 2026-12-10) the pixel limits are decompression-bomb caps, not product limits: every photo a current phone camera produces is accepted, including 48 MP iPhone "HEIF Max" photos and 200 MP JPEGs. The caps bound one processing job's memory; the re-encode needs about 9.5 bytes per pixel for JPEG and about 28 for HEIF, hence the lower HEIF cap. The caps are checked from the header before decoding.
 
 Other formats, audio-only, RAW, animated GIF, MKV/WebM, and documents are not part of the M2 contract and are rejected fail-closed until explicitly approved.
 
