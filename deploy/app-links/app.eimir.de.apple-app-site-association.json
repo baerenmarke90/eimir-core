@@ -10,7 +10,8 @@
           { "/": "/auth/verify-email" },
           { "/": "/auth/recovery" },
           { "/": "/auth/oidc/*" },
-          { "/": "/p/*" }
+          { "/": "/p/*" },
+          { "/": "/plan/ideas" }
         ]
       }
     ]

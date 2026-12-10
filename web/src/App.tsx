@@ -1,4 +1,3 @@
-import { MomentCreateRedirect } from './components/MomentCreateRedirect';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   lazy,
@@ -173,10 +172,10 @@ import { loadAuthorizedStoryImageResource } from './client/storyMediaLoader';
 import { type StoryStartupReads, startStoryReads } from './client/storyStartup';
 import { useTrayNoticeSync } from './client/trayNoticeSync';
 import { useAccountLanguage } from './client/useAccountLanguage';
+import { useAppLinkOpen } from './client/useAppLinkOpen';
 import { useAppShortcuts } from './client/useAppShortcuts';
 import { useCalendarGoogleAppReturn } from './client/useCalendarGoogleAppReturn';
 import { useIdentityEntry } from './client/useIdentityEntry';
-import { usePlanShortLinkAppOpen } from './client/usePlanShortLinkAppOpen';
 import { useSessionRefresh } from './client/useSessionRefresh';
 import { useSystemTimeZone } from './client/useSystemTimeZone';
 import { useVideoTransferNavigation } from './client/useVideoTransferNavigation';
@@ -197,6 +196,7 @@ import { IdentityEntry } from './components/IdentityEntry';
 import { LegacyPathRedirect } from './components/LegacyPathRedirect';
 import { LegalDocumentPage } from './components/LegalDocumentPage';
 import { SearchProductPage } from './components/M4ProductPages';
+import { MomentCreateRedirect } from './components/MomentCreateRedirect';
 import { MoreOverviewPage } from './components/MoreOverviewPage';
 import { OnceMessagesPage } from './components/OnceMessages';
 import { PartnerLocationOnboarding } from './components/PartnerLocationOnboarding';
@@ -1716,7 +1716,7 @@ export function App({ demoMode = false }: { demoMode?: boolean }) {
     config.apiBaseUrl,
   );
   useCalendarGoogleAppReturn();
-  usePlanShortLinkAppOpen(config.apiBaseUrl);
+  useAppLinkOpen(config.apiBaseUrl);
   const [initialStoredSession] = useState(loadStoredSession);
   const [startupLocation] = useState(() => ({
     pathname: location.pathname,
