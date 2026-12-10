@@ -125,11 +125,12 @@ pick_photo() {
     text: "Photo, .*"
     index: 0' ||
     maestro_try '- tapOn:
-    point: "17%,32%"' ||
+    point: "16%,47%"' ||
     echo "::warning::${label}-${name}: could not pick a photo, see maestro.log"
   sleep 1
   xcrun simctl io "$udid" screenshot --type=png "$out/${label}-${name}-$1-selected.png" >/dev/null || true
-  # iOS 26 confirms with a checkmark at the top right; older versions say Add.
+  # The first photo sits below Apple's "Private Access" notice; the
+  # checkmark at the top right (iOS 26) confirms the pick.
   maestro_try '- tapOn:
     point: "90%,16%"' ||
     echo "::warning::${label}-${name}: could not confirm the picker, see maestro.log"
