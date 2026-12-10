@@ -119,9 +119,18 @@ def _guard_decompression_bomb(rule: MediaRule) -> None:
     """Set Pillow's decompression-bomb threshold to our own pixel limit.
 
     Otherwise a library default would decide how much memory untrusted input
-    may consume.
+    may consume. Pillow only warns between one and two times this threshold;
+    ``_check_dimensions`` therefore enforces the rule itself before decoding.
     """
     Image.MAX_IMAGE_PIXELS = rule.max_pixels
+
+
+def _check_dimensions(size: tuple[int, int], rule: MediaRule) -> None:
+    width, height = size
+    if rule.max_edge is not None and max(width, height) > rule.max_edge:
+        raise ImageRejectedError("IMAGE_TOO_LARGE")
+    if rule.max_pixels is not None and width * height > rule.max_pixels:
+        raise ImageRejectedError("IMAGE_TOO_LARGE")
 
 
 def _extract_allowlist(image: Image.Image) -> tuple[datetime | None, int | None]:
@@ -223,6 +232,8 @@ def _decode(data: bytes, rule: MediaRule) -> tuple[Image.Image, str, str]:
 
     try:
         image = Image.open(io.BytesIO(data))
+        # The header gives the dimensions; reject before load() allocates them.
+        _check_dimensions(image.size, rule)
         image.load()
     except Image.DecompressionBombError as error:
         raise ImageRejectedError("IMAGE_TOO_LARGE") from error
@@ -245,11 +256,8 @@ def _decode(data: bytes, rule: MediaRule) -> tuple[Image.Image, str, str]:
     if expected_format != detected_format:
         raise ImageRejectedError("IMAGE_TYPE_MISMATCH")
 
-    width, height = image.size
-    if rule.max_edge is not None and max(width, height) > rule.max_edge:
-        raise ImageRejectedError("IMAGE_TOO_LARGE")
-    if rule.max_pixels is not None and width * height > rule.max_pixels:
-        raise ImageRejectedError("IMAGE_TOO_LARGE")
+    # MPO and HEIF may expose another primary frame after load(): check again.
+    _check_dimensions(image.size, rule)
     return image, detected_format, detected_mime
 
 

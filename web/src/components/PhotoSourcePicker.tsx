@@ -2,6 +2,7 @@ import { type ReactNode, useEffect, useRef, useState } from 'react';
 import type { PhotoSourcesApi } from '../api/generated/apis/PhotoSourcesApi';
 import type { PhotoSelectionItemView } from '../api/generated/models/PhotoSelectionItemView';
 import type { PhotoSelectionView } from '../api/generated/models/PhotoSelectionView';
+import { applePhotosAvailable, pickApplePhotos } from '../client/applePhotos';
 import {
   createOwnedObjectUrl,
   type OwnedObjectUrl,
@@ -661,12 +662,30 @@ export function PhotoSourcePicker({
     }
   }
 
+  async function pickFromApple() {
+    if (busy || disabled || remaining <= 0) return;
+    setBusy(true);
+    setMessage('');
+    try {
+      const files = await pickApplePhotos(remaining);
+      if (!files.length) return;
+      // The same draft and upload checks as a file chosen on the device.
+      if (beginSelection().commit(files)) close();
+    } catch {
+      setMessage(t('photoSources.appleFailed'));
+    } finally {
+      setBusy(false);
+    }
+  }
+
   if (
     !devicePicker &&
     (!availability || (!availability.enabled && !availability.immichConnected))
   )
     return null;
   const canImport = Boolean(availability?.enabled && availability.canImport);
+  // Apple Fotos (#56): Pro like Google Fotos, in the iOS app's composers only.
+  const apple = unified && canImport && applePhotosAvailable();
   const activeTask = task.current;
   const openChooser = (external = false) => {
     if (disabled || remaining <= 0) return;
@@ -874,6 +893,16 @@ export function PhotoSourcePicker({
                 className="photo-source-trigger"
                 disabled={busy || disabled}
                 onClick={() => void start('google')}
+              />
+            ) : null}
+            {apple ? (
+              <MediaIntakeButton
+                label={t('photoSources.apple')}
+                icon="photo-library"
+                proLabel={t('photoSources.pro')}
+                className="photo-source-trigger"
+                disabled={busy || disabled || remaining <= 0}
+                onClick={() => void pickFromApple()}
               />
             ) : null}
             {availability?.enabled || availability?.immichConnected ? (

@@ -434,7 +434,7 @@
   "flow": {
     "uploadFailed": "Image upload failed",
     "processingStatus": "This photo could not be processed. Try again or choose another file.",
-    "imageTooLarge": "This photo is too large. Choose a smaller version (at most 40 megapixels, 12,000 pixels per side and 25 MiB).",
+    "imageTooLarge": "This photo is too large. Choose a smaller version (at most 25 MiB).",
     "imageUnreadable": "This photo is damaged or cannot be read completely. Choose the original file again.",
     "imageTypeMismatch": "The file format does not match the selected photo. Export it as JPG or PNG and choose it again.",
     "imageNotSanitizable": "This photo could not be processed safely. Export it as JPG or PNG and choose it again.",
@@ -2737,6 +2737,8 @@
     "more": "Another photo source",
     "title": "Add photos",
     "google": "Google Photos",
+    "apple": "Apple Photos",
+    "appleFailed": "The photos could not be loaded. Your draft is kept.",
     "immich": "Immich",
     "pro": "Pro",
     "proRequired": "Connect your photo services and import selected photos with eimir. Pro.",

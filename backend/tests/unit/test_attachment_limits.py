@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from eimir.attachments.limits import (
     DOCUMENT_MAX_SIZE,
+    HEIF_MAX_PIXELS,
     IMAGE_MAX_EDGE,
     IMAGE_MAX_PIXELS,
     IMAGE_MAX_SIZE,
@@ -53,14 +54,33 @@ def test_default_formats_include_images_and_plan_pdfs() -> None:
 
 def test_the_documented_numbers_are_the_enforced_ones() -> None:
     assert IMAGE_MAX_SIZE == 25 * 1024 * 1024
-    assert IMAGE_MAX_PIXELS == 40_000_000
-    assert IMAGE_MAX_EDGE == 12_000
+    assert IMAGE_MAX_PIXELS == 210_000_000
+    assert HEIF_MAX_PIXELS == 64_000_000
+    for heif in ("image/heic", "image/heif"):
+        rule = rule_for(heif)
+        assert rule is not None and rule.max_pixels == HEIF_MAX_PIXELS
+    assert IMAGE_MAX_EDGE == 65_535
     assert VIDEO_MAX_SIZE == 250 * 1024 * 1024
     assert VIDEO_MAX_DURATION_SECONDS == 180
     assert DOCUMENT_MAX_SIZE == 25 * 1024 * 1024
     pdf = rule_for("application/pdf")
     assert pdf is not None and pdf.media_type is MediaType.DOCUMENT
     assert pdf.max_size == DOCUMENT_MAX_SIZE
+
+
+def test_every_current_phone_camera_photo_fits_the_safety_cap() -> None:
+    # The cap guards against decompression bombs, it is no product limit (#56).
+    for width, height in (
+        (16320, 12240),  # 200 MP sensors, JPEG
+        (16000, 4500),  # panorama
+    ):
+        assert width * height <= IMAGE_MAX_PIXELS
+        assert max(width, height) <= IMAGE_MAX_EDGE
+    for width, height in (
+        (8064, 6048),  # iPhone Pro, HEIF Max 48 MP
+        (8160, 6120),  # 50 MP HEIF
+    ):
+        assert width * height <= HEIF_MAX_PIXELS
 
 
 def test_unknown_types_have_no_default_rule() -> None:
