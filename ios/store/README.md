@@ -244,6 +244,36 @@ The set has no captions (the Play set has them): either all screenshots carry th
 or none. Check the final PNGs with `node ios/store/check-listing.mjs --screenshots <dir>`; the job
 does that and removes the simulator's alpha channel first (`ios/scripts/flatten-png.swift`).
 
+### English iPhone set (`en-US`)
+
+`ios/fastlane/screenshots/en-US/` holds the English iPhone set: the eight motifs of the German
+iPhone set (today, memories, planning, date ideas, the story with its countdown, years and recaps,
+the map, lists in the dark appearance), each with an English headline above a drawn device frame.
+The Product Owner asked for it on 2026-12-11, so the English App Store page no longer shows German
+screenshots.
+
+`ios/store/capture.mjs` produces it on any machine, without a simulator:
+
+```bash
+npm ci --prefix web/e2e
+node ios/store/capture.mjs --locale en-US
+node ios/store/check-listing.mjs --screenshots ios/fastlane/screenshots/en-US
+```
+
+It opens the public demo Space in the pinned Playwright Chromium at the large iPhone layout
+(440 × 956 points with the status bar and home indicator areas), joins as the persona Lea and only
+reads. The app language, the demo content and the saying of the day are replaced in the answers
+that browser receives, from `ios/store/locales/<locale>.json`: `captions` holds the headline and
+subline per screen, `content` maps each demo text to its translation, `dailyQuote` is the saying.
+The shared demo is never changed. Output is 1320 × 2868 RGB PNG; derive the required 1206 × 2622
+set as above.
+
+After the demo content changes, run it with `--dump <directory>`: that writes each raw screen and
+its visible text, which shows every demo text that still lacks a line in `content`. A set is
+finished only when no screen shows text in another language. `--only <id>` recaptures single
+screens. The memories screen taps forward to a memory with a photo (`advance` in `SCREENS`); check
+that the chosen memory still has one.
+
 ## Differences from the Play listing
 
 | Topic | Play listing | App Store listing | Reason |
