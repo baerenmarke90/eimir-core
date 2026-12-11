@@ -1,0 +1,98 @@
+{
+  "appLanguage": "en-US",
+  "joinButton": "Join as Lea",
+  "memoriesTab": "Memories",
+  "captions": {
+    "today": {
+      "title": "Your place for two",
+      "subtitle": "Just the two of you. No feed, no ads."
+    },
+    "story": {
+      "title": "Keep what connects you",
+      "subtitle": "Moments with photos, places and feelings"
+    },
+    "plan": {
+      "title": "Plan what’s next",
+      "subtitle": "Wishes turn into shared plans"
+    },
+    "plan-ideas": {
+      "title": "Ideas for your next date",
+      "subtitle": "200 date ideas with eimir. Pro"
+    },
+    "story-our-story": {
+      "title": "Count the days to your next chapter",
+      "subtitle": "Anniversaries, birthdays and milestones"
+    },
+    "story-years": {
+      "title": "Your year as a short film",
+      "subtitle": "Monthly and yearly recaps with Pro"
+    },
+    "story-map": {
+      "title": "Your places on one map",
+      "subtitle": "Every moment with a place, at a glance (Pro)"
+    },
+    "more-collections": {
+      "title": "Lists for everyday life",
+      "subtitle": "Shopping, packing, to-dos. In dark mode too."
+    }
+  },
+  "content": {
+    "Wochenende am See": "Weekend at the lake",
+    "Treffpunkt um neun am Parkplatz. Wer zuerst da ist, holt Kaffee.": "Meet at nine in the parking lot. Whoever gets there first grabs the coffee.",
+    "Frühstück am See": "Breakfast at the lake",
+    "Unser nächster freier Samstag": "Our next free Saturday",
+    "Ravioli-Abend": "Ravioli night",
+    "Die krummen waren trotzdem die besten.": "The crooked ones were still the best.",
+    "Frühstück auf dem Balkon": "Breakfast on the balcony",
+    "Flohmarkt am Samstag": "Flea market on Saturday",
+    "Wochenende in Hamburg": "Weekend in Hamburg",
+    "Fürs Wochenende am See": "For the weekend at the lake",
+    "Obst und Snacks vorbereiten": "Prepare fruit and snacks",
+    "Kartenspiel einstecken": "Pack the card game",
+    "Powerbank laden": "Charge the power bank",
+    "Picknickdecke einpacken": "Pack the picnic blanket",
+    "WLAN im Gästezimmer": "Wi-Fi in the guest room",
+    "Dieser Tag am See": "That day at the lake",
+    "Unser erster Abend am Wasser": "Our first evening by the water",
+    "Unser Anfang": "Our beginning",
+    "Geburtstagsfrühstück für Alex": "Birthday breakfast for Alex",
+    "Unser Jahrestag am Fluss": "Our anniversary by the river",
+    "Abendrunde im Regen": "Evening walk in the rain",
+    "Pfannkuchen am Sonntag": "Sunday pancakes",
+    "Lichterabend auf dem Markt": "Evening of lights at the market",
+    "Ein Wochenende am Wasser": "A weekend by the water",
+    "Früh los, danach Kaffee und schauen, was wir finden.": "Off early, then coffee and a look at what we find.",
+    "Hafen, Fischbrötchen und abends ins Musical.": "The harbor, fish rolls and a musical in the evening.",
+    "Herbstwanderung": "Fall hike",
+    "Wenn die Blätter bunt werden, einen ganzen Tag für den Wald freihalten.": "When the leaves turn, keep a whole day free for the woods.",
+    "Konzert im Herbst": "Fall concert",
+    "Tickets liegen schon bereit.": "The tickets are ready.",
+    "Wellness-Wochenende": "Spa weekend",
+    "Neues Rezept ausprobieren": "Try a new recipe",
+    "Unser erster gemeinsamer Garten": "Our first garden together",
+    "Geschenk für Alex abholen": "Pick up the gift for Alex",
+    "Mara hat Geburtstag": "Mara's birthday",
+    "Unser Sommer": "Our summer",
+    "Kleine Alltagsmomente": "Little everyday moments",
+    "Draußen unterwegs": "Out and about",
+    "Kochabende": "Cooking nights",
+    "Unterwegs am Wochenende": "Weekend trips",
+    "Waldsee": "Forest lake",
+    "An der Saar": "By the Saar",
+    "Café am Markt": "Market Café",
+    "Kleines Programmkino": "Little arthouse cinema",
+    "Stadtgarten": "City garden",
+    "Wocheneinkauf": "Weekly groceries",
+    "Hafermilch": "Oat milk",
+    "Äpfel": "Apples",
+    "Frisches Brot": "Fresh bread",
+    "Blumen für Mara": "Flowers for Mara",
+    "Rezepte für lange Abende": "Recipes for long evenings",
+    "Ravioli mit neuer Füllung": "Ravioli with a new filling",
+    "Ofengemüse mit Feta": "Roasted vegetables with feta",
+    "Filme für einen Regentag": "Movies for a rainy day",
+    "Eine neue Komödie aussuchen": "Pick a new comedy",
+    "Den alten Lieblingsfilm nochmal sehen": "Rewatch the old favorite"
+  },
+  "dailyQuote": "Everyday life together is full of quiet chances to be tender."
+}
