@@ -595,7 +595,8 @@ function AuthenticatedApp({
   });
   useGentleUse({ account, spaceId, api: m4Apis.notifications });
   useSystemTimeZone(apiBaseUrl, tokens.accessToken, account.id, spaceId);
-  // iPhone with Apple Calendar (#55, Pro): write changed Plans on start and resume.
+  // Apple Calendar on the device (#55, Pro): write changed Plans on start, on
+  // resume and after a write in the app.
   useDeviceCalendarSync(apiBaseUrl, tokens.accessToken, spaceId);
   useVideoTransferNavigation({
     instance: apiBaseUrl,
