@@ -91,6 +91,47 @@ When adding a passkey in the app fails, Settings tells the causes apart (message
 Passkeys created in the browser and in the app use the same relying party and are listed together
 in Settings, Sign-in methods.
 
+### Reading a rejected ceremony in the server log (#78)
+
+The client gets one answer for every rejected ceremony (`422` with `PASSKEY_CEREMONY_INVALID`), so
+that a caller learns nothing. The server log names the cause. Every rejection writes exactly one
+line from the logger `eimir.auth.passkeys`, level `INFO`, with one of these messages:
+
+- `passkey registration rejected` (adding a passkey),
+- `passkey authentication rejected` (signing in),
+- `passkey recent authentication rejected` (confirming a sensitive action).
+
+In the JSON log format of a production deployment the cause is the field `extra.reason`:
+
+| `reason` | Meaning | What to check |
+| --- | --- | --- |
+| `UNEXPECTED_ORIGIN` | The origin the client reported is not in `EIMIR_WEBAUTHN_ORIGINS`. The line also carries `extra.origin`, the reported origin | Compare `extra.origin` with the value the API container runs with. For an `android:apk-key-hash:` origin a signing certificate is missing (step 2 above); a changed value needs a restart of the API container |
+| `UNEXPECTED_RP_ID` | The passkey was made for another relying party than `EIMIR_WEBAUTHN_RP_ID` | The RP ID setting and the domain the client used |
+| `UNKNOWN_CHALLENGE` | The challenge was never issued, is older than five minutes, was already used, or belongs to another Account or session | Usually a repeated or slow attempt; many lines point to a client that sends a response twice |
+| `UNKNOWN_PASSKEY` | No Account holds this passkey, for example after it was removed in Settings while the password manager kept it | Nothing on the server; the person removes the stale passkey from the password manager |
+| `FOREIGN_PASSKEY` | A confirmation was answered with a passkey of another Account | Nothing on the server |
+| `ALREADY_REGISTERED` | The passkey to add is already stored, for this or another Account | Nothing on the server |
+| `ACCOUNT_INACTIVE` | The passkey is known, its Account is disabled. This case answers `401` with `PASSKEY_UNKNOWN`, as before | The Account's state in ServerAdmin |
+| `SIGNATURE` | The signature does not match the stored public key | A damaged or replaced passkey; the person adds a new one |
+| `COUNTER` | The signature counter did not advance, which can mean a copied authenticator | Treat as a security signal for this passkey |
+| `USER_NOT_PRESENT`, `USER_NOT_VERIFIED` | The authenticator reported no user presence, or no user verification where a confirmation requires it | The device's screen lock or biometrics |
+| `UNEXPECTED_CEREMONY_TYPE` | A registration response was sent to a sign-in, or the other way round | A client defect |
+| `ATTESTATION` | The attestation of a new passkey is missing, unsupported or not verifiable | The authenticator model |
+| `MALFORMED_RESPONSE` | The submitted structure cannot be decoded | A client defect or a probing caller |
+| `UNCLASSIFIED` | The WebAuthn library rejected the response with a message this server has no reason for yet | Add the message to `_LIBRARY_REASONS` in `backend/src/eimir/auth/passkeys.py` |
+
+The line carries no credential ID, public key, signature, challenge, user handle or Account
+identifier of its own; a request that was already signed in keeps the request context every log
+line has. `extra.origin` is the only caller-controlled text: it is cut to 255 characters, loses
+every non-printable character, and is a field, never part of the message. The text log format of
+a development run prints the message without the fields; set `EIMIR_LOG_FORMAT=json` to see them.
+
+Find the lines of one evening, for example:
+
+```sh
+docker logs --since 2h <api container> 2>&1 | grep '"logger": "eimir.auth.passkeys"'
+```
+
 ## 4. The iOS app: Universal Links and HTTPS callbacks
 
 The iOS app declares `applinks:app.eimir.de` and `webcredentials:app.eimir.de` in

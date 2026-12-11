@@ -323,6 +323,10 @@ account directory.
 Challenge, origin, RP ID, signature, and signature counter are validated.
 Every failure returns the same response (`PASSKEY_CEREMONY_INVALID`); the
 specific failed check is not exposed in the response.
+Only the server log names it: one line per rejected ceremony with a stable
+reason code and, for an unexpected origin, the reported origin. The line
+carries no credential ID, public key, signature, challenge, or user handle
+(`docs/operations/google-and-passkey-sign-in.md`).
 
 The challenge is stored in `webauthn_challenges` for five minutes. Completion
 is bound to the exact challenge carried by that ceremony and consumes that
