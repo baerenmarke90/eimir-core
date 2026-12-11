@@ -76,7 +76,7 @@ Before relevant work, read at least these documents:
 5. `docs/BUSINESS-MODEL.md`
 6. `docs/FREEMIUM-FEATURE-MATRIX.md`
 7. `docs/EXTERNAL-PROVIDER-CANDIDATES.md` when providers, infrastructure, or platform components are affected
-8. `docs/ROADMAP.md` and the relevant milestone/project-control documentation
+8. the relevant milestone/project-control documentation
 
 For every user-facing Web change (Android ships the same UI through the Capacitor wrapper), the following are additional mandatory sources before implementation starts:
 
