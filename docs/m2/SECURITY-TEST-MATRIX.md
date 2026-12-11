@@ -35,7 +35,7 @@ All IDs are additionally tested with random existing foreign values and formally
 | MED-01 | allowed file extension, Magic Bytes/MIME not in allowlist | `FAILED`, no normally readable Blob |
 | MED-02 | declared MIME differs from server-recognized type | `FAILED`, safe error code, client MIME is not truth |
 | MED-03A | image >25 MiB | `FAILED` before `READY` |
-| MED-03B | image >40 MP or >12,000 px edge | `FAILED` before `READY` |
+| MED-03B | image above the safety cap (>210 MP, HEIC/HEIF >64 MP, or >65,535 px edge; #56), rejected from the header before decoding | `FAILED` before `READY` |
 | MED-03C | MP4/QuickTime supplied to the current image-only runtime, including files above the earlier 250 MiB / 180 s / 3840×2160 target parameters | reject fail-closed with `ATTACHMENT_TYPE_NOT_ALLOWED`; current runtime does not evaluate video target limits as an acceptance path and never reaches `READY` |
 | MED-03D | Memory >20 Attachments or >500 MiB validated total size | reject binding atomically, existing relations unchanged |
 | MED-04 | decompression bomb/extreme dimensions | resource limit applies, Worker remains stable, `FAILED` |

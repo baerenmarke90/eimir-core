@@ -223,6 +223,11 @@ img { max-width: 100%; }
 .intro h1 em { font-style: normal; background: linear-gradient(transparent 64%, color-mix(in srgb, var(--color-private) 24%, transparent) 64% 92%, transparent 92%); }
 .lead { margin-top: var(--space-5); max-width: 32rem; font-size: 1.1875rem; line-height: 1.55; color: var(--color-text-secondary); }
 .actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-6); margin-top: var(--space-8); }
+.stores { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-top: var(--space-5); }
+/* Store links: secondary outlined pills, so "Zur App" stays the single primary action. */
+.store-link { display: inline-flex; align-items: center; min-height: var(--size-touch); padding-inline: var(--space-5); border: 1px solid var(--color-border); border-radius: var(--radius-pill); background: var(--color-surface); color: var(--color-text); font: 600 0.9375rem/1.2 var(--font-ui); text-decoration: none; }
+.store-link:hover { background: var(--color-surface-subtle); }
+.store-link:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 3px; border-radius: var(--radius-pill); }
 .hint { margin-top: var(--space-4); font-size: 0.875rem; line-height: 1.45; color: var(--color-text-secondary); }
 
 .stage { position: relative; height: 430px; overflow: hidden; -webkit-mask-image: linear-gradient(#000 78%, transparent); mask-image: linear-gradient(#000 78%, transparent); }
@@ -302,6 +307,9 @@ img { max-width: 100%; }
 .closing-card > :not(.ring) { position: relative; }
 .closing-card h2 { font-size: clamp(1.875rem, 1.4rem + 2vw, 2.75rem); line-height: 1.12; letter-spacing: -0.015em; max-width: 18ch; margin-inline: auto; }
 .closing-card .button { margin-top: var(--space-8); }
+/* Topic pages repeat the store link and the Pro note under the closing action. */
+.closing-card .stores { justify-content: center; }
+.closing-card .hint { max-width: 32rem; margin-inline: auto; }
 
 /* Legal pages */
 .legal .bar { flex-wrap: wrap; row-gap: var(--space-1); }
@@ -314,6 +322,10 @@ img { max-width: 100%; }
 footer { border-top: 1px solid var(--color-border); padding-block: 28px var(--space-10); color: var(--color-text-secondary); font-size: 0.875rem; line-height: 1.45; }
 footer ul { list-style: none; display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-5); padding: 0; margin: 0 0 14px; }
 footer a { display: inline-flex; align-items: center; min-height: var(--size-touch); }
+/* The occasion pages, listed above the legal links. */
+.footer-topics { margin-bottom: var(--space-2); }
+.footer-topics p { color: var(--color-text); font-weight: 600; }
+.footer-topics a[aria-current="page"] { color: var(--color-text); text-decoration: none; }
 
 /* Breakpoints follow layout.breakpoint: medium from 600px, expanded from 840px. */
 @media (min-width: 600px) {
@@ -356,8 +368,8 @@ footer a { display: inline-flex; align-items: center; min-height: var(--size-tou
 :root[data-theme="dark"] .brand-logo-dark { display: block; }
 @media (prefers-reduced-motion: no-preference) {
   html { scroll-behavior: smooth; }
-  .button, .bar-action { transition: background-color var(--duration-standard) var(--ease-standard), scale var(--duration-fast) var(--ease-standard); }
-  .button:active { scale: var(--pressed-scale); }
+  .button, .bar-action, .store-link { transition: background-color var(--duration-standard) var(--ease-standard), scale var(--duration-fast) var(--ease-standard); }
+  .button:active, .store-link:active { scale: var(--pressed-scale); }
   .stage .phone { animation: rise var(--duration-emphasized) var(--ease-enter) both; }
   .stage .back { animation-delay: var(--duration-fast); }
   @keyframes rise { from { opacity: 0; translate: 0 var(--space-6); } }

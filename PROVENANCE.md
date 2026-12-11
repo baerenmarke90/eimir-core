@@ -88,11 +88,12 @@ repository currently contains project-specific product-preview, roadmap and
 M2 handoff graphics. Their paths and provenance classification are recorded
 in [docs/DEPENDENCIES.md](docs/DEPENDENCIES.md).
 
-The product-preview images under `docs/assets/readme/` are real screenshots
-of the current eimir. Web client (smartphone width, Light theme), captured with
-a Playwright-driven browser against a locally running eimir. backend seeded with
-the canonical demo Space (`docs/DEMO-SPACE.md`). They contain only the fictional
-demo identities and content and the CC0 demo photographs recorded in
+The product-preview images under `docs/assets/site/`, shown on the public site
+and in the README, are real screenshots of the eimir. Web client (smartphone
+width, Light theme), captured with a Playwright-driven browser from the public
+demo, which runs the canonical demo Space (`docs/DEMO-SPACE.md`);
+`docs/assets/site/SOURCES.md` records the capture. They contain only the fictional
+demo identities and content and the demo photographs recorded in
 `backend/demo_assets/manifest.json`; no real couple data, account data or
 third-party artwork. The earlier AI-generated mockups under
 `docs/assets/playstore/` no longer represented the product and were removed.

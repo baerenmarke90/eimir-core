@@ -659,7 +659,9 @@ class TestEventsLeakNothing:
 
         rows = list(
             session.execute(
-                select(OutboxEvent).where(OutboxEvent.subject_type == "heart_moment")
+                select(OutboxEvent)
+                .where(OutboxEvent.subject_type == "heart_moment")
+                .order_by(OutboxEvent.created_at, OutboxEvent.id)
             ).scalars()
         )
         event_types = [row.event_type for row in rows]

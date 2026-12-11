@@ -1,4 +1,4 @@
-"""Android-specific OIDC recent-authentication redirect coverage."""
+"""Native-app (Android and iOS) OIDC recent-authentication redirect coverage."""
 
 from __future__ import annotations
 
@@ -105,3 +105,55 @@ def test_web_capabilities_keep_existing_oidc_connection_without_mobile_redirect(
     )
     assert capabilities.status_code == 200, capabilities.text
     assert base.CONNECTION in capabilities.json()["oidcConnections"]
+
+
+def test_ios_without_native_sheet_uses_the_registered_native_callback(
+    client,
+    session: Session,
+    provider: base.Provider,
+    account_context,
+    monkeypatch,
+) -> None:  # type: ignore[no-untyped-def]
+    """Providers without an Apple-style sheet run in the iOS authentication session."""
+    del provider
+    _, headers, _ = account_context
+    native_return = "https://app.example/auth/oidc/pocket"
+    _install_settings(monkeypatch, _settings(android_redirect_uri=native_return))
+
+    capabilities = client.get(
+        "/api/v1/auth/recent-authentication/account-deletion?client=ios",
+        headers=headers,
+    )
+    assert capabilities.status_code == 200, capabilities.text
+    assert base.CONNECTION in capabilities.json()["oidcConnections"]
+
+    response = client.post(f"{base.START}?client=ios", headers=headers)
+    assert response.status_code == 201, response.text
+    body = response.json()
+    assert body.get("nonce") is None
+    assert dict(httpx.URL(body["authorizationUrl"]).params)["redirect_uri"] == native_return
+    request = base._request(session, body["state"])
+    assert request.redirect_uri == native_return
+    assert request.native_client_id is None
+
+
+def test_ios_capabilities_and_start_fail_closed_without_any_native_path(
+    client,
+    provider: base.Provider,
+    account_context,
+    monkeypatch,
+) -> None:  # type: ignore[no-untyped-def]
+    del provider
+    _, headers, _ = account_context
+    _install_settings(monkeypatch, _settings(android_redirect_uri=None))
+
+    capabilities = client.get(
+        "/api/v1/auth/recent-authentication/account-deletion?client=ios",
+        headers=headers,
+    )
+    assert capabilities.status_code == 200, capabilities.text
+    assert base.CONNECTION not in capabilities.json()["oidcConnections"]
+
+    start = client.post(f"{base.START}?client=ios", headers=headers)
+    assert start.status_code == 403
+    assert start.json()["code"] == recent_auth.RecentAuthenticationErrorCode.METHOD_UNAVAILABLE

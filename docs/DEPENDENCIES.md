@@ -487,6 +487,8 @@ haptic feedback; people turn haptics off with the in-app switch.
 | @capacitor/share | 8.0.1 | npm | MIT |
 | @capgo/native-purchases | 8.9.16 | npm / [upstream](https://github.com/Cap-go/capacitor-native-purchases) | MPL-2.0 |
 | com.android.billingclient:billing (via @capgo/native-purchases) | 9.1.0 | Google Maven | Android Software Development Kit License |
+| @capacitor-community/in-app-review | 8.0.0 | npm / [upstream](https://github.com/capacitor-community/in-app-review) | MIT |
+| com.google.android.play:review, com.google.android.play:core-common (app `StoreReviewPlugin`) | 2.0.2 / 2.0.4 | Google Maven | Play Core Software Development Kit Terms of Service |
 | org.unifiedpush.android:connector | 3.3.3 | Maven Central | Apache-2.0 |
 | com.google.firebase:firebase-bom | 35.2.0 | Google Maven | Apache-2.0 |
 | com.google.firebase:firebase-messaging | 26.0.2 (BoM-managed) | Google Maven | Apache-2.0 |
@@ -542,6 +544,23 @@ Google SDK component distributed under the Android SDK license; its artifacts
 are pinned in the strict Gradle verification metadata. Purchase verification
 runs on the eimir. Cloud backend with the already adopted `google-auth` and
 `httpx`; no new backend dependency is added.
+
+### Store rating prompt (2026-12-10)
+
+`@capacitor-community/in-app-review` 8.0.0 (MIT) is used unmodified for its
+JS interface and its iOS module: `AppStore.requestReview` (StoreKit, iOS 17+,
+`SKStoreReviewController` before). Its Android module does not build with the
+project's Android Gradle Plugin 9 (its release build type uses the removed
+`proguard-android.txt`), so `capacitor.config.ts` excludes it from the Android
+sync and the app's own `StoreReviewPlugin` serves the same `InAppReview`
+interface with the Google Play In-App Review API
+(`com.google.android.play:review`). The Play libraries declare no permission and no
+advertising ID (the app manifest still removes `AD_ID`); they talk only to
+the installed Play Store app. No data from eimir. is passed to either store
+and there is no account, cost or rate limit beyond the platforms' own
+display quotas. The Web client loads the package only inside the iOS and
+Android apps; the eligibility state (use days, last request) stays in the
+device's local storage. Without the plugin the app behaves unchanged.
 
 ## iOS — Capacitor wrapper runtime
 
@@ -648,7 +667,6 @@ decision for the project's own source code.
 |---|---|---|---|
 | `docs/product/design/references/1444/photo-source-sheet-delivery.png` | Generated whole-diary/source-sheet preflight for #1444, 2026-10-27 | eimir. project workflow using ImageGen | project asset; no separate public license grant |
 | `docs/product/design/references/1444/evidence/photo-source-*.png` (eight named files in its README) | Actual local browser renders of the project UI using synthetic account data and the existing cabin/lake demo fixture | eimir. project workflow; embedded photo by Darkmoon_Art (Pixabay 3374201) | UI screenshots: project asset, no separate public license grant; embedded photo: CC0 1.0 Universal, as recorded in `backend/demo_assets/manifest.json` |
-| `docs/assets/readme/01-anmelden.webp` … `07-mehr.webp` (seven named files) | README product preview: actual browser captures of the current Web client at ~390 px width in the Light theme, taken from the canonical demo Space (fictional identities and content) | eimir. project workflow; embedded demo photographs by the creators named in `backend/demo_assets/manifest.json` (Pixabay) | UI screenshots: project asset, no separate public license grant; embedded photographs: CC0 1.0 Universal, as recorded in `backend/demo_assets/manifest.json` |
 | `backend/pro/src/eimir_pro/date_ideas/data/images/*.webp` (25 files) and `images.json` | Editorial date-idea images for #1892 (15 idea images, 10 category images, 1200×800 WebP), generated with OpenAI's built-in image generation without reference images; the manifest keeps alt texts and the exact prompts | eimir. project editorial workflow using ImageGen | project asset; no separate public license grant; served only through the Pro-gated API |
 | `docs/assets/roadmap/roadmap-overview.svg` | eimir. Roadmap | eimir. project workflow, AI-assisted and human-reviewed | project asset; no separate public license grant |
 | `docs/assets/roadmap/roadmap-tracks.svg` | eimir. Roadmap | eimir. project workflow, AI-assisted and human-reviewed | project asset; no separate public license grant |

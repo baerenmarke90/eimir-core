@@ -20,6 +20,12 @@ import { mapValues } from '../runtime';
  */
 export interface CapabilitiesView {
     /**
+     * A one-time code can be sent to the Account's verified primary email address. Offered where email-link sign-in is enabled.
+     * @type {boolean}
+     * @memberof CapabilitiesView
+     */
+    emailCode?: boolean;
+    /**
      * 
      * @type {number}
      * @memberof CapabilitiesView
@@ -66,6 +72,7 @@ export function CapabilitiesViewFromJSONTyped(json: any, ignoreDiscriminator: bo
     }
     return {
         
+        'emailCode': json['emailCode'] == null ? undefined : json['emailCode'],
         'expiresInSeconds': json['expiresInSeconds'],
         'localPassword': json['localPassword'],
         'oidcConnections': json['oidcConnections'],
@@ -84,6 +91,7 @@ export function CapabilitiesViewToJSONTyped(value?: CapabilitiesView | null, ign
 
     return {
         
+        'emailCode': value['emailCode'],
         'expiresInSeconds': value['expiresInSeconds'],
         'localPassword': value['localPassword'],
         'oidcConnections': value['oidcConnections'],

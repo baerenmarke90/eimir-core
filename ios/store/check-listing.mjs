@@ -22,8 +22,9 @@ const LIMITS = {
 const URLS = ['support_url.txt', 'marketing_url.txt', 'privacy_url.txt'];
 const KEYWORD_BYTES = 100;
 const REVIEW_NOTES_LIMIT = 4000;
-// Portrait sizes App Store Connect accepts for the 6.9" iPhone and 13" iPad sets.
-const SCREENSHOT_SIZES = ['1320x2868', '1290x2796', '2064x2752', '2048x2732'];
+// Portrait sizes App Store Connect accepts: iPhone with Dynamic Island (medium display, the required
+// iPhone slot), iPhone with Dynamic Island (large display) and iPad 13". See ios/store/README.md.
+const SCREENSHOT_SIZES = ['1206x2622', '1179x2556', '1320x2868', '1290x2796', '1260x2736', '2064x2752', '2048x2732'];
 const SCREENSHOT_MAX = 10;
 
 const problems = [];
@@ -109,7 +110,7 @@ if (shotsIndex !== -1) {
         continue;
       }
       const size = `${bytes.readUInt32BE(16)}x${bytes.readUInt32BE(20)}`;
-      if (!SCREENSHOT_SIZES.includes(size)) problems.push(`${name}: ${size} is not a 6.9" iPhone or 13" iPad portrait size`);
+      if (!SCREENSHOT_SIZES.includes(size)) problems.push(`${name}: ${size} is not an accepted iPhone (medium or large Dynamic Island display) or 13" iPad portrait size`);
       if ([4, 6].includes(bytes[25])) problems.push(`${name}: must not have an alpha channel`);
       perSize[size] = (perSize[size] ?? 0) + 1;
     }

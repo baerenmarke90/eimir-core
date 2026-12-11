@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  <url>
+    <loc>https://eimir.de/</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://eimir.de/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://eimir.de/en/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://eimir.de/"/>
+  </url>
+  <url>
+    <loc>https://eimir.de/en/</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://eimir.de/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://eimir.de/en/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://eimir.de/"/>
+  </url>
+  <url>
+    <loc>https://eimir.de/valentinstag/</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://eimir.de/valentinstag/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://eimir.de/en/valentines-day/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://eimir.de/valentinstag/"/>
+  </url>
+  <url>
+    <loc>https://eimir.de/en/valentines-day/</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://eimir.de/valentinstag/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://eimir.de/en/valentines-day/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://eimir.de/valentinstag/"/>
+  </url>
+  <url>
+    <loc>https://eimir.de/fernbeziehung/</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://eimir.de/fernbeziehung/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://eimir.de/en/long-distance-relationship/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://eimir.de/fernbeziehung/"/>
+  </url>
+  <url>
+    <loc>https://eimir.de/en/long-distance-relationship/</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://eimir.de/fernbeziehung/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://eimir.de/en/long-distance-relationship/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://eimir.de/fernbeziehung/"/>
+  </url>
+  <url>
+    <loc>https://eimir.de/jahrestag/</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://eimir.de/jahrestag/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://eimir.de/en/anniversary/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://eimir.de/jahrestag/"/>
+  </url>
+  <url>
+    <loc>https://eimir.de/en/anniversary/</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://eimir.de/jahrestag/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://eimir.de/en/anniversary/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://eimir.de/jahrestag/"/>
+  </url>
+  <url>
+    <loc>https://eimir.de/hochzeit/</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://eimir.de/hochzeit/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://eimir.de/en/wedding/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://eimir.de/hochzeit/"/>
+  </url>
+  <url>
+    <loc>https://eimir.de/en/wedding/</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://eimir.de/hochzeit/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://eimir.de/en/wedding/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://eimir.de/hochzeit/"/>
+  </url>
+  <url>
+    <loc>https://eimir.de/konto-loeschen/</loc>
+  </url>
+</urlset>

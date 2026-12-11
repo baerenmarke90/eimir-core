@@ -27,6 +27,7 @@ Where the two listings differ, the reason is an App Store rule or an iOS fact li
 | `.../privacy_url.txt` | Privacy Policy URL | - |
 | `ios/fastlane/metadata/primary_category.txt` | Primary Category | - |
 | `ios/fastlane/metadata/secondary_category.txt` | Secondary Category | - |
+| `ios/fastlane/metadata/copyright.txt` | Copyright | - |
 | `ios/fastlane/metadata/review_information/notes.txt` | App Review Information → Notes | 4000 |
 
 German (`de-DE`) is the primary language of the app record; `en-US` is its localization. The
@@ -46,12 +47,14 @@ after every change.
 The Play listing's rules apply ([android/store/README.md](../../android/store/README.md#rules-for-the-copy)),
 with these additions:
 
-- **Who it is for.** eimir. is a shared space, not only for couples. A space holds exactly two
-  people (`MAX_ACTIVE_PARTNERS` in `backend/src/eimir/relationship/invitations.py`), so the copy
-  names pairs that fit a two-person space (couple, best friends, siblings) and promises no groups
-  or families of more than two. Widen it only when the product does.
+- **Who it is for.** eimir. is aimed at couples for now (Product Owner, 2026-12-10, also for the
+  App Store; this supersedes the earlier wording for couples, best friends and siblings, which
+  shipped with 1.0). A space holds exactly two people (`MAX_ACTIVE_PARTNERS` in
+  `backend/src/eimir/relationship/invitations.py`); the copy promises no groups or families.
 - **Address the reader as "du"/"you".** The pair is "ihr"/"you two" where the text speaks about
-  both. The other person is "deine zweite Person"/"your person", never only "Partner".
+  both. Store copy has no partner name, so the other person is "dein Partner oder deine
+  Partnerin"/"your partner". Following the writing guideline, the app does not speak as "wir"/"we"
+  and the copy does not name the "Space"; feature names such as „Was machen wir?“ stay.
 - **No other platforms.** App Review Guideline 2.3.10 forbids naming other mobile platforms or
   stores in the metadata, so the iOS copy does not mention Android or Google Play. Google Photos and
   Google Calendar are services the app connects to and stay.
@@ -68,7 +71,7 @@ with these additions:
 
 | Field | Value | Note |
 | --- | --- | --- |
-| Name | `eimir. – Euer Ort zu zweit` / `eimir. – A place for two` | Must be unique in the App Store; if taken, fall back to `eimir. – zu zweit` |
+| Name | `eimir. – die App für Paare` / `eimir. – the app for couples` | Same as the Google Play title (both stores stay in sync, PO 2026-12-10). Changes only with a new version (1.1) |
 | Bundle ID | `de.eimir.app` | Same as Android; see `docs/operations/app-store-billing.md` |
 | SKU | `de.eimir.app` | Internal, not shown |
 | Primary category | Lifestyle (`LIFESTYLE`) | Same intent as the Play listing; private life together |
@@ -79,7 +82,7 @@ with these additions:
 | Terms of use (EULA) | Custom EULA: `https://app.eimir.de/legal/terms`, or Apple's standard EULA plus the link in the description | Guideline 3.1.2 requires a functional link to the terms in the metadata; the description carries it |
 | Price | Free, with the in-app subscriptions of `docs/operations/app-store-billing.md` | `eimir_pro_monthly`, `eimir_pro_yearly` |
 | Availability | Every storefront where the German and English app makes sense; at least Germany, Austria, Switzerland | Product Owner decision |
-| Copyright | `2026 <legal seller name>` | Must match the organization of the D-U-N-S number; fill in when the account exists |
+| Copyright | `2026 Philipp Reis` (`copyright.txt`) | The Apple Developer Program enrollment is Individual, not an organization, so the copyright names the account holder as entered for 1.0 |
 
 ## Age rating questionnaire
 
@@ -115,7 +118,8 @@ account), its purpose is **App Functionality** only, and it is **not used for tr
 
 **Tracking: No.** The app contains no advertising, analytics, attribution or crash-reporting SDK
 (privacy policy section 17). The native dependencies are Capacitor and
-`@capgo/native-purchases` (StoreKit only); see `ios/App/CapApp-SPM/Package.swift`. No data is shared
+`@capgo/native-purchases` (StoreKit only) and `@capacitor-community/in-app-review` (the StoreKit
+rating sheet only); see `ios/App/CapApp-SPM/Package.swift`. No data is shared
 with data brokers or used for third-party advertising, so App Tracking Transparency is not needed.
 
 | Apple data type | Collected | Source in the product | Depends on |
@@ -156,8 +160,8 @@ Notes for the account holder:
   enables it.
 - **App Store purchases** add Purchase History. Apple's own processing of the payment is Apple's
   responsibility and is not declared by eimir.
-- **Push notifications** add Device ID (APNs token). Apple delivers them; the push carries a wake
-  signal, not content.
+- **Push notifications** add Device ID (APNs token). Apple delivers them; the push carries a fixed
+  neutral alert („Du hast neue Nachrichten.“) and random IDs, not content.
 - **Google Photos and Google Calendar** add no new type: selected photos are Photos or Videos, plan
   data sent to a calendar is Other User Content. Google API data follows the Limited Use rules
   (privacy policy 10.7–10.8).
@@ -167,13 +171,25 @@ Notes for the account holder:
 
 ## Screenshot plan
 
-App Store Connect needs at least one set per device class; the largest size is used for smaller
-devices automatically. Upload up to 10 per locale.
+App Store Connect groups screenshots by display category, not by inch size. Check the current
+[screenshot specifications](https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications)
+before producing a set. Upload up to 10 per locale; PNG or JPEG, no alpha channel.
 
-| Device class | Required size (portrait) | Simulator |
+| Category in App Store Connect | Accepted size (portrait) | Status |
 | --- | --- | --- |
-| iPhone 6.9" | 1320 × 2868 (or 1290 × 2796) | iPhone 17 Pro Max / iPhone 16 Pro Max |
-| iPad 13" | 2064 × 2752 (or 2048 × 2732) | iPad Pro 13-inch (M4 or later) |
+| iPhone with Dynamic Island, medium display | **1206 × 2622** or 1179 × 2556 | **required**; it is the first iPhone tab |
+| iPhone with Dynamic Island, large display | 1320 × 2868, 1290 × 2796 or 1260 × 2736 | optional |
+| iPad 13" | 2064 × 2752 (or 2048 × 2732) | required for the iPad app |
+
+**A 1320 × 2868 image is rejected in the required medium-display tab** with an "invalid file dimensions"
+error (this happened twice on 2026-12-10: the v1.1 set and the Valentine custom product
+page). Every iPhone set handed over for upload therefore includes a 1206 × 2622 version. The
+committed sets are captured at 1320 × 2868 on the iPhone 17 Pro Max simulator; derive the medium
+version by scaling to 1207 × 2622 and cropping one pixel column (the aspect ratios differ by 0.07 %):
+
+```bash
+python -c "import sys;from PIL import Image;Image.open(sys.argv[1]).convert('RGB').resize((1207,2622),Image.LANCZOS).crop((0,0,1206,2622)).save(sys.argv[2])" in.png out.png
+```
 
 Screens, in this order (same story as the Play set, `android/store/locales/<locale>.json` captions):
 
@@ -189,27 +205,50 @@ Screens, in this order (same story as the Play set, `android/store/locales/<loca
 The iPad set shows the Expanded layout (Product Owner: Universal app with the iPad layout), in
 portrait; add landscape only if it reads better.
 
-Source: the iOS simulator screen tour of the `ios-simulator-qa` work in eimir-core CI
-(`.github/workflows/ios-native.yml`, job "iOS simulator screens", branch
-`feat/ios-simulator-screens` at the time of writing, artifacts `ios-simulator-screens-<label>-attempt-<n>`).
-Its device matrix is a QA matrix (iPhone 17, iPhone SE, iPad Air, iPad mini) and its tour covers
-sign-in, registration, today, plan, moments, settings, the Pro paywall and the composer. For the
-store set it needs:
+The committed de-DE set is in `ios/fastlane/screenshots/de-DE/`, the
+[fastlane `deliver`](https://docs.fastlane.tools/actions/deliver/) screenshot layout:
+`iphone-NN_<screen>.png` (1320 × 2868, large display; derive the required 1206 × 2622 version as above) and `ipad-NN_<screen>.png` (2064 × 2752). `deliver` tells the
+device class by the image size and keeps the file-name order. Upload them in App Store Connect by
+hand (Media Manager, in file-name order) or with `deliver` once the account exists.
 
-- one iPhone 6.9" and one iPad 13" simulator entry with the sizes above;
-- the store screens above on the demo Space data (fictional only, `docs/DEMO-SPACE.md`), per
-  locale, without the demo banner, tour offer and one-time hints;
-- the status bar overridden to a clean state (`xcrun simctl status_bar <device> override --time 9:41
-  --batteryState charged --batteryLevel 100 --cellularBars 4 --wifiBars 3`).
+It has six of the eight screens, in the order above: today, the memory, planning, lists, the story
+and the recaps. Two need a device (or a Mac with a GPU) and are missing:
 
-Captions follow the Play set's style: either all screenshots carry the localized caption or none.
-Check the final PNGs with `node ios/store/check-listing.mjs --screenshots <dir>`.
+- **Diary by month.** Its photo wall crashes or blackens the simulator's GPU host on the CI
+  runners, so the WebView renders it empty or without its paper.
+- **Garden.** The simulator's WebView has no WebGL, so the garden shows only its fallback sky.
+
+Captured on a device later, they go in as `02_diary` and `07_garden`, renumbering the rest to the
+order above.
+
+They come from the iOS simulator screen tour in CI (`.github/workflows/ios-native.yml`, job
+"App Store screenshots", `web/simulator-tour/tour.ts` in its store mode). It runs only on demand:
+
+```bash
+gh workflow run ios-native.yml --ref main -f store_screenshots=true
+```
+
+That run skips the build check and the QA tour: one macOS job takes the iPhone and then the iPad,
+because two Lea sessions in the public demo at once end each other (the tour joins again when
+signed out). It builds the real app against the public demo Space (`https://demo.eimir.de`,
+fictional data only, `docs/DEMO-SPACE.md`), joins as the persona Lea like the Play capture and only
+reads. It hides the demo banner, the tour offer and one-time hints, uses German as the device
+language and region, and overrides the status bar (`xcrun simctl status_bar <device> override
+--time 9:41 --batteryState charged --batteryLevel 100 --cellularBars 4 --wifiBars 3`; the German
+region shows it as 09:41). Simulators: iPhone 17 Pro Max and iPad Pro 13-inch (M5), portrait,
+Light. The artifact `ios-store-screenshots-attempt-<n>` holds `ios-store-screenshots/de-DE/`, ready
+to copy into the repository. Refresh the set after the demo data or one of the shown screens
+changes materially.
+
+The set has no captions (the Play set has them): either all screenshots carry the localized caption
+or none. Check the final PNGs with `node ios/store/check-listing.mjs --screenshots <dir>`; the job
+does that and removes the simulator's alpha channel first (`ios/scripts/flatten-png.swift`).
 
 ## Differences from the Play listing
 
 | Topic | Play listing | App Store listing | Reason |
 | --- | --- | --- | --- |
-| Audience | "die App für Paare" | "Euer Ort zu zweit": couple, best friends, siblings | Product Owner: shared spaces, not couples only; a space holds two people |
+| Audience | "die App für Paare" | "Euer Ort zu zweit", for couples | Both for couples (Product Owner, 2026-12-10); the App Store name stays as entered for 1.0 |
 | Address | "ihr" | "du", "ihr" for both | Product Owner |
 | Location sharing (Pro) | Listed | Left out | `ios/App/App/Info.plist` declares no `NSLocationWhenInUseUsageDescription`, so WKWebView cannot ask for the location on iOS. Add the line back once the iOS build asks for it and it is verified on a device |
 | "Also in the browser" | Names the iPhone | Names the computer only | Guideline 2.3.10 |
@@ -227,15 +266,114 @@ These are not settled by this document and must be checked on the first App Stor
    audio; `Info.plist` declares neither `NSCameraUsageDescription` nor
    `NSMicrophoneUsageDescription`. iOS terminates an app that asks without them. Check both flows on
    a device and add the localized strings (`de.lproj`, `en.lproj`) if they are reachable.
-3. **Privacy policy for iOS push.** Section 12.3 names push only for Android (FCM, UnifiedPush) and
-   section 20 does not list Apple as the push provider. The iOS app registers with APNs
-   (`IosPush.swift`). Update the policy before an iOS build with push goes live.
+3. **Privacy policy for iOS push.** Done in version `2026-12-11` (§ 12.3, § 12.5, § 20, § 21.6):
+   APNs, what Apple receives and how the registration ends. Check that the published
+   `/legal/privacy` shows that version before the first iOS build with push goes live.
 4. **Google sign-in, Google Photos, Google Calendar on iOS.** Google refuses OAuth inside an
    embedded WebView. Confirm on a device that these flows leave the app (system browser or
    `ASWebAuthenticationSession`); if one does not work, hide it on iOS and remove it from the copy.
-5. **Review access.** Fill the placeholders in `review_information/notes.txt` in App Store Connect
-   only: create the invitation code on production shortly before submitting (codes expire after
-   7 days, `INVITATION_LIFETIME`) and never commit credentials, codes or contact data.
+5. **Review access.** Prepare the demo account as described in
+   [App Review access](#app-review-access), enter its Google address and password under Sign-In
+   Information and paste the notes into App Store Connect. Never commit credentials, codes or
+   contact data.
 6. **Name availability.** If the name is taken, choose a fallback and keep it within 30 characters.
 7. **Production configuration.** Sign in with Apple and App Store billing must be enabled on
    `app.eimir.de` (`docs/operations/sign-in-with-apple.md`, `docs/operations/app-store-billing.md`).
+8. **Paywall wording on a device.** Open the paywall in a TestFlight build with a sandbox account:
+   both plans show Apple's price and period, the trial (if eligible), the Apple renewal text with
+   the 24-hour rule, and links to the terms of use and the privacy policy.
+9. **Terms of use cover the App Store.** The paywall links the terms of use (Guideline 3.1.2).
+   Section 12 of `legal/de/terms-of-use.md` describes purchases through Google Play only, and other
+   sections name the Android app. Before the first iOS release, either the terms also cover the
+   App Store, or App Store Connect uses Apple's standard EULA and the description links it too.
+   Product Owner and legal decision.
+
+## App Review access
+
+App Review signs in with the demo account entered under **App Review Information → Sign-In
+Information** and reads `review_information/notes.txt` (**Notes**). eimir. Cloud has no passwords
+of its own (local passwords exist only on Self-Hosted, `backend/src/eimir/auth/policy.py`), so the
+account must use a sign-in method that a reviewer can complete without a private mailbox or a
+second device: an email link or a passkey alone is not enough.
+
+### What the demo account needs on `app.eimir.de`
+
+| Requirement | Why | How to check |
+| --- | --- | --- |
+| An active account in a space with exactly two active members (the second is a demo partner account) | Reviewers must see the shared experience; a space holds two people (`MAX_ACTIVE_PARTNERS`) | Wir shows the partner; "More" → "Settings" → "App and account" offers "Leave space" |
+| Sample content: several memories with photos, at least one plan, one wish and one list; fictional only | An empty space looks unfinished (Guidelines 2.1, 4.2) | Momente, Planen and Listen show content |
+| **No Pro on the space**: no gift code grant, no Google Play subscription (also no license-tester purchase from the Play review), no earlier App Store purchase | With Pro active the paywall says "eimir. Pro is active for you" and the reviewer cannot find the in-app purchase (Guideline 2.1) | "More" → "Settings" → "App and account" shows "eimir. Pro · Explore features and pricing" |
+| Signs in with "Continue with Google" (primary) and by email link (fallback), see below | Guideline 2.1 | Sign in once on an iPhone with exactly the steps in the notes |
+| Sign in with Apple and App Store billing enabled on production | The reviewer creates accounts with Apple and buys in the sandbox | Checklist item 7 |
+
+The reviewer should not delete the demo account; the notes ask them to test account deletion with
+a new Sign in with Apple account. Deleting an account in the iOS app needs a fresh confirmation
+with Apple (or with Google once core#46 is merged). An account that signs in only by email link or
+passkey has no confirmation method in the iOS app and cannot be deleted there.
+
+### Sign-in for App Review
+
+The 1.0 submission used the email-link path with a demo mailbox instead of Google; see
+[Version 1.0 as submitted](#version-10-as-submitted). The Google path below stays documented for a
+later submission.
+
+Product Owner decision (2026-12-09): App Review uses the same demo account as the Google Play
+review. Its primary sign-in is **"Continue with Google"** with the demo Google account; the
+reviewer gets its address and password under Sign-In Information and needs no other mailbox. The
+**email sign-in link** is the fallback: the account's address is the Google account's mailbox, so
+the same credentials open it. The notes describe both.
+
+What must be true for the Google path in the iOS app:
+
+| Prerequisite | Where | Verifiable before a device test |
+| --- | --- | --- |
+| core#46 merged: "Continue with Google" opens `ASWebAuthenticationSession` (system sign-in sheet) and returns through the HTTPS callback `/auth/oidc/google` | `ios/App/App/IosWebAuthSession.swift`, `web/src/client/oidcSignIn.ts` | Code and unit tests only |
+| core#45 merged: Associated Domains `applinks:` and `webcredentials:app.eimir.de` in the signed build | `ios/App/App/App.entitlements` | Entitlement in the archive (`codesign -d --entitlements`) |
+| `https://app.eimir.de/.well-known/apple-app-site-association` served with the real Team ID (`webcredentials` and `applinks` incl. `/auth/oidc/*` and `/auth/magic-link`) | eimir-pro proxy, `deploy/app-links/` | `curl` on production after the Team ID exists |
+| The production Google connection has its native callback (`android_redirect_uri`, the same address the Android app uses) | `EIMIR_OIDC_CONNECTIONS` on production | Already true for Android |
+| The Google account has no 2-Step Verification, its OAuth consent screen allows it to sign in, and it was signed in once from a new device beforehand | Google account | No: Google may still ask App Review to verify an unknown device |
+| iOS 17.4 or later on the review device | Apple | Below 17.4 the code falls back to the in-app Safari view, which also needs the Universal Link |
+
+Only verifiable on a device (TestFlight build signed with the Team ID): that the system sheet
+appears and returns to eimir. signed in, that Google accepts the sign-in without a device
+challenge, that the email link opens the app as a Universal Link instead of Safari, and that
+account deletion re-authentication with Google works (#46).
+
+If the Google path cannot be verified on a device before submitting, use the invitation path
+instead: the demo partner account has its own space with the sample content and no second member
+and creates an invitation code in the app shortly before submitting (valid for 7 days,
+`INVITATION_LIFETIME`). Replace the sign-in steps in the notes with:
+
+```text
+1. Tap "Continue with Apple" and create an account.
+2. Choose "I have a code" and enter <INVITATION_CODE> (valid until <INVITATION_EXPIRY_DATE>).
+You then share a space with our demo person.
+```
+
+A resubmission after the code expired needs a new code.
+
+## Version 1.0 as submitted
+
+The Product Owner submitted iOS 1.0 on 2026-12-09. The files in `ios/fastlane/metadata/` match what
+was entered in App Store Connect; keep them in sync when a value changes there.
+
+| Topic | Value entered | Note |
+| --- | --- | --- |
+| Description, Pro list | Immich only for photo import, CalDAV only for calendar sync | Google Photos and Google Calendar are switched off on production until Google's verification is complete, and Apple rejects descriptions that list unavailable features (Guideline 2.3.1). Add them back in both locales once production offers them |
+| Copyright | `2026 Philipp Reis` | Individual enrollment |
+| App Review sign-in | Demo account "Alex" (space shared with demo partner "Lea") signs in by email link; the reviewer opens the demo mailbox in Safari | The review notes name the address and the webmail URL. The mailbox user name and password exist only under Sign-In Information in App Store Connect, never in this repository |
+| Content rights | "Yes, it contains, shows or accesses third-party content and has the rights to it" | Map tiles (OpenFreeMap, OpenStreetMap data) and public-domain quotes for the daily quote |
+| Availability | All storefronts except China mainland | |
+| DAC7 (EU Digital Platforms) | "No personal services" | eimir. does not arrange services between sellers and buyers |
+
+Known limitation for review and support: Universal Links (`app.eimir.de` sign-in links) open the app
+from Safari, but not from Firefox on iOS, which opens them in the browser. The review notes ask the
+reviewer to use Safari for the mailbox.
+
+## Version 1.1: couples only
+
+Product Owner decision 2026-12-10: the app is aimed at couples for now, also in the App Store. For
+1.1, the description, promotional text, keywords and review notes address couples only. Name and
+subtitle are unchanged. The same change removes the app "wir"/"we" from the privacy lines of both
+store listings. Because Google Photos and Google Calendar are still switched off on production,
+they are also removed from the Play description (Play is not live yet).

@@ -59,6 +59,11 @@ import {
     EmailClaimViewToJSON,
 } from '../models/EmailClaimView';
 import {
+    type EmailCodeRequest,
+    EmailCodeRequestFromJSON,
+    EmailCodeRequestToJSON,
+} from '../models/EmailCodeRequest';
+import {
     type EmailRequest,
     EmailRequestFromJSON,
     EmailRequestToJSON,
@@ -304,6 +309,10 @@ export interface StartOidcApiV1AuthRecentAuthenticationAccountDeletionOidcConnec
 
 export interface UnlinkOidcApiV1AuthOidcConnectionIdDeleteRequest {
     connectionId: string;
+}
+
+export interface VerifyEmailCodeApiV1AuthRecentAuthenticationAccountDeletionEmailCodeVerifyPostRequest {
+    emailCodeRequest: EmailCodeRequest;
 }
 
 /**
@@ -1718,6 +1727,44 @@ export class AuthApi extends runtime.BaseAPI {
     }
 
     /**
+     * Creates request options for sendEmailCodeApiV1AuthRecentAuthenticationAccountDeletionEmailCodePost without sending the request
+     */
+    async sendEmailCodeApiV1AuthRecentAuthenticationAccountDeletionEmailCodePostRequestOpts(): Promise<runtime.RequestOpts> {
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+
+        let urlPath = `/api/v1/auth/recent-authentication/account-deletion/email-code`;
+
+        return {
+            path: urlPath,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+        };
+    }
+
+    /**
+     * Send a one-time code to the Account\'s verified primary address.
+     * Send Email Code
+     */
+    async sendEmailCodeApiV1AuthRecentAuthenticationAccountDeletionEmailCodePostRaw(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>> {
+        const requestOptions = await this.sendEmailCodeApiV1AuthRecentAuthenticationAccountDeletionEmailCodePostRequestOpts();
+        const response = await this.request(requestOptions, initOverrides);
+
+        return new runtime.VoidApiResponse(response);
+    }
+
+    /**
+     * Send a one-time code to the Account\'s verified primary address.
+     * Send Email Code
+     */
+    async sendEmailCodeApiV1AuthRecentAuthenticationAccountDeletionEmailCodePost(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void> {
+        await this.sendEmailCodeApiV1AuthRecentAuthenticationAccountDeletionEmailCodePostRaw(initOverrides);
+    }
+
+    /**
      * Creates request options for signInApiV1AuthSignInPost without sending the request
      */
     async signInApiV1AuthSignInPostRequestOpts(requestParameters: SignInApiV1AuthSignInPostRequest): Promise<runtime.RequestOpts> {
@@ -2060,6 +2107,55 @@ export class AuthApi extends runtime.BaseAPI {
      */
     async unlinkOidcApiV1AuthOidcConnectionIdDelete(requestParameters: UnlinkOidcApiV1AuthOidcConnectionIdDeleteRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void> {
         await this.unlinkOidcApiV1AuthOidcConnectionIdDeleteRaw(requestParameters, initOverrides);
+    }
+
+    /**
+     * Creates request options for verifyEmailCodeApiV1AuthRecentAuthenticationAccountDeletionEmailCodeVerifyPost without sending the request
+     */
+    async verifyEmailCodeApiV1AuthRecentAuthenticationAccountDeletionEmailCodeVerifyPostRequestOpts(requestParameters: VerifyEmailCodeApiV1AuthRecentAuthenticationAccountDeletionEmailCodeVerifyPostRequest): Promise<runtime.RequestOpts> {
+        if (requestParameters['emailCodeRequest'] == null) {
+            throw new runtime.RequiredError(
+                'emailCodeRequest',
+                'Required parameter "emailCodeRequest" was null or undefined when calling verifyEmailCodeApiV1AuthRecentAuthenticationAccountDeletionEmailCodeVerifyPost().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        headerParameters['Content-Type'] = 'application/json';
+
+
+        let urlPath = `/api/v1/auth/recent-authentication/account-deletion/email-code/verify`;
+
+        return {
+            path: urlPath,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+            body: EmailCodeRequestToJSON(requestParameters['emailCodeRequest']),
+        };
+    }
+
+    /**
+     * Confirm with the emailed code; a wrong or expired code is a 422.
+     * Verify Email Code
+     */
+    async verifyEmailCodeApiV1AuthRecentAuthenticationAccountDeletionEmailCodeVerifyPostRaw(requestParameters: VerifyEmailCodeApiV1AuthRecentAuthenticationAccountDeletionEmailCodeVerifyPostRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<RecentAuthenticationView>> {
+        const requestOptions = await this.verifyEmailCodeApiV1AuthRecentAuthenticationAccountDeletionEmailCodeVerifyPostRequestOpts(requestParameters);
+        const response = await this.request(requestOptions, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => RecentAuthenticationViewFromJSON(jsonValue));
+    }
+
+    /**
+     * Confirm with the emailed code; a wrong or expired code is a 422.
+     * Verify Email Code
+     */
+    async verifyEmailCodeApiV1AuthRecentAuthenticationAccountDeletionEmailCodeVerifyPost(requestParameters: VerifyEmailCodeApiV1AuthRecentAuthenticationAccountDeletionEmailCodeVerifyPostRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<RecentAuthenticationView> {
+        const response = await this.verifyEmailCodeApiV1AuthRecentAuthenticationAccountDeletionEmailCodeVerifyPostRaw(requestParameters, initOverrides);
+        return await response.value();
     }
 
 }

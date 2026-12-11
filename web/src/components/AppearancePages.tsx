@@ -15,6 +15,7 @@ import {
   shownChoices,
 } from '../client/appearanceDraft';
 import { useAppIcon } from '../client/appIconContext';
+import { isIosApp } from '../client/config';
 import { designCompanions } from '../client/designCompanions';
 import {
   DIARY_BACKGROUNDS,
@@ -181,6 +182,10 @@ const ROWS: {
   { page: 'icon', icon: 'einstellungen', keys: [], reads: [] },
 ];
 
+/** The iOS app cannot change its home-screen icon yet (Guideline 2.1). */
+const rowsHere = () =>
+  isIosApp() ? ROWS.filter(({ page }) => page !== 'icon') : ROWS;
+
 type Owner = Parameters<typeof useOwnWirAreas>[0];
 
 function Rows({ model, owner }: { model: Draft; owner: Owner }) {
@@ -223,7 +228,7 @@ function Rows({ model, owner }: { model: Draft; owner: Owner }) {
 
   return (
     <ul className="appearance-rows">
-      {ROWS.map(({ page, icon: symbol, keys, reads }) => {
+      {rowsHere().map(({ page, icon: symbol, keys, reads }) => {
         const counts = page === 'wir';
         const inUse = (key: string) =>
           key !== 'background' || base.layout === 'album';

@@ -80,6 +80,8 @@
                 <data android:pathPrefix="/auth/oidc/" />
                 <!-- Plan links in synced calendar events (#1895) open the plan in the app. -->
                 <data android:pathPrefix="/p/" />
+                <!-- Date ideas, the App Store In-App Event deep link (#63). -->
+                <data android:path="/plan/ideas" />
             </intent-filter>
 
         </activity>

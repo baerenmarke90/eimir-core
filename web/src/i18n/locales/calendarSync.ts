@@ -18,6 +18,34 @@ export default {
       'Für kompatible Kalender wie Nextcloud, SOGo, Radicale oder Baïkal',
     GOOGLE: 'Google Kalender',
     GOOGLE_hint: 'Sichere Anmeldung direkt bei Google',
+    APPLE: 'Apple Kalender (iCloud)',
+    APPLE_hint: 'Mit deiner Apple-ID und einem App-spezifischen Passwort',
+    APPLE_device_hint: 'Ohne Passwort, mit der Kalenderfreigabe deines iPhones',
+    DEVICE: 'Apple Kalender (iPhone)',
+  },
+  device: {
+    accessDenied:
+      'eimir. darf deinen Kalender noch nicht verwenden. Erlaube den vollen Zugriff in den iPhone-Einstellungen unter Apps › eimir. › Kalender.',
+    updatesOnOpen:
+      'Neue und geänderte Pläne kommen in den Kalender, sobald du eimir. auf dem iPhone öffnest.',
+  },
+  apple: {
+    sheetTitle: 'Apple Kalender verbinden',
+    appleId: 'Apple-ID',
+    appleIdHint: 'Die E-Mail-Adresse, mit der du dich bei Apple anmeldest.',
+    password: 'App-spezifisches Passwort',
+    passwordHint:
+      'Nicht dein normales Apple-ID-Passwort, sondern ein eigenes nur für eimir. Du kannst es bei Apple jederzeit widerrufen.',
+    guideTitle: 'So bekommst du das Passwort',
+    guideStep1: 'Melde dich auf account.apple.com mit deiner Apple-ID an.',
+    guideStep2:
+      'Öffne „Anmeldung und Sicherheit“ und dann „App-spezifische Passwörter“.',
+    guideStep3:
+      'Erstelle ein neues Passwort, zum Beispiel mit dem Namen „eimir.“, und füge es hier ein.',
+    guideLink: 'Anleitung bei Apple öffnen',
+    addressHint: 'Ist schon für iCloud eingetragen.',
+    authFailed:
+      'Apple-ID oder Passwort stimmen nicht. Dein normales Apple-ID-Passwort funktioniert hier nicht – erstelle bitte ein App-spezifisches Passwort.',
   },
   caldav: {
     sheetTitle: 'CalDAV verbinden',
@@ -116,6 +144,8 @@ export default {
     changeCalendar: 'Anderen Kalender wählen',
   },
   errors: {
+    CALENDAR_DEVICE_ONLY:
+      'Dieser Kalender liegt auf einem iPhone. Ändere ihn dort in der eimir. App.',
     CALENDAR_AUTH_FAILED:
       'Benutzername oder Passwort stimmen nicht. Prüfe sie oder erstelle ein neues App-Passwort.',
     CALENDAR_NOT_FOUND:

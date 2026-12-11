@@ -6,6 +6,7 @@
 
 Name | Type
 ------------ | -------------
+`emailCode` | boolean
 `expiresInSeconds` | number
 `localPassword` | boolean
 `oidcConnections` | Array&lt;string&gt;
@@ -18,6 +19,7 @@ import type { CapabilitiesView } from ''
 
 // TODO: Update the object below with actual values
 const example = {
+  "emailCode": null,
   "expiresInSeconds": null,
   "localPassword": null,
   "oidcConnections": null,

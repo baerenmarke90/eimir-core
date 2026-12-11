@@ -6,6 +6,7 @@
 
 Name | Type
 ------------ | -------------
+`calendarName` | string
 `calendarRef` | string
 `connectionId` | string
 
@@ -16,6 +17,7 @@ import type { SpaceCalendarTargetSave } from ''
 
 // TODO: Update the object below with actual values
 const example = {
+  "calendarName": null,
   "calendarRef": null,
   "connectionId": null,
 } satisfies SpaceCalendarTargetSave

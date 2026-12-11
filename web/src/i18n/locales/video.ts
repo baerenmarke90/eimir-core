@@ -50,4 +50,7 @@ export default {
     'Deine Auswahl bleibt erhalten. Versuche den Upload erneut oder entferne das Video, um deinen Moment ohne dieses Video zu speichern.',
   volatile:
     'Das Video wird für den Upload vorbereitet. Danach kannst du deinen Moment speichern. In der Android-App lädt es im Hintergrund weiter; im Browser bleibt der Tab dafür geöffnet.',
+  // The iOS app names no other platform (App Review Guideline 2.3.10).
+  volatileIos:
+    'Das Video wird für den Upload vorbereitet. Danach kannst du deinen Moment speichern. Lass eimir. dafür geöffnet.',
 };

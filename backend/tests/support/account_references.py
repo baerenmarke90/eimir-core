@@ -101,6 +101,7 @@ CASCADING_ACCOUNT_REFERENCES = {
     ("presence_device_credentials", "account_id"),
     ("presence_snapshots", "account_id"),
     ("push_endpoints", "account_id"),
+    ("recent_auth_email_codes", "account_id"),
     ("recent_auth_grants", "account_id"),
     ("recent_auth_oidc", "account_id"),
     ("recent_auth_webauthn", "account_id"),

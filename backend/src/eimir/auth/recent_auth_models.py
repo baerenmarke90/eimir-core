@@ -55,7 +55,7 @@ class RecentAuthenticationGrant(IdMixin, Base):
             name="uq_recent_auth_grants_context",
         ),
         CheckConstraint(
-            "method IN ('LOCAL_PASSWORD', 'PASSKEY', 'OIDC')",
+            "method IN ('LOCAL_PASSWORD', 'PASSKEY', 'OIDC', 'EMAIL_CODE')",
             name="method_known",
         ),
         CheckConstraint("expires_at > achieved_at", name="expiry_after_achievement"),
@@ -124,4 +124,33 @@ class RecentAuthenticationOidcRequest(IdMixin, Base):
         UniqueConstraint("state_hash", name="uq_recent_auth_oidc_state_hash"),
         Index("ix_recent_auth_oidc_expires_at", "expires_at"),
         Index("ix_recent_auth_oidc_context", "account_id", "device_session_id"),
+    )
+
+
+class RecentAuthenticationEmailCode(IdMixin, Base):
+    """One emailed confirmation code bound to one step-up context."""
+
+    __tablename__ = "recent_auth_email_codes"
+
+    account_id: Mapped[UUID] = mapped_column(
+        postgresql.UUID(as_uuid=True),
+        ForeignKey("accounts.id", ondelete="CASCADE"),
+        nullable=False,
+    )
+    device_session_id: Mapped[UUID] = mapped_column(
+        postgresql.UUID(as_uuid=True),
+        ForeignKey("device_sessions.id", ondelete="CASCADE"),
+        nullable=False,
+    )
+    purpose: Mapped[str] = mapped_column(String(64), nullable=False)
+    code_hash: Mapped[str] = mapped_column(String(64), nullable=False)
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    consumed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, server_default=func.now()
+    )
+
+    __table_args__ = (
+        Index("ix_recent_auth_email_codes_expires_at", "expires_at"),
+        Index("ix_recent_auth_email_codes_context", "account_id", "device_session_id"),
     )

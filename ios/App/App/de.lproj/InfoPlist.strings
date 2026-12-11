@@ -8,3 +8,5 @@
 "NSMicrophoneUsageDescription" = "eimir. nutzt das Mikrofon nur, während du eine Sprachnachricht oder ein Video aufnimmst.";
 "NSLocationWhenInUseUsageDescription" = "eimir. nutzt deinen Standort nur, wenn du das Teilen der Entfernung mit deinem Partner einschaltest. Dein Gerät rundet ihn, bevor er dein Gerät verlässt.";
 "NSPhotoLibraryAddUsageDescription" = "eimir. speichert ein Foto oder Video nur dann in deiner Mediathek, wenn du es selbst sichern möchtest.";
+"NSCalendarsFullAccessUsageDescription" = "eimir. trägt eure gemeinsamen Pläne in den Kalender ein, den du auswählst, und hält sie aktuell. Andere Termine werden nicht gelesen oder geändert.";
+"NSCalendarsUsageDescription" = "eimir. trägt eure gemeinsamen Pläne in den Kalender ein, den du auswählst, und hält sie aktuell. Andere Termine werden nicht gelesen oder geändert.";

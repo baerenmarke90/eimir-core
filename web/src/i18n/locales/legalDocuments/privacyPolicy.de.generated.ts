@@ -4,14 +4,14 @@ import type { LegalDocument } from '../../../legal/legalDocument';
 export const privacyPolicyDe: LegalDocument = {
   document: 'privacy-policy',
   locale: 'de-DE',
-  version: '2026-12-10',
+  version: '2026-12-11',
   status: 'published',
   title: 'Datenschutzhinweise für eimir.',
   placeholders: [],
   blocks: [
     {
       kind: 'paragraph',
-      content: [{ kind: 'text', text: 'Fassung vom 10. Dezember 2026' }],
+      content: [{ kind: 'text', text: 'Fassung vom 11. Dezember 2026' }],
     },
     {
       kind: 'heading',
@@ -864,7 +864,7 @@ export const privacyPolicyDe: LegalDocument = {
           content: [
             {
               kind: 'text',
-              text: 'Push-Benachrichtigungen gibt es in der Android-App. Sie sind aus, bis du sie in den Einstellungen einschaltest und dein Gerät sie erlaubt. Für die Zustellung nutzen wir Firebase Cloud Messaging von Google oder, wenn du ihn auf deinem Gerät eingerichtet hast, einen UnifiedPush-Dienst deiner Wahl. Der Zustelldienst erhält nur ein Wecksignal mit einer zufälligen Kennung, keine Inhalte, Namen oder Kontodaten. Die eigentliche Benachrichtigung holt die App danach direkt bei uns ab.',
+              text: 'Push-Benachrichtigungen gibt es in der Android-App und in der iOS-App. Sie sind aus, bis du sie in den Einstellungen einschaltest und dein Gerät sie erlaubt. In der Android-App nutzen wir für die Zustellung Firebase Cloud Messaging von Google oder, wenn du ihn auf deinem Gerät eingerichtet hast, einen UnifiedPush-Dienst deiner Wahl. Der Zustelldienst erhält nur ein Wecksignal mit einer zufälligen Kennung, keine Inhalte, Namen oder Kontodaten. Die eigentliche Benachrichtigung holt die App danach direkt bei uns ab.',
             },
           ],
           children: [],
@@ -875,6 +875,21 @@ export const privacyPolicyDe: LegalDocument = {
               kind: 'text',
               text: 'Bei Firebase Cloud Messaging erhält Google die Installationskennung der App (Firebase-Installations-ID), den Zeitpunkt der Zustellung und technische Verbindungsdaten, einschließlich deiner IP-Adresse. Schaltest du Push aus, meldest du dich ab oder löschst du dein Konto, beenden wir die Registrierung und lassen die Installationskennung löschen. Google löscht sie nach eigenen Angaben innerhalb von 180 Tagen auch aus seinen Sicherungen.',
             },
+          ],
+          children: [],
+        },
+        {
+          content: [
+            {
+              kind: 'text',
+              text: 'In der iOS-App stellt Apple die Benachrichtigungen über den Apple Push Notification Service (APNs) zu. Apple erhält dafür das Gerätetoken, das iOS eimir. auf deinem Gerät zuteilt, eine allgemeine Benachrichtigung ohne Inhalte („Du hast neue Nachrichten.“), zufällige Kennungen der Benachrichtigung und deiner Push-Einrichtung sowie den Zeitpunkt der Zustellung und technische Verbindungsdaten, einschließlich deiner IP-Adresse. Namen, Kontodaten oder Inhalte aus eurem Space erhält Apple nicht. Was neu ist, lädt die App erst, wenn du die Benachrichtigung öffnest, direkt bei uns. Schaltest du Push aus oder meldest du dich ab, beenden wir die Registrierung, senden nichts mehr an dieses Gerätetoken, und die App meldet sich bei Apple ab. Löschst du dein Konto, löschen wir das Gerätetoken. Apple verarbeitet die Daten der Zustellung in eigener Verantwortung; dafür gilt die ',
+            },
+            {
+              kind: 'link',
+              text: 'Datenschutzrichtlinie von Apple',
+              href: 'https://www.apple.com/de/legal/privacy/de-ww/',
+            },
+            { kind: 'text', text: '.' },
           ],
           children: [],
         },
@@ -1372,6 +1387,15 @@ export const privacyPolicyDe: LegalDocument = {
           content: [
             {
               kind: 'text',
+              text: 'Apple für die Zustellung von Push-Benachrichtigungen in der iOS-App (Abschnitt 12),',
+            },
+          ],
+          children: [],
+        },
+        {
+          content: [
+            {
+              kind: 'text',
               text: 'Google Play für den von dir gestarteten Android-Kauf und Apple für den von dir gestarteten Kauf in der iOS-App, jeweils mit der Prüfung des Abos (Abschnitt 18),',
             },
           ],
@@ -1475,7 +1499,7 @@ export const privacyPolicyDe: LegalDocument = {
           content: [
             {
               kind: 'text',
-              text: 'Meldest du dich mit Apple an oder kaufst du Pro im App Store, verarbeitet Apple die Daten der Anmeldung oder des Kaufs in eigener Verantwortung, auch außerhalb der EU. Angaben dazu findest du in der ',
+              text: 'Meldest du dich mit Apple an, kaufst du Pro im App Store oder nutzt du Push-Benachrichtigungen in der iOS-App, verarbeitet Apple die Daten der Anmeldung, des Kaufs oder der Zustellung in eigener Verantwortung, auch außerhalb der EU. Angaben dazu findest du in der ',
             },
             {
               kind: 'link',
