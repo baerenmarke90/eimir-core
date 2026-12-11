@@ -5,22 +5,17 @@ import type { SignupSessionView } from '../api/generated/models/SignupSessionVie
 import type { InitOverrideFunction } from '../api/generated/runtime';
 import { resolvedLocale } from '../i18n';
 import { Configuration } from './apiConfiguration';
-import { isAndroidApp } from './config';
 import { markInvitationAccepted } from './connectedMoment';
 import { normalizeClientError } from './problemDetails';
 import { createReferenceApis } from './referenceFlow';
+import { sessionDevice } from './sessionDevice';
 import {
   captureSessionOwner,
   loadStoredSession,
   type StoredSession,
 } from './sessionPersistence';
 
-// The session records where it was created. Once messages are received only
-// in the app (#683), so the app must say so for every sign-in path.
-export const sessionDevice = () =>
-  isAndroidApp()
-    ? { deviceName: 'eimir. Android', platform: 'android' }
-    : { deviceName: 'eimir. Web', platform: 'web' };
+export { sessionDevice } from './sessionDevice';
 
 // Native HTTP adapters cannot rely on a browser-added Accept-Language header.
 export const mailRequestLocale: InitOverrideFunction = async ({ init }) => {

@@ -10,6 +10,7 @@ import {
 } from './nativePasskeys';
 import { normalizeClientError } from './problemDetails';
 import { createReferenceApis } from './referenceFlow';
+import { sessionDevice } from './sessionDevice';
 import {
   assertionToJson,
   attestationToJson,
@@ -23,11 +24,6 @@ export {
   PasskeyNotOnDeviceError,
 } from './nativePasskeys';
 
-const WEB_DEVICE_NAME = 'eimir. Web';
-const WEB_PLATFORM = 'web';
-const NATIVE_DEVICE_NAME = 'eimir. Android';
-const NATIVE_PLATFORM = 'android';
-
 /** The person closed the system dialog or did not use the authenticator. */
 export class PasskeyCancelledError extends Error {
   constructor() {
@@ -39,7 +35,7 @@ export class PasskeyCancelledError extends Error {
 let nativeAvailability: boolean | null = null;
 let nativeAvailabilityProbe: Promise<boolean> | null = null;
 
-/** Ask the Android app once whether it can run a passkey ceremony. */
+/** Ask the app once whether it can run a passkey ceremony. */
 export function primePasskeyAvailability(): Promise<boolean> {
   if (!isCapacitorNative()) return Promise.resolve(passkeysAvailable());
   nativeAvailabilityProbe ??= NativePasskeys.isAvailable()
@@ -56,9 +52,9 @@ export function primePasskeyAvailability(): Promise<boolean> {
 
 /**
  * Whether this client can run a passkey ceremony itself. Browsers use
- * WebAuthn. The Android app uses the Credential Manager bridge once it has
- * reported itself available; until then, and wherever it is missing, no dead
- * button is offered.
+ * WebAuthn. The apps use their platform bridge (Android Credential Manager,
+ * iOS AuthenticationServices) once it has reported itself available; until
+ * then, and wherever it is missing, no dead button is offered.
  */
 export function passkeysAvailable(): boolean {
   if (typeof window === 'undefined') return false;
@@ -151,15 +147,8 @@ export async function signInWithPasskey(
       }
       credential = assertionToJson(result);
     }
-    const native = isCapacitorNative();
     return await auth.finishPasskeyAuthenticationApiV1AuthPasskeysAuthenticationFinishPost(
-      {
-        passkeyAuthenticationRequest: {
-          credential,
-          deviceName: native ? NATIVE_DEVICE_NAME : WEB_DEVICE_NAME,
-          platform: native ? NATIVE_PLATFORM : WEB_PLATFORM,
-        },
-      },
+      { passkeyAuthenticationRequest: { credential, ...sessionDevice() } },
     );
   } catch (error) {
     if (isCeremonyOutcome(error)) throw error;

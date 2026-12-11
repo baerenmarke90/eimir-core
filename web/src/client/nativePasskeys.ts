@@ -1,10 +1,16 @@
 import { registerPlugin } from '@capacitor/core';
 
 /**
- * Android Credential Manager bridge (#630). The server's WebAuthn options go
- * to the platform as JSON and the platform's JSON response goes back to the
- * server unchanged; no credential material is interpreted here. The relying
- * party must be tied to the app through Digital Asset Links.
+ * The apps' passkey bridge: Android Credential Manager (#630) and iOS
+ * AuthenticationServices (#77) behind one contract. The server's WebAuthn
+ * options go to the platform as JSON and the platform's JSON response goes
+ * back to the server unchanged; no credential material is interpreted here.
+ * The relying party must be tied to the app: through Digital Asset Links on
+ * Android, through the `webcredentials` associated domain on iOS.
+ *
+ * iOS reports fewer outcomes. Without a passkey on the device its own sheet
+ * offers one from a nearby device, so `NO_CREDENTIAL` does not occur, and an
+ * app that is not associated fails as `FAILED`, not `NOT_TRUSTED`.
  */
 export type NativePasskeyErrorCode =
   /** The person closed the system sheet. */

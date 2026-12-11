@@ -5,13 +5,7 @@ import { authorizeWithAppleSheet } from './appleSignIn';
 import { isAndroidApp, isIosApp } from './config';
 import { normalizeClientError } from './problemDetails';
 import { createReferenceApis } from './referenceFlow';
-
-const WEB_DEVICE_NAME = 'eimir. Web';
-const WEB_PLATFORM = 'web';
-const NATIVE_DEVICE_NAME = 'eimir. Android';
-const NATIVE_PLATFORM = 'android';
-const IOS_DEVICE_NAME = 'eimir. iOS';
-const IOS_PLATFORM = 'ios';
+import { sessionDevice } from './sessionDevice';
 
 /**
  * The apps return through their verified link (Android App Link, iOS Universal
@@ -142,14 +136,6 @@ export async function startOidcLink(
   );
 }
 
-function device(): { deviceName: string; platform: string } {
-  if (isIosApp())
-    return { deviceName: IOS_DEVICE_NAME, platform: IOS_PLATFORM };
-  if (isAndroidApp())
-    return { deviceName: NATIVE_DEVICE_NAME, platform: NATIVE_PLATFORM };
-  return { deviceName: WEB_DEVICE_NAME, platform: WEB_PLATFORM };
-}
-
 export async function completeOidcSignIn(
   apiBaseUrl: string,
   connectionId: string,
@@ -165,7 +151,7 @@ export async function completeOidcSignIn(
       eimirApiV1AuthOidcCallbackRequest: {
         code,
         state,
-        ...device(),
+        ...sessionDevice(),
         ...(displayName ? { displayName } : {}),
       },
     });
