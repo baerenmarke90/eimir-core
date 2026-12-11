@@ -4,6 +4,8 @@
 //
 // Text limits count characters as Play Console does (Unicode code points); the HTML tags that the
 // full description may use (<b>, <i>, <u>, <br>) count as well, which keeps the check conservative.
+// Images: the feature graphic size, and the count, proportions and color type of the phone
+// screenshots.
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -49,11 +51,13 @@ for (const locale of fs.readdirSync(METADATA)) {
   const shots = fs.existsSync(phone) ? fs.readdirSync(phone).filter((name) => name.endsWith('.png')) : [];
   if (shots.length > SCREENSHOT_MAX) problems.push(`${locale}: ${shots.length} phone screenshots, at most ${SCREENSHOT_MAX}`);
   for (const name of shots) {
-    const { width, height } = pngSize(path.join(phone, name));
+    const { width, height, alpha } = pngSize(path.join(phone, name));
     const ratio = Math.max(width, height) / Math.min(width, height);
     if (Math.min(width, height) < 320 || Math.max(width, height) > 3840 || ratio > 2) {
       problems.push(`${locale}/${name}: ${width} x ${height} is outside the Play screenshot limits`);
     }
+    // Play Console takes JPEG or 24-bit PNG.
+    if (alpha) problems.push(`${locale}/${name}: must be a PNG without an alpha channel`);
   }
 }
 

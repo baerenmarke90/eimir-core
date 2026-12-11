@@ -35,32 +35,37 @@ localized product copy and therefore excluded from the engineering-language audi
 
 ## Images
 
-`capture.mjs` produces every image from the repository, using the Playwright of `web/e2e`:
+Two tools produce the images from the repository, using the Playwright of `web/e2e`:
 
 ```bash
 cd web/e2e && npm ci && npx playwright install chromium && cd ../..
 node android/store/capture.mjs feature --locale de-DE
 node android/store/capture.mjs feature --locale en-US
-node android/store/capture.mjs screens --locale de-DE
-node android/store/capture.mjs screens --locale en-US
+node ios/store/capture.mjs --store play --locale en-US
 node android/store/check-listing.mjs
 ```
 
 - The feature graphic uses the site's design tokens, fonts and the app icon with the localized
   tagline from `locales/<locale>.json`. It shows no app screen, so it does not age with the demo.
-- The screenshots come from the public demo Space at `https://demo.eimir.de` (fictional data
-  only, see `docs/DEMO-SPACE.md`), signed in as the persona Lea at a 360 x 640 CSS-pixel phone
-  viewport. The demo banner, the tour offer and one-time hints are hidden because an installed app
-  does not show them. The capture answers with the store locale, so en-US shows the English UI; the
-  demo content itself stays German. Refresh them after the demo data or one of the shown screens
-  changes materially.
-- The committed set uses `--captions` (Product Owner, 2026-12-04). `07_garden.png` carries the same
-  winter garden scene as the site's garden screen (see `docs/assets/site/SOURCES.md`); a fresh
-  capture shows the plain demo garden, so repeat that composite after a refresh.
-- `--captions` sets each screen below a short caption from `locales/<locale>.json` on the brand
-  background. Without it the screenshots are plain app screens. Use one style for the whole set.
-- `check-listing.mjs` verifies the text limits, the feature graphic size and the screenshot count
-  and proportions. Run it before every upload.
+- The phone screenshots show the eight motifs of the App Store set in the same order: today,
+  memories, planning, date ideas, the story with its countdown, years and recaps, the map, and
+  lists in the dark appearance. Each is the app screen in a drawn Android phone below a localized
+  headline on the brand background, 1080 x 1920, RGB PNG without an alpha channel.
+- `ios/store/capture.mjs --store play` produces the `en-US` set. It is the tool of the English App
+  Store set with a Play output: the motifs, the headlines and the translated demo content come from
+  `ios/store/locales/<locale>.json`, so both stores show the same story. It opens the public demo
+  Space at `https://demo.eimir.de` (fictional data only, see `docs/DEMO-SPACE.md`), joins as the
+  persona Lea and only reads; the app language and the demo content are replaced in the answers
+  that browser receives, never in the shared demo. See
+  [English iPhone set](../../ios/store/README.md#english-iphone-set-en-us) for `--dump` and
+  `--only`. A set is finished only when no screen shows text in another language.
+- The `de-DE` set of 1.1 was composed outside this repository in the same layout (#66). The tool
+  can produce it once `ios/store/locales/de-DE.json` holds the German headlines.
+- Every Google Play release carries English screenshots in the current motifs (Product Owner,
+  2026-12-11). Refresh both sets after the demo data or one of the shown screens changes
+  materially, together with the App Store sets.
+- `check-listing.mjs` verifies the text limits, the feature graphic size, and the count,
+  proportions and color type of the screenshots. Run it before every upload.
 
 ## Updating the listing in Play Console
 
