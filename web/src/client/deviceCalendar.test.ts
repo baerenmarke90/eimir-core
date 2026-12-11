@@ -1,7 +1,10 @@
 // @vitest-environment jsdom
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { QueryClient } from '@tanstack/react-query';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { CalendarSyncApi } from '../api/generated/apis/CalendarSyncApi';
 import type { DeviceCalendarWork } from '../api/generated/models/DeviceCalendarWork';
+import german from '../i18n/locales/calendarSync';
+import english from '../i18n/locales/en.json';
 
 const native = vi.hoisted(() => ({
   status: vi.fn(),
@@ -21,6 +24,7 @@ const {
   DeviceCalendarAccessError,
   deviceCalendarChosen,
   runDeviceCalendarSync,
+  syncAfterWrites,
   writesDeviceCalendar,
 } = await import('./deviceCalendar');
 
@@ -189,5 +193,59 @@ describe('device calendar (#55)', () => {
     ).rejects.toBeDefined();
     expect(writesDeviceCalendar(spaceId)).toBe(false);
     expect(native.apply).not.toHaveBeenCalled();
+  });
+});
+
+describe('device calendar follows a change made in the app (#55)', () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  function write(client: QueryClient, mutationFn: () => Promise<unknown>) {
+    return client
+      .getMutationCache()
+      .build(client, { mutationFn, retry: false })
+      .execute(undefined);
+  }
+
+  it('writes once, shortly after the writes of one action succeeded', async () => {
+    const client = new QueryClient();
+    const sync = vi.fn();
+    const stop = syncAfterWrites(client, sync);
+
+    await write(client, async () => 'plan');
+    await write(client, async () => 'place');
+    expect(sync).not.toHaveBeenCalled();
+    await vi.advanceTimersByTimeAsync(2_000);
+    expect(sync).toHaveBeenCalledTimes(1);
+
+    stop();
+    await write(client, async () => 'later');
+    await vi.advanceTimersByTimeAsync(5_000);
+    expect(sync).toHaveBeenCalledTimes(1);
+  });
+
+  it('stays quiet after a write that failed', async () => {
+    const client = new QueryClient();
+    const sync = vi.fn();
+    const stop = syncAfterWrites(client, sync);
+    await expect(
+      write(client, async () => {
+        throw new Error('refused');
+      }),
+    ).rejects.toThrow('refused');
+    await vi.advanceTimersByTimeAsync(5_000);
+    expect(sync).not.toHaveBeenCalled();
+    stop();
+  });
+});
+
+describe('device calendar wording (#55)', () => {
+  it('names no device model, because the app also runs on an iPad', () => {
+    expect(JSON.stringify(german)).not.toMatch(/iPhone|iPad/);
+    expect(JSON.stringify(english.calendarSync)).not.toMatch(/iPhone|iPad/);
   });
 });

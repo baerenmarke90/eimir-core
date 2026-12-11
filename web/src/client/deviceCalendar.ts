@@ -1,5 +1,6 @@
 import { App } from '@capacitor/app';
 import { registerPlugin } from '@capacitor/core';
+import { type QueryClient, useQueryClient } from '@tanstack/react-query';
 import { useEffect } from 'react';
 import type { CalendarSyncApi } from '../api/generated/apis/CalendarSyncApi';
 import type { CalendarConnectionView } from '../api/generated/models/CalendarConnectionView';
@@ -10,12 +11,12 @@ import { calendarSyncApi } from './calendarSync';
 import { isIosApp } from './config';
 
 /**
- * Apple Calendar on the iPhone without a password (#55, eimir. Pro).
+ * Apple Calendar on the iPhone or iPad without a password (#55, eimir. Pro).
  *
  * The iOS app writes the Space's Plans into a calendar on the device through
  * EventKit (`ios/App/App/IosCalendar.swift`). The server decides what to write
  * and records the outcome; the device only fetches its work when the app opens
- * and reports back. A random key, kept only on this install, binds the work to
+ * or a write in the app succeeded, and reports back. A random key, kept only on this install, binds the work to
  * it.
  */
 type Access = 'full' | 'writeOnly' | 'denied' | 'restricted' | 'notDetermined';
@@ -64,6 +65,8 @@ const KEY_STORAGE = 'eimir.calendarDevice.key';
 const SPACES_STORAGE = 'eimir.calendarDevice.spaces';
 const UNCONFIRMED_STORAGE = 'eimir.calendarDevice.unconfirmed';
 const MAX_ROUNDS = 5;
+/** One action can send several writes; the calendar follows once they settled. */
+const WRITE_SETTLE_MS = 1_500;
 
 /** The person did not allow full calendar access in iOS. */
 export class DeviceCalendarAccessError extends Error {
@@ -277,12 +280,34 @@ async function syncRounds(api: CalendarSyncApi, spaceId: string) {
   }
 }
 
-/** On app start and every return to the foreground, write what changed. */
+/**
+ * Run `sync` once, shortly after writes in the app succeeded, so a Plan the
+ * person just added or changed is in the calendar when they look there. Any
+ * write counts: the server decides whether it changed the calendar.
+ */
+export function syncAfterWrites(
+  queryClient: QueryClient,
+  sync: () => void,
+): () => void {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const unsubscribe = queryClient.getMutationCache().subscribe((event) => {
+    if (event.type !== 'updated' || event.action.type !== 'success') return;
+    if (timer !== undefined) clearTimeout(timer);
+    timer = setTimeout(sync, WRITE_SETTLE_MS);
+  });
+  return () => {
+    unsubscribe();
+    if (timer !== undefined) clearTimeout(timer);
+  };
+}
+
+/** On app start, every return to the foreground and after a write, write what changed. */
 export function useDeviceCalendarSync(
   apiBaseUrl: string,
   accessToken: string,
   spaceId: string,
 ): void {
+  const queryClient = useQueryClient();
   useEffect(() => {
     if (!deviceCalendarSupported()) return;
     const api = calendarSyncApi(apiBaseUrl, accessToken);
@@ -292,8 +317,10 @@ export function useDeviceCalendarSync(
     };
     sync();
     const listener = App.addListener('resume', sync);
+    const stop = syncAfterWrites(queryClient, sync);
     return () => {
+      stop();
       void listener.then((handle) => handle.remove());
     };
-  }, [apiBaseUrl, accessToken, spaceId]);
+  }, [apiBaseUrl, accessToken, queryClient, spaceId]);
 }

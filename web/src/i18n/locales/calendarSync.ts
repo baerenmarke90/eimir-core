@@ -20,14 +20,14 @@ export default {
     GOOGLE_hint: 'Sichere Anmeldung direkt bei Google',
     APPLE: 'Apple Kalender (iCloud)',
     APPLE_hint: 'Mit deiner Apple-ID und einem App-spezifischen Passwort',
-    APPLE_device_hint: 'Ohne Passwort, mit der Kalenderfreigabe deines iPhones',
-    DEVICE: 'Apple Kalender (iPhone)',
+    APPLE_device_hint: 'Ohne Passwort, mit der Kalenderfreigabe dieses Geräts',
+    DEVICE: 'Apple Kalender (auf dem Gerät)',
   },
   device: {
     accessDenied:
-      'eimir. darf deinen Kalender noch nicht verwenden. Erlaube den vollen Zugriff in den iPhone-Einstellungen unter Apps › eimir. › Kalender.',
+      'eimir. darf deinen Kalender noch nicht verwenden. Erlaube den vollen Zugriff in den Einstellungen deines Geräts unter Apps › eimir. › Kalender.',
     updatesOnOpen:
-      'Neue und geänderte Pläne kommen in den Kalender, sobald du eimir. auf dem iPhone öffnest.',
+      'Neue und geänderte Pläne kommen in den Kalender, sobald eimir. auf dem verbundenen Gerät geöffnet ist.',
   },
   apple: {
     sheetTitle: 'Apple Kalender verbinden',
@@ -145,7 +145,7 @@ export default {
   },
   errors: {
     CALENDAR_DEVICE_ONLY:
-      'Dieser Kalender liegt auf einem iPhone. Ändere ihn dort in der eimir. App.',
+      'Dieser Kalender liegt auf einem anderen Gerät. Ändere ihn dort in der eimir. App.',
     CALENDAR_AUTH_FAILED:
       'Benutzername oder Passwort stimmen nicht. Prüfe sie oder erstelle ein neues App-Passwort.',
     CALENDAR_NOT_FOUND:
