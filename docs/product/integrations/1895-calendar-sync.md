@@ -9,7 +9,14 @@ design: [calendar-integration.md](../design/calendar-integration.md).
   per Space. Providers: CalDAV (PR B1) and Google Calendar (PR B2).
 - Worker: the existing `python -m eimir.jobs.runner` (`worker` /
   `cloud-worker` services). No new service, queue or client polling.
-- Pro capability `integration.external_sync` (Space-wide, both partners).
+- Apple Calendar (#55) has two paths behind one entry. On Android and the Web
+  it is the CalDAV provider with an Apple Account and an app-specific
+  password. In the iOS app it is the device's calendar permission: the server
+  computes the work on request, the app writes it into a calendar on the
+  device and reports the result. That path runs only while the app is open
+  and uses no worker.
+- Pro capability `integration.external_sync` (Space-wide, both partners), for
+  every path.
 - Requires `EIMIR_ENCRYPTION_AT_REST=required`: credentials and refresh tokens
   are stored in encrypted payloads; without encryption the feature is hidden.
 
@@ -95,5 +102,7 @@ token or provider text.
 | Adapter behaviour against CalDAV response styles (relative/absolute hrefs, missing ETag, missing privilege set, well-known redirect) | Automated (fixtures) |
 | Google Calendar API behaviour (ids, ETags, cancelled ids, rate limits, refresh, revoke) | Automated (API double) |
 | Live CalDAV server | Radicale 3.5.4: protocol check passed locally (discovery, listing, conditional create/update/delete, 412 semantics, full-URL fallback; transport shimmed for loopback). Nextcloud/Sabre, SOGo, Baïkal: **not yet verified** |
+| iCloud Calendar through CalDAV (Apple Account, app-specific password) | Discovery across iCloud's per-account hosts: automated (fake server, connect to first Plan). Real iCloud account: **not yet verified**, tracked in [#89](https://github.com/baerenmarke90/eimir-core/issues/89) |
+| Apple Calendar on the device (iOS app) | Checked on an iPad on 2026-12-11 with the TestFlight builds 1.1.0 (1100) and (1101): connect, a Plan with a start time only, and a Plan added in the app reaching the calendar without reopening it. The simulator check in CI covers connect and the first write |
 | Live Google account with the operator's OAuth client | **Not yet verified**; requires the Google setup above |
 | Android app consent via system browser and app return link | Not verified on a device |
