@@ -65,17 +65,24 @@ class _Capture(logging.Handler):
 
 @pytest.fixture
 def rejections() -> Iterator[list[logging.LogRecord]]:
-    """Collect the records of the passkey logger, whatever the root logger is set to."""
+    """Collect the records of the passkey logger, whatever earlier tests did to logging.
+
+    A migration test that runs Alembic in this process disables every logger that
+    exists by then (``fileConfig`` in ``alembic/env.py``), so the logger is switched
+    on for the test and put back afterwards.
+    """
     logger = logging.getLogger(passkeys.__name__)
     capture = _Capture()
-    previous_level = logger.level
+    previous_level, previously_disabled = logger.level, logger.disabled
     logger.addHandler(capture)
     logger.setLevel(logging.DEBUG)
+    logger.disabled = False
     try:
         yield capture.records
     finally:
         logger.removeHandler(capture)
         logger.setLevel(previous_level)
+        logger.disabled = previously_disabled
 
 
 @pytest.fixture
