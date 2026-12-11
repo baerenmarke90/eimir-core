@@ -307,9 +307,10 @@ second device: an email link or a passkey alone is not enough.
 | Sign in with Apple and App Store billing enabled on production | The reviewer creates accounts with Apple and buys in the sandbox | Checklist item 7 |
 
 The reviewer should not delete the demo account; the notes ask them to test account deletion with
-a new Sign in with Apple account. Deleting an account in the iOS app needs a fresh confirmation
-with Apple (or with Google once core#46 is merged). An account that signs in only by email link or
-passkey has no confirmation method in the iOS app and cannot be deleted there.
+a new Sign in with Apple account. Deleting an account in the iOS app needs a fresh confirmation:
+with Apple, with Google, or with a one-time code sent to the account's verified address (#53). A
+passkey signs in and can be added in the iOS app (#77), but the apps do not offer it as a
+confirmation, on iOS as on Android; an account with only a passkey confirms with the emailed code.
 
 ### Sign-in for App Review
 

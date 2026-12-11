@@ -50,6 +50,12 @@ jobs:
           npm ci --ignore-scripts --no-audit --no-fund
           npm run cap:build:web
           npx cap sync ios
+      - name: Check the passkey JSON translation of the iOS bridge
+        run: |
+          set -euo pipefail
+          swiftc -parse-as-library ios/App/App/IosPasskeyCodec.swift \
+            ios/scripts/passkey-codec-check.swift -o "$RUNNER_TEMP/passkey-codec-check"
+          "$RUNNER_TEMP/passkey-codec-check"
       - name: Build the complete iOS app without signing
         run: |
           set -euo pipefail

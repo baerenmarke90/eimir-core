@@ -277,5 +277,6 @@ final class EimirBridgeViewController: CAPBridgeViewController {
         bridge?.registerPluginInstance(IosApplePhotosPlugin())
         bridge?.registerPluginInstance(IosWebAuthSessionPlugin())
         bridge?.registerPluginInstance(IosCalendarPlugin())
+        bridge?.registerPluginInstance(IosPasskeysPlugin())
     }
 }
