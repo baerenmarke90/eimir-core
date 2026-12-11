@@ -33,7 +33,7 @@ const m5s5 = {
       },
       wish: {
         title: 'Ersten Wunsch notieren',
-        body: 'Etwas, das ihr zusammen erleben wollt',
+        body: 'Der erste Eintrag auf eurer Bucketlist',
         action: 'Wunsch schreiben',
         done: 'Euer erster Wunsch steht',
       },

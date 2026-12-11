@@ -23,7 +23,7 @@ const appTour = {
     diary: 'Alles, was ihr festhaltet, nach Monaten',
     map: 'Wo eure Momente passiert sind',
     plans: 'Verabredungen, Termine, Ausflüge',
-    wishes: 'Was ihr irgendwann erleben wollt',
+    wishes: 'Eure Bucketlist: was ihr irgendwann erleben wollt',
     calendar: 'Geburtstage, Jahrestage, wichtige Tage',
     ideas: 'Wenn euch nichts einfällt',
     notes: 'Freier Text, den ihr gemeinsam schreibt',

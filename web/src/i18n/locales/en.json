@@ -505,7 +505,7 @@
       "segmentedLabel": "Show plans or wishes",
       "segmentPlans": "Plans",
       "segmentWishes": "Wishes",
-      "wishesEmpty": "No wishes yet. Collect what you would like to experience together someday.",
+      "wishesEmpty": "No wishes yet. This is your bucket list: collect what you would like to experience together someday.",
       "scheduledMeta": "{{status}} → {{date}}",
       "nextHeading": "Up next",
       "laterHeading": "After that",
@@ -1043,7 +1043,7 @@
         },
         "wish": {
           "title": "Write down your first wish",
-          "body": "Something you want to experience together",
+          "body": "The first entry on your bucket list",
           "action": "Write wish",
           "done": "Your first wish is set"
         },
@@ -8027,7 +8027,7 @@
       "diary": "Everything you capture, by month",
       "map": "Where your moments happened",
       "plans": "Dates, appointments, outings",
-      "wishes": "What you want to experience some day",
+      "wishes": "Your bucket list: what you want to experience some day",
       "calendar": "Birthdays, anniversaries, important days",
       "ideas": "For when nothing comes to mind",
       "notes": "Free text you write together"
@@ -8035,7 +8035,7 @@
   },
   "firstVisitTips": {
     "plans": "Everything you arrange lands here, from movie night to the big trip.",
-    "wishes": "Collect what you want to experience together some day.",
+    "wishes": "Your bucket list: collect what you want to experience together some day.",
     "calendar": "Important days live here so none of them gets lost in everyday life.",
     "lists": "Keep lists together here, from groceries to packing.",
     "shopping": "Add what's missing and tick it off in the shop.",

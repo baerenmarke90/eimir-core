@@ -4,7 +4,8 @@
  */
 const firstVisitTips = {
   plans: 'Hier landet alles, was ihr verabredet, vom Kinoabend bis zur Reise.',
-  wishes: 'Sammelt hier, was ihr irgendwann zusammen erleben wollt.',
+  wishes:
+    'Eure Bucketlist: Sammelt hier, was ihr irgendwann zusammen erleben wollt.',
   calendar: 'Wichtige Tage stehen hier, damit keiner im Alltag untergeht.',
   lists: 'Hier führt ihr Listen gemeinsam, vom Einkauf bis zum Packen.',
   shopping: 'Tragt ein, was fehlt, und hakt es im Laden ab.',
