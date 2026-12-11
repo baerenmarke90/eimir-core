@@ -63,8 +63,8 @@ class VirtualAuthenticator:
             }
         )
 
-    def _flags(self, *, attested: bool, user_verified: bool) -> int:
-        flags = FLAG_USER_PRESENT
+    def _flags(self, *, attested: bool, user_verified: bool, user_present: bool = True) -> int:
+        flags = FLAG_USER_PRESENT if user_present else 0
         if user_verified:
             flags |= FLAG_USER_VERIFIED
         if self.backup_eligible:
@@ -81,9 +81,12 @@ class VirtualAuthenticator:
         attested: bool,
         rp_id: str | None = None,
         user_verified: bool = True,
+        user_present: bool = True,
     ) -> bytes:
         rp_hash = hashlib.sha256((rp_id or self.rp_id).encode("utf-8")).digest()
-        data = rp_hash + bytes([self._flags(attested=attested, user_verified=user_verified)])
+        data = rp_hash + bytes(
+            [self._flags(attested=attested, user_verified=user_verified, user_present=user_present)]
+        )
         data += struct.pack(">I", self.sign_count)
         if attested:
             cose_key = self._cose_key()
@@ -147,16 +150,19 @@ class VirtualAuthenticator:
         increment_counter: bool = True,
         sign_with: ec.EllipticCurvePrivateKey | None = None,
         user_verified: bool = True,
+        user_present: bool = True,
+        ceremony_type: str = "webauthn.get",
     ) -> dict[str, Any]:
         if increment_counter:
             self.sign_count += 1
         client_data = self._client_data(
-            ceremony_type="webauthn.get", challenge=options["challenge"], origin=origin
+            ceremony_type=ceremony_type, challenge=options["challenge"], origin=origin
         )
         auth_data = self._auth_data(
             attested=False,
             rp_id=rp_id,
             user_verified=user_verified,
+            user_present=user_present,
         )
         signature = (sign_with or self.private_key).sign(
             auth_data + hashlib.sha256(client_data).digest(),

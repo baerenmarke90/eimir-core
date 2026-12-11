@@ -12,6 +12,8 @@ from __future__ import annotations
 
 import json
 import logging
+from collections.abc import Iterator
+from contextlib import contextmanager
 from dataclasses import dataclass
 from datetime import timedelta
 from typing import TYPE_CHECKING, Any, cast
@@ -28,6 +30,7 @@ from webauthn.helpers import base64url_to_bytes, options_to_json
 from webauthn.helpers.exceptions import (
     InvalidAuthenticationResponse,
     InvalidRegistrationResponse,
+    WebAuthnException,
 )
 from webauthn.helpers.structs import (
     AuthenticatorSelectionCriteria,
@@ -58,10 +61,38 @@ AUTHENTICATION = "AUTHENTICATION"
 
 MAX_CREDENTIAL_NAME = 120
 
+REGISTRATION_REJECTED = "passkey registration rejected"
+AUTHENTICATION_REJECTED = "passkey authentication rejected"
+RECENT_AUTHENTICATION_REJECTED = "passkey recent authentication rejected"
+"""Messages of the rejection lines; the reason is the ``reason`` field of the line."""
+
+MAX_LOGGED_ORIGIN = 255
+"""Longest part of a client-reported origin that a rejection line carries."""
+
 
 class PasskeyErrorCode:
     CEREMONY_INVALID = "PASSKEY_CEREMONY_INVALID"
     CREDENTIAL_UNKNOWN = "PASSKEY_UNKNOWN"
+
+
+class PasskeyRejectionReason:
+    """Why a ceremony was rejected. Written to the server log only, never to the client."""
+
+    UNEXPECTED_ORIGIN = "UNEXPECTED_ORIGIN"
+    UNEXPECTED_RP_ID = "UNEXPECTED_RP_ID"
+    UNKNOWN_CHALLENGE = "UNKNOWN_CHALLENGE"
+    UNKNOWN_PASSKEY = "UNKNOWN_PASSKEY"
+    FOREIGN_PASSKEY = "FOREIGN_PASSKEY"
+    ALREADY_REGISTERED = "ALREADY_REGISTERED"
+    ACCOUNT_INACTIVE = "ACCOUNT_INACTIVE"
+    SIGNATURE = "SIGNATURE"
+    COUNTER = "COUNTER"
+    USER_NOT_PRESENT = "USER_NOT_PRESENT"
+    USER_NOT_VERIFIED = "USER_NOT_VERIFIED"
+    UNEXPECTED_CEREMONY_TYPE = "UNEXPECTED_CEREMONY_TYPE"
+    ATTESTATION = "ATTESTATION"
+    MALFORMED_RESPONSE = "MALFORMED_RESPONSE"
+    UNCLASSIFIED = "UNCLASSIFIED"
 
 
 @dataclass(frozen=True)
@@ -70,15 +101,125 @@ class SignedIn:
     tokens: IssuedTokens
 
 
-def _invalid() -> ValidationError:
-    """Return the same response for every ceremony failure.
+class CeremonyRejectedError(ValidationError):
+    """The one answer for every ceremony failure, with the reason kept for the log.
 
     Origin, RP ID, challenge, signature, and user verification are distinct
-    failure reasons but intentionally disclose the same information: none.
+    failure reasons but intentionally disclose the same information to the
+    client: none. ``reason`` never leaves the server.
     """
-    return ValidationError(
-        "This passkey ceremony is no longer valid.", PasskeyErrorCode.CEREMONY_INVALID
+
+    def __init__(self, reason: str) -> None:
+        super().__init__(
+            "This passkey ceremony is no longer valid.", PasskeyErrorCode.CEREMONY_INVALID
+        )
+        self.reason = reason
+
+
+def _invalid(reason: str) -> CeremonyRejectedError:
+    """Return the same response for every ceremony failure."""
+    return CeremonyRejectedError(reason)
+
+
+# ``py_webauthn`` reports a failed verification as a message, not as a code.
+# Each entry maps the stable beginning of one message to a reason.
+_LIBRARY_REASONS: tuple[tuple[str, str], ...] = (
+    ("Unexpected client data origin", PasskeyRejectionReason.UNEXPECTED_ORIGIN),
+    ("Unexpected RP ID hash", PasskeyRejectionReason.UNEXPECTED_RP_ID),
+    ("Client data challenge was not expected", PasskeyRejectionReason.UNKNOWN_CHALLENGE),
+    ("Unexpected client data type", PasskeyRejectionReason.UNEXPECTED_CEREMONY_TYPE),
+    ("User was not present", PasskeyRejectionReason.USER_NOT_PRESENT),
+    ("User presence was required", PasskeyRejectionReason.USER_NOT_PRESENT),
+    ("User verification is required", PasskeyRejectionReason.USER_NOT_VERIFIED),
+    ("Response sign count", PasskeyRejectionReason.COUNTER),
+    ("Could not verify authentication signature", PasskeyRejectionReason.SIGNATURE),
+    ("Could not parse", PasskeyRejectionReason.MALFORMED_RESPONSE),
+    ("clientDataJSON was malformed", PasskeyRejectionReason.MALFORMED_RESPONSE),
+    ("authenticatorData was malformed", PasskeyRejectionReason.MALFORMED_RESPONSE),
+    ("attestationObject was malformed", PasskeyRejectionReason.MALFORMED_RESPONSE),
+    ("id and raw_id were not equivalent", PasskeyRejectionReason.MALFORMED_RESPONSE),
+    ("Unexpected credential type", PasskeyRejectionReason.MALFORMED_RESPONSE),
+    ("Unexpected token_binding status", PasskeyRejectionReason.MALFORMED_RESPONSE),
+    ("Authenticator did not provide", PasskeyRejectionReason.ATTESTATION),
+    ("Unsupported credential public key alg", PasskeyRejectionReason.ATTESTATION),
+    ("None attestation had unexpected", PasskeyRejectionReason.ATTESTATION),
+    ("Unsupported attestation type", PasskeyRejectionReason.ATTESTATION),
+    ("Attestation statement could not be verified", PasskeyRejectionReason.ATTESTATION),
+)
+
+
+def _library_reason(error: Exception) -> str:
+    """Name the reason behind a failed ``py_webauthn`` verification."""
+    if not isinstance(error, WebAuthnException):
+        # ValueError and KeyError come from decoding the submitted structure.
+        return PasskeyRejectionReason.MALFORMED_RESPONSE
+    message = str(error)
+    for beginning, reason in _LIBRARY_REASONS:
+        if message.startswith(beginning):
+            return reason
+    return PasskeyRejectionReason.UNCLASSIFIED
+
+
+def _unverified_client_data(credential: dict[str, Any]) -> dict[str, Any]:
+    """Decode the client data of a submitted response without trusting any of it."""
+    response = credential["response"]
+    if not isinstance(response, dict):
+        raise TypeError("WebAuthn response must be an object")
+
+    encoded_client_data = response["clientDataJSON"]
+    if not isinstance(encoded_client_data, str):
+        raise TypeError("clientDataJSON must be a string")
+
+    client_data = json.loads(base64url_to_bytes(encoded_client_data))
+    if not isinstance(client_data, dict):
+        raise TypeError("clientDataJSON must contain an object")
+    return client_data
+
+
+def _reported_origin(credential: dict[str, Any]) -> str | None:
+    """Return the origin the client reported, bounded and safe to write to a log.
+
+    The origin is a web origin or the public key hash of the calling app; it is
+    not credential material. It is caller-controlled text, so it is cut to
+    ``MAX_LOGGED_ORIGIN`` characters and loses every non-printable character.
+    """
+    try:
+        origin = _unverified_client_data(credential)["origin"]
+    except (KeyError, TypeError, ValueError):
+        return None
+    if not isinstance(origin, str):
+        return None
+    return "".join(
+        character if character.isprintable() else "_" for character in origin[:MAX_LOGGED_ORIGIN]
     )
+
+
+@contextmanager
+def _rejection_logged(message: str, credential: dict[str, Any]) -> Iterator[None]:
+    """Write one log line with the reason when the enclosed ceremony is rejected.
+
+    The line carries the reason code and, for an unexpected origin, the origin
+    the client reported. It never carries a credential ID, public key,
+    signature, challenge, or user handle. The response is not touched.
+    """
+    try:
+        yield
+    except CeremonyRejectedError as error:
+        _log_rejection(message, error.reason, credential)
+        raise
+    except UnauthenticatedError as error:
+        if error.code == PasskeyErrorCode.CREDENTIAL_UNKNOWN:
+            _log_rejection(message, PasskeyRejectionReason.ACCOUNT_INACTIVE, credential)
+        raise
+
+
+def _log_rejection(message: str, reason: str, credential: dict[str, Any]) -> None:
+    fields = {"reason": reason}
+    if reason == PasskeyRejectionReason.UNEXPECTED_ORIGIN:
+        origin = _reported_origin(credential)
+        if origin is not None:
+            fields["origin"] = origin
+    log.info(message, extra=fields)
 
 
 def _issue_challenge(
@@ -104,27 +245,15 @@ def _challenge_from_client_data(credential: dict[str, Any]) -> bytes:
     the complete ceremony verification afterward.
     """
     try:
-        response = credential["response"]
-        if not isinstance(response, dict):
-            raise TypeError("WebAuthn response must be an object")
-
-        encoded_client_data = response["clientDataJSON"]
-        if not isinstance(encoded_client_data, str):
-            raise TypeError("clientDataJSON must be a string")
-
-        client_data = json.loads(base64url_to_bytes(encoded_client_data))
-        if not isinstance(client_data, dict):
-            raise TypeError("clientDataJSON must contain an object")
-
-        encoded_challenge = client_data["challenge"]
+        encoded_challenge = _unverified_client_data(credential)["challenge"]
         if not isinstance(encoded_challenge, str):
             raise TypeError("challenge must be a string")
         challenge = base64url_to_bytes(encoded_challenge)
     except (KeyError, TypeError, ValueError) as error:
-        raise _invalid() from error
+        raise _invalid(PasskeyRejectionReason.MALFORMED_RESPONSE) from error
 
     if not challenge:
-        raise _invalid()
+        raise _invalid(PasskeyRejectionReason.MALFORMED_RESPONSE)
     return challenge
 
 
@@ -154,7 +283,8 @@ def _consume_challenge_row(
         .all()
     )
     if len(entries) != 1:
-        raise _invalid()
+        # Never issued, expired, already used, or issued for another Account.
+        raise _invalid(PasskeyRejectionReason.UNKNOWN_CHALLENGE)
 
     entry = entries[0]
     entry.consumed_at = current_time
@@ -259,6 +389,13 @@ def start_registration(session: Session, account: Account) -> dict[str, Any]:
 def finish_registration(
     session: Session, account: Account, *, credential: dict[str, Any], name: str = ""
 ) -> WebAuthnCredential:
+    with _rejection_logged(REGISTRATION_REJECTED, credential):
+        return _finish_registration(session, account, credential=credential, name=name)
+
+
+def _finish_registration(
+    session: Session, account: Account, *, credential: dict[str, Any], name: str
+) -> WebAuthnCredential:
     settings = get_settings()
     challenge = _challenge_from_client_data(credential)
     expected_challenge = _consume_challenge(
@@ -277,13 +414,12 @@ def finish_registration(
             require_user_verification=False,
         )
     except (InvalidRegistrationResponse, ValueError, KeyError) as error:
-        log.info("passkey registration rejected")
-        raise _invalid() from error
+        raise _invalid(_library_reason(error)) from error
 
     if _credential_by_id(session, verified.credential_id) is not None:
         # Credential IDs are globally unique and may not exist twice, including
         # across different accounts.
-        raise _invalid()
+        raise _invalid(PasskeyRejectionReason.ALREADY_REGISTERED)
 
     passkey = WebAuthnCredential(
         account_id=account.id,
@@ -352,7 +488,7 @@ def _lock_authentication_credential(
     """
     account_id = _credential_account_id(session, credential_id)
     if account_id is None:
-        raise _invalid()
+        raise _invalid(PasskeyRejectionReason.UNKNOWN_PASSKEY)
 
     account = session.execute(
         select(Account).where(Account.id == account_id).with_for_update()
@@ -372,7 +508,7 @@ def _lock_authentication_credential(
         # The Account lock makes account deletion/removal serialize with this
         # transition. A missing row therefore remains the same privacy-safe
         # unknown-credential ceremony failure.
-        raise _invalid()
+        raise _invalid(PasskeyRejectionReason.UNKNOWN_PASSKEY)
 
     return passkey, account
 
@@ -402,6 +538,19 @@ def finish_authentication(
     device_name: str = "",
     platform: str = "",
 ) -> SignedIn:
+    with _rejection_logged(AUTHENTICATION_REJECTED, credential):
+        return _finish_authentication(
+            session, credential=credential, device_name=device_name, platform=platform
+        )
+
+
+def _finish_authentication(
+    session: Session,
+    *,
+    credential: dict[str, Any],
+    device_name: str,
+    platform: str,
+) -> SignedIn:
     settings = get_settings()
     challenge = _challenge_from_client_data(credential)
     expected_challenge = _consume_challenge(
@@ -414,7 +563,7 @@ def finish_authentication(
     try:
         raw_id = base64url_to_bytes(str(credential["rawId"]))
     except (KeyError, ValueError, TypeError) as error:
-        raise _invalid() from error
+        raise _invalid(PasskeyRejectionReason.MALFORMED_RESPONSE) from error
 
     # Locking begins before verification so the sign counter supplied to
     # py_webauthn is authoritative for this transaction. The locks remain held
@@ -432,8 +581,7 @@ def finish_authentication(
             require_user_verification=False,
         )
     except (InvalidAuthenticationResponse, ValueError, KeyError) as error:
-        log.info("passkey authentication rejected")
-        raise _invalid() from error
+        raise _invalid(_library_reason(error)) from error
 
     # The library verifies the signature counter above. A counter that does not
     # advance is rejected when the authenticator uses counters, which can signal

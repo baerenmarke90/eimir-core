@@ -8,7 +8,6 @@ credential locking, relying-party configuration, and signature-counter rules.
 from __future__ import annotations
 
 import json
-import logging
 from datetime import timedelta
 from typing import Any, cast
 
@@ -29,8 +28,6 @@ from eimir.config import get_settings
 from eimir.core.clock import now
 from eimir.core.errors import ForbiddenError
 from eimir.identity.models import Account, DeviceSession, WebAuthnCredential
-
-log = logging.getLogger(__name__)
 
 CHALLENGE_LIFETIME = timedelta(minutes=5)
 
@@ -67,7 +64,7 @@ def _consume_row(
         .all()
     )
     if len(rows) != 1:
-        raise passkeys._invalid()
+        raise passkeys._invalid(passkeys.PasskeyRejectionReason.UNKNOWN_CHALLENGE)
     row = rows[0]
     row.consumed_at = current_time
     session.flush()
@@ -158,6 +155,18 @@ def finish(
 ) -> recent_auth.RecentAuthenticationResult:
     """Verify a step-up assertion without creating a new eimir. session."""
     recent_auth.ensure_context(account, device_session)
+    with passkeys._rejection_logged(passkeys.RECENT_AUTHENTICATION_REJECTED, credential):
+        return _finish(session, account, device_session, purpose=purpose, credential=credential)
+
+
+def _finish(
+    session: Session,
+    account: Account,
+    device_session: DeviceSession,
+    *,
+    purpose: recent_auth.RecentAuthenticationPurpose,
+    credential: dict[str, Any],
+) -> recent_auth.RecentAuthenticationResult:
     challenge = passkeys._challenge_from_client_data(credential)
     expected_challenge = _consume_challenge(
         session,
@@ -170,11 +179,11 @@ def finish(
     try:
         raw_id = base64url_to_bytes(str(credential["rawId"]))
     except (KeyError, TypeError, ValueError) as error:
-        raise passkeys._invalid() from error
+        raise passkeys._invalid(passkeys.PasskeyRejectionReason.MALFORMED_RESPONSE) from error
 
     stored, locked_account = passkeys._lock_authentication_credential(session, raw_id)
     if locked_account.id != account.id:
-        raise passkeys._invalid()
+        raise passkeys._invalid(passkeys.PasskeyRejectionReason.FOREIGN_PASSKEY)
 
     settings = get_settings()
     try:
@@ -188,8 +197,7 @@ def finish(
             require_user_verification=True,
         )
     except (InvalidAuthenticationResponse, KeyError, ValueError) as error:
-        log.info("passkey recent authentication rejected")
-        raise passkeys._invalid() from error
+        raise passkeys._invalid(passkeys._library_reason(error)) from error
 
     stored.sign_count = verified.new_sign_count
     stored.last_used_at = now()
