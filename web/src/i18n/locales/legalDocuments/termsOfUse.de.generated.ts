@@ -4,14 +4,14 @@ import type { LegalDocument } from '../../../legal/legalDocument';
 export const termsOfUseDe: LegalDocument = {
   document: 'terms-of-use',
   locale: 'de-DE',
-  version: '2026-12-07',
+  version: '2026-12-09',
   status: 'published',
   title: 'Nutzungsbedingungen für eimir.',
   placeholders: [],
   blocks: [
     {
       kind: 'paragraph',
-      content: [{ kind: 'text', text: 'Fassung vom 7. Dezember 2026' }],
+      content: [{ kind: 'text', text: 'Fassung vom 9. Dezember 2026' }],
     },
     {
       kind: 'heading',
@@ -100,7 +100,7 @@ export const termsOfUseDe: LegalDocument = {
           content: [
             {
               kind: 'text',
-              text: 'Diese Nutzungsbedingungen regeln die Nutzung von eimir. Cloud, dem von uns betriebenen Online-Dienst, über die Web-App und die offiziellen Apps. Sie gelten auch für die Nutzung der Pro-Funktionen. Für den Erwerb eines Pro-Abos über Google Play gilt § 12.',
+              text: 'Diese Nutzungsbedingungen regeln die Nutzung von eimir. Cloud, dem von uns betriebenen Online-Dienst, über die Web-App und die offiziellen Apps. Sie gelten auch für die Nutzung der Pro-Funktionen. Für den Erwerb eines Pro-Abos über Google Play oder den App Store von Apple gilt § 12.',
             },
           ],
           children: [],
@@ -191,7 +191,7 @@ export const termsOfUseDe: LegalDocument = {
           content: [
             {
               kind: 'text',
-              text: 'Die Grundfunktionen sind kostenlos. Welche zusätzlichen Funktionen eimir. Pro umfasst, siehst du in der App. Ein Abo kannst du abschließen, sobald die Android-App dir ein Angebot von Google Play zeigt (§ 12).',
+              text: 'Die Grundfunktionen sind kostenlos. Welche zusätzlichen Funktionen eimir. Pro umfasst, siehst du in der App. Ein Abo kannst du abschließen, sobald die Android-App dir ein Angebot von Google Play oder die iOS-App dir ein Angebot aus dem App Store zeigt (§ 12).',
             },
           ],
           children: [],
@@ -378,7 +378,7 @@ export const termsOfUseDe: LegalDocument = {
             [
               {
                 kind: 'text',
-                text: 'Ihr könnt den Space auch gemeinsam löschen. Eine Person schlägt es vor, die andere kann innerhalb von 14 Tagen zustimmen. Mit der Zustimmung endet der Zugriff für beide, und der Space wird sofort mit allen Inhalten gelöscht, auch mit den „Nur für mich“-Inhalten. Eure Konten bleiben bestehen. Das lässt sich nicht rückgängig machen. Ein Google-Play-Abo wird dadurch nicht gekündigt.',
+                text: 'Ihr könnt den Space auch gemeinsam löschen. Eine Person schlägt es vor, die andere kann innerhalb von 14 Tagen zustimmen. Mit der Zustimmung endet der Zugriff für beide, und der Space wird sofort mit allen Inhalten gelöscht, auch mit den „Nur für mich“-Inhalten. Eure Konten bleiben bestehen. Das lässt sich nicht rückgängig machen. Ein Abo bei Google Play oder im App Store wird dadurch nicht gekündigt.',
               },
             ],
           ],
@@ -717,7 +717,7 @@ export const termsOfUseDe: LegalDocument = {
           content: [
             {
               kind: 'text',
-              text: 'Stellen wir eimir. Cloud insgesamt ein, informieren wir dich mindestens drei Monate vorher, damit du eine Kopie deiner Daten verlangen kannst. Für bereits bezahlte Pro-Zeiträume nach der Einstellung hast du Anspruch auf anteilige Erstattung. Wie du die Erstattung für den Play-Kauf beantragst, steht in § 12.',
+              text: 'Stellen wir eimir. Cloud insgesamt ein, informieren wir dich mindestens drei Monate vorher, damit du eine Kopie deiner Daten verlangen kannst. Für bereits bezahlte Pro-Zeiträume nach der Einstellung hast du Anspruch auf anteilige Erstattung. Wie du die Erstattung für einen Kauf bei Google Play oder im App Store beantragst, steht in § 12.',
             },
           ],
           children: [],
@@ -737,7 +737,7 @@ export const termsOfUseDe: LegalDocument = {
           content: [
             {
               kind: 'text',
-              text: 'Wir schicken dir E-Mails und Benachrichtigungen, die für eimir. nötig sind, zum Beispiel Anmeldelinks, Sicherheitshinweise und Informationen zu Änderungen dieser Nutzungsbedingungen. Kaufbelege für dein Pro-Abo erhältst du von Google Play (§ 12).',
+              text: 'Wir schicken dir E-Mails und Benachrichtigungen, die für eimir. nötig sind, zum Beispiel Anmeldelinks, Sicherheitshinweise und Informationen zu Änderungen dieser Nutzungsbedingungen. Kaufbelege für dein Pro-Abo erhältst du von Google Play oder Apple (§ 12).',
             },
           ],
           children: [],
@@ -775,7 +775,7 @@ export const termsOfUseDe: LegalDocument = {
           content: [
             {
               kind: 'text',
-              text: 'Sobald die Android-App dir einen Monatstarif oder Jahrestarif anbietet, kannst du eimir. Pro für euren Cloud-Space über Google Play abonnieren. Die im Kaufdialog angezeigten Endpreise, der Abrechnungszeitraum und etwaige Testangebote gelten für deinen Kauf.',
+              text: 'Sobald die Android-App oder die iOS-App dir einen Monatstarif oder Jahrestarif anbietet, kannst du eimir. Pro für euren Cloud-Space abonnieren: in der Android-App über Google Play, in der iOS-App über den App Store von Apple mit deinem Apple Account. Die im Kaufdialog angezeigten Endpreise, der Abrechnungszeitraum und etwaige Testangebote gelten für deinen Kauf.',
             },
           ],
           children: [],
@@ -800,6 +800,16 @@ export const termsOfUseDe: LegalDocument = {
               text: 'Google-Play-Bedingungen für Deutschland',
               href: 'https://play.google.com/intl/ALL_de/about/play-terms/',
             },
+            {
+              kind: 'text',
+              text: '. Für den über den App Store abgerechneten Kauf schließt du einen gesonderten Vertrag mit Apple; Verkäufer für Kundinnen und Kunden in Deutschland ist Apple Distribution International Ltd. in Irland. Dafür gelten die ',
+            },
+            {
+              kind: 'link',
+              text: 'Mediendienste-Bedingungen von Apple',
+              href: 'https://www.apple.com/legal/internet-services/itunes/de/terms.html',
+            },
+            { kind: 'text', text: '.' },
           ],
           children: [],
         },
@@ -807,7 +817,7 @@ export const termsOfUseDe: LegalDocument = {
           content: [
             {
               kind: 'text',
-              text: 'Vor der Bestätigung des Kaufs kannst du Tarif, Preis, Beginn der Zahlung und Zahlungsmethode in Google Play prüfen oder den Kauf abbrechen. Google Play schickt den Kaufbeleg an die E-Mail-Adresse deines Google-Kontos. Wir schalten Pro frei, sobald der Kauf bestätigt und von uns geprüft ist. Solange die Zahlung aussteht, bleibt die Freischaltung aus.',
+              text: 'Vor der Bestätigung des Kaufs kannst du Tarif, Preis, Beginn der Zahlung und Zahlungsmethode in Google Play oder im Kaufdialog des App Store prüfen oder den Kauf abbrechen. Google Play schickt den Kaufbeleg an die E-Mail-Adresse deines Google-Kontos, Apple an die E-Mail-Adresse deines Apple Account. Abgerechnet wird ein Kauf im App Store über deinen Apple Account. Wir schalten Pro frei, sobald der Kauf bestätigt und von uns geprüft ist. Solange die Zahlung aussteht, bleibt die Freischaltung aus.',
             },
           ],
           children: [],
@@ -816,7 +826,7 @@ export const termsOfUseDe: LegalDocument = {
           content: [
             {
               kind: 'text',
-              text: 'Ein angebotener Testzeitraum ist kostenlos. Dauer, erster Zahlungstermin und der anschließend fällige Preis stehen im Play-Angebot. Wenn du keine kostenpflichtige Fortsetzung möchtest, kündige vor Ende des Testzeitraums.',
+              text: 'Google Play und der App Store bieten neuen Abonnentinnen und Abonnenten einen kostenlosen Testzeitraum an: eine Woche beim Monatstarif und zwei Wochen beim Jahrestarif. Ob du ihn erhältst, entscheidet der jeweilige Store; Dauer, erster Zahlungstermin und der anschließend fällige Preis stehen im Kaufdialog. Nach dem Testzeitraum beginnt das kostenpflichtige Abo automatisch. Wenn du keine kostenpflichtige Fortsetzung möchtest, kündige vor Ende des Testzeitraums, im App Store spätestens 24 Stunden vor seinem Ende.',
             },
           ],
           children: [],
@@ -825,7 +835,7 @@ export const termsOfUseDe: LegalDocument = {
           content: [
             {
               kind: 'text',
-              text: 'Nach der ersten Laufzeit läuft das Abo bis zur Kündigung weiter. Google rechnet im gewählten Monats- oder Jahresrhythmus ab. Bei künftigen Preisänderungen gelten die Mitteilungen und Zustimmungserfordernisse von Google Play sowie deine gesetzlichen Rechte.',
+              text: 'Nach der ersten Laufzeit verlängert sich das Abo automatisch um den gewählten Zeitraum, bis du kündigst. Google oder Apple rechnet im gewählten Monats- oder Jahresrhythmus ab. Ein Abo aus dem App Store verlängert sich, wenn du die automatische Verlängerung nicht spätestens 24 Stunden vor Ende des laufenden Zeitraums ausschaltest; Apple belastet deinen Apple Account innerhalb der 24 Stunden vor Beginn des neuen Zeitraums. Bei künftigen Preisänderungen gelten die Mitteilungen und Zustimmungserfordernisse von Google Play oder Apple sowie deine gesetzlichen Rechte.',
             },
           ],
           children: [],
@@ -840,7 +850,16 @@ export const termsOfUseDe: LegalDocument = {
             },
             {
               kind: 'text',
-              text: ' kannst du jederzeit kündigen. Wenn dir in der Android-App „Abo in Google Play verwalten“ angezeigt wird, führt dich die Schaltfläche dorthin. Bei einer Kündigung zum Periodenende kannst du Pro bis zum Ende des bezahlten Zeitraums nutzen. Bei einem Jahrestarif in Deutschland kannst du nach dem ersten Jahr bei Google auch die sofortige Kündigung mit anteiliger Erstattung der verbleibenden Tage wählen. Dein Recht zur Kündigung aus wichtigem Grund bleibt bestehen.',
+              text: ' kannst du jederzeit kündigen. Wenn dir in der Android-App „Abo in Google Play verwalten“ angezeigt wird, führt dich die Schaltfläche dorthin. Ein Abo aus dem App Store verwaltest und kündigst du in den Einstellungen deines Apple Account: auf dem iPhone oder iPad unter Einstellungen, dein Name, „Abonnements“, oder online unter ',
+            },
+            {
+              kind: 'link',
+              text: 'Abonnements in deinem Apple Account',
+              href: 'https://account.apple.com/account/manage/section/subscriptions',
+            },
+            {
+              kind: 'text',
+              text: '. Wenn dir in der iOS-App „Abo im App Store verwalten“ angezeigt wird, führt dich die Schaltfläche dorthin. Bei einer Kündigung zum Periodenende kannst du Pro bis zum Ende des bezahlten Zeitraums nutzen. Bei einem Jahrestarif in Deutschland kannst du nach dem ersten Jahr bei Google auch die sofortige Kündigung mit anteiliger Erstattung der verbleibenden Tage wählen. Dein Recht zur Kündigung aus wichtigem Grund bleibt bestehen.',
             },
           ],
           children: [],
@@ -849,7 +868,16 @@ export const termsOfUseDe: LegalDocument = {
           content: [
             {
               kind: 'text',
-              text: 'Bei einer fehlgeschlagenen Zahlung bleibt Pro während einer von Google Play eingeräumten Zahlungsfrist aktiv. Pausiert Google das Abo oder setzt es aus, endet der Pro-Zugang für diesen Zeitraum.',
+              text: 'Bei einer fehlgeschlagenen Zahlung bleibt Pro während einer von Google Play oder Apple eingeräumten Zahlungsfrist aktiv. Pausiert Google das Abo oder setzt es aus, endet der Pro-Zugang für diesen Zeitraum. Erstattungen für einen Kauf im App Store beantragst du bei Apple unter ',
+            },
+            {
+              kind: 'link',
+              text: 'reportaproblem.apple.com',
+              href: 'https://reportaproblem.apple.com/',
+            },
+            {
+              kind: 'text',
+              text: '; über die Erstattung entscheidet Apple. Erstattet Google oder Apple einen Kauf, endet Pro sofort.',
             },
           ],
           children: [],
@@ -876,7 +904,7 @@ export const termsOfUseDe: LegalDocument = {
           content: [
             {
               kind: 'text',
-              text: 'Verlässt du als kaufende Person den bisherigen Space, kannst du dein laufendes Abo in deinem neuen Space über „Kauf wiederherstellen“ zuordnen. Nutze dazu dasselbe eimir.-Konto und das Google-Konto, mit dem du das Abo gekauft hast.',
+              text: 'Verlässt du als kaufende Person den bisherigen Space, kannst du dein laufendes Abo in deinem neuen Space über „Kauf wiederherstellen“ zuordnen. Nutze dazu dasselbe eimir.-Konto und das Google-Konto oder den Apple Account, mit dem du das Abo gekauft hast.',
             },
           ],
           children: [],
@@ -893,7 +921,10 @@ export const termsOfUseDe: LegalDocument = {
               text: 'Google-Play-Hilfe zum Widerruf und zur Erstattung',
               href: 'https://support.google.com/googleplay/answer/15576634?hl=de',
             },
-            { kind: 'text', text: ' beschriebenen Onlineweg.' },
+            {
+              kind: 'text',
+              text: ' beschriebenen Onlineweg. Hast du im App Store gekauft, widerrufst du gegenüber Apple Distribution International Ltd., Apple Support, Hollyhill Industrial Estate, Hollyhill, Cork, Irland, innerhalb von 14 Tagen nach Erhalt der Rechnung, zum Beispiel in der Kaufhistorie deines Apple Account mit „Transaktion widerrufen“ oder per E-Mail an rightofwithdrawal@apple.com. Ergänzend gelten die Widerrufsbestimmungen in den Mediendienste-Bedingungen von Apple.',
+            },
           ],
           children: [],
         },
@@ -908,7 +939,7 @@ export const termsOfUseDe: LegalDocument = {
             [
               {
                 kind: 'text',
-                text: "An Google Commerce Limited, c/o Customer Support, 70 Sir John Rogerson's Quay, Dublin 2, D02 R296, Irland.",
+                text: "An Google Commerce Limited, c/o Customer Support, 70 Sir John Rogerson's Quay, Dublin 2, D02 R296, Irland, oder bei einem Kauf im App Store an Apple Distribution International Ltd., Apple Support, Hollyhill Industrial Estate, Hollyhill, Cork, Irland.",
               },
             ],
             [
@@ -929,7 +960,7 @@ export const termsOfUseDe: LegalDocument = {
           content: [
             {
               kind: 'text',
-              text: 'Nutzt du die elektronische Widerrufsfunktion, hast du Anspruch auf eine unverzügliche Eingangsbestätigung auf einem dauerhaften Datenträger, zum Beispiel per E-Mail. Bei wirksamem Widerruf erstattet Google Zahlungen innerhalb von 14 Tagen nach dessen Eingang grundsätzlich über dasselbe Zahlungsmittel und ohne zusätzliche Gebühren. Hast du ausdrücklich verlangt, dass die Dienstleistung vor Fristablauf beginnt, kann unter den gesetzlichen Voraussetzungen ein anteiliger Betrag für die bis zum Widerruf erbrachte Leistung anfallen.',
+              text: 'Nutzt du die elektronische Widerrufsfunktion, hast du Anspruch auf eine unverzügliche Eingangsbestätigung auf einem dauerhaften Datenträger, zum Beispiel per E-Mail. Bei wirksamem Widerruf erstattet Google oder Apple Zahlungen innerhalb von 14 Tagen nach dessen Eingang grundsätzlich über dasselbe Zahlungsmittel und ohne zusätzliche Gebühren. Hast du ausdrücklich verlangt, dass die Dienstleistung vor Fristablauf beginnt, kann unter den gesetzlichen Voraussetzungen ein anteiliger Betrag für die bis zum Widerruf erbrachte Leistung anfallen.',
             },
           ],
           children: [],
@@ -1024,7 +1055,7 @@ export const termsOfUseDe: LegalDocument = {
               },
               {
                 kind: 'text',
-                text: '. Google kann auch nach der Löschung deines eimir.-Kontos weiter abrechnen.',
+                text: '. Ein Abo aus dem App Store kündigst du gesondert in den Einstellungen deines Apple Account (§ 12 Abs. 7). Google oder Apple kann auch nach der Löschung deines eimir.-Kontos weiter abrechnen.',
               },
             ],
             [

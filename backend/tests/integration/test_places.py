@@ -705,7 +705,9 @@ class TestPrivacy:
 
         rows = list(
             session.execute(
-                select(OutboxEvent).where(OutboxEvent.subject_type == "place")
+                select(OutboxEvent)
+                .where(OutboxEvent.subject_type == "place")
+                .order_by(OutboxEvent.created_at, OutboxEvent.id)
             ).scalars()
         )
         assert [row.event_type for row in rows] == [

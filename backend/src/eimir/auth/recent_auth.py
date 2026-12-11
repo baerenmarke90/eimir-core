@@ -30,6 +30,7 @@ from eimir.db.locks import lock_subject
 from eimir.identity import service as accounts
 from eimir.identity.models import (
     Account,
+    AccountEmail,
     AuthIdentity,
     AuthProvider,
     DeviceSession,
@@ -58,6 +59,7 @@ class RecentAuthenticationMethod(StrEnum):
     LOCAL_PASSWORD = "LOCAL_PASSWORD"
     PASSKEY = "PASSKEY"
     OIDC = "OIDC"
+    EMAIL_CODE = "EMAIL_CODE"
 
 
 class RecentAuthenticationClient(StrEnum):
@@ -86,6 +88,7 @@ class RecentAuthenticationCapabilities:
     local_password: bool
     passkey: bool
     oidc_connections: tuple[str, ...]
+    email_code: bool = False
 
 
 def _session_is_live(device_session: DeviceSession, *, at: datetime) -> bool:
@@ -180,8 +183,14 @@ def capabilities(
         connection.id
         for connection in get_settings().oidc_connections
         if (client != RecentAuthenticationClient.ANDROID or connection.android_redirect_uri)
-        # The iOS app offers only providers with a native sheet (Apple).
-        and (client != RecentAuthenticationClient.IOS or connection.ios_client_id)
+        # The iOS app uses the native sheet (Apple) or, for providers that
+        # refuse its web view such as Google, the system authentication
+        # session returning to the registered native callback.
+        and (
+            client != RecentAuthenticationClient.IOS
+            or connection.ios_client_id
+            or connection.android_redirect_uri
+        )
     }
     oidc_connections: tuple[str, ...] = ()
     if policy.oidc and configured_ids:
@@ -196,10 +205,27 @@ def capabilities(
             sorted({value for value in linked if value is not None and value in configured_ids})
         )
 
+    # Where the email link signs in, a code sent to the same verified address
+    # is no weaker; it lets email-link and passkey-only Accounts confirm in
+    # every client (``recent_email_codes``).
+    email_code = False
+    if policy.magic_link:
+        email_code = (
+            session.execute(
+                select(AccountEmail.id).where(
+                    AccountEmail.account_id == account.id,
+                    AccountEmail.is_primary.is_(True),
+                    AccountEmail.verified_at.is_not(None),
+                )
+            ).scalar_one_or_none()
+            is not None
+        )
+
     return RecentAuthenticationCapabilities(
         local_password=local_password,
         passkey=passkey,
         oidc_connections=oidc_connections,
+        email_code=email_code,
     )
 
 

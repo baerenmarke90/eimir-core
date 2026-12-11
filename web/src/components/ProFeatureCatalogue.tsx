@@ -1,5 +1,6 @@
 import { useId } from 'react';
 import type { MemoryWorldId } from '../api/generated/models/MemoryWorldId';
+import { isIosApp } from '../client/config';
 import { resolvedLocale, useTranslation } from '../i18n';
 import { EimirIcon, type EimirIconName } from './EimirIcon';
 
@@ -60,6 +61,14 @@ const FEATURE_GROUPS = [
   features: readonly string[];
 }[];
 
+/**
+ * The iOS app cannot change its home-screen icon yet, so it does not offer
+ * alternative icons as part of what Pro buys there (Guideline 2.3.1).
+ */
+function offeredHere(feature: string): boolean {
+  return feature !== 'appIcons' || !isIosApp();
+}
+
 export function ProFeatureCatalogue() {
   const { t } = useTranslation();
   const titleId = useId();
@@ -82,7 +91,7 @@ export function ProFeatureCatalogue() {
             <EimirIcon name="chevron-right" className="pro-feature-chevron" />
           </summary>
           <dl>
-            {features.map((feature) => (
+            {features.filter(offeredHere).map((feature) => (
               <div key={feature}>
                 <dt>{t(`proPaywall.catalogue.features.${feature}.title`)}</dt>
                 <dd>

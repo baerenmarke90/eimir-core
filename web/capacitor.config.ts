@@ -10,6 +10,16 @@ const config: CapacitorConfig = {
     // The product's Chromium floor, the same as the Vite build target (#1613).
     // Below it Capacitor loads `server.errorPath` instead of the app.
     minWebViewVersion: 111,
+    // Every npm Capacitor plugin except @capacitor-community/in-app-review:
+    // its Android module does not build with the project's Android Gradle
+    // Plugin, so the app's own StoreReviewPlugin serves `InAppReview` (#67).
+    includePlugins: [
+      '@capacitor/app',
+      '@capacitor/browser',
+      '@capacitor/haptics',
+      '@capacitor/share',
+      '@capgo/native-purchases',
+    ],
   },
   ios: {
     path: '../ios',

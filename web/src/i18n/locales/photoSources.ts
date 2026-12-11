@@ -13,6 +13,9 @@ const photoSources = {
   more: 'Andere Fotoquelle',
   title: 'Fotos hinzufügen',
   google: 'Google Fotos',
+  apple: 'Apple Fotos',
+  appleFailed:
+    'Die Fotos konnten nicht geladen werden. Dein Entwurf bleibt erhalten.',
   immich: 'Immich',
   pro: 'Pro',
   proRequired:

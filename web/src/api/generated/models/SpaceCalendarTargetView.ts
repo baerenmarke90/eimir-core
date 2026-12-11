@@ -126,7 +126,8 @@ export interface SpaceCalendarTargetView {
  */
 export const SpaceCalendarTargetViewServiceEnum = {
     CALDAV: 'CALDAV',
-    GOOGLE: 'GOOGLE'
+    GOOGLE: 'GOOGLE',
+    DEVICE: 'DEVICE'
 } as const;
 export type SpaceCalendarTargetViewServiceEnum = typeof SpaceCalendarTargetViewServiceEnum[keyof typeof SpaceCalendarTargetViewServiceEnum];
 

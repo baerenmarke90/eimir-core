@@ -15,6 +15,14 @@ runs on `app.eimir.de` (web app and API on one origin). The two are separate dep
   fonts (Literata, Instrument Sans), favicon, brand mark and touch icon from `web/public/`, plus
   the product screens from `docs/assets/site/` (see its `SOURCES.md`). Screen file names are
   fingerprinted at build time so a changed capture is never served from a stale cache.
+- Four occasion pages in both languages: `site/valentinstag/`, `site/fernbeziehung/`,
+  `site/jahrestag/`, `site/hochzeit/` and `site/en/valentines-day/`,
+  `site/en/long-distance-relationship/`, `site/en/anniversary/`, `site/en/wedding/` (see below).
+- `site/robots.txt` (allows everything, names the sitemap) and `site/sitemap.xml` (every indexable
+  page with its hreflang alternates; the `noindex` imprint stays out).
+- `site/assets/share/eimir-de.png` and `eimir-en.png`: the 1200 x 630 share images for Open Graph and
+  Twitter cards, rendered by `tools/site/make_share_image.py` from the app icon, the site fonts, the
+  colour tokens and the Wir capture. Re-run the script when one of those changes.
 - `tools/ci/test_main_site.py` guards the site (see below).
 
 The site is plain HTML and CSS without JavaScript, cookies, tracking, third-party fonts or
@@ -26,11 +34,11 @@ remote resources. Only the framed product preview (see below) runs JavaScript, a
 Smartphone/Compact is the reference composition; the Expanded layout adapts the same
 hierarchy. The page order is: intro with two device frames, the three app areas (Wir, Momente,
 Planen), four feature highlights (diary, garden, recaps, our story), the product preview, Free and
-Pro with the prices, how to use eimir. (browser, PWA; the Android app joins once it is on Google Play), security, FAQ and
+Pro with the prices, how to use eimir. (iPhone and iPad app from the App Store, Android app from Google Play, browser, PWA; both store links are live since the Play listing went public on 2026-12-10), security, FAQ and
 a closing call to action. The site offers eimir. Cloud only; Self-Hosted is not offered or advertised
 at launch ([Decision 0018](decisions/0018-cloud-first-self-hosted-later.md)). Pro features carry a
 Pro mark, and the Free/Pro lists follow `docs/FREEMIUM-FEATURE-MATRIX.md`. Besides the eimir. hosts,
-pages may link only to the Play listing of `de.eimir.app` and to the public demo; they load nothing
+pages may link only to the App Store listing (`id6844996649`), the Play listing of `de.eimir.app` and the public demo; they load nothing
 from other hosts. The Play listing itself is versioned in `android/store/README.md`.
 
 Tokens: colors use the same variable names and values as the Web design-system adapter
@@ -50,6 +58,22 @@ The primary action is one filled pill that opens the application (localized per 
 application's public pages (`/legal/privacy`, `/legal/terms`) and are linked, not copied, so
 there is a single source of truth. Security copy follows `docs/ENCRYPTION-AT-REST.md` section 11:
 encryption at rest and TLS may be claimed, end-to-end encryption may not, and the FAQ says so.
+
+## Discoverability and occasion pages
+
+Every page carries a canonical URL, Open Graph and Twitter card tags (title, description, the share
+image of its language, `og:locale` `de_DE` or `en_US`) and, where a translation exists, hreflang
+alternates for `de`, `en` and `x-default` (German). The tags are metadata only; the pages still load
+nothing from elsewhere. nginx serves `robots.txt` as `text/plain` and `sitemap.xml` as `text/xml`
+through its default MIME types, so the container needs no change.
+
+The occasion pages (Valentinstag, Fernbeziehung, Jahrestag, Hochzeit) reuse the home page's layout and
+classes: an intro with the two phones, two feature sections with a device frame each, and a closing
+call to action with the App Store and Google Play links and a note on what Pro covers. They are linked from the footer of
+the home pages and of each other. Copy follows the marketing rules: couples only, the reader addressed
+informally, the other person named with the gendered German pair, only features production offers, Pro
+features marked, no "Space", no end-to-end claim, no Google Photos or Google Calendar.
+`tools/ci/test_main_site.py` checks the tags, the sitemap, the store links and the forbidden words.
 
 ## Product preview
 

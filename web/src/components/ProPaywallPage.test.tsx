@@ -291,6 +291,11 @@ describe('ProPaywallPage', () => {
         .getByRole('link', { name: proPaywall.terms.privacy.link })
         .getAttribute('href'),
     ).toBe('/legal/privacy');
+    expect(
+      screen
+        .getByRole('link', { name: proPaywall.terms.renewal.link })
+        .getAttribute('href'),
+    ).toBe('/legal/terms');
   });
 
   it('confirms an existing Pro grant instead of offering plans', () => {
@@ -500,6 +505,12 @@ describe('ProPaywallPage', () => {
     expect(screen.getByText('2 Wochen kostenlos testen')).toBeTruthy();
     expect(screen.getByText(proPaywall.appStore.payment)).toBeTruthy();
     expect(screen.queryByText(proPaywall.terms.payment.body)).toBeNull();
+    // Apple's renewal disclosure with the 24-hour rule replaces the generic one.
+    expect(screen.getByText(proPaywall.appStore.renewal)).toBeTruthy();
+    expect(screen.queryByText(proPaywall.terms.renewal.body)).toBeNull();
+    expect(
+      screen.getByRole('link', { name: proPaywall.terms.renewal.link }),
+    ).toBeTruthy();
     vi.restoreAllMocks();
   });
 

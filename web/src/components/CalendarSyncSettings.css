@@ -192,3 +192,33 @@
   margin: 0;
   font-weight: 600;
 }
+
+.calendar-sync-guide {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-large);
+  background: var(--color-brand-surface);
+}
+
+.calendar-sync-guide h3 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.calendar-sync-guide ol {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+  padding-inline-start: var(--space-5);
+}
+
+.calendar-sync-guide a {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  min-height: var(--touch-target-web);
+  color: var(--color-link-text);
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}

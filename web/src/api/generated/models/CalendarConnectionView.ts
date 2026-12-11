@@ -51,7 +51,8 @@ export interface CalendarConnectionView {
  */
 export const CalendarConnectionViewServiceEnum = {
     CALDAV: 'CALDAV',
-    GOOGLE: 'GOOGLE'
+    GOOGLE: 'GOOGLE',
+    DEVICE: 'DEVICE'
 } as const;
 export type CalendarConnectionViewServiceEnum = typeof CalendarConnectionViewServiceEnum[keyof typeof CalendarConnectionViewServiceEnum];
 

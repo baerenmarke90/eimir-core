@@ -434,7 +434,7 @@
   "flow": {
     "uploadFailed": "Image upload failed",
     "processingStatus": "This photo could not be processed. Try again or choose another file.",
-    "imageTooLarge": "This photo is too large. Choose a smaller version (at most 40 megapixels, 12,000 pixels per side and 25 MiB).",
+    "imageTooLarge": "This photo is too large. Choose a smaller version (at most 25 MiB).",
     "imageUnreadable": "This photo is damaged or cannot be read completely. Choose the original file again.",
     "imageTypeMismatch": "The file format does not match the selected photo. Export it as JPG or PNG and choose it again.",
     "imageNotSanitizable": "This photo could not be processed safely. Export it as JPG or PNG and choose it again.",
@@ -826,20 +826,25 @@
           "title": "Packing list",
           "hint": "For your next trip"
         },
+        "WATCHLIST": {
+          "title": "Watchlist",
+          "hint": "Series and films for your evenings"
+        },
         "own": {
           "title": "Your own list",
           "hint": "With a name you choose"
         },
         "ownHeading": "What should it be called?",
         "ownName": "Name of the list",
-        "ownPlaceholder": "e.g. Films for rainy days",
+        "ownPlaceholder": "e.g. Christmas presents",
         "ownAction": "Create"
       },
       "kind": {
         "GENERIC": "List",
         "SHOPPING": "Shopping list",
         "TODO": "To-do list",
-        "PACKING": "Packing list"
+        "PACKING": "Packing list",
+        "WATCHLIST": "Watchlist"
       },
       "packingIdeas": {
         "heading": "Often packed",
@@ -874,12 +879,14 @@
       "newItemPlaceholderShopping": "What is missing?",
       "newItemPlaceholderTodo": "What needs doing?",
       "newItemPlaceholderPacking": "What needs to come along?",
+      "newItemPlaceholderWatchlist": "Which series, which film?",
       "addItem": "Add item",
       "itemTitle": "Entry title",
       "itemsEmpty": "Nothing on this list yet. Add your first shared entry.",
       "itemsEmptyShopping": "Nothing on the shopping list yet. Write down what is missing.",
       "itemsEmptyTodo": "Nothing to do yet. Write down what is coming up.",
       "itemsEmptyPacking": "Nothing packed yet. Write down what needs to come along.",
+      "itemsEmptyWatchlist": "Nothing saved yet. What do you want to watch next?",
       "markDone": "Mark “{{title}}” as done",
       "markOpen": "Mark “{{title}}” as open again",
       "reorderItem": "Move “{{title}}”. Drag or use the arrow keys to reorder.",
@@ -1440,6 +1447,14 @@
     "reauthPasswordAction": "Confirm with password",
     "reauthPasskeyAction": "Confirm with passkey",
     "reauthOidcAction": "Sign in again with {{provider}}",
+    "reauthEmailCodeSend": "Send a code by email",
+    "reauthEmailCodeSending": "Sending the code …",
+    "reauthEmailCodeSent": "We sent a code to your account's email address.",
+    "reauthEmailCodeLabel": "Code from the email",
+    "reauthEmailCodeAction": "Confirm with code",
+    "reauthEmailCodeResend": "Send a new code",
+    "reauthEmailCodeInvalidTitle": "The code does not match",
+    "reauthEmailCodeInvalidBody": "It is wrong or no longer valid. Check it or ask for a new one.",
     "reauthUnavailableTitle": "No confirmation method available",
     "reauthUnavailableBody": "No method for confirming your identity again is currently available for this account. Account deletion stays locked.",
     "reauthPending": "Confirming identity …",
@@ -2724,6 +2739,8 @@
     "more": "Another photo source",
     "title": "Add photos",
     "google": "Google Photos",
+    "apple": "Apple Photos",
+    "appleFailed": "The photos could not be loaded. Your draft is kept.",
     "immich": "Immich",
     "pro": "Pro",
     "proRequired": "Connect your photo services and import selected photos with eimir. Pro.",
@@ -2823,6 +2840,7 @@
     "missing": "Please remove this video and choose it again.",
     "failedNotSaved": "Your selection is kept. Retry the upload or remove the video to save your moment without it.",
     "volatile": "The video is being prepared for upload. Then you can save your moment. In the Android app it continues uploading in the background; in a browser keep the tab open.",
+    "volatileIos": "The video is being prepared for upload. Then you can save your moment. Keep eimir. open until it finishes.",
     "uploading": "Uploading video …",
     "startFailed": "The video upload could not start.",
     "uploadFailed": "The video upload was interrupted. You can resume it.",
@@ -6813,6 +6831,7 @@
     "permissionUnsupported": "Not available on this device",
     "permissionChangeApp": "Change in the Android settings",
     "permissionChangeBrowser": "You can change this in your browser's site settings.",
+    "permissionChangeIos": "You can change this in the iOS Settings under “eimir.”.",
     "permissionAllow": "Allow location",
     "sourceTitle": "Your location comes from",
     "sourceThis": "This device",
@@ -7446,7 +7465,8 @@
       "manage": "Manage subscription in the App Store",
       "loadingOffers": "Loading current prices from the App Store …",
       "storeUnavailableTitle": "The App Store cannot be reached right now",
-      "payment": "Payment is handled securely by Apple's App Store. eimir. never sees payment details."
+      "payment": "Payment is handled securely by Apple's App Store. eimir. never sees payment details.",
+      "renewal": "Payment is charged to your Apple Account when you confirm the purchase. The subscription renews automatically for the chosen period unless you cancel it at least 24 hours before the period ends. You can cancel at any time in your Apple Account settings under “Subscriptions”. After cancelling, your memories, wishes and plans stay fully intact."
     },
     "webUnavailableBody": "When Pro is available for your space, you can subscribe in the Android app through Google Play.",
     "active": {
@@ -7459,7 +7479,8 @@
     "terms": {
       "renewal": {
         "title": "Renewal",
-        "body": "The subscription renews automatically for the chosen period until it is cancelled. After cancelling, your memories, wishes and plans stay fully intact."
+        "body": "The subscription renews automatically for the chosen period until it is cancelled. After cancelling, your memories, wishes and plans stay fully intact.",
+        "link": "Terms of use"
       },
       "privacy": {
         "title": "Privacy",
@@ -7526,7 +7547,29 @@
       "CALDAV": "CalDAV",
       "CALDAV_hint": "For compatible calendars such as Nextcloud, SOGo, Radicale or Baïkal",
       "GOOGLE": "Google Calendar",
-      "GOOGLE_hint": "Secure sign-in directly with Google"
+      "GOOGLE_hint": "Secure sign-in directly with Google",
+      "APPLE": "Apple Calendar (iCloud)",
+      "APPLE_hint": "With your Apple Account and an app-specific password",
+      "APPLE_device_hint": "No password, with your iPhone's calendar permission",
+      "DEVICE": "Apple Calendar (iPhone)"
+    },
+    "device": {
+      "accessDenied": "eimir. may not use your calendar yet. Allow full access in the iPhone settings under Apps › eimir. › Calendars.",
+      "updatesOnOpen": "New and changed plans reach the calendar as soon as you open eimir. on the iPhone."
+    },
+    "apple": {
+      "sheetTitle": "Connect Apple Calendar",
+      "appleId": "Apple Account",
+      "appleIdHint": "The email address you use to sign in with Apple.",
+      "password": "App-specific password",
+      "passwordHint": "Not your usual Apple Account password, but one just for eimir. You can revoke it with Apple at any time.",
+      "guideTitle": "How to get the password",
+      "guideStep1": "Sign in at account.apple.com with your Apple Account.",
+      "guideStep2": "Open “Sign-In and Security”, then “App-Specific Passwords”.",
+      "guideStep3": "Create a new password, for example named “eimir.”, and paste it here.",
+      "guideLink": "Open Apple’s guide",
+      "addressHint": "Already filled in for iCloud.",
+      "authFailed": "The Apple Account or password is not right. Your usual Apple Account password does not work here – please create an app-specific password."
     },
     "caldav": {
       "sheetTitle": "Connect CalDAV",
@@ -7621,6 +7664,7 @@
       "CALENDAR_CONNECTION_LIMIT": "You already connected several calendars. Remove one first.",
       "CALENDAR_GOOGLE_UNAVAILABLE": "Google Calendar is not set up on this eimir. right now.",
       "CALENDAR_GOOGLE_EXPIRED": "The Google sign-in expired. Please connect Google Calendar again.",
+      "CALENDAR_DEVICE_ONLY": "This calendar lives on an iPhone. Change it there in the eimir. app.",
       "fallback": "That didn’t work. Please try again."
     },
     "plan": {

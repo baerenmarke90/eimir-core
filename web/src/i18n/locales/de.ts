@@ -435,7 +435,7 @@ const de = {
     processingStatus:
       'Dieses Foto konnte nicht verarbeitet werden. Versuche es erneut oder wähle eine andere Datei.',
     imageTooLarge:
-      'Dieses Foto ist zu groß. Wähle eine kleinere Version (höchstens 40 Megapixel, 12.000 Pixel je Seite und 25 MiB).',
+      'Dieses Foto ist zu groß. Wähle eine kleinere Version (höchstens 25 MiB).',
     imageUnreadable:
       'Dieses Foto ist beschädigt oder nicht vollständig lesbar. Wähle die Originaldatei erneut aus.',
     imageTypeMismatch:

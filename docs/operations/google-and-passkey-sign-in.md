@@ -14,6 +14,16 @@ repository because it lives at Google, in the Play Console, or in the hosting la
    - The Android app uses the **same** address. It is a verified Android App Link
      (`/auth/oidc/` is registered in the manifest), so the app needs no custom URI scheme and no
      second Google client.
+   - The iOS app uses the same address too. Google refuses sign-in inside the app's web view
+     (`disallowed_useragent`), so the app opens Google in the system authentication session
+     (`ASWebAuthenticationSession`, `ios/App/App/IosWebAuthSession.swift`). The session ends at this
+     HTTPS address, which the app may claim through `webcredentials:app.eimir.de` (iOS 17.4 and later;
+     it needs the served `apple-app-site-association`). Older iOS versions open Safari and return
+     through the Universal Link `/auth/oidc/*`. Google Calendar and Google Photos open in the
+     in-app Safari view and return through `de.eimir.app://` as on Android (`CFBundleURLTypes`).
+   - Confirming an account deletion with Google takes the same route in both apps: the server
+     sends the app to the `android_redirect_uri`, and the waiting re-authentication claims that
+     return so the sign-in intake leaves it alone. Apple keeps its native sheet on iOS.
 3. Put the client into `EIMIR_OIDC_CONNECTIONS` (see `deploy/cloud-managed.env.example`):
    `provider` `google`, `issuer` `https://accounts.google.com`, `client_id`, `client_secret`,
    `redirect_uri` and `android_redirect_uri` both the address above. Without
@@ -43,6 +53,13 @@ The app asks Android Credential Manager directly, so the relying party must trus
    statement with the relation `delegate_permission/common.get_login_creds` for the same
    package (`de.eimir.app`) and the same signing-certificate SHA-256 fingerprints. Use the Play App
    Signing certificate for store builds and the test-channel certificate for test builds.
+   **Play Console can hold several app-signing certificates.** After a key upgrade, *App integrity → App
+   signing* shows the key in use (a classic certificate and, for a quantum-ready key, a post-quantum
+   certificate) and the previous app-signing keys. List every SHA-256 that *Copy all certificate
+   fingerprints* returns: a device presents the upgraded key or the previous one depending on its Android
+   version. The snippet Play Console shows under *Digital Asset Links JSON file* named only the previous
+   key on 2026-12-10, and a file with only that key left the store build without verified App Links and
+   without passkeys. Re-read the page before every store release.
 2. **Accepted origin.** A ceremony started by a native app carries the origin
    `android:apk-key-hash:<base64url of the SHA-256 of the signing certificate>`. Add that origin
    for each signing certificate to `EIMIR_WEBAUTHN_ORIGINS`, next to the web origin(s):
@@ -73,6 +90,52 @@ When adding a passkey in the app fails, Settings tells the causes apart (message
 
 Passkeys created in the browser and in the app use the same relying party and are listed together
 in Settings, Sign-in methods.
+
+## 4. The iOS app: Universal Links and HTTPS callbacks
+
+The iOS app declares `applinks:app.eimir.de` and `webcredentials:app.eimir.de` in
+`ios/App/App/App.entitlements` (`com.apple.developer.associated-domains`). iOS acts on them only
+when `https://app.eimir.de/.well-known/apple-app-site-association` names the app as
+`<Apple Team ID>.de.eimir.app`:
+
+- `applinks` opens the same identity, plan and date ideas links in the app as Android's App Links
+  (`/auth/signup`, `/auth/magic-link`, `/auth/invitation`, `/auth/verify-email`, `/auth/recovery`,
+  `/auth/oidc/*`, `/p/*`, `/plan/ideas`). A unit test keeps this list equal to the verified paths in
+  `AndroidManifest.xml`. `https://app.eimir.de/plan/ideas` is the deep link of App Store In-App
+  Events about date ideas (#63); without the app it opens the web date ideas screen.
+- `webcredentials` lets the app's Google sign-in session claim the HTTPS return
+  `https://app.eimir.de/auth/oidc/google` (iOS 17.4 and later). Without it the session refuses to start.
+
+The versioned file is
+[`deploy/app-links/app.eimir.de.apple-app-site-association.json`](../../deploy/app-links/app.eimir.de.apple-app-site-association.json).
+It names the app as `CD289NT35M.de.eimir.app`: `CD289NT35M` is eimir.'s Apple Team ID
+(Apple Developer → Membership details). The Team ID is public; it is part of every signed app.
+Until the proxy serves the file nothing changes: without a served file iOS ignores the entitlement,
+and simulator builds are not signed.
+
+1. `python3 scripts/apple_app_site_association.py check` must pass on the versioned file. It rejects
+   a malformed Team ID and the former marker `PLACEHOLDER-APPLE-TEAM-ID`.
+2. The operator's proxy serves the file next to `assetlinks.json` (the Web image does not serve
+   `/.well-known/`): at the exact path `/.well-known/apple-app-site-association` (no extension), status 200
+   with no redirect, `Content-Type: application/json`, no authentication. In the OpenResty / Nginx Proxy
+   Manager host for `app.eimir.de`, an additional location does this:
+
+   ```nginx
+   location = /.well-known/apple-app-site-association {
+       default_type application/json;
+       return 200 '<content of the versioned file on one line>';
+   }
+   ```
+
+3. Check the served copy and Apple's CDN copy (Apple fetches it on install and update):
+
+   ```powershell
+   curl.exe -sI https://app.eimir.de/.well-known/apple-app-site-association
+   curl.exe -s https://app-site-association.cdn-apple.com/a/v1/app.eimir.de
+   ```
+
+The provisioning profile must include the *Associated Domains* capability (eimir-pro
+`docs/IOS-TESTFLIGHT.md`, App ID set-up).
 
 ## Not covered by CI
 

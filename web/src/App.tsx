@@ -1,4 +1,3 @@
-import { MomentCreateRedirect } from './components/MomentCreateRedirect';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   lazy,
@@ -45,6 +44,7 @@ import {
   rememberCurrentAuthReturnTarget,
   restoreAuthReturnTarget,
 } from './client/deepLinks';
+import { useDeviceCalendarSync } from './client/deviceCalendar';
 import {
   androidNotificationTray,
   stopNativePushForSignedOutAccount,
@@ -173,10 +173,10 @@ import { loadAuthorizedStoryImageResource } from './client/storyMediaLoader';
 import { type StoryStartupReads, startStoryReads } from './client/storyStartup';
 import { useTrayNoticeSync } from './client/trayNoticeSync';
 import { useAccountLanguage } from './client/useAccountLanguage';
+import { useAppLinkOpen } from './client/useAppLinkOpen';
 import { useAppShortcuts } from './client/useAppShortcuts';
 import { useCalendarGoogleAppReturn } from './client/useCalendarGoogleAppReturn';
 import { useIdentityEntry } from './client/useIdentityEntry';
-import { usePlanShortLinkAppOpen } from './client/usePlanShortLinkAppOpen';
 import { useSessionRefresh } from './client/useSessionRefresh';
 import { useSystemTimeZone } from './client/useSystemTimeZone';
 import { useVideoTransferNavigation } from './client/useVideoTransferNavigation';
@@ -197,6 +197,7 @@ import { IdentityEntry } from './components/IdentityEntry';
 import { LegacyPathRedirect } from './components/LegacyPathRedirect';
 import { LegalDocumentPage } from './components/LegalDocumentPage';
 import { SearchProductPage } from './components/M4ProductPages';
+import { MomentCreateRedirect } from './components/MomentCreateRedirect';
 import { MoreOverviewPage } from './components/MoreOverviewPage';
 import { OnceMessagesPage } from './components/OnceMessages';
 import { PartnerLocationOnboarding } from './components/PartnerLocationOnboarding';
@@ -225,6 +226,7 @@ import { deferredComponent } from './deferredModules';
 import { useTranslation } from './i18n';
 import { legalDocumentIdForRoute } from './legal/legalDocuments';
 import { isCapacitorNative } from './pwa';
+import { useStoreRatingUseDays } from './client/storeRating';
 
 // Activity and notifications ("Neuigkeiten") load on first visit; the app
 // entry stays under its budget (scripts/check-entry-size.mjs).
@@ -558,6 +560,8 @@ function AuthenticatedApp({
   storyStartupReads?: StoryStartupReads;
 }) {
   useAppShortcuts();
+  // Native app only: the local use days of the store rating rule.
+  useStoreRatingUseDays();
   const { t } = useTranslation();
   const location = useLocation();
   const queryClient = useQueryClient();
@@ -591,6 +595,8 @@ function AuthenticatedApp({
   });
   useGentleUse({ account, spaceId, api: m4Apis.notifications });
   useSystemTimeZone(apiBaseUrl, tokens.accessToken, account.id, spaceId);
+  // iPhone with Apple Calendar (#55, Pro): write changed Plans on start and resume.
+  useDeviceCalendarSync(apiBaseUrl, tokens.accessToken, spaceId);
   useVideoTransferNavigation({
     instance: apiBaseUrl,
     accountId: account.id,
@@ -1716,7 +1722,7 @@ export function App({ demoMode = false }: { demoMode?: boolean }) {
     config.apiBaseUrl,
   );
   useCalendarGoogleAppReturn();
-  usePlanShortLinkAppOpen(config.apiBaseUrl);
+  useAppLinkOpen(config.apiBaseUrl);
   const [initialStoredSession] = useState(loadStoredSession);
   const [startupLocation] = useState(() => ({
     pathname: location.pathname,

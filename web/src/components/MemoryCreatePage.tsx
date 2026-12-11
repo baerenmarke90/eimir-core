@@ -74,6 +74,7 @@ import {
   normalizeClientError,
 } from '../client/problemDetails';
 import { recoverSelectedPhoto } from '../client/recoverSelectedPhoto';
+import { scheduleStoreRatingRequest } from '../client/storeRating';
 import { createReferenceApis } from '../client/referenceFlow';
 import {
   heartMomentDetailPath,
@@ -737,6 +738,8 @@ export function MemoryCreatePage({
     );
     // Refresh is deliberately independent of the confirmed result handoff.
     void onSaved().catch(() => undefined);
+    // Native app only: a fully saved moment may lead to the platform's rating sheet.
+    if (!photosUnconfirmed) scheduleStoreRatingRequest(queryClient, spaceId);
     exitAction.current = () => {
       if (!owner.current.active) return;
       attachments.clear();

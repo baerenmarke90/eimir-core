@@ -11,6 +11,8 @@ into `site/assets/site.css`.
 The demo banner, the tour offer and one-time hints are hidden, because an installed app does not
 show them.
 
+The root `README.md` shows `wir`, `momente`, `planen` and `rueckblicke` from this folder.
+
 - `wir`, `momente`, `planen`, `garten`, `rueckblicke`: one screen each, captured 44 px
   lower than the frame with a 44 px band in the page colour on top, so the camera cut-out of the
   device frame covers no content.

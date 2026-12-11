@@ -7,6 +7,15 @@
 #                an exact name first, otherwise the newest name it prefixes
 #   pass         <name>:<appearance light|dark>:<content size, e.g. large>[:landscape]
 #
+# TOUR_LOCALE (optional, e.g. de_DE) sets the simulator's language and region.
+# TOUR_RETAKE (optional) replaces the shot of a step repeated after a WebView
+# reload instead of keeping the first one.
+# TOUR_MEDIA (optional) adds these image files to the simulator's photo
+# library before the app starts (the native check picks one).
+# TOUR_GRANT (optional) grants these privacy services (simctl privacy)
+# before the app starts, so no permission alert can cover later steps.
+# TOUR_CALENDAR_APP (optional) shows the iOS Calendar app after the tour.
+#
 # The tour writes markers to the console, which Capacitor's Debug bridge
 # forwards to stdout. `EIMIR_TOUR_TAP` asks for a real tap (Maestro) so that
 # iOS shows the software keyboard; without Maestro that step is skipped.
@@ -56,6 +65,10 @@ fresh_device() {
   xcrun simctl erase "$udid"
   xcrun simctl boot "$udid"
   xcrun simctl bootstatus "$udid" -b >/dev/null
+  if [ -n "${TOUR_LOCALE:-}" ]; then
+    xcrun simctl spawn "$udid" defaults write -g AppleLanguages -array "${TOUR_LOCALE/_/-}"
+    xcrun simctl spawn "$udid" defaults write -g AppleLocale "$TOUR_LOCALE"
+  fi
   xcrun simctl status_bar "$udid" override --time 9:41 --dataNetwork wifi \
     --wifiBars 3 --cellularMode active --cellularBars 4 --batteryState charged \
     --batteryLevel 100
@@ -81,6 +94,49 @@ tap() {
     point: \"$1%,$2%\""
 }
 
+# Like maestro_flow, but reports failure instead of warning.
+maestro_try() {
+  local flow
+  command -v maestro >/dev/null 2>&1 || return 1
+  flow=$(mktemp -t flow).yaml
+  printf 'appId: %s
+---
+%s
+' "$bundle_id" "$1" >"$flow"
+  maestro --device "$udid" test "$flow" >>"$out/maestro.log" 2>&1
+}
+
+# iOS asks for full calendar access: shoot the alert, then allow it.
+# With TOUR_GRANT the access is already granted and there is no alert.
+allow_calendar() {
+  sleep 2
+  xcrun simctl io "$udid" screenshot --type=png "$out/${label}-${name}-$1.png" >/dev/null || true
+  case " ${TOUR_GRANT:-} " in *" calendar "*) return 0 ;; esac
+  maestro_try '- tapOn: "Allow Full Access"' ||
+    maestro_try '- tapOn: "Allow Full Access"' ||
+    echo "::warning::${label}-${name}: could not allow calendar access, see maestro.log"
+}
+
+# Apple's photo picker: shoot it, pick the first photo, confirm with Add.
+pick_photo() {
+  sleep 3
+  xcrun simctl io "$udid" screenshot --type=png "$out/${label}-${name}-$1.png" >/dev/null || true
+  # By position: a text match on the out-of-process picker can wait for
+  # minutes before it fails.
+  maestro_try '- tapOn:
+    point: "16%,47%"' ||
+    echo "::warning::${label}-${name}: could not pick a photo, see maestro.log"
+  sleep 1
+  xcrun simctl io "$udid" screenshot --type=png "$out/${label}-${name}-$1-selected.png" >/dev/null || true
+  # The first photo sits below Apple's "Private Access" notice; the
+  # checkmark at the top right (iOS 26) confirms the pick.
+  maestro_try '- tapOn:
+    point: "90%,16%"' ||
+    echo "::warning::${label}-${name}: could not confirm the picker, see maestro.log"
+  sleep 3
+  xcrun simctl io "$udid" screenshot --type=png "$out/${label}-${name}-$1-confirmed.png" >/dev/null || true
+}
+
 status=0
 for pass in "${passes[@]}"; do
   IFS=: read -r name appearance content_size orientation <<<"$pass"
@@ -89,6 +145,17 @@ for pass in "${passes[@]}"; do
   xcrun simctl ui "$udid" appearance "$appearance"
   xcrun simctl ui "$udid" content_size "$content_size"
   xcrun simctl install "$udid" "$app"
+  for service in ${TOUR_GRANT:-}; do
+    xcrun simctl privacy "$udid" grant "$service" "$bundle_id"
+  done
+  if [ -n "${TOUR_MEDIA:-}" ]; then
+    # shellcheck disable=SC2086 # a list of files
+    xcrun simctl addmedia "$udid" $TOUR_MEDIA
+    # Start Maestro's driver now: its first start takes minutes, longer
+    # than the app waits at the calendar permission.
+    maestro_try '- waitForAnimationToEnd' ||
+      echo "::warning::${label}-${name}: Maestro warm-up failed, see maestro.log"
+  fi
   # Served by the app as /tour-ack.txt (see web/simulator-tour/tour.ts).
   ack="$(xcrun simctl get_app_container "$udid" "$bundle_id" app)/public/tour-ack.txt"
   : >"$ack"
@@ -122,22 +189,39 @@ for pass in "${passes[@]}"; do
       read -r _ kind step x y <<<"$(sed -n "${handled}p" "$log.markers")"
       case "$kind" in
       SHOT)
-        # A step repeated after a WebView reload keeps its first shot but is
-        # acknowledged again.
+        # A step repeated after a WebView reload keeps its first shot, unless
+        # TOUR_RETAKE asks for the newer one, but is acknowledged again.
         shot="$out/${label}-${name}-${step}.png"
-        [ -f "$shot" ] || xcrun simctl io "$udid" screenshot --type=png "$shot" >/dev/null
+        if [ ! -f "$shot" ] || [ -n "${TOUR_RETAKE:-}" ]; then
+          xcrun simctl io "$udid" screenshot --type=png "$shot" >/dev/null
+        fi
         # The tour holds the screen until it reads this acknowledgement.
         printf '%s' "$step" >"$ack"
         echo "captured ${step}"
         ;;
       TAP) tap "$x" "$y" ;;
       SKIP) echo "::warning::${label}-${name}: skipped ${step} (${x:-})" ;;
+      ALLOW) allow_calendar "$step" ;;
+      PICK) pick_photo "$step" ;;
+      FAIL)
+        echo "::error::${label}-${name}: ${step} failed (${x:-})"
+        status=1
+        ;;
       DONE) done=true ;;
       esac
     done
     if $done; then break; fi
     sleep 0.4
   done
+  if $done && [ -n "${TOUR_CALENDAR_APP:-}" ]; then
+    # What EventKit wrote, as the person sees it in Apple's Calendar app.
+    xcrun simctl launch "$udid" com.apple.mobilecal >/dev/null 2>&1 || true
+    sleep 6
+    maestro_try '- tapOn: "Continue"' || true
+    maestro_try '- tapOn: "Don.t Allow"' || true
+    sleep 2
+    xcrun simctl io "$udid" screenshot --type=png "$out/${label}-${name}-calendar-app.png" >/dev/null || true
+  fi
   kill "$launcher" 2>/dev/null || true
   pkill -f "simctl launch --console-pty" 2>/dev/null || true
   # Why the WebView content process ended, if it did: crash and jetsam

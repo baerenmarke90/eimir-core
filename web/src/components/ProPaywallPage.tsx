@@ -1,6 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useEffect, useId, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { isIosApp } from '../client/config';
 import { isDemoModeConfigured } from '../client/demoMode';
 import {
   type BillingChannel,
@@ -14,6 +15,7 @@ import {
 import { useSessionSpaceEntitlement } from '../client/proPresentation';
 import {
   LEGAL_PRIVACY_ROUTE,
+  LEGAL_TERMS_ROUTE,
   MEMORY_MAP_ROUTE,
   MORE_SETTINGS_ROUTE,
   type ProPaywallContext,
@@ -21,7 +23,6 @@ import {
   STORY_YEARS_ROUTE,
 } from '../client/routes';
 import { spaceEntitlementQueryKey } from '../client/spaceEntitlement';
-import { isIosApp } from '../client/config';
 import { useBillingChannel } from '../client/storeBilling';
 import { resolvedLocale, useTranslation } from '../i18n';
 import { haptic } from '../motion/haptics';
@@ -532,9 +533,18 @@ export function ProPaywallPage({
             <div key={term}>
               <dt>{t(`proPaywall.terms.${term}.title`)}</dt>
               <dd>
-                {term === 'payment' && appStore
-                  ? t('proPaywall.appStore.payment')
+                {appStore && (term === 'payment' || term === 'renewal')
+                  ? t(`proPaywall.appStore.${term}`)
                   : t(`proPaywall.terms.${term}.body`)}
+                {/* Guideline 3.1.2 asks for the terms beside the renewal. */}
+                {term === 'renewal' ? (
+                  <>
+                    {' '}
+                    <Link to={LEGAL_TERMS_ROUTE}>
+                      {t('proPaywall.terms.renewal.link')}
+                    </Link>
+                  </>
+                ) : null}
                 {term === 'privacy' ? (
                   <>
                     {' '}

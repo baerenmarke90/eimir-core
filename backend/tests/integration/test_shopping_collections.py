@@ -97,7 +97,7 @@ class TestCollectionKind:
         )
         assert read.json()["kind"] == "SHOPPING"
 
-    @pytest.mark.parametrize("kind", ["TODO", "PACKING"])
+    @pytest.mark.parametrize("kind", ["TODO", "PACKING", "WATCHLIST"])
     def test_a_template_kind_is_kept_and_listed(self, client, couple, kind: str) -> None:  # type: ignore[no-untyped-def]
         created = make_collection(client, couple, kind=kind)
         assert created["kind"] == kind
@@ -107,7 +107,7 @@ class TestCollectionKind:
         )
         assert [entry["id"] for entry in listed.json()["items"]] == [created["id"]]
 
-    @pytest.mark.parametrize("kind", ["TODO", "PACKING"])
+    @pytest.mark.parametrize("kind", ["TODO", "PACKING", "WATCHLIST"])
     def test_a_template_kind_behaves_like_a_generic_list(self, client, couple, kind: str) -> None:  # type: ignore[no-untyped-def]
         created = make_collection(client, couple, kind=kind)
         rejected = make_item(client, couple, created["id"], title="Sandalen", quantity="2")

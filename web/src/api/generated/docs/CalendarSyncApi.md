@@ -6,12 +6,15 @@ All URIs are relative to *http://localhost*
 |------------- | ------------- | -------------|
 | [**confirmCalendarConnection**](CalendarSyncApi.md#confirmcalendarconnection) | **POST** /api/v1/spaces/{spaceId}/calendar-sync/connections/{connectionId}/confirm | Confirm Connection |
 | [**connectCalDavCalendar**](CalendarSyncApi.md#connectcaldavcalendar) | **POST** /api/v1/spaces/{spaceId}/calendar-sync/connections/caldav | Connect Caldav |
+| [**connectDeviceCalendar**](CalendarSyncApi.md#connectdevicecalendar) | **POST** /api/v1/spaces/{spaceId}/calendar-sync/connections/device | Connect Device |
 | [**endCalendarSyncTarget**](CalendarSyncApi.md#endcalendarsynctarget) | **DELETE** /api/v1/spaces/{spaceId}/calendar-sync/target | End Target |
 | [**getCalendarSync**](CalendarSyncApi.md#getcalendarsync) | **GET** /api/v1/spaces/{spaceId}/calendar-sync | Get Calendar Sync |
+| [**getDeviceCalendarWork**](CalendarSyncApi.md#getdevicecalendarwork) | **POST** /api/v1/spaces/{spaceId}/calendar-sync/device/work | Device Work |
 | [**getPlanCalendarSync**](CalendarSyncApi.md#getplancalendarsync) | **GET** /api/v1/spaces/{spaceId}/calendar-sync/plans/{planId} | Plan Sync |
 | [**listConnectionCalendars**](CalendarSyncApi.md#listconnectioncalendars) | **GET** /api/v1/spaces/{spaceId}/calendar-sync/connections/{connectionId}/calendars | List Connection Calendars |
 | [**pauseCalendarSyncTarget**](CalendarSyncApi.md#pausecalendarsynctarget) | **POST** /api/v1/spaces/{spaceId}/calendar-sync/target/pause | Pause Target |
 | [**removeCalendarConnection**](CalendarSyncApi.md#removecalendarconnection) | **DELETE** /api/v1/spaces/{spaceId}/calendar-sync/connections/{connectionId} | Remove Connection |
+| [**reportDeviceCalendarResults**](CalendarSyncApi.md#reportdevicecalendarresults) | **POST** /api/v1/spaces/{spaceId}/calendar-sync/device/results | Device Results |
 | [**requestCalendarSync**](CalendarSyncApi.md#requestcalendarsync) | **POST** /api/v1/spaces/{spaceId}/calendar-sync/sync | Request Sync |
 | [**resolvePlanCalendarConflict**](CalendarSyncApi.md#resolveplancalendarconflict) | **POST** /api/v1/spaces/{spaceId}/calendar-sync/plans/{planId}/resolve | Resolve Conflict |
 | [**resumeCalendarSyncTarget**](CalendarSyncApi.md#resumecalendarsynctarget) | **POST** /api/v1/spaces/{spaceId}/calendar-sync/target/resume | Resume Target |
@@ -138,6 +141,83 @@ example().catch(console.error);
 |------------- | ------------- | ------------- | -------------|
 | **spaceId** | `string` |  | [Defaults to `undefined`] |
 | **calDavConnectionCreate** | [CalDavConnectionCreate](CalDavConnectionCreate.md) |  | |
+
+### Return type
+
+[**CalendarConnectionCreated**](CalendarConnectionCreated.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+- **Content-Type**: `application/json`
+- **Accept**: `application/json`
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **201** | Successful Response |  -  |
+| **401** | Authentication is missing, invalid, or the session has expired. |  -  |
+| **403** | The caller is authenticated but is not authorized for this operation. |  -  |
+| **404** | The resource does not exist or is not visible to the caller. |  -  |
+| **409** | The request conflicts with the current state of the resource. |  -  |
+| **422** | Request parameters or domain inputs are invalid. |  -  |
+| **429** | Too many attempts occurred within the allowed time window. |  -  |
+| **503** | A capability required for this operation is not configured on this instance. |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
+
+
+## connectDeviceCalendar
+
+> CalendarConnectionCreated connectDeviceCalendar(spaceId, deviceCalendarConnectionCreate)
+
+Connect Device
+
+The iOS app\&#39;s own calendars (#55); the device lists them, the server never sees them.
+
+### Example
+
+```ts
+import {
+  Configuration,
+  CalendarSyncApi,
+} from '';
+import type { ConnectDeviceCalendarRequest } from '';
+
+async function example() {
+  console.log("🚀 Testing  SDK...");
+  const api = new CalendarSyncApi();
+
+  const body = {
+    // string
+    spaceId: spaceId_example,
+    // DeviceCalendarConnectionCreate
+    deviceCalendarConnectionCreate: ...,
+  } satisfies ConnectDeviceCalendarRequest;
+
+  try {
+    const data = await api.connectDeviceCalendar(body);
+    console.log(data);
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+// Run the test
+example().catch(console.error);
+```
+
+### Parameters
+
+
+| Name | Type | Description  | Notes |
+|------------- | ------------- | ------------- | -------------|
+| **spaceId** | `string` |  | [Defaults to `undefined`] |
+| **deviceCalendarConnectionCreate** | [DeviceCalendarConnectionCreate](DeviceCalendarConnectionCreate.md) |  | |
 
 ### Return type
 
@@ -302,6 +382,80 @@ No authorization required
 | **200** | Successful Response |  -  |
 | **401** | Authentication is missing, invalid, or the session has expired. |  -  |
 | **404** | The resource does not exist or is not visible to the caller. |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
+
+
+## getDeviceCalendarWork
+
+> DeviceCalendarWork getDeviceCalendarWork(spaceId, deviceCalendarWorkRequest)
+
+Device Work
+
+The writes the sponsoring iPhone must apply now, computed by the server\&#39;s sync rules.
+
+### Example
+
+```ts
+import {
+  Configuration,
+  CalendarSyncApi,
+} from '';
+import type { GetDeviceCalendarWorkRequest } from '';
+
+async function example() {
+  console.log("🚀 Testing  SDK...");
+  const api = new CalendarSyncApi();
+
+  const body = {
+    // string
+    spaceId: spaceId_example,
+    // DeviceCalendarWorkRequest
+    deviceCalendarWorkRequest: ...,
+  } satisfies GetDeviceCalendarWorkRequest;
+
+  try {
+    const data = await api.getDeviceCalendarWork(body);
+    console.log(data);
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+// Run the test
+example().catch(console.error);
+```
+
+### Parameters
+
+
+| Name | Type | Description  | Notes |
+|------------- | ------------- | ------------- | -------------|
+| **spaceId** | `string` |  | [Defaults to `undefined`] |
+| **deviceCalendarWorkRequest** | [DeviceCalendarWorkRequest](DeviceCalendarWorkRequest.md) |  | |
+
+### Return type
+
+[**DeviceCalendarWork**](DeviceCalendarWork.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+- **Content-Type**: `application/json`
+- **Accept**: `application/json`
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** | Successful Response |  -  |
+| **401** | Authentication is missing, invalid, or the session has expired. |  -  |
+| **404** | The resource does not exist or is not visible to the caller. |  -  |
+| **422** | Request parameters or domain inputs are invalid. |  -  |
+| **503** | A capability required for this operation is not configured on this instance. |  -  |
 
 [[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
 
@@ -585,6 +739,78 @@ No authorization required
 | **204** | Successful Response |  -  |
 | **401** | Authentication is missing, invalid, or the session has expired. |  -  |
 | **404** | The resource does not exist or is not visible to the caller. |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
+
+
+## reportDeviceCalendarResults
+
+> reportDeviceCalendarResults(spaceId, deviceCalendarResults)
+
+Device Results
+
+### Example
+
+```ts
+import {
+  Configuration,
+  CalendarSyncApi,
+} from '';
+import type { ReportDeviceCalendarResultsRequest } from '';
+
+async function example() {
+  console.log("🚀 Testing  SDK...");
+  const api = new CalendarSyncApi();
+
+  const body = {
+    // string
+    spaceId: spaceId_example,
+    // DeviceCalendarResults
+    deviceCalendarResults: ...,
+  } satisfies ReportDeviceCalendarResultsRequest;
+
+  try {
+    const data = await api.reportDeviceCalendarResults(body);
+    console.log(data);
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+// Run the test
+example().catch(console.error);
+```
+
+### Parameters
+
+
+| Name | Type | Description  | Notes |
+|------------- | ------------- | ------------- | -------------|
+| **spaceId** | `string` |  | [Defaults to `undefined`] |
+| **deviceCalendarResults** | [DeviceCalendarResults](DeviceCalendarResults.md) |  | |
+
+### Return type
+
+`void` (Empty response body)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+- **Content-Type**: `application/json`
+- **Accept**: `application/json`
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **204** | Successful Response |  -  |
+| **401** | Authentication is missing, invalid, or the session has expired. |  -  |
+| **404** | The resource does not exist or is not visible to the caller. |  -  |
+| **422** | Request parameters or domain inputs are invalid. |  -  |
+| **503** | A capability required for this operation is not configured on this instance. |  -  |
 
 [[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
 

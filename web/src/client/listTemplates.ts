@@ -9,6 +9,7 @@ export const LIST_TEMPLATES: readonly ListTemplate[] = [
   'SHOPPING',
   'TODO',
   'PACKING',
+  'WATCHLIST',
   'own',
 ];
 
@@ -16,6 +17,7 @@ export const LIST_TEMPLATE_ICONS: Record<ListTemplate, EimirIconName> = {
   SHOPPING: 'cart',
   TODO: 'checklist',
   PACKING: 'suitcase',
+  WATCHLIST: 'play',
   own: 'pen',
 };
 
@@ -23,7 +25,10 @@ export type KnownListKind = CollectionKind;
 
 /** A kind this version does not know yet is shown as a plain list. */
 export function knownListKind(kind: string | undefined): KnownListKind {
-  return kind === 'SHOPPING' || kind === 'TODO' || kind === 'PACKING'
+  return kind === 'SHOPPING' ||
+    kind === 'TODO' ||
+    kind === 'PACKING' ||
+    kind === 'WATCHLIST'
     ? kind
     : 'GENERIC';
 }

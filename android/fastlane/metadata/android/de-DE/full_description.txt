@@ -16,6 +16,7 @@ Euer Startpunkt zeigt, wie lange ihr schon zusammen seid, eure Stimmung und eure
 
 <b>Listen und Notizen</b>
 • Gemeinsame Einkaufs-, Pack- und To-do-Listen
+• Eine Watchlist für Serien und Filme, die ihr zusammen schauen wollt
 • Geteilte Notizen
 • Private Notizen und Geschenkideen, die nur sieht, wer sie angelegt hat
 
@@ -26,15 +27,15 @@ Euer Startpunkt zeigt, wie lange ihr schon zusammen seid, eure Stimmung und eure
 • 200 Date-Ideen und ein Spruch des Tages
 • Entfernung und Standort teilen, Einmal-Nachrichten
 • Erinnerungswelten und weitere Designs
-• Fotos aus Immich oder Google Fotos übernehmen
-• Pläne im gemeinsamen Kalender, per CalDAV oder Google
+• Fotos aus Immich übernehmen
+• Pläne im gemeinsamen Kalender per CalDAV
 • Kurze Videos und 50 GB statt 5 GB Speicher
 
 Ein Pro-Abo gilt für euren gemeinsamen Bereich. Es kostet 7,99 € im Monat oder 59,99 € im Jahr; maßgeblich sind die Preise im Kaufdialog von Google Play. Das Abo verlängert sich automatisch, bis ihr es in Google Play kündigt. Pro bleibt dann bis zum Ende des bezahlten Zeitraums aktiv. Endet Pro, bleiben eure Erinnerungen, Fotos und fertigen Rückblicke lesbar.
 
 <b>Datenschutz</b>
-• Eure Inhalte und Fotos speichern wir verschlüsselt, die Verbindung läuft über TLS. Das ist keine Ende-zu-Ende-Verschlüsselung.
-• Die App enthält keine Werbung und keine Bibliotheken für Tracking oder Analyse. Wir verkaufen keine Daten.
+• Eure Inhalte und Fotos werden verschlüsselt gespeichert, die Verbindung läuft über TLS. Das ist keine Ende-zu-Ende-Verschlüsselung.
+• Die App enthält keine Werbung und keine Bibliotheken für Tracking oder Analyse. Eure Daten werden nicht verkauft.
 • Eine Kopie eurer Daten bekommt ihr jederzeit kostenlos. Euer Konto löscht ihr selbst in der App.
 
 <b>Auch im Browser</b>
