@@ -373,7 +373,7 @@ const nativeSteps: Step[] = [
 ];
 
 // The installed app never shows these demo-only and one-time elements
-// (the same list as android/store/capture.mjs). The demo banner normally
+// (the same list as ios/store/capture.mjs). The demo banner normally
 // takes the status-bar inset from the shell (shell.css); without the banner
 // the shell takes it back, as in the installed app.
 const STORE_ONLY_CSS = `.demo-instance-banner, .demo-tour-offer, .quiet-hint { display: none !important; }

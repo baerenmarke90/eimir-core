@@ -191,7 +191,7 @@ version by scaling to 1207 × 2622 and cropping one pixel column (the aspect rat
 python -c "import sys;from PIL import Image;Image.open(sys.argv[1]).convert('RGB').resize((1207,2622),Image.LANCZOS).crop((0,0,1206,2622)).save(sys.argv[2])" in.png out.png
 ```
 
-Screens, in this order (same story as the Play set, `android/store/locales/<locale>.json` captions):
+Screens of the launch set, in this order, with the captions of the launch Play set:
 
 1. Today ("Euer gemeinsamer Startpunkt"): the starting point with mood, battery and a moment.
 2. Diary by month ("Euer Tagebuch, nach Monaten sortiert").
@@ -252,12 +252,16 @@ the map, lists in the dark appearance), each with an English headline above a dr
 The Product Owner asked for it on 2026-12-11, so the English App Store page no longer shows German
 screenshots.
 
-`ios/store/capture.mjs` produces it on any machine, without a simulator:
+`ios/store/capture.mjs` produces it on any machine, without a simulator, and the English Google
+Play set with it (`--store play`: the same motifs, headlines and content in a drawn Android phone at
+1080 × 1920, written to `android/fastlane/metadata/android/<locale>/images/phoneScreenshots/`):
 
 ```bash
 npm ci --prefix web/e2e
 node ios/store/capture.mjs --locale en-US
 node ios/store/check-listing.mjs --screenshots ios/fastlane/screenshots/en-US
+node ios/store/capture.mjs --store play --locale en-US
+node android/store/check-listing.mjs
 ```
 
 It opens the public demo Space in the pinned Playwright Chromium at the large iPhone layout
