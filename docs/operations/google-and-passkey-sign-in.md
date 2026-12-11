@@ -146,6 +146,30 @@ when `https://app.eimir.de/.well-known/apple-app-site-association` names the app
   Events about date ideas (#63); without the app it opens the web date ideas screen.
 - `webcredentials` lets the app's Google sign-in session claim the HTTPS return
   `https://app.eimir.de/auth/oidc/google` (iOS 17.4 and later). Without it the session refuses to start.
+- `webcredentials` is also what ties the app to the relying party for passkeys (below).
+
+### Passkeys in the iOS app (#77)
+
+The app runs passkey ceremonies through the system sheet (`AuthenticationServices`,
+`ios/App/App/IosPasskeys.swift`) behind the same bridge contract as the Android app. Nothing is
+configured for it beyond the `webcredentials` entry and the served file above:
+
+- The relying party is the one the server sends (`EIMIR_WEBAUTHN_RP_ID`, by default the host of
+  `EIMIR_PUBLIC_BASE_URL`). iOS runs the ceremony only when that host is one of the app's
+  `webcredentials` domains.
+- iOS signs the relying party's HTTPS origin (`https://app.eimir.de`), not an app-specific one, so
+  `EIMIR_WEBAUTHN_ORIGINS` needs no entry for the iOS app. This follows Apple's documentation and is
+  confirmed by the device check; a rejected ceremony would show `UNEXPECTED_ORIGIN` with the
+  reported origin in the server log.
+- A passkey created in the browser or in the Android app works in the iOS app when the person's
+  credential provider holds it on the device, and the other way round.
+- What differs from Android: without a passkey on the device the system sheet offers one from a
+  nearby device, and the app shows no message of its own; an app that is not associated with the
+  relying party fails with the general message. Before iOS 17.4 the platform cannot be told which
+  passkeys already exist, so adding a second one for the same Account replaces the first on the
+  device; the older entry stays in Settings until the person removes it.
+- The apps do not offer a passkey as the confirmation before deleting an Account, on iOS as on
+  Android.
 
 The versioned file is
 [`deploy/app-links/app.eimir.de.apple-app-site-association.json`](../../deploy/app-links/app.eimir.de.apple-app-site-association.json).
@@ -183,3 +207,9 @@ The provisioning profile must include the *Associated Domains* capability (eimir
 A real Google round trip and a real passkey ceremony need a configured client, a verified
 `assetlinks.json` and a device. Verify on the Pixel: sign in with Google from a cold start of the
 app, link and unlink Google in Settings, add a passkey, sign in with it after signing out.
+
+The iOS passkey ceremony needs a signed build with the associated domain, so the simulator build
+in CI cannot run it. CI compiles the bridge and checks its JSON translation
+(`ios/scripts/passkey-codec-check.swift`). Verify on an iPad or iPhone with the TestFlight build:
+add a passkey in Settings, sign out, sign in with it, remove it; then sign in with a passkey that
+was created in the browser.
