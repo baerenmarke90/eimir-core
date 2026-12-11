@@ -124,7 +124,6 @@ This governance rule supplements, in particular:
 - `specification/CLEAN-ROOM-MASTER-SPEC.md`
 - `docs/ENGINEERING-LANGUAGE.md`
 - `docs/EXTERNAL-PROVIDER-CANDIDATES.md`
-- `docs/ROADMAP.md`
 - `CONTRIBUTING.md`
 
 Clean-Room, security, privacy, and tenant-isolation rules retain priority. An external component must not weaken any of these boundaries.
