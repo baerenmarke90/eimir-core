@@ -21,6 +21,7 @@ Content is visible only to the two members of one private space. A person joins 
 
 NEW IN 1.1
 - Apple Calendar (Pro): in the plan calendar settings, "Apple Kalender (iCloud)" asks for full calendar access. The app writes the space's plans into the calendar the user picks and reads them back only to notice edits made in the Calendar app; it never deletes events changed there. Requires Pro (sandbox purchase, see above).
+- "Thinking of you" can carry one of five fixed phrases. There is no free text, so no user-generated text is added.
 - The Universal Link https://app.eimir.de/plan/ideas opens the date ideas screen in the app. It is used as the deep link of an In-App Event.
 
 PERMISSIONS
