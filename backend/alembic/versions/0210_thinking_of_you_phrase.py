@@ -9,15 +9,15 @@
 Both columns are nullable and additive: existing rows and older clients keep
 the phrase-free signal. The codes are a closed set and never free text.
 
-Revision ID: 0207
-Revises: 0206
+Revision ID: 0210
+Revises: 0209
 """
 
 import sqlalchemy as sa
 from alembic import op
 
-revision = "0207"
-down_revision = "0206"
+revision = "0210"
+down_revision = "0209"
 branch_labels = None
 depends_on = None
 

@@ -1,4 +1,4 @@
-"""Migration 0207 adds the optional Thinking-of-You phrase and keeps every signal."""
+"""Migration 0210 adds the optional Thinking-of-You phrase and keeps every signal."""
 
 from __future__ import annotations
 
@@ -22,7 +22,7 @@ pytestmark = [pytest.mark.integration, requires_database]
 
 
 def _migrate(session: Session, step: str) -> None:
-    migration = ScriptDirectory.from_config(Config("alembic.ini")).get_revision("0207").module
+    migration = ScriptDirectory.from_config(Config("alembic.ini")).get_revision("0210").module
     context = MigrationContext.configure(
         session.connection(), opts={"target_metadata": Base.metadata}
     )
