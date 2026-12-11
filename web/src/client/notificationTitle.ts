@@ -4,6 +4,7 @@ import type { NotificationItem } from '../api/generated/models/NotificationItem'
 import { authorFirstName } from './authorPresentation';
 import { concealedTitle } from './discreetPlans';
 import { recapNoticeTitle } from './recaps';
+import { thinkingPhraseText } from './thinkingPhrases';
 
 /** Plan and wish-date notices that name the item they are about. */
 const TITLED_KINDS: ReadonlySet<string> = new Set([
@@ -200,6 +201,17 @@ export function getNotificationItemTitle(
     });
 
   if (item.kind === 'THINKING_OF_YOU') {
+    // The curated words it carried, if any (#43); an unknown code reads plain.
+    const phrase = thinkingPhraseText(item.phrase, t);
+    if (phrase)
+      return actorName
+        ? t('m5s5.notificationAction.THINKING_OF_YOU_WITH_PHRASE', {
+            name: actorName,
+            phrase,
+          })
+        : t('m5s5.notificationAction.THINKING_OF_YOU_ANON_WITH_PHRASE', {
+            phrase,
+          });
     return actorName
       ? t('m5s5.notificationAction.THINKING_OF_YOU', { name: actorName })
       : t('m5s5.notificationAction.THINKING_OF_YOU_ANON');

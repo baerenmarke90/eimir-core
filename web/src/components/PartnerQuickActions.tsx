@@ -9,6 +9,7 @@ import {
 } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import type { EntitlementsApi } from '../api/generated/apis/EntitlementsApi';
+import type { ThinkingOfYouPhrase } from '../api/generated/models/ThinkingOfYouPhrase';
 import type { M4ProductApis } from '../client/m4Product';
 import { ONCE_CREATE_ROUTE } from '../client/onceMessages';
 import {
@@ -22,6 +23,7 @@ import {
   useSpaceCapability,
 } from '../client/spaceEntitlement';
 import { taskOriginPath, useTaskOrigin } from '../client/taskOrigin';
+import { THINKING_PHRASES } from '../client/thinkingPhrases';
 import { useDismissiblePopover } from '../client/useDismissiblePopover';
 import { useEditorHistoryEntry } from '../client/useEditorHistoryEntry';
 import { useMediaQuery } from '../client/useMediaQuery';
@@ -103,6 +105,8 @@ export function PartnerQuickActions({
   const photoRef = useRef<AvatarPhotoHandle>(null);
   const sheetRef = useRef<ShortTaskSheetHandle>(null);
   const titleId = useId();
+  const phrasesId = useId();
+  const [phrasesOpen, setPhrasesOpen] = useState(false);
   const [compactPresent, setCompactPresent] = useState(false);
   const [, setCooldownRevision] = useState(0);
   const { isOpen, close, toggle, triggerRef, panelRef } = useDismissiblePopover(
@@ -202,13 +206,18 @@ export function PartnerQuickActions({
     : gesture.confirmedAction
       ? {
           tone: 'success',
-          text: t(
-            gesture.confirmedAction === 'THINKING'
-              ? 'partnerQuickActions.sentThinking'
-              : gesture.confirmedAction === 'KISS'
-                ? 'partnerQuickActions.sentKiss'
-                : 'partnerQuickActions.sentCheckIn',
-          ),
+          text:
+            gesture.confirmedAction === 'THINKING' && gesture.confirmedPhrase
+              ? t('partnerQuickActions.sentThinkingPhrase', {
+                  phrase: t(`thinkingPhrases.${gesture.confirmedPhrase}`),
+                })
+              : t(
+                  gesture.confirmedAction === 'THINKING'
+                    ? 'partnerQuickActions.sentThinking'
+                    : gesture.confirmedAction === 'KISS'
+                      ? 'partnerQuickActions.sentKiss'
+                      : 'partnerQuickActions.sentCheckIn',
+                ),
         }
       : null;
 
@@ -274,21 +283,33 @@ export function PartnerQuickActions({
       close();
     });
   }, [close, isOpen, triggerRef]);
-  const submit = (action: PartnerAction, button?: HTMLElement) => {
+  const submit = (
+    action: PartnerAction,
+    button?: HTMLElement | null,
+    phrase?: ThinkingOfYouPhrase,
+  ) => {
     const holder: { flight: GestureFlight | null } = { flight: null };
-    const accepted = gesture.send(action, (succeeded) => {
-      const flight = holder.flight;
-      if (!flight) return;
-      if (flightRef.current === flight) flightRef.current = null;
-      if (succeeded) {
-        close();
-        postSnackbar(SENT_SNACKBAR[action]);
-      } else {
-        // The gesture returns to its button (Flight `return`, 4.10).
-        haptic('refuse');
-      }
-      void flight.settle(succeeded);
-    });
+    const accepted = gesture.send(
+      action,
+      (succeeded) => {
+        const flight = holder.flight;
+        if (!flight) return;
+        if (flightRef.current === flight) flightRef.current = null;
+        if (succeeded) {
+          close();
+          if (phrase)
+            postSnackbar('snackbar.partnerQuickActionThinkingPhraseSent', {
+              phrase: t(`thinkingPhrases.${phrase}`),
+            });
+          else postSnackbar(SENT_SNACKBAR[action]);
+        } else {
+          // The gesture returns to its button (Flight `return`, 4.10).
+          haptic('refuse');
+        }
+        void flight.settle(succeeded);
+      },
+      phrase,
+    );
     // A gesture to the partner is an emphasized action; a kiss is an
     // affectionate beat (Motion Contract 4.10). One haptic per send.
     if (accepted) haptic(action === 'KISS' ? 'affection' : 'press');
@@ -405,6 +426,49 @@ export function PartnerQuickActions({
             ) : null}
           </span>
         </button>
+
+        {/* The one-tap heart stays first; a few curated words are a quiet
+            second step below it (#43). A chip sends the same gesture, so it
+            shares its cooldown and its flight from the heart. */}
+        <div className="partner-quick-actions-words">
+          <button
+            type="button"
+            className="partner-quick-actions-words-toggle"
+            aria-expanded={phrasesOpen}
+            aria-controls={phrasesId}
+            onClick={() => setPhrasesOpen((open) => !open)}
+          >
+            <span>{t('partnerQuickActions.withWords')}</span>
+            <span
+              className="partner-quick-actions-words-chevron"
+              aria-hidden="true"
+            >
+              <EimirIcon name="chevron-right" />
+            </span>
+          </button>
+          <ul
+            id={phrasesId}
+            className="partner-quick-actions-phrases"
+            aria-label={t('partnerQuickActions.withWords')}
+            hidden={!phrasesOpen}
+          >
+            {THINKING_PHRASES.map((phrase) => (
+              <li key={phrase}>
+                <button
+                  type="button"
+                  className="partner-quick-actions-phrase"
+                  disabled={thinkingCoolingDown}
+                  aria-disabled={gesture.isPending || undefined}
+                  onClick={() =>
+                    submit('THINKING', firstActionRef.current, phrase)
+                  }
+                >
+                  {t(`thinkingPhrases.${phrase}`)}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
 
         {capabilityQuery.isLoading ? (
           <div className="partner-quick-actions-capability" role="status">

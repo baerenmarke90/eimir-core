@@ -50,3 +50,38 @@ describe('shared note notifications', () => {
     );
   });
 });
+
+describe('thinking-of-you notifications (#43)', () => {
+  const thought = (phrase?: string | null, actor = true) =>
+    item({
+      kind: 'THINKING_OF_YOU',
+      targetType: null,
+      targetId: null,
+      target: null,
+      phrase,
+      ...(actor ? {} : { actor: undefined }),
+    } as Partial<NotificationItem>);
+
+  it('names the curated words the partner chose', () => {
+    expect(getNotificationItemTitle(thought('HUG'), t, 'account-1')).toBe(
+      t('m5s5.notificationAction.THINKING_OF_YOU_WITH_PHRASE', {
+        name: 'Jonas',
+        phrase: t('thinkingPhrases.HUG'),
+      }),
+    );
+    expect(getNotificationItemTitle(thought('HUG', false), t)).toBe(
+      t('m5s5.notificationAction.THINKING_OF_YOU_ANON_WITH_PHRASE', {
+        phrase: t('thinkingPhrases.HUG'),
+      }),
+    );
+  });
+
+  it.each([undefined, null, 'UNKNOWN_CODE'])(
+    'reads plain without known words (%s)',
+    (phrase) => {
+      expect(getNotificationItemTitle(thought(phrase), t, 'account-1')).toBe(
+        t('m5s5.notificationAction.THINKING_OF_YOU', { name: 'Jonas' }),
+      );
+    },
+  );
+});

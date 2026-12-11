@@ -1561,3 +1561,152 @@ def test_membership_change_prevents_pending_push_delivery(
     session.flush()
     assert delivery.status == PushDeliveryStatus.UNAVAILABLE.value
     assert provider.calls == []
+
+
+def _send(client, couple, *, request_id=None, phrase=None, token="anna_token"):  # type: ignore[no-untyped-def]
+    body: dict[str, object] = {"clientRequestId": str(request_id or uuid4())}
+    if phrase is not None:
+        body["phrase"] = phrase
+    return client.post(_url(couple), json=body, headers=auth(couple[token]))
+
+
+def _project_single_request(session: Session) -> Notification:
+    request = session.execute(select(ThinkingOfYouRequest)).scalar_one()
+    event = session.get(OutboxEvent, request.source_event_id)
+    assert event is not None
+    service.project_event(session, event)
+    session.flush()
+    return session.execute(
+        select(Notification).where(Notification.source_event_id == event.id)
+    ).scalar_one()
+
+
+def _listed_thinking_item(client, couple) -> dict[str, object]:  # type: ignore[no-untyped-def]
+    listed = client.get(
+        f"/api/v1/spaces/{couple['space'].id}/notifications",
+        headers=auth(couple["ben_token"]),
+    )
+    assert listed.status_code == 200
+    [item] = [entry for entry in listed.json()["items"] if entry["kind"] == "THINKING_OF_YOU"]
+    return item
+
+
+def test_phrase_is_stored_and_reaches_the_partner_notice(
+    client, session: Session, couple, monkeypatch
+) -> None:  # type: ignore[no-untyped-def]
+    monkeypatch.setattr(thinking.clock, "now", lambda: NOW)
+
+    response = _send(client, couple, phrase="MISS_YOU")
+    assert response.status_code == 202
+
+    request = session.execute(select(ThinkingOfYouRequest)).scalar_one()
+    assert request.phrase == "MISS_YOU"
+    event = session.get(OutboxEvent, request.source_event_id)
+    assert event is not None
+    # The outbox allowlist carries no phrase; the notice reads the sender's request.
+    assert "MISS_YOU" not in json.dumps(event.payload.model_dump(mode="json"))
+
+    notification = _project_single_request(session)
+    assert notification.recipient_account_id == couple["ben"].id
+    assert notification.phrase == "MISS_YOU"
+    assert _listed_thinking_item(client, couple)["phrase"] == "MISS_YOU"
+
+
+def test_signal_without_phrase_keeps_working_and_exposes_none(
+    client, session: Session, couple, monkeypatch
+) -> None:  # type: ignore[no-untyped-def]
+    monkeypatch.setattr(thinking.clock, "now", lambda: NOW)
+
+    assert _send(client, couple).status_code == 202
+    assert session.execute(select(ThinkingOfYouRequest)).scalar_one().phrase is None
+    assert _project_single_request(session).phrase is None
+    assert _listed_thinking_item(client, couple)["phrase"] is None
+
+
+@pytest.mark.parametrize("phrase", ["I_LOVE_YOU", "miss_you", "Ich vermisse dich.", "", 7])
+def test_unknown_phrase_is_rejected_without_a_signal(
+    client, session: Session, couple, monkeypatch, phrase: object
+) -> None:  # type: ignore[no-untyped-def]
+    monkeypatch.setattr(thinking.clock, "now", lambda: NOW)
+
+    response = _send(client, couple, phrase=phrase)
+    assert response.status_code == 422
+    assert session.execute(select(func.count(ThinkingOfYouRequest.id))).scalar_one() == 0
+    # A rejected request does not start the cooldown.
+    assert _send(client, couple).status_code == 202
+
+
+def test_phrase_shares_the_gesture_cooldown(client, session: Session, couple, monkeypatch) -> None:  # type: ignore[no-untyped-def]
+    current = {"value": NOW}
+    monkeypatch.setattr(thinking.clock, "now", lambda: current["value"])
+
+    assert _send(client, couple).status_code == 202
+    current["value"] = NOW + timedelta(minutes=10)
+    blocked = _send(client, couple, phrase="HUG")
+    assert blocked.status_code == 429
+    assert blocked.json()["code"] == thinking.THINKING_OF_YOU_COOLDOWN
+
+    current["value"] = NOW + timedelta(minutes=30, seconds=1)
+    assert _send(client, couple, phrase="HUG").status_code == 202
+    current["value"] = NOW + timedelta(minutes=31)
+    assert _send(client, couple).status_code == 429
+
+
+def test_replay_with_same_phrase_is_idempotent_and_a_different_phrase_conflicts(
+    client, session: Session, couple, monkeypatch
+) -> None:  # type: ignore[no-untyped-def]
+    monkeypatch.setattr(thinking.clock, "now", lambda: NOW)
+    request_id = uuid4()
+
+    first = _send(client, couple, request_id=request_id, phrase="PROUD")
+    replay = _send(client, couple, request_id=request_id, phrase="PROUD")
+    assert first.status_code == replay.status_code == 202
+    assert first.json() == replay.json()
+
+    for changed in ("GRATEFUL", None):
+        conflict = _send(client, couple, request_id=request_id, phrase=changed)
+        assert conflict.status_code == 409
+        assert conflict.json()["code"] == "IDEMPOTENCY_KEY_REUSED"
+
+    [request] = session.execute(select(ThinkingOfYouRequest)).scalars().all()
+    assert request.phrase == "PROUD"
+    signals = session.execute(
+        select(func.count(OutboxEvent.id)).where(
+            OutboxEvent.event_type == "PARTNER_THINKING_OF_YOU"
+        )
+    ).scalar_one()
+    assert signals == 1
+
+    # An identity first sent without a phrase cannot gain one later.
+    bare_id = uuid4()
+    assert _send(client, couple, request_id=bare_id, token="ben_token").status_code == 202
+    gained = _send(client, couple, request_id=bare_id, phrase="HUG", token="ben_token")
+    assert gained.status_code == 409
+
+
+def test_device_preview_carries_only_the_phrase_code(
+    client, session: Session, couple, monkeypatch
+) -> None:  # type: ignore[no-untyped-def]
+    from eimir.engagement import push_preview
+
+    monkeypatch.setattr(thinking.clock, "now", lambda: NOW)
+    assert _send(client, couple, phrase="LOOKING_FORWARD").status_code == 202
+    notification = _project_single_request(session)
+
+    def preview(version: int, *, digest: bool = False) -> dict[str, object]:
+        encoded = push_preview.for_notification(
+            session, notification, digest=digest, version=version
+        )
+        assert encoded is not None
+        return json.loads(encoded)
+
+    detailed = preview(3)
+    assert detailed["kind"] == "THINKING_OF_YOU"
+    assert detailed["body"] == "LOOKING_FORWARD"
+    assert detailed["title"] == "" and detailed["targetType"] == ""
+    assert preview(5)["body"] == "LOOKING_FORWARD"
+    # Older envelopes keep their exact semantics: no body for this kind.
+    assert preview(2)["body"] == ""
+    assert "body" not in preview(1)
+    # A digest never carries the chosen detail.
+    assert preview(3, digest=True)["body"] == ""

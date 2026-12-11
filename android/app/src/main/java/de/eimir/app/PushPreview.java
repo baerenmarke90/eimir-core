@@ -291,6 +291,19 @@ public final class PushPreview {
         }
     }
 
+    /** The localized words of a closed Thinking-of-You phrase code (#43); 0 for any other value. */
+    @VisibleForTesting(otherwise = VisibleForTesting.PRIVATE)
+    static int thinkingPhraseResource(String code) {
+        switch (code) {
+            case "MISS_YOU": return R.string.push_thinking_phrase_MISS_YOU;
+            case "GRATEFUL": return R.string.push_thinking_phrase_GRATEFUL;
+            case "PROUD": return R.string.push_thinking_phrase_PROUD;
+            case "LOOKING_FORWARD": return R.string.push_thinking_phrase_LOOKING_FORWARD;
+            case "HUG": return R.string.push_thinking_phrase_HUG;
+            default: return 0;
+        }
+    }
+
     /** The symbol of the partner's closed photo reaction preset, or empty. */
     String reaction() {
         if (!"PHOTO_REACTION".equals(kind)) return "";
@@ -334,6 +347,11 @@ public final class PushPreview {
             case "GARDEN_SEED_ARRIVED": {
                 int words = "GARDEN_SEED".equals(targetType) ? wordsResource(text) : 0;
                 return words == 0 ? "" : context.getString(R.string.push_garden_words_line, context.getString(words));
+            }
+            // The curated words a "Thinking of you" carries (#43); an unknown code adds nothing.
+            case "THINKING_OF_YOU": {
+                int phrase = thinkingPhraseResource(text);
+                return phrase == 0 ? "" : context.getString(R.string.push_thinking_phrase_line, context.getString(phrase));
             }
             default: return "";
         }

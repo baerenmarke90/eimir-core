@@ -2941,6 +2941,58 @@
       }
     },
     {
+      "id": "v3-THINKING_OF_YOU-phrase",
+      "payload": {
+        "v": 3,
+        "notificationId": "01a19706-45b8-741d-a0d2-368756567a43",
+        "kind": "THINKING_OF_YOU",
+        "name": "Alex",
+        "title": "",
+        "targetType": "",
+        "digest": false,
+        "issuedAt": 1000,
+        "expiresAt": 1300,
+        "body": "MISS_YOU",
+        "when": "",
+        "place": ""
+      },
+      "jwe": "eyJhbGciOiJkaXIiLCJlbmMiOiJBMjU2R0NNIiwidHlwIjoiZWltaXItcHVzaC1wcmV2aWV3K2p3ZSIsImtpZCI6ImEwNTZhZjU3LWU4MDktNDY1Zi04MTczLWUxN2MyM2NkNDA4YSJ9..3pMyWBXoSsf0VInK.HgMU5Q8A-fAnKO768X-ewECfE5dZlUQGnbtohHn8uFE2qHH8TclB-Rd4bb3GUhmLv3uwc31tq-6i1WmDyhp-xmbPBCieigXRYVFudlHPOIKJ6aNLiFNL9GapOw2eeHEySKgAQGA3bfJOqrj2WbUK6zoSpMeTL749JeB_vYihPjxC2diW0l9TCLPsZijOpYUuQ1p5qccUFgtlvDyAH8RG9lSE8-iJse2V8Hd2QbURhoDhL9df0S1y1mE91NprwlI5nOp4jeEY81PEjBPq_COf69UfZBujavuI.Po9x_vdzqZvf9TBi_OO3tg",
+      "expectedBody": {
+        "de": "Alex hat an dich gedacht.\n„Ich vermisse dich.“",
+        "en": "Alex is thinking of you.\n“I miss you.”"
+      },
+      "expectedAction": {
+        "de": null,
+        "en": null
+      }
+    },
+    {
+      "id": "v3-THINKING_OF_YOU-unknown-phrase",
+      "payload": {
+        "v": 3,
+        "notificationId": "01a19706-45b8-741d-a0d2-368756567a44",
+        "kind": "THINKING_OF_YOU",
+        "name": "Alex",
+        "title": "",
+        "targetType": "",
+        "digest": false,
+        "issuedAt": 1000,
+        "expiresAt": 1300,
+        "body": "SOME_LATER_PHRASE",
+        "when": "",
+        "place": ""
+      },
+      "jwe": "eyJhbGciOiJkaXIiLCJlbmMiOiJBMjU2R0NNIiwidHlwIjoiZWltaXItcHVzaC1wcmV2aWV3K2p3ZSIsImtpZCI6ImEwNTZhZjU3LWU4MDktNDY1Zi04MTczLWUxN2MyM2NkNDA4YSJ9..NnwZQEQxnLUgg6-a.hg0MmdoR4F-MAAYU1gkCQYMaPYD-nUAsvD5KM2cCjan-cVNU47naFT6d4vcwAUwlwIS1rsW0pjE6n2XVnmwmPpBtJEO6_WpHO71iUfuiTo1W9NmfLhDNGLHaqr2gH7aX3rVBicashhQRa4Edksq39udKg3uGtd25ZVGUwoaln8-rT_9xWogx4hmtZufd7xX1OELXAClm8aOdBHvikMAjkfyoFzlKN4WbrccFykC-TknXB2DRsB2l6_awir35bBYOJpQ68Skpl01xrLLqOO70NQ-avnxo8lpptQWb5VwhuZ7Z.tfUHfu0udrZP2w3jOTrtSQ",
+      "expectedBody": {
+        "de": "Alex hat an dich gedacht.",
+        "en": "Alex is thinking of you."
+      },
+      "expectedAction": {
+        "de": null,
+        "en": null
+      }
+    },
+    {
       "id": "v3-PARTNER_CHECK_IN-empty",
       "payload": {
         "v": 3,

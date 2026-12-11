@@ -13,6 +13,7 @@ Name | Type
 `id` | string
 `kind` | [NotificationKind](NotificationKind.md)
 `operatorRoute` | string
+`phrase` | [ThinkingOfYouPhrase](ThinkingOfYouPhrase.md)
 `readAt` | Date
 `selectionSize` | number
 `sourceEventId` | string
@@ -34,6 +35,7 @@ const example = {
   "id": null,
   "kind": null,
   "operatorRoute": null,
+  "phrase": null,
   "readAt": null,
   "selectionSize": null,
   "sourceEventId": null,

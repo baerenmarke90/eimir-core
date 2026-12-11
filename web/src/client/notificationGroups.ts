@@ -34,6 +34,8 @@ export interface NotificationGroup {
 function familyOf(item: NotificationItem): NotificationFamily | null {
   switch (item.kind) {
     case 'THINKING_OF_YOU':
+      // Chosen words are content of their own (#43): that notice stays a row.
+      return item.phrase ? null : 'gesture';
     case 'PARTNER_KISS':
     case 'PARTNER_CHECK_IN':
       return 'gesture';
