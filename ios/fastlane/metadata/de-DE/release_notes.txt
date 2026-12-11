@@ -1,6 +1,8 @@
 Neu in eimir. 1.1:
 
 • Watchlist: eine Liste für Serien und Filme, die ihr zusammen schauen wollt.
+• „Ich denke an dich“ mit Worten: Schick auf Wunsch einen kurzen Satz mit, zum Beispiel „Ich vermisse dich.“ oder „Fühl dich gedrückt.“
+• Eure Bucketlist: Unter Wünsche sammelt ihr, was ihr irgendwann gemeinsam erleben wollt.
 • Apple Kalender (Pro): Eure Pläne landen direkt im Kalender deines iPhones, ohne extra Passwort.
 • Fotos: Auch die großen 48-Megapixel-Fotos aktueller iPhones lassen sich jetzt hinzufügen.
 • Links zu den Date-Ideen öffnen direkt die App.

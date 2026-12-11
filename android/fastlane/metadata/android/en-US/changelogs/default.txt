@@ -1,4 +1,6 @@
 New in eimir. 1.1:
 • A watchlist for the series and films you want to watch together
+• "Thinking of you" with a few words if you like, such as "I miss you."
+• Your bucket list: under Wishes you collect what you want to experience together
 • Links to the date ideas open the app directly
 Plus many small improvements.
