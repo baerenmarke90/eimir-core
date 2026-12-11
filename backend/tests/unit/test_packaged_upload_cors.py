@@ -48,3 +48,41 @@ def test_packaged_binary_cors_is_narrow_and_keeps_exact_file_bytes() -> None:
             ).status_code
             == 400
         )
+
+
+def test_the_ios_app_origin_may_stream_a_file_like_the_android_one() -> None:
+    """Capacitor serves the iOS app from `capacitor://localhost`, Android from `https://localhost`."""
+    app = FastAPI()
+    app.add_middleware(PackagedUploadCorsMiddleware)
+    received = bytearray()
+
+    @app.put(PATH)
+    async def upload(request: Request) -> Response:
+        async for chunk in request.stream():
+            received.extend(chunk)
+        return Response(status_code=204)
+
+    with TestClient(app) as client:
+        preflight = client.options(
+            PATH,
+            headers={
+                "Origin": "capacitor://localhost",
+                "Access-Control-Request-Method": "PUT",
+                "Access-Control-Request-Headers": "authorization,content-type",
+            },
+        )
+        assert preflight.status_code == 200
+        assert preflight.headers["access-control-allow-origin"] == "capacitor://localhost"
+        response = client.put(PATH, content=b"photo", headers={"Origin": "capacitor://localhost"})
+        assert response.status_code == 204
+        assert response.headers["access-control-allow-origin"] == "capacitor://localhost"
+        assert "access-control-allow-credentials" not in response.headers
+        assert received == b"photo"
+        # A look-alike of the app origin stays outside.
+        for origin in ("capacitor://localhost.example", "capacitor://other", "http://localhost"):
+            refused = client.options(
+                PATH,
+                headers={"Origin": origin, "Access-Control-Request-Method": "PUT"},
+            )
+            assert refused.status_code == 400, origin
+            assert "access-control-allow-origin" not in refused.headers, origin

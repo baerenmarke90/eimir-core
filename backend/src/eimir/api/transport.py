@@ -16,6 +16,10 @@ ORDINARY_REQUEST_MAX_BYTES = 8 * 1024 * 1024
 
 _ATTACHMENT_CONTENT_PATH = re.compile(r"/api/v1/spaces/[^/]+/attachments/[^/]+/content\Z")
 
+# The origins Capacitor serves the packaged app from: `server.androidScheme`
+# `https` on Android, the default `capacitor` scheme on iOS (web/capacitor.config.ts).
+PACKAGED_APP_ORIGINS = ("https://localhost", "capacitor://localhost")
+
 
 class PackagedUploadCorsMiddleware:
     """Permit native browser File streaming only on the bearer-protected route.
@@ -28,7 +32,7 @@ class PackagedUploadCorsMiddleware:
         self.app = app
         self.upload = CORSMiddleware(
             app,
-            allow_origins=["https://localhost"],
+            allow_origins=list(PACKAGED_APP_ORIGINS),
             allow_methods=["PUT"],
             allow_headers=["Authorization", "Content-Type"],
             allow_credentials=False,
