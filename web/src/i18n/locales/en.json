@@ -505,7 +505,7 @@
       "segmentedLabel": "Show plans or wishes",
       "segmentPlans": "Plans",
       "segmentWishes": "Wishes",
-      "wishesEmpty": "No wishes yet. Collect what you would like to experience together someday.",
+      "wishesEmpty": "No wishes yet. This is your bucket list: collect what you would like to experience together someday.",
       "scheduledMeta": "{{status}} → {{date}}",
       "nextHeading": "Up next",
       "laterHeading": "After that",
@@ -1043,7 +1043,7 @@
         },
         "wish": {
           "title": "Write down your first wish",
-          "body": "Something you want to experience together",
+          "body": "The first entry on your bucket list",
           "action": "Write wish",
           "done": "Your first wish is set"
         },
@@ -1362,6 +1362,8 @@
       "COMMENT_CREATED": "{{name}} left a comment",
       "THINKING_OF_YOU": "{{name}} is thinking of you.",
       "THINKING_OF_YOU_ANON": "Someone is thinking of you.",
+      "THINKING_OF_YOU_WITH_PHRASE": "{{name}} is thinking of you: “{{phrase}}”",
+      "THINKING_OF_YOU_ANON_WITH_PHRASE": "Someone is thinking of you: “{{phrase}}”",
       "PARTNER_KISS": "{{name}} sends you a kiss.",
       "PARTNER_KISS_ANON": "Your partner sends you a kiss.",
       "PARTNER_CHECK_IN": "{{name}} asks how you are.",
@@ -6124,6 +6126,7 @@
     "trigger": "Open actions for {{partner}}",
     "title": "For {{partner}}",
     "thinking": "Thinking of you",
+    "withWords": "With a few words",
     "kiss": "Send a kiss",
     "checkIn": "How are you?",
     "pro": "Pro",
@@ -6137,6 +6140,7 @@
     "sendingCheckIn": "Sending your question …",
     "offline": "No connection. Please try again. We will not send it automatically later.",
     "sentThinking": "Your hello is on its way.",
+    "sentThinkingPhrase": "“{{phrase}}” is on its way.",
     "sentKiss": "Your kiss is on its way.",
     "sentCheckIn": "Your question is on its way.",
     "cooldown": "Available again later.",
@@ -6149,6 +6153,7 @@
       "title": "{{name}} is thinking of you right now",
       "titleAnon": "Someone is thinking of you right now",
       "detail": "A small hello, just for you.",
+      "phraseDetail": "“{{phrase}}”",
       "reply": "Send one back"
     },
     "kiss": {
@@ -6163,6 +6168,13 @@
       "detail": "Only if you feel like it.",
       "reply": "Share how you feel"
     }
+  },
+  "thinkingPhrases": {
+    "MISS_YOU": "I miss you.",
+    "GRATEFUL": "Thank you for being you.",
+    "PROUD": "I'm proud of you.",
+    "LOOKING_FORWARD": "Can't wait to see you.",
+    "HUG": "Sending you a hug."
   },
   "comments": {
     "write": "Write a comment",
@@ -6408,6 +6420,7 @@
     "supportGesturesModuleDisabled": "Partner gestures are no longer enabled for your space.",
     "supportGesturesModuleDisabledNamed": "Gestures to {{partner}} are no longer enabled for your space.",
     "partnerQuickActionThinkingSent": "Your hello is on its way.",
+    "partnerQuickActionThinkingPhraseSent": "“{{phrase}}” is on its way.",
     "partnerQuickActionKissSent": "Your kiss is on its way.",
     "partnerQuickActionCheckInSent": "Your question is on its way.",
     "partnerQuickActionCooldown": "This gesture is available again later."
@@ -8014,7 +8027,7 @@
       "diary": "Everything you capture, by month",
       "map": "Where your moments happened",
       "plans": "Dates, appointments, outings",
-      "wishes": "What you want to experience some day",
+      "wishes": "Your bucket list: what you want to experience some day",
       "calendar": "Birthdays, anniversaries, important days",
       "ideas": "For when nothing comes to mind",
       "notes": "Free text you write together"
@@ -8022,7 +8035,7 @@
   },
   "firstVisitTips": {
     "plans": "Everything you arrange lands here, from movie night to the big trip.",
-    "wishes": "Collect what you want to experience together some day.",
+    "wishes": "Your bucket list: collect what you want to experience together some day.",
     "calendar": "Important days live here so none of them gets lost in everyday life.",
     "lists": "Keep lists together here, from groceries to packing.",
     "shopping": "Add what's missing and tick it off in the shop.",

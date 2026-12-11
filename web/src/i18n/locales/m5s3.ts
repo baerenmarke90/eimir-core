@@ -39,7 +39,7 @@ const m5s3 = {
     segmentPlans: 'Pläne',
     segmentWishes: 'Wünsche',
     wishesEmpty:
-      'Noch keine Wünsche festgehalten. Sammelt hier, was ihr irgendwann gemeinsam erleben möchtet.',
+      'Noch keine Wünsche festgehalten. Das ist eure Bucketlist: Sammelt hier, was ihr irgendwann gemeinsam erleben möchtet.',
     scheduledMeta: '{{status}} → {{date}}',
     nextHeading: 'Als Nächstes',
     laterHeading: 'Danach',

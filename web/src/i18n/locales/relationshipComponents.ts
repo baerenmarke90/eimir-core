@@ -17,6 +17,7 @@ const relationshipComponents = {
     trigger: 'Aktionen für {{partner}} öffnen',
     title: 'Für {{partner}}',
     thinking: 'Ich denke an dich',
+    withWords: 'Mit ein paar Worten',
     kiss: 'Kuss schicken',
     checkIn: 'Wie geht’s dir?',
     pro: 'Pro',
@@ -31,6 +32,7 @@ const relationshipComponents = {
     offline:
       'Keine Verbindung. Bitte versuche es noch einmal. Wir senden später nicht automatisch.',
     sentThinking: 'Dein Gruß ist unterwegs.',
+    sentThinkingPhrase: '„{{phrase}}“ ist unterwegs.',
     sentKiss: 'Dein Kuss ist unterwegs.',
     sentCheckIn: 'Deine Frage ist unterwegs.',
     cooldown: 'Später wieder möglich.',
@@ -45,6 +47,7 @@ const relationshipComponents = {
       title: '{{name}} denkt gerade an dich',
       titleAnon: 'Jemand denkt gerade an dich',
       detail: 'Ein kleiner Gruß nur für dich.',
+      phraseDetail: '„{{phrase}}“',
       reply: 'Zurückschicken',
     },
     kiss: {
@@ -59,6 +62,15 @@ const relationshipComponents = {
       detail: 'Nur wenn du magst.',
       reply: 'Gefühl teilen',
     },
+  },
+
+  // The curated words of "Ich denke an dich" (#43); keys are the API codes.
+  thinkingPhrases: {
+    MISS_YOU: 'Ich vermisse dich.',
+    GRATEFUL: 'Danke, dass es dich gibt.',
+    PROUD: 'Ich bin stolz auf dich.',
+    LOOKING_FORWARD: 'Ich freu mich auf dich.',
+    HUG: 'Fühl dich gedrückt.',
   },
 
   visibilityShared: 'Mit Partner geteilt',

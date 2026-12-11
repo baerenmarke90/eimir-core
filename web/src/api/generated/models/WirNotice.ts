@@ -27,6 +27,13 @@ import {
     AuthorSummaryToJSON,
     AuthorSummaryToJSONTyped,
 } from './AuthorSummary';
+import type { ThinkingOfYouPhrase } from './ThinkingOfYouPhrase';
+import {
+    ThinkingOfYouPhraseFromJSON,
+    ThinkingOfYouPhraseFromJSONTyped,
+    ThinkingOfYouPhraseToJSON,
+    ThinkingOfYouPhraseToJSONTyped,
+} from './ThinkingOfYouPhrase';
 import type { WirNoticePreview } from './WirNoticePreview';
 import {
     WirNoticePreviewFromJSON,
@@ -97,6 +104,12 @@ export interface WirNotice {
      * @memberof WirNotice
      */
     operatorRoute?: string | null;
+    /**
+     * The curated phrase a THINKING_OF_YOU signal carried (#43); the client localizes the code.
+     * @type {ThinkingOfYouPhrase}
+     * @memberof WirNotice
+     */
+    phrase?: ThinkingOfYouPhrase | null;
     /**
      * 
      * @type {WirNoticePreview}
@@ -175,6 +188,7 @@ export function WirNoticeFromJSONTyped(json: any, ignoreDiscriminator: boolean):
         'id': json['id'],
         'kind': NotificationKindFromJSON(json['kind']),
         'operatorRoute': json['operatorRoute'] === undefined ? undefined : json['operatorRoute'] === null ? null : json['operatorRoute'],
+        'phrase': json['phrase'] === undefined ? undefined : json['phrase'] === null ? null : ThinkingOfYouPhraseFromJSON(json['phrase']),
         'preview': json['preview'] === undefined ? undefined : json['preview'] === null ? null : WirNoticePreviewFromJSON(json['preview']),
         'readAt': (json['readAt'] == null ? null : new Date(json['readAt'])),
         'selectionSize': json['selectionSize'] === undefined ? undefined : json['selectionSize'] === null ? null : json['selectionSize'],
@@ -203,6 +217,7 @@ export function WirNoticeToJSONTyped(value?: WirNotice | null, ignoreDiscriminat
         'id': value['id'],
         'kind': NotificationKindToJSON(value['kind']),
         'operatorRoute': value['operatorRoute'],
+        'phrase': ThinkingOfYouPhraseToJSON(value['phrase']),
         'preview': WirNoticePreviewToJSON(value['preview']),
         'readAt': value['readAt'] == null ? value['readAt'] : value['readAt'].toISOString(),
         'selectionSize': value['selectionSize'],

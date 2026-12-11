@@ -168,6 +168,117 @@
   margin-left: var(--space-1);
 }
 
+/* The curated-words row (#43): a quiet disclosure under the heart, never a
+   second primary action. Chips wrap and stay thumb-sized on Compact. */
+.partner-quick-actions-words {
+  display: grid;
+  gap: var(--space-2);
+  margin-block-start: calc(-1 * var(--space-1));
+}
+
+.partner-quick-actions-words-toggle {
+  display: inline-flex;
+  min-height: var(--touch-target-web);
+  align-items: center;
+  justify-self: start;
+  gap: var(--space-1);
+  padding: 0 var(--space-2);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--color-brand-text);
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.partner-quick-actions-words-chevron {
+  display: grid;
+  transition: rotate var(--duration-feedback) var(--easing-standard);
+}
+
+.partner-quick-actions-words-chevron svg {
+  inline-size: 1rem;
+  block-size: 1rem;
+}
+
+.partner-quick-actions-words-toggle[aria-expanded="true"]
+  .partner-quick-actions-words-chevron {
+  rotate: 90deg;
+}
+
+.partner-quick-actions-phrases {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  /* The row arrives with Enter `grow` (src/motion/motion.css). */
+  --motion-enter-from-scale: 0.98;
+  animation: eimir-motion-enter-grow var(--duration-transition)
+    var(--easing-enter);
+}
+
+.partner-quick-actions-phrases[hidden] {
+  display: none;
+}
+
+.partner-quick-actions-phrases > li {
+  max-inline-size: 100%;
+}
+
+.partner-quick-actions-phrase {
+  display: inline-flex;
+  min-height: var(--touch-target-web);
+  max-inline-size: 100%;
+  align-items: center;
+  padding: var(--space-2) var(--space-3);
+  border: var(--border-surface-width) solid var(--color-border-subtle);
+  border-radius: var(--radius-pill);
+  background: var(--color-brand-surface);
+  color: var(--color-brand-text);
+  font: inherit;
+  font-size: 0.9rem;
+  line-height: 1.3;
+  text-align: start;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+  transition:
+    filter var(--duration-feedback) var(--easing-standard),
+    scale var(--duration-feedback) var(--easing-standard);
+}
+
+.partner-quick-actions-phrase:disabled {
+  cursor: default;
+  opacity: 0.62;
+}
+
+.partner-quick-actions-phrase[aria-disabled="true"] {
+  cursor: default;
+}
+
+.partner-quick-actions-words-toggle:focus-visible,
+.partner-quick-actions-phrase:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.partner-quick-actions-phrase:is(:active, [data-control-pressed]):not(
+  :disabled
+):not([aria-disabled="true"]) {
+  filter: brightness(var(--control-pressed-brightness));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .partner-quick-actions-phrase:is(:active, [data-control-pressed]):not(
+    :disabled
+  ):not([aria-disabled="true"]) {
+    scale: var(--control-pressed-scale);
+  }
+}
+
 .partner-quick-actions-capability {
   display: flex;
   min-height: 44px;
@@ -237,8 +348,14 @@
     animation: none;
   }
 
-  .partner-quick-action {
+  .partner-quick-action,
+  .partner-quick-actions-phrase,
+  .partner-quick-actions-words-chevron {
     transition: none;
+  }
+
+  .partner-quick-actions-phrases {
+    animation: none;
   }
 
   .partner-quick-action:active:not(:disabled) {

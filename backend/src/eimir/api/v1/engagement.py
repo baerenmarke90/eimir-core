@@ -23,6 +23,7 @@ from eimir.engagement.models import (
     EngagementTarget,
     Notification,
     NotificationKind,
+    ThinkingOfYouPhrase,
 )
 from eimir.monitoring import operator_push
 from eimir.places.previews import LinkedMoment, PhotoKind, PlacePreview, moment_photos
@@ -83,6 +84,13 @@ class NotificationItem(ApiModel):
     )
     created_at: datetime
     read_at: datetime | None
+    phrase: ThinkingOfYouPhrase | None = Field(
+        default=None,
+        description=(
+            "The curated phrase a THINKING_OF_YOU signal carried (#43); "
+            "the client localizes the code."
+        ),
+    )
     operator_route: str | None = Field(
         default=None,
         description=(
@@ -188,6 +196,13 @@ class ThinkingOfYouCreate(ApiModel):
     model_config = ConfigDict(extra="forbid")
 
     client_request_id: UUID
+    phrase: ThinkingOfYouPhrase | None = Field(
+        default=None,
+        description=(
+            "One optional curated phrase from a closed set (#43); never free text. "
+            "Reusing a clientRequestId with a different phrase is rejected."
+        ),
+    )
 
 
 class ThinkingOfYouAccepted(ApiModel):
@@ -516,7 +531,7 @@ def find_settled_notifications(
     response_model=ThinkingOfYouAccepted,
     status_code=http_status.HTTP_202_ACCEPTED,
     operation_id="sendThinkingOfYou",
-    responses=problem_responses(401, 404, 422, 429),
+    responses=problem_responses(401, 404, 409, 422, 429),
     tags=["notifications"],
 )
 def send_thinking_of_you(
@@ -529,6 +544,7 @@ def send_thinking_of_you(
         session,
         authorization,
         client_request_id=body.client_request_id,
+        phrase=body.phrase,
     )
     response.headers["Cache-Control"] = "private, no-store"
     return ThinkingOfYouAccepted(
@@ -645,6 +661,7 @@ def _notification_item(
         selection_size=selection_size,
         created_at=item.created_at,
         read_at=item.read_at,
+        phrase=ThinkingOfYouPhrase(item.phrase) if item.phrase is not None else None,
         operator_route=(
             operator_push.route(item.operator_topic) if item.operator_topic is not None else None
         ),

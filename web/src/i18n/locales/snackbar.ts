@@ -23,6 +23,7 @@ const snackbar = {
     supportGesturesModuleDisabledNamed:
       'Gesten an {{partner}} sind für euren Bereich nicht mehr aktiviert.',
     partnerQuickActionThinkingSent: 'Dein Gruß ist unterwegs.',
+    partnerQuickActionThinkingPhraseSent: '„{{phrase}}“ ist unterwegs.',
     partnerQuickActionKissSent: 'Dein Kuss ist unterwegs.',
     partnerQuickActionCheckInSent: 'Deine Frage ist unterwegs.',
     partnerQuickActionCooldown: 'Diese Geste ist später wieder möglich.',

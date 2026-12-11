@@ -7,6 +7,7 @@ import {
 import { useEffect, useRef } from 'react';
 import type { DashboardView } from '../api/generated/models/DashboardView';
 import { SupportGestureKind } from '../api/generated/models/SupportGestureKind';
+import type { ThinkingOfYouPhrase } from '../api/generated/models/ThinkingOfYouPhrase';
 import { assertOnlineWrite } from '../client/connectivity';
 import {
   type CreateRequestAttempt,
@@ -33,8 +34,18 @@ import {
 } from '../client/spaceEntitlement';
 
 export type PartnerAction = 'THINKING' | 'KISS' | 'CHECK_IN';
-type Snapshot = { accountId: string; spaceId: string; action: PartnerAction };
-type Result = { action: PartnerAction; availableAt: Date };
+type Snapshot = {
+  accountId: string;
+  spaceId: string;
+  action: PartnerAction;
+  /** Part of the request identity: other words are another request (#43). */
+  phrase: ThinkingOfYouPhrase | null;
+};
+type Result = {
+  action: PartnerAction;
+  availableAt: Date;
+  phrase: ThinkingOfYouPhrase | null;
+};
 type Request = {
   attempt: CreateRequestAttempt<Snapshot>;
   isCurrent: () => boolean;
@@ -178,12 +189,15 @@ export function usePartnerGesture({
   /**
    * Start one deliberate send. Returns false when nothing was started (a send
    * is already running, the scope changed or the cooldown is active);
-   * `onSettled` is told once whether the started send succeeded.
+   * `onSettled` is told once whether the started send succeeded. Only
+   * "Thinking of you" may carry one curated phrase (#43).
    */
   function send(
     action: PartnerAction,
     onSettled?: (succeeded: boolean) => void,
+    phrase?: ThinkingOfYouPhrase,
   ): boolean {
+    const words = action === 'THINKING' ? (phrase ?? null) : null;
     if (client.isMutating({ mutationKey, exact: true }) > 0) return false;
     const isCurrentQuery = captureQueryIdentity(
       client,
@@ -222,6 +236,7 @@ export function usePartnerGesture({
       accountId,
       spaceId,
       action,
+      phrase: words,
     });
     mutation.mutate(
       {
@@ -236,9 +251,16 @@ export function usePartnerGesture({
           if (action === 'THINKING') {
             const accepted = await apis.notifications.sendThinkingOfYou({
               spaceId,
-              thinkingOfYouCreate: { clientRequestId: attempt.idempotencyKey },
+              thinkingOfYouCreate: {
+                clientRequestId: attempt.idempotencyKey,
+                ...(words ? { phrase: words } : {}),
+              },
             });
-            return { action, availableAt: accepted.thinkingOfYouAvailableAt };
+            return {
+              action,
+              availableAt: accepted.thinkingOfYouAvailableAt,
+              phrase: words,
+            };
           }
           const accepted = await apis.notifications.sendPartnerQuickAction({
             spaceId,
@@ -250,7 +272,7 @@ export function usePartnerGesture({
               clientRequestId: attempt.idempotencyKey,
             },
           });
-          return { action, availableAt: accepted.availableAt };
+          return { action, availableAt: accepted.availableAt, phrase: null };
         },
       },
       { onSettled: (_data, error) => onSettled?.(!error) },
@@ -265,6 +287,8 @@ export function usePartnerGesture({
     pendingAction: pending?.request?.attempt.snapshot.action ?? null,
     confirmedAction:
       latest?.status === 'success' ? (latest.data?.action ?? null) : null,
+    confirmedPhrase:
+      latest?.status === 'success' ? (latest.data?.phrase ?? null) : null,
     error: latest?.status === 'error' ? latest.error : null,
     cooldowns,
   };

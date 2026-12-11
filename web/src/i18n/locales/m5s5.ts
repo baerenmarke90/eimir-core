@@ -33,7 +33,7 @@ const m5s5 = {
       },
       wish: {
         title: 'Ersten Wunsch notieren',
-        body: 'Etwas, das ihr zusammen erleben wollt',
+        body: 'Der erste Eintrag auf eurer Bucketlist',
         action: 'Wunsch schreiben',
         done: 'Euer erster Wunsch steht',
       },
@@ -369,6 +369,8 @@ const m5s5 = {
     COMMENT_CREATED: '{{name}} hat einen Kommentar hinterlassen',
     THINKING_OF_YOU: '{{name}} denkt an dich.',
     THINKING_OF_YOU_ANON: 'Jemand denkt an dich.',
+    THINKING_OF_YOU_WITH_PHRASE: '{{name}} denkt an dich: „{{phrase}}“',
+    THINKING_OF_YOU_ANON_WITH_PHRASE: 'Jemand denkt an dich: „{{phrase}}“',
     PARTNER_KISS: '{{name}} schickt dir einen Kuss.',
     PARTNER_KISS_ANON: 'Dein Partner schickt dir einen Kuss.',
     PARTNER_CHECK_IN: '{{name}} fragt, wie es dir geht.',

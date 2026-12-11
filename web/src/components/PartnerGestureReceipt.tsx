@@ -52,6 +52,7 @@ import {
   spaceConfigurationQueryKey,
 } from '../client/spaceConfiguration';
 import { useSpaceCapability } from '../client/spaceEntitlement';
+import { thinkingPhraseText } from '../client/thinkingPhrases';
 import { isDocumentLeaveBlocked } from '../client/useDocumentLeaveGuard';
 import { wishDateProposalQueryKey } from '../client/wishDateProposal';
 import { useTranslation } from '../i18n';
@@ -219,10 +220,15 @@ function receiptCopy(
   const variant = PARTNER_GESTURE_VARIANTS[item.kind];
   const name = nameOf(item);
   const base = `partnerGestureReceipt.${variant.copy}`;
+  // The curated words a "Thinking of you" carried (#43) take the detail line.
+  const phrase =
+    item.kind === 'THINKING_OF_YOU' ? thinkingPhraseText(item.phrase, t) : null;
   return {
     variant,
     title: name ? t(`${base}.title`, { name }) : t(`${base}.titleAnon`),
-    detail: t(`${base}.detail`),
+    detail: phrase
+      ? t('partnerGestureReceipt.thinking.phraseDetail', { phrase })
+      : t(`${base}.detail`),
     reply: t(`${base}.reply`),
   };
 }
