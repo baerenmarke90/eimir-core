@@ -3,8 +3,8 @@
 The operator's own Uptime Kuma already reports a dead server or a silent
 worker. These alerts cover what it cannot see from outside: new failed jobs,
 Spaces near their Cloud quota, a nearly full media disk, bursts of failed
-email/push deliveries, a missing backup on Cloud, and new support reports
-while the operator plugin can triage them.
+email/push deliveries, a Cloud instance no backup job has ever reported to,
+and new support reports while the operator plugin can triage them.
 
 Each condition keeps one state row. An alert goes out when the condition
 becomes active, and per condition at most once a day even if it flaps; the
@@ -42,7 +42,11 @@ from eimir.mail import sender as mail_sender
 from eimir.mail.service_mail import service_mail
 from eimir.monitoring import operator_push
 from eimir.monitoring.models import MonitoringAlertState
-from eimir.monitoring.status import DELIVERY_FAILURE_BURST, failed_deliveries_since
+from eimir.monitoring.status import (
+    DELIVERY_FAILURE_BURST,
+    failed_deliveries_since,
+    last_backup_at,
+)
 from eimir.plugins.loader import loaded_plugins
 from eimir.support_reports.models import SupportReport, SupportReportState
 
@@ -179,7 +183,9 @@ def evaluate(
         "space_quota_pressure": _space_quota_pressure(session, settings),
         "disk_pressure": _disk_pressure(settings),
         "delivery_failures": max(emails, pushes) > DELIVERY_FAILURE_BURST,
-        "backup_not_configured": settings.deployment is Deployment.CLOUD,
+        "backup_not_configured": (
+            settings.deployment is Deployment.CLOUD and last_backup_at(session) is None
+        ),
     }
     enabled = mail_enabled or push_enabled
     recipients = operator_push.recipients(session, settings) if enabled else []

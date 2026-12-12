@@ -34,10 +34,16 @@ const WARNING_TARGETS: Record<
     tone?: NeedsYouItem['tone'];
   }
 > = {
-  // No backup is a risk of data loss, not a setting (#2317).
+  // No backup is a risk of data loss, not a setting (#2317). eimir. makes no
+  // backups itself: it knows only whether a backup job reported a success.
   backup_not_configured: {
     section: 'monitoring',
     titleKey: 'serverAdmin.situation.backupNotConfigured',
+    tone: 'danger',
+  },
+  backup_stale: {
+    section: 'monitoring',
+    titleKey: 'serverAdmin.situation.backupStale',
     tone: 'danger',
   },
   maintenance_mode_enabled: {
@@ -161,6 +167,18 @@ export function buildNeedsYouItems(
       tone: target.tone ?? 'warning',
       href: sectionHref(target.section),
       titleKey: target.titleKey,
+      // A late backup says how late: whole days since the last report.
+      titleValues:
+        code === 'backup_stale' && overview.lastBackupAt
+          ? {
+              count: Math.max(
+                1,
+                Math.floor(
+                  (now.getTime() - overview.lastBackupAt.getTime()) / DAY_MS,
+                ),
+              ),
+            }
+          : undefined,
     });
   }
   return items;

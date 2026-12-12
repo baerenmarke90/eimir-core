@@ -99,8 +99,11 @@ projection including available signals for:
 - worker liveness: `workerStatus` / `videoWorkerStatus` (`ok`, `silent` or
   `no_heartbeat_signal`) and `workerLastSeenAt`, see [Monitoring](#monitoring);
 - `emailFailuresLastHour` / `pushFailuresLastHour` (counts only);
-- `backupStatus`: `not_configured` until a backup job reports a signal; on Cloud
-  this adds the `backup_not_configured` warning;
+- `backupStatus` and `lastBackupAt`: `not_configured` until a backup job reports
+  a success, then `ok`, or `stale` once the newest report is older than 36
+  hours. Without a report Cloud adds the `backup_not_configured` warning; a
+  late report adds `backup_stale` on every deployment. See
+  [Backup signal](#backup-signal);
 - privacy-safe warning codes for actionable configuration/runtime conditions;
 - `jobsFailedUnseen`: failed jobs that finished after an operator last marked
   them as seen (all failed jobs while nobody has). The Situation page's "Needs
@@ -126,8 +129,8 @@ tiles while that is the case.
 
 `GET /api/v1/server-admin/monitoring?range=24h|30d|90d` returns history points
 (hourly for 24 h, daily for 30/90 days), a storage summary and service states.
-The data comes from four tables that hold counts, bytes, durations and
-timestamps only:
+The data comes from five tables that hold counts, bytes, durations, timestamps
+and job names only:
 
 - `worker_heartbeats`: each worker process writes its row every 60 seconds from
   a small thread, together with the last time its loop made progress. A process
@@ -143,6 +146,7 @@ timestamps only:
   bytes, media filesystem usage when the local media store is used, failed jobs,
   failed email and push deliveries); kept for 90 days.
 - `monitoring_alert_states`: see the alert job.
+- `backup_signals`: see [Backup signal](#backup-signal).
 
 The storage summary shows the media filesystem's used and total bytes and a
 linear "full in" estimate when the local media store is used and usage rises.
@@ -174,6 +178,37 @@ process a stable heartbeat name (default: the host name).
 turns the alert mails on or off, and `PUT /api/v1/server-admin/settings/monitoring-push`
 turns the same alerts as app push on or off (#2314); both are on by default and
 both changes are recorded in the privileged audit like the other settings.
+
+### Backup signal
+
+eimir. makes no backups itself and cannot see the operator's backup job. The job
+tells it: after each successful run it writes its own name and the database
+time into `backup_signals`, one row per job:
+
+```sql
+INSERT INTO backup_signals (source, last_success_at) VALUES ('nightly', now())
+ON CONFLICT (source) DO UPDATE SET last_success_at = EXCLUDED.last_success_at;
+```
+
+`source` is any name of up to 64 characters the operator chooses. The newest
+row counts: within 36 hours (a nightly run plus slack) the Situation tile reads
+"current" and System › Monitoring lists Backup with the time of the last
+report; later both read "overdue" and "Needs you" says how many days ago the
+last backup ran. The row says that a job finished, not that its archive can be
+restored: a restore drill stays the operator's task.
+
+- **Self-Hosted:** `scripts/self_hosted_recovery.py backup` reports its own
+  success under the name `self-hosted-recovery` (see
+  [Self-Hosted Backup, Restore, and Upgrade](SELF-HOSTED-RECOVERY.md)). Without
+  any report a Self-Hosted instance shows "unknown" and no warning, because the
+  operator may back up outside of eimir.
+- **A separate backup job** (for example a container that runs `pg_dump` with a
+  read-only database role) runs the statement above over its existing database
+  connection. Give its role only what the statement needs, once, as the
+  database owner: `GRANT SELECT, INSERT, UPDATE ON backup_signals TO <role>;`.
+  The job should treat a failed report as a log line, never as a failed backup.
+
+The table holds no content, Account, Space or file reference.
 
 ### Alert mails and push
 
@@ -211,8 +246,12 @@ and one push.
 | `space_quota_pressure` | a Cloud Space uses at least 85 % of its quota |
 | `disk_pressure` | the local media filesystem is at least 85 % full |
 | `delivery_failures` | more than 5 email or push deliveries failed in the last hour |
-| `backup_not_configured` | Cloud without a backup signal (sent once only) |
+| `backup_not_configured` | Cloud while no backup job has ever reported (sent once only) |
 | `support_reports` | a new unarchived report arrived after the last notice, while reports are collected and the operator plugin can triage them |
+
+A late backup (`backup_stale`) shows in ServerAdmin only. It sends no mail or
+push yet: the backup job is expected to report its own failures, and a new
+alert topic needs a notification schema change and its app texts.
 
 ### Runbook: external watch with Uptime Kuma and Arcane
 

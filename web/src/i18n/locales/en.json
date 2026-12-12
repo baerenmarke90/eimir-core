@@ -5283,13 +5283,17 @@
       "last24h": "24 h",
       "last7d": "7 days",
       "last30d": "30 days",
-      "backupNotConfigured": "No backup set up",
+      "backupNotConfigured": "No backup has reported",
+      "backupStale_one": "Last backup {{count, number}} day ago",
+      "backupStale_other": "Last backup {{count, number}} days ago",
       "silent": "silent",
       "push": "Push",
       "pushOk": "fine",
       "pushProblem": "many failures",
       "backup": "Backup",
-      "backupMissing": "not set up",
+      "backupOk": "current",
+      "backupLate": "overdue",
+      "backupMissing": "no signal",
       "backupUnknown": "unknown",
       "moreStorage_one": "{{count, number}} more Space is nearly full",
       "moreStorage_other": "{{count, number}} more Spaces are nearly full",
@@ -5337,7 +5341,13 @@
         "worker": "Worker",
         "video_worker": "Video worker",
         "email": "Mail",
-        "push": "Push"
+        "push": "Push",
+        "backup": "Backup"
+      },
+      "backupStatus": {
+        "ok": "current",
+        "stale": "overdue",
+        "not_configured": "no signal"
       },
       "status": {
         "ok": "running",

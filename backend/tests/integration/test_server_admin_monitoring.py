@@ -12,7 +12,8 @@ from eimir.api.v1 import server_admin as server_admin_api
 from eimir.config import Deployment, MediaStoreBackend, get_settings
 from eimir.core.clock import now
 from eimir.identity.models import AccountEmail
-from eimir.monitoring.models import OperationalMetricHour, WorkerHeartbeat
+from eimir.monitoring.models import BackupSignal, OperationalMetricHour, WorkerHeartbeat
+from eimir.monitoring.status import BACKUP_STALE_AFTER
 from tests.conftest import auth, make_account, requires_database, sign_in
 
 pytestmark = [pytest.mark.integration, requires_database]
@@ -78,9 +79,12 @@ def test_empty_history_is_calm(client, session, admin_token, monkeypatch) -> Non
         "video_worker",
         "email",
         "push",
+        "backup",
     }
     worker = next(service for service in payload["services"] if service["key"] == "worker")
     assert worker["status"] == "no_heartbeat_signal"
+    backup = next(service for service in payload["services"] if service["key"] == "backup")
+    assert backup == {"key": "backup", "status": "not_configured", "lastSeenAt": None}
 
 
 def test_24h_returns_hourly_points(client, session, admin_token, monkeypatch) -> None:  # type: ignore[no-untyped-def]
@@ -153,6 +157,7 @@ def test_overview_reports_worker_liveness(client, session, admin_token) -> None:
     assert payload["emailFailuresLastHour"] == 0
     assert payload["pushFailuresLastHour"] == 0
     assert payload["backupStatus"] == "not_configured"
+    assert payload["lastBackupAt"] is None
 
 
 @pytest.mark.parametrize(("deployment", "expected"), [("cloud", True), ("self_hosted", False)])
@@ -164,6 +169,53 @@ def test_backup_warning_only_on_cloud(
         "warningCodes"
     ]
     assert ("backup_not_configured" in codes) is expected
+
+
+@pytest.mark.parametrize("deployment", ["cloud", "self_hosted"])
+def test_a_reported_backup_clears_the_warning(
+    client, session, admin_token, monkeypatch, deployment
+) -> None:  # type: ignore[no-untyped-def]
+    _use(monkeypatch, deployment=Deployment(deployment))
+    reported = now() - timedelta(hours=20)
+    session.add_all(
+        [
+            BackupSignal(source="older-job", last_success_at=reported - timedelta(days=9)),
+            BackupSignal(source="nightly", last_success_at=reported),
+        ]
+    )
+    session.flush()
+
+    services = client.get("/api/v1/server-admin/monitoring", headers=auth(admin_token)).json()[
+        "services"
+    ]
+    backup = next(service for service in services if service["key"] == "backup")
+    assert backup["status"] == "ok"
+    assert backup["lastSeenAt"] is not None
+
+    payload = client.get("/api/v1/server-admin/overview", headers=auth(admin_token)).json()
+    assert payload["backupStatus"] == "ok"
+    assert payload["lastBackupAt"] is not None
+    assert "backup_not_configured" not in payload["warningCodes"]
+    assert "backup_stale" not in payload["warningCodes"]
+
+
+@pytest.mark.parametrize("deployment", ["cloud", "self_hosted"])
+def test_a_late_backup_warns_on_every_deployment(
+    client, session, admin_token, monkeypatch, deployment
+) -> None:  # type: ignore[no-untyped-def]
+    _use(monkeypatch, deployment=Deployment(deployment))
+    session.add(
+        BackupSignal(
+            source="nightly", last_success_at=now() - BACKUP_STALE_AFTER - timedelta(minutes=5)
+        )
+    )
+    session.flush()
+
+    payload = client.get("/api/v1/server-admin/overview", headers=auth(admin_token)).json()
+    assert payload["backupStatus"] == "stale"
+    assert payload["lastBackupAt"] is not None
+    assert "backup_stale" in payload["warningCodes"]
+    assert "backup_not_configured" not in payload["warningCodes"]
 
 
 def test_alert_switch_is_audited(client, session, admin_token) -> None:  # type: ignore[no-untyped-def]

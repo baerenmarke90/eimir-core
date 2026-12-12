@@ -178,6 +178,12 @@ export interface ServerAdminOverview {
      * @type {Date}
      * @memberof ServerAdminOverview
      */
+    lastBackupAt: Date | null;
+    /**
+     * 
+     * @type {Date}
+     * @memberof ServerAdminOverview
+     */
     lastSuccessfulJobAt: Date | null;
     /**
      * 
@@ -354,7 +360,9 @@ export interface ServerAdminOverview {
  * @export
  */
 export const ServerAdminOverviewBackupStatusEnum = {
-    not_configured: 'not_configured'
+    not_configured: 'not_configured',
+    ok: 'ok',
+    stale: 'stale'
 } as const;
 export type ServerAdminOverviewBackupStatusEnum = typeof ServerAdminOverviewBackupStatusEnum[keyof typeof ServerAdminOverviewBackupStatusEnum];
 
@@ -371,8 +379,6 @@ export function instanceOfServerAdminOverview(value: object): value is ServerAdm
     if (!('activeSpaceCount' in value) || value['activeSpaceCount'] === undefined) return false;
     if (!('applicationStatus' in value) || value['applicationStatus'] === undefined) return false;
     if (!('backupStatus' in value) || value['backupStatus'] === undefined) return false;
-    if (value['backupStatus'] !== 'not_configured') return false;
-    
     if (!('buildRevision' in value) || value['buildRevision'] === undefined) return false;
     if (!('databaseProvider' in value) || value['databaseProvider'] === undefined) return false;
     if (!('databaseStatus' in value) || value['databaseStatus'] === undefined) return false;
@@ -387,6 +393,7 @@ export function instanceOfServerAdminOverview(value: object): value is ServerAdm
     if (!('jobsFailedUnseen' in value) || value['jobsFailedUnseen'] === undefined) return false;
     if (!('jobsPending' in value) || value['jobsPending'] === undefined) return false;
     if (!('jobsRunning' in value) || value['jobsRunning'] === undefined) return false;
+    if (!('lastBackupAt' in value) || value['lastBackupAt'] === undefined) return false;
     if (!('lastSuccessfulJobAt' in value) || value['lastSuccessfulJobAt'] === undefined) return false;
     if (!('localPasswordAccountCount' in value) || value['localPasswordAccountCount'] === undefined) return false;
     if (!('mailTransport' in value) || value['mailTransport'] === undefined) return false;
@@ -451,6 +458,7 @@ export function ServerAdminOverviewFromJSONTyped(json: any, ignoreDiscriminator:
         'jobsFailedUnseen': json['jobsFailedUnseen'],
         'jobsPending': json['jobsPending'],
         'jobsRunning': json['jobsRunning'],
+        'lastBackupAt': (json['lastBackupAt'] == null ? null : new Date(json['lastBackupAt'])),
         'lastSuccessfulJobAt': (json['lastSuccessfulJobAt'] == null ? null : new Date(json['lastSuccessfulJobAt'])),
         'localPasswordAccountCount': json['localPasswordAccountCount'],
         'mailTransport': json['mailTransport'],
@@ -516,6 +524,7 @@ export function ServerAdminOverviewToJSONTyped(value?: ServerAdminOverview | nul
         'jobsFailedUnseen': value['jobsFailedUnseen'],
         'jobsPending': value['jobsPending'],
         'jobsRunning': value['jobsRunning'],
+        'lastBackupAt': value['lastBackupAt'] == null ? value['lastBackupAt'] : value['lastBackupAt'].toISOString(),
         'lastSuccessfulJobAt': value['lastSuccessfulJobAt'] == null ? value['lastSuccessfulJobAt'] : value['lastSuccessfulJobAt'].toISOString(),
         'localPasswordAccountCount': value['localPasswordAccountCount'],
         'mailTransport': value['mailTransport'],

@@ -329,7 +329,11 @@ export function ServerAdminMonitoringPanel({ api }: { api: ServerAdminApi }) {
                       {t(`serverAdmin.monitoring.services.${service.key}`)}
                     </strong>
                     <span>
-                      {t(`serverAdmin.monitoring.status.${service.status}`)}
+                      {t(
+                        service.key === 'backup'
+                          ? `serverAdmin.monitoring.backupStatus.${service.status}`
+                          : `serverAdmin.monitoring.status.${service.status}`,
+                      )}
                       {service.lastSeenAt
                         ? ` · ${t('serverAdmin.monitoring.lastSeen', {
                             time: time.format(service.lastSeenAt),

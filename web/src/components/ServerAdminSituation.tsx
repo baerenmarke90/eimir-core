@@ -24,6 +24,26 @@ const ITEM_ICONS: Record<NeedsYouItem['kind'], EimirIconName> = {
   warning: 'einstellungen',
 };
 
+/**
+ * eimir. makes no backups itself; a backup job reports each success. Without
+ * a report only Cloud must name the gap: Self-Hosted operators may back up
+ * outside of it (#2317). A late report is a problem on every deployment.
+ */
+function backupState(
+  overview: ServerAdminOverview,
+  t: (key: string) => string,
+): { tone: ServiceTone; state: string } {
+  if (overview.backupStatus === 'ok') {
+    return { tone: 'ok', state: t('serverAdmin.situation.backupOk') };
+  }
+  if (overview.backupStatus === 'stale') {
+    return { tone: 'problem', state: t('serverAdmin.situation.backupLate') };
+  }
+  return overview.deployment === 'cloud'
+    ? { tone: 'problem', state: t('serverAdmin.situation.backupMissing') }
+    : { tone: 'quiet', state: t('serverAdmin.situation.backupUnknown') };
+}
+
 function serviceState(
   status: string,
   t: (key: string) => string,
@@ -157,16 +177,7 @@ export function ServerAdminSituation({
           ? t('serverAdmin.situation.pushProblem')
           : t('serverAdmin.situation.pushOk'),
     },
-    {
-      // Only Cloud must have a backup reported to eimir.; Self-Hosted
-      // operators may back up outside of it (#2317).
-      label: t('serverAdmin.situation.backup'),
-      tone: overview.deployment === 'cloud' ? 'problem' : 'quiet',
-      state:
-        overview.deployment === 'cloud'
-          ? t('serverAdmin.situation.backupMissing')
-          : t('serverAdmin.situation.backupUnknown'),
-    },
+    { label: t('serverAdmin.situation.backup'), ...backupState(overview, t) },
   ];
 
   // One live region in whichever card is shown, so "seen" is announced.

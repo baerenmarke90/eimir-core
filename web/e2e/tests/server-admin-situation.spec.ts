@@ -66,6 +66,7 @@ function overview(overrides: Overview = {}): Overview {
     emailFailuresLastHour: 0,
     pushFailuresLastHour: 0,
     backupStatus: 'not_configured',
+    lastBackupAt: null,
     storagePressure: [],
     storagePressureCount: 0,
     supportReportsNew: 0,

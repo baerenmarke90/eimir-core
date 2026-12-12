@@ -1124,7 +1124,7 @@
 }
 
 .server-admin-monitoring-services
-  :is(.is-silent, .is-problem)
+  :is(.is-silent, .is-problem, .is-stale)
   .server-admin-service-dot {
   background: var(--color-error);
 }

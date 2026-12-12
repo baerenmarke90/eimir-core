@@ -60,6 +60,7 @@ function overview(overrides: Overview = {}): Overview {
     emailFailuresLastHour: 0,
     pushFailuresLastHour: 0,
     backupStatus: 'not_configured',
+    lastBackupAt: null,
     storagePressure: [],
     storagePressureCount: 0,
     supportReportsNew: 0,
@@ -99,6 +100,10 @@ function monitoringData(
   filled: boolean,
   alertsEnabled = true,
   pushEnabled = true,
+  backup: { status: string; lastSeenAt: string | null } = {
+    status: 'not_configured',
+    lastSeenAt: null,
+  },
 ): Monitoring {
   // Hourly buckets for a day, daily ones beyond it, as the server sends them.
   const points = !filled
@@ -121,6 +126,7 @@ function monitoringData(
       { key: 'video_worker', status: 'no_heartbeat_signal', lastSeenAt: null },
       { key: 'email', status: 'ok', lastSeenAt: null },
       { key: 'push', status: 'ok', lastSeenAt: null },
+      { key: 'backup', ...backup },
     ],
     alertsEnabled,
     pushEnabled,
@@ -135,6 +141,8 @@ async function install(
   }: { data?: Overview; filled?: boolean } = {},
 ) {
   const recorded = {
+    // A test may replace the overview; the next read answers with it.
+    data,
     ranges: [] as string[],
     alertWrites: [] as unknown[],
     alertsEnabled: true,
@@ -152,7 +160,7 @@ async function install(
       request.method() === 'GET' &&
       pathname === '/api/v1/server-admin/overview'
     )
-      return route.fulfill({ json: data });
+      return route.fulfill({ json: recorded.data });
     if (
       request.method() === 'GET' &&
       pathname === '/api/v1/server-admin/monitoring'
@@ -165,6 +173,10 @@ async function install(
           filled,
           recorded.alertsEnabled,
           recorded.pushEnabled,
+          {
+            status: recorded.data.backupStatus as string,
+            lastSeenAt: recorded.data.lastBackupAt as string | null,
+          },
         ),
       });
     }
@@ -324,24 +336,80 @@ test('the operator reads monitoring, switches the range and turns alert mails an
   ).not.toBeChecked();
 });
 
-test('a missing backup on the Situation leads to Monitoring', async ({
+test('the backup state reads on the Situation and in Monitoring', async ({
   page,
-}) => {
+}, info) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await install(page, {
+  const tile = page
+    .locator('.server-admin-service')
+    .filter({ hasText: serverAdmin.situation.backup });
+  const service = page
+    .locator('.server-admin-monitoring-services li')
+    .filter({ hasText: monitoring.services.backup });
+  const queue = page.locator('.server-admin-needs-you');
+  // The page keeps what it read; Refresh asks the server again.
+  const refresh = () =>
+    page.getByRole('button', { name: de.common.refresh }).click();
+  const backToSituation = async () => {
+    await areaNavigation(page)
+      .getByRole('link', { name: areas.situation })
+      .click();
+    await refresh();
+  };
+
+  // No backup job has ever reported: on Cloud that needs the operator.
+  const recorded = await install(page, {
     data: overview({
       deployment: 'cloud',
       warningCodes: ['backup_not_configured'],
     }),
   });
   await openSignedIn(page, '/server-admin');
-
-  await page
-    .locator('.server-admin-needs-you')
+  await expect(tile).toContainText(serverAdmin.situation.backupMissing);
+  await queue
     .getByRole('link', { name: serverAdmin.situation.backupNotConfigured })
     .click();
   await expect(page).toHaveURL(/[?&]section=monitoring(?:&|$)/);
   await expect(page.getByText(monitoring.emptyHistory)).toBeVisible();
+  await expect(service).toContainText(monitoring.backupStatus.not_configured);
+
+  // A job reported, but three days ago: late, and the queue says how late.
+  recorded.data = overview({
+    deployment: 'cloud',
+    backupStatus: 'stale',
+    lastBackupAt: new Date(Date.now() - 3.2 * 86_400_000).toISOString(),
+    warningCodes: ['backup_stale'],
+  });
+  await backToSituation();
+  await expect(tile).toContainText(serverAdmin.situation.backupLate);
+  const late = queue.getByRole('link', {
+    name: serverAdmin.situation.backupStale_other.replace(
+      '{{count, number}}',
+      '3',
+    ),
+  });
+  await expect(late).toBeVisible();
+  await capture(page, info, 'situation-backup-late-compact-390-light.png');
+  await late.click();
+  await refresh();
+  await expect(service).toContainText(monitoring.backupStatus.stale);
+  await expect(service).toContainText(/\d{2}\.\d{2}\./);
+
+  // Last night's report: the tile reads current and nothing needs the operator.
+  recorded.data = overview({
+    deployment: 'cloud',
+    backupStatus: 'ok',
+    lastBackupAt: new Date(Date.now() - 6 * 3_600_000).toISOString(),
+  });
+  await backToSituation();
+  await expect(tile).toContainText(serverAdmin.situation.backupOk);
+  await expect(queue).toHaveCount(0);
+  await capture(page, info, 'situation-backup-current-compact-390-light.png');
+  await areaNavigation(page).getByRole('link', { name: areas.system }).click();
+  await refresh();
+  await expect(service).toContainText(monitoring.backupStatus.ok);
+  await service.scrollIntoViewIfNeeded();
+  await capture(page, info, 'monitoring-backup-current-compact-390-light.png');
 });
 
 test('Monitoring layout in Compact and Expanded, Light and Dark', async ({

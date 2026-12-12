@@ -9,7 +9,9 @@ fourth the Product Owner added the same day:
 2. explanatory sentences repeated on every page;
 3. the area "People" was unclear and held three pages with three search fields;
 4. the wide tables (Accounts, Spaces, Jobs, Activity, storage growth) scrolled
-   sideways on a phone.
+   sideways on a phone;
+5. eimir. Cloud listed "No backup set up" although a backup ran, because the
+   server had no way to learn of it.
 
 The captures are real renders of the running Web app with the ServerAdmin
 routes mocked, not a sketch. The UI in the captures is German; this README
@@ -68,6 +70,11 @@ Composed from Compact (360 to 430 px) outward.
   zero is a short neutral mark. Text uses text tokens; the series colour is the
   shared accent, server errors use the error colour, and the response verdict is
   a word with a repeated dot, never colour alone.
+- **Backup:** the Situation tile reads "current", "overdue", "no signal"
+  (Cloud without any report) or "unknown" (Self-Hosted without any report), as
+  a word beside the tile's dot. A late backup stands in "Needs you" with the
+  number of days since the last report and opens System › Monitoring, whose
+  service list shows Backup with the time of the last report.
 - **States:** Loading and Error use `UiState` as before. Monitoring Empty: "the
   history is just starting". No requests in the range and no server errors are
   each said in words instead of an empty chart. Search: nothing while the field
@@ -103,6 +110,12 @@ the live contract):
 - `server-admin-situation.spec.ts`: the heading of the card counts the items
   and Back returns to it; with nothing to do the card says "All running", has no
   list, and the media store has no tile.
+- `server-admin-monitoring.spec.ts`, "the backup state reads on the Situation
+  and in Monitoring": without any report the Cloud tile reads "no signal" and
+  the queue item opens Monitoring, which lists Backup without a signal; a
+  report from three days ago reads "overdue", the queue says "Last backup 3
+  days ago" and Monitoring shows the date; last night's report reads "current"
+  and the queue is gone.
 - `server-admin-situation.spec.ts`, "wide tables read as one card per row on
   Compact": in System › Jobs each value carries its column heading and the
   header row is out of sight, without horizontal overflow at 360, 390 and
@@ -132,6 +145,9 @@ five ServerAdmin specs pass locally on the captured revision.
 | `situation-calm-compact-390-{light,dark}.webp` | Nothing to do: "All running", no list and no media store tile |
 | `situation-expanded-1280-{light,dark}.webp` | Expanded Situation |
 | `situation-compact-360-large-text.webp` | 200 % text at 360 px |
+| `situation-backup-late-compact-390-light.webp` | The last backup reported three days ago: one item in the queue |
+| `situation-backup-current-compact-390-light.webp` | A backup reported last night: nothing needs the operator |
+| `monitoring-backup-current-compact-390-light.webp` | System › Monitoring lists Backup with the time of the last report |
 | `accounts-compact-390-{light,dark}.webp` | The Accounts page: search field, Accounts and Spaces pills with the current one inverted, the list |
 | `accounts-compact-360-light.webp`, `accounts-compact-430-light.webp` | The same at 360 and 430 px |
 | `accounts-cards-compact-390-{light,dark}.webp` | The Accounts list scrolled to its first card: name and id as the title, each value beside its label |
@@ -158,6 +174,5 @@ VISUAL_EVIDENCE_DIR="$(pwd)/evidence-out" \
 
 - The short tables (storage by state and by media type, the three-column list
   of recent failed jobs) fit a phone and stay tables.
-- On eimir. Cloud the Situation still lists "No backup set up": the server has
-  no backup signal yet, so the item cannot clear. That needs a server change.
+- A late backup sends no alert mail or push; it shows in ServerAdmin only.
 - The media store has no health probe; its tile returns once one exists.

@@ -466,6 +466,7 @@ function adminOverview(proAreaAvailable: boolean): ServerAdminOverview {
     emailFailuresLastHour: 0,
     pushFailuresLastHour: 0,
     backupStatus: 'not_configured',
+    lastBackupAt: null,
     storagePressure: [],
     storagePressureCount: 0,
     expiringAdminGrants: [],

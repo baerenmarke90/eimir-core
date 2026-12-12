@@ -35,6 +35,11 @@ function data(
       { key: 'video_worker', status: 'no_heartbeat_signal', lastSeenAt: null },
       { key: 'email', status: 'ok', lastSeenAt: null },
       { key: 'push', status: 'problem', lastSeenAt: null },
+      {
+        key: 'backup',
+        status: 'stale',
+        lastSeenAt: new Date('2026-11-23T02:30:00Z'),
+      },
     ],
     alertsEnabled: true,
     pushEnabled: true,

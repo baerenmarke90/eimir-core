@@ -29,6 +29,7 @@ Name | Type
 `jobsFailedUnseen` | number
 `jobsPending` | number
 `jobsRunning` | number
+`lastBackupAt` | Date
 `lastSuccessfulJobAt` | Date
 `localPasswordAccountCount` | number
 `mailTransport` | string
@@ -88,6 +89,7 @@ const example = {
   "jobsFailedUnseen": null,
   "jobsPending": null,
   "jobsRunning": null,
+  "lastBackupAt": null,
   "lastSuccessfulJobAt": null,
   "localPasswordAccountCount": null,
   "mailTransport": null,

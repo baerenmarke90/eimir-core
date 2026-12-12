@@ -1203,6 +1203,33 @@
         "uq_auth_identities_non_oidc_provider_subject": "CREATE UNIQUE INDEX uq_auth_identities_non_oidc_provider_subject ON public.auth_identities USING btree (provider, subject) WHERE ((provider)::text <> 'OIDC'::text)"
       }
     },
+    "backup_signals": {
+      "columns": {
+        "last_success_at": {
+          "default": null,
+          "generated": null,
+          "identity": null,
+          "nullable": false,
+          "type": "timestamp with time zone"
+        },
+        "source": {
+          "default": null,
+          "generated": null,
+          "identity": null,
+          "nullable": false,
+          "type": "character varying(64)"
+        }
+      },
+      "constraints": {
+        "pk_backup_signals": {
+          "definition": "PRIMARY KEY (source)",
+          "kind": "p"
+        }
+      },
+      "indexes": {
+        "pk_backup_signals": "CREATE UNIQUE INDEX pk_backup_signals ON public.backup_signals USING btree (source)"
+      }
+    },
     "calendar_connections": {
       "columns": {
         "account_id": {
