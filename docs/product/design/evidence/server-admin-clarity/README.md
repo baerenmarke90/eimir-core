@@ -1,12 +1,15 @@
 # ServerAdmin clarity: readable monitoring, fewer texts, one Accounts page
 
 Visual and behavioural evidence for three corrections to the ServerAdmin area
-after the Product Owner's review of the running instance (2026-12-12):
+after the Product Owner's review of the running instance (2026-12-12), and a
+fourth the Product Owner added the same day:
 
 1. the monitoring charts could not be judged (no scale, no time axis, a zero
    error rate drawn as a line);
 2. explanatory sentences repeated on every page;
-3. the area "People" was unclear and held three pages with three search fields.
+3. the area "People" was unclear and held three pages with three search fields;
+4. the wide tables (Accounts, Spaces, Jobs, Activity, storage growth) scrolled
+   sideways on a phone.
 
 The captures are real renders of the running Web app with the ServerAdmin
 routes mocked, not a sketch. The UI in the captures is German; this README
@@ -50,9 +53,14 @@ Composed from Compact (360 to 430 px) outward.
   Accounts: typing into the search; the lists below are the fallback.
 - **Compact:** one column. Monitoring cards stack; each chart is 6rem high and
   full width. Accounts: search card, then the Accounts | Spaces pills, then the
-  list. The count pill keeps its own width under its heading.
+  list. The count pill keeps its own width under its heading. A wide table
+  reads as one card per row: the first cell is the card's title, every other
+  value stands beside its column heading, and the row's action closes the card.
+  The header row stays in the accessibility tree, so a screen reader still
+  announces rows and columns.
 - **Expanded:** the errors and response-time cards share a row; storage spans
-  the width. Accounts keeps the same order beside the side list.
+  the width. Accounts keeps the same order beside the side list. Tables keep
+  their columns and visible header row from 840 px.
 - **Charts:** bars from zero, one series per chart, the highest value labelled
   on the top line, the first and last bucket below. Pointing at a bar, tapping
   it, or the arrow, Home and End keys on the focused chart replace the bottom
@@ -90,14 +98,20 @@ the live contract):
   and marks Spaces current; the quota journey continues as before.
 - `server-admin-people.spec.ts`, "Accounts page layout in Compact and
   Expanded, Light and Dark": the Accounts list, the switch to Spaces with the
-  same single field, and the search results.
+  same single field, and the search results; at 390 px the Accounts table has
+  no visible header row and the email stands beside its label.
 - `server-admin-situation.spec.ts`: the heading of the card counts the items
   and Back returns to it; with nothing to do the card says "All running", has no
   list, and the media store has no tile.
+- `server-admin-situation.spec.ts`, "wide tables read as one card per row on
+  Compact": in System › Jobs each value carries its column heading and the
+  header row is out of sight, without horizontal overflow at 360, 390 and
+  430 px; System › Activity reads the same way; at 1280 px the header row is
+  visible again.
 
 Every layout test asserts no horizontal page overflow at 360, 390 and 430 px
 and at 1280 px, runs axe (WCAG 2.1 AA) in Light and Dark, and repeats the
-reflow check at 200 % text with reduced motion emulated. All 21 tests of the
+reflow check at 200 % text with reduced motion emulated. All 22 tests of the
 five ServerAdmin specs pass locally on the captured revision.
 
 ## Files
@@ -120,8 +134,12 @@ five ServerAdmin specs pass locally on the captured revision.
 | `situation-compact-360-large-text.webp` | 200 % text at 360 px |
 | `accounts-compact-390-{light,dark}.webp` | The Accounts page: search field, Accounts and Spaces pills with the current one inverted, the list |
 | `accounts-compact-360-light.webp`, `accounts-compact-430-light.webp` | The same at 360 and 430 px |
+| `accounts-cards-compact-390-{light,dark}.webp` | The Accounts list scrolled to its first card: name and id as the title, each value beside its label |
 | `accounts-expanded-1280-{light,dark}.webp` | Expanded Accounts page |
-| `spaces-compact-390-{light,dark}.webp` | The Spaces list under the same search field |
+| `spaces-compact-390-{light,dark}.webp` | The Spaces list under the same search field, one card per Space |
+| `jobs-cards-compact-390-{light,dark}.webp` | System › Jobs: a failed and a waiting job as cards |
+| `activity-cards-compact-390-{light,dark}.webp` | System › Activity: two entries as cards |
+| `activity-table-expanded-1280-light.webp` | Expanded keeps the table with its header row |
 | `accounts-search-compact-390-{light,dark}.webp` | A query replaces the lists with its results |
 | `people-search-compact-360-large-text.webp` | The results at 200 % text |
 
@@ -138,7 +156,8 @@ VISUAL_EVIDENCE_DIR="$(pwd)/evidence-out" \
 
 ## Not part of this change
 
-- The Accounts, Spaces, Jobs, Storage and Activity tables keep their layout.
+- The short tables (storage by state and by media type, the three-column list
+  of recent failed jobs) fit a phone and stay tables.
 - On eimir. Cloud the Situation still lists "No backup set up": the server has
   no backup signal yet, so the item cannot clear. That needs a server change.
 - The media store has no health probe; its tile returns once one exists.

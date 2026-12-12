@@ -501,8 +501,24 @@ test('Accounts page layout in Compact and Expanded, Light and Dark', async ({
   }
   await setTheme(page, 'light');
 
-  // The other list is one tap away and keeps the same search field.
+  // Compact shows each Account as a card: its values carry their labels.
   await page.setViewportSize({ width: 390, height: 844 });
+  const accounts = page.locator('.server-admin-account-table');
+  const header = await accounts.locator('thead').boundingBox();
+  expect(header?.height ?? 0).toBeLessThanOrEqual(1);
+  await expect(
+    accounts.locator(
+      `td[data-label=${JSON.stringify(serverAdmin.accounts.email)}]`,
+    ),
+  ).toHaveText('lena@example.com');
+  await accounts.scrollIntoViewIfNeeded();
+  for (const theme of ['light', 'dark'] as const) {
+    await setTheme(page, theme);
+    await capture(page, info, `accounts-cards-compact-390-${theme}.png`);
+  }
+  await setTheme(page, 'light');
+
+  // The other list is one tap away and keeps the same search field.
   await page
     .getByRole('navigation', { name: serverAdmin.subNavigation.aria })
     .getByRole('link', { name: serverAdmin.navigation.spaces })

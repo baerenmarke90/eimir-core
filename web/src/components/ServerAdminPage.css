@@ -820,6 +820,67 @@
     flex-direction: column;
   }
 
+  /* Wide tables read as one card per row: the first cell is the card's
+     title, every other cell carries its column heading as a label. The
+     header row stays for assistive technology only. */
+  .server-admin-table-cards,
+  .server-admin-table-cards thead,
+  .server-admin-table-cards tbody,
+  .server-admin-table-cards tr,
+  .server-admin-table-cards th,
+  .server-admin-table-cards td {
+    display: block;
+  }
+
+  .server-admin-table-cards thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .server-admin-table-cards tr {
+    padding-block: var(--space-3);
+    border-bottom: 1px solid var(--color-border-subtle);
+  }
+
+  .server-admin-table-cards tr:last-child {
+    border-bottom: 0;
+  }
+
+  .server-admin-table-cards td {
+    padding: var(--space-1) 0;
+    border-bottom: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .server-admin-table-cards td:first-child {
+    font-weight: 600;
+  }
+
+  .server-admin-table-cards td[data-label] {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    gap: var(--space-1) var(--space-3);
+    align-items: start;
+  }
+
+  /* Whatever a cell holds stacks in the value column, beside its label. */
+  .server-admin-table-cards td[data-label] > * {
+    grid-column: 2;
+    justify-self: start;
+  }
+
+  .server-admin-table-cards td[data-label]::before {
+    content: attr(data-label);
+    color: var(--color-text-secondary);
+    font-family: var(--font-ui);
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+
   /* Stacked under its heading the count keeps its own width. */
   .server-admin-section-heading {
     gap: var(--space-2);
@@ -1014,6 +1075,11 @@
 
 .server-admin-chart-plot rect.is-active {
   fill: var(--color-text);
+}
+
+/* The invisible column that takes the pointer for its bucket. */
+.server-admin-chart-plot rect.is-target {
+  fill: transparent;
 }
 
 .server-admin-chart-axis {

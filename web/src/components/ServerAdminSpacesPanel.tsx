@@ -119,7 +119,7 @@ export function ServerAdminSpacesPanel({
           <p className="server-admin-muted">{t('serverAdmin.spaces.empty')}</p>
         ) : (
           <div className="server-admin-table-scroll">
-            <table className="server-admin-table">
+            <table className="server-admin-table server-admin-table-cards">
               <thead>
                 <tr>
                   <th scope="col">{t('serverAdmin.spaces.spaceId')}</th>
@@ -140,16 +140,26 @@ export function ServerAdminSpacesPanel({
                 {spacesQuery.data?.items.map((space) => (
                   <tr key={space.id}>
                     <td className="server-admin-actor-id">{space.id}</td>
-                    <td>
+                    <td data-label={t('serverAdmin.spaces.lifecycleLabel')}>
                       <span
                         className={`server-admin-badge ${space.anomalyCodes.length > 0 ? 'is-warning' : 'is-ok'}`}
                       >
                         {lifecycleLabel(space.lifecycleStatus, t)}
                       </span>
                     </td>
-                    <td>{space.activeMembershipCount}</td>
-                    <td>{space.historicalMembershipCount}</td>
-                    <td>{formatDate(space.lastMembershipChangeAt)}</td>
+                    <td data-label={t('serverAdmin.spaces.activeMemberships')}>
+                      {space.activeMembershipCount}
+                    </td>
+                    <td
+                      data-label={t('serverAdmin.spaces.historicalMemberships')}
+                    >
+                      {space.historicalMembershipCount}
+                    </td>
+                    <td
+                      data-label={t('serverAdmin.spaces.lastLifecycleChange')}
+                    >
+                      {formatDate(space.lastMembershipChangeAt)}
+                    </td>
                     <td>
                       <button
                         type="button"

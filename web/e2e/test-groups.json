@@ -803,7 +803,7 @@
     "server-admin-people.spec.ts": {
       "disposition": "PR_CRITICAL",
       "baselineTests": 3,
-      "reason": "ServerAdmin Accounts and the Space file (#2324): the former search link lands on the one Accounts page, which marks itself current and shows a single search field above the Accounts and Spaces lists; one character asks for more, an email part finds the Space without showing any name and replaces the lists, and opening the result clears the search; the Space file shows members by email, plan, storage by media type and history; the storage sheet warns below the current usage, saves an individual 80 GB quota once and the file shows it, and removing it brings the plan's storage back; the Accounts list in Compact 360/390/430 and Expanded 1280, the Spaces list and the search results at 390, the Space file and the storage sheet in Compact 360/390/430 and Expanded 1280, all in Light/Dark with axe, reduced motion and 200 % text without horizontal overflow, and the search results at 200 % text."
+      "reason": "ServerAdmin Accounts and the Space file (#2324): the former search link lands on the one Accounts page, which marks itself current and shows a single search field above the Accounts and Spaces lists; one character asks for more, an email part finds the Space without showing any name and replaces the lists, and opening the result clears the search; the Space file shows members by email, plan, storage by media type and history; the storage sheet warns below the current usage, saves an individual 80 GB quota once and the file shows it, and removing it brings the plan's storage back; the Accounts list in Compact 360/390/430 (one card per Account at 390, the email beside its label) and Expanded 1280, the Spaces list and the search results at 390, the Space file and the storage sheet in Compact 360/390/430 and Expanded 1280, all in Light/Dark with axe, reduced motion and 200 % text without horizontal overflow, and the search results at 200 % text."
     },
     "server-admin-pro.spec.ts": {
       "disposition": "PR_CRITICAL",
@@ -812,8 +812,8 @@
     },
     "server-admin-situation.spec.ts": {
       "disposition": "PR_CRITICAL",
-      "baselineTests": 4,
-      "reason": "ServerAdmin Situation and areas (#2315): the operator sees one card whose heading counts what needs them, above its queue (new reports with the plugin, failed jobs, a Space near its Cloud quota), opens failed jobs into System > Jobs with the area and page marked current and returns with Back; an old ?section=activity link lands in System > Activity; without the operator plugin there is no Help area, the card says all is well without a queue, and the unprobed media store has no service tile; a missing worker signal never reads as available; Compact 360/390/430 bottom bar and Expanded 1280 side list in Light/Dark with axe, reduced motion and 200 % text without horizontal overflow."
+      "baselineTests": 5,
+      "reason": "ServerAdmin Situation and areas (#2315): the operator sees one card whose heading counts what needs them, above its queue (new reports with the plugin, failed jobs, a Space near its Cloud quota), opens failed jobs into System > Jobs with the area and page marked current and returns with Back; an old ?section=activity link lands in System > Activity; without the operator plugin there is no Help area, the card says all is well without a queue, and the unprobed media store has no service tile; a missing worker signal never reads as available; at 390 px the wide Jobs and Activity tables read as one card per row, each value beside its column heading with the header row out of sight, without horizontal overflow at 360/390/430, and at 1280 px the header row is visible again; Compact 360/390/430 bottom bar and Expanded 1280 side list in Light/Dark with axe, reduced motion and 200 % text without horizontal overflow."
     },
     "server-admin-support-reports.spec.ts": {
       "disposition": "PR_CRITICAL",

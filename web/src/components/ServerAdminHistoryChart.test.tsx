@@ -49,7 +49,7 @@ describe('ServerAdminHistoryChart', () => {
 
   it('draws bars from the baseline in proportion to the peak', () => {
     const { container } = renderChart();
-    const bars = [...container.querySelectorAll('rect')];
+    const bars = [...container.querySelectorAll('rect:not(.is-target)')];
     expect(bars).toHaveLength(4);
     expect(bars[0].getAttribute('height')).toBe('25');
     expect(bars[3].getAttribute('height')).toBe('100');
@@ -61,7 +61,7 @@ describe('ServerAdminHistoryChart', () => {
 
   it('marks buckets without a value or at zero as neutral', () => {
     const { container } = renderChart();
-    const bars = [...container.querySelectorAll('rect')];
+    const bars = [...container.querySelectorAll('rect:not(.is-target)')];
     expect(bars[1].getAttribute('class')).toBe('is-empty');
     expect(bars[2].getAttribute('class')).toBe('is-empty');
     expect(bars[0].getAttribute('class')).toBeNull();
@@ -78,6 +78,22 @@ describe('ServerAdminHistoryChart', () => {
     expect(screen.getByText('8h · none')).toBeTruthy();
     fireEvent.blur(chart);
     expect(screen.queryByText('8h · none')).toBeNull();
+  });
+
+  it('reads out the bucket that is pointed at or tapped', () => {
+    const { container } = renderChart();
+    const targets = [...container.querySelectorAll('rect.is-target')];
+    expect(targets).toHaveLength(4);
+    fireEvent.pointerEnter(targets[0]);
+    expect(screen.getByText('7h · 100 ms')).toBeTruthy();
+    fireEvent.pointerDown(targets[3]);
+    expect(screen.getByText('10h · 400 ms')).toBeTruthy();
+    // A mouse that leaves the chart releases the bucket; a tap keeps it.
+    const chart = screen.getByRole('slider', { name: 'History' });
+    fireEvent.pointerLeave(chart, { pointerType: 'touch' });
+    expect(screen.getByText('10h · 400 ms')).toBeTruthy();
+    fireEvent.pointerLeave(chart, { pointerType: 'mouse' });
+    expect(screen.queryByText('10h · 400 ms')).toBeNull();
   });
 
   it('renders nothing when no bucket has a value above zero', () => {

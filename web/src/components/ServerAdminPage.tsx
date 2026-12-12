@@ -452,7 +452,7 @@ export function ServerAdminActivityPanel({
       ) : data ? (
         <>
           <div className="server-admin-table-scroll">
-            <table className="server-admin-table">
+            <table className="server-admin-table server-admin-table-cards">
               <thead>
                 <tr>
                   <th scope="col">{t('serverAdmin.activity.changedAt')}</th>
@@ -467,7 +467,7 @@ export function ServerAdminActivityPanel({
                 {data.items.map((item) => (
                   <tr key={item.id}>
                     <td>{formatDate(item.createdAt) ?? '–'}</td>
-                    <td>
+                    <td data-label={t('serverAdmin.activity.action')}>
                       <span className="server-admin-badge">
                         {auditActionLabel(item.action, t)}
                       </span>
@@ -475,14 +475,24 @@ export function ServerAdminActivityPanel({
                         {auditCategoryLabel(item.category, t)}
                       </span>
                     </td>
-                    <td className="server-admin-actor-id">
+                    <td
+                      data-label={t('serverAdmin.activity.actor')}
+                      className="server-admin-actor-id"
+                    >
                       {item.actorId ?? t('serverAdmin.activity.systemActor')}
                     </td>
-                    <td className="server-admin-actor-id">
+                    <td
+                      data-label={t('serverAdmin.activity.target')}
+                      className="server-admin-actor-id"
+                    >
                       {item.targetAccountId ?? item.targetSpaceId ?? '–'}
                     </td>
-                    <td>{auditEffectLabel(item, t)}</td>
-                    <td>{t('serverAdmin.activity.completed')}</td>
+                    <td data-label={t('serverAdmin.activity.effect')}>
+                      {auditEffectLabel(item, t)}
+                    </td>
+                    <td data-label={t('serverAdmin.activity.status')}>
+                      {t('serverAdmin.activity.completed')}
+                    </td>
                   </tr>
                 ))}
               </tbody>

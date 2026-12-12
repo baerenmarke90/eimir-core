@@ -1,4 +1,4 @@
-import { type KeyboardEvent, type PointerEvent, useState } from 'react';
+import { type KeyboardEvent, useState } from 'react';
 
 export interface HistoryChartPoint {
   at: Date;
@@ -25,9 +25,11 @@ const MIN_BAR_HEIGHT = 3;
 
 /**
  * ServerAdmin history as bars that start at zero: the top line carries the
- * peak value, the bottom row the first and last bucket. Pointing at a bar, or
- * the arrow keys on the focused chart, replaces the bottom row with that
- * bucket's time and value. No animation, so reduced motion needs no case.
+ * peak value, the bottom row the first and last bucket. Pointing at a bucket,
+ * tapping it, or the arrow keys on the focused chart replace the bottom row
+ * with that bucket's time and value. Each bucket has its own full-height
+ * target, so nothing follows the pointer. No animation, so reduced motion
+ * needs no case.
  */
 export function ServerAdminHistoryChart({
   points,
@@ -54,12 +56,6 @@ export function ServerAdminHistoryChart({
   const current = active === null ? null : points[Math.min(active, last)];
   const readout = (point: HistoryChartPoint) =>
     `${formatTime(point.at)} · ${formatValue(point.value)}`;
-
-  function indexAt(event: PointerEvent<HTMLDivElement>): number {
-    const box = event.currentTarget.getBoundingClientRect();
-    const ratio = box.width > 0 ? (event.clientX - box.left) / box.width : 0;
-    return Math.min(last, Math.max(0, Math.floor(ratio * points.length)));
-  }
 
   function onKeyDown(event: KeyboardEvent<HTMLDivElement>) {
     const from = active ?? last;
@@ -96,8 +92,6 @@ export function ServerAdminHistoryChart({
         onKeyDown={onKeyDown}
         onFocus={() => setActive((value) => value ?? last)}
         onBlur={() => setActive(null)}
-        onPointerDown={(event) => setActive(indexAt(event))}
-        onPointerMove={(event) => setActive(indexAt(event))}
         onPointerLeave={(event) => {
           // A tap keeps its bar; a mouse that leaves releases it.
           if (event.pointerType === 'mouse') setActive(null);
@@ -118,20 +112,30 @@ export function ServerAdminHistoryChart({
                   ((point.value ?? 0) / peak) * VIEW_HEIGHT,
                 );
             return (
-              <rect
-                key={point.at.getTime()}
-                className={
-                  index === active
-                    ? 'is-active'
-                    : empty
-                      ? 'is-empty'
-                      : undefined
-                }
-                x={index + BAR_INSET}
-                y={VIEW_HEIGHT - height}
-                width={1 - 2 * BAR_INSET}
-                height={height}
-              />
+              <g key={point.at.getTime()}>
+                <rect
+                  className={
+                    index === active
+                      ? 'is-active'
+                      : empty
+                        ? 'is-empty'
+                        : undefined
+                  }
+                  x={index + BAR_INSET}
+                  y={VIEW_HEIGHT - height}
+                  width={1 - 2 * BAR_INSET}
+                  height={height}
+                />
+                <rect
+                  className="is-target"
+                  x={index}
+                  y={0}
+                  width={1}
+                  height={VIEW_HEIGHT}
+                  onPointerEnter={() => setActive(index)}
+                  onPointerDown={() => setActive(index)}
+                />
+              </g>
             );
           })}
         </svg>

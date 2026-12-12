@@ -227,7 +227,7 @@ export function ServerAdminStoragePanel({ api }: { api: ServerAdminApi }) {
           {t('serverAdmin.storage.growthTitle')}
         </h2>
         <div className="server-admin-table-scroll">
-          <table className="server-admin-table">
+          <table className="server-admin-table server-admin-table-cards">
             <thead>
               <tr>
                 <th scope="col">{t('serverAdmin.storage.period')}</th>
@@ -240,9 +240,15 @@ export function ServerAdminStoragePanel({ api }: { api: ServerAdminApi }) {
               {storage.growth.map((item) => (
                 <tr key={item.window}>
                   <td>{growthWindowLabel(item.window, t)}</td>
-                  <td>{formatNumber(item.readyCount)}</td>
-                  <td>{formatBytes(item.readyBytes)}</td>
-                  <td>{formatNumber(item.readySizeUnknownCount)}</td>
+                  <td data-label={t('serverAdmin.storage.readyObjects')}>
+                    {formatNumber(item.readyCount)}
+                  </td>
+                  <td data-label={t('serverAdmin.storage.readyBytes')}>
+                    {formatBytes(item.readyBytes)}
+                  </td>
+                  <td data-label={t('serverAdmin.storage.unknownSize')}>
+                    {formatNumber(item.readySizeUnknownCount)}
+                  </td>
                 </tr>
               ))}
             </tbody>

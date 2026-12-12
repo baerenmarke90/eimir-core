@@ -556,203 +556,203 @@ export function ServerAdminAccountsPanel({
   const canGoForward = data ? offset + data.items.length < data.total : false;
 
   return (
-    <>
-      <section
-        className="server-admin-panel server-admin-panel-wide"
-        aria-labelledby="server-accounts-title"
-      >
-        <div className="server-admin-section-heading">
-          <h2 id="server-accounts-title">{t('serverAdmin.accounts.title')}</h2>
-          {data ? (
-            <span className="server-admin-count">
-              {data.total} {t('serverAdmin.accounts.totalSuffix')}
+    <section
+      className="server-admin-panel server-admin-panel-wide"
+      aria-labelledby="server-accounts-title"
+    >
+      <div className="server-admin-section-heading">
+        <h2 id="server-accounts-title">{t('serverAdmin.accounts.title')}</h2>
+        {data ? (
+          <span className="server-admin-count">
+            {data.total} {t('serverAdmin.accounts.totalSuffix')}
+          </span>
+        ) : null}
+      </div>
+
+      <div className="server-admin-account-filters">
+        <label>
+          <span>{t('serverAdmin.accounts.status.label')}</span>
+          <select
+            value={status}
+            onChange={(event) =>
+              changeFilter(
+                setStatus as (value: never) => void,
+                event.target.value,
+              )
+            }
+          >
+            <option value="all">{t('serverAdmin.accounts.status.all')}</option>
+            <option value="active">
+              {t('serverAdmin.accounts.status.active')}
+            </option>
+            <option value="suspended">
+              {t('serverAdmin.accounts.status.suspended')}
+            </option>
+            <option value="deleted">
+              {t('serverAdmin.accounts.status.deleted')}
+            </option>
+          </select>
+        </label>
+        <label>
+          <span>{t('serverAdmin.accounts.verification.label')}</span>
+          <select
+            value={verification}
+            onChange={(event) =>
+              changeFilter(
+                setVerification as (value: never) => void,
+                event.target.value,
+              )
+            }
+          >
+            <option value="all">
+              {t('serverAdmin.accounts.verification.all')}
+            </option>
+            <option value="verified">
+              {t('serverAdmin.accounts.verification.verified')}
+            </option>
+            <option value="unverified">
+              {t('serverAdmin.accounts.verification.unverified')}
+            </option>
+          </select>
+        </label>
+      </div>
+
+      {accountsQuery.isPending ? (
+        <p className="server-admin-muted">
+          {t('serverAdmin.accounts.loading')}
+        </p>
+      ) : accountsQuery.error ? (
+        <p className="status status-error" role="alert">
+          {t('serverAdmin.accounts.error')}
+        </p>
+      ) : data && data.items.length === 0 ? (
+        <p className="server-admin-muted">{t('serverAdmin.accounts.empty')}</p>
+      ) : data ? (
+        <>
+          <div className="server-admin-table-scroll">
+            <table className="server-admin-table server-admin-table-cards server-admin-account-table">
+              <thead>
+                <tr>
+                  <th scope="col">{t('serverAdmin.accounts.name')}</th>
+                  <th scope="col">{t('serverAdmin.accounts.email')}</th>
+                  <th scope="col">{t('serverAdmin.accounts.status.label')}</th>
+                  <th scope="col">
+                    {t('serverAdmin.accounts.verification.label')}
+                  </th>
+                  <th scope="col">{t('serverAdmin.accounts.sessions')}</th>
+                  <th scope="col">{t('serverAdmin.accounts.auth')}</th>
+                  <th scope="col">{t('common.open')}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {data.items.map((account) => (
+                  <tr key={account.id}>
+                    <td>
+                      <strong>{account.displayName}</strong>
+                      <span className="server-admin-row-meta">
+                        {account.id}
+                      </span>
+                    </td>
+                    <td data-label={t('serverAdmin.accounts.email')}>
+                      {account.primaryEmail ?? '–'}
+                    </td>
+                    <td data-label={t('serverAdmin.accounts.status.label')}>
+                      {t(accountStatusKey(account))}
+                    </td>
+                    <td
+                      data-label={t('serverAdmin.accounts.verification.label')}
+                    >
+                      {t(
+                        account.emailVerified
+                          ? 'serverAdmin.accounts.verification.verified'
+                          : 'serverAdmin.accounts.verification.unverified',
+                      )}
+                    </td>
+                    <td data-label={t('serverAdmin.accounts.sessions')}>
+                      {account.activeSessionCount}
+                    </td>
+                    <td data-label={t('serverAdmin.accounts.auth')}>
+                      {account.authMethods
+                        .map((method) => authMethodLabel(method, t))
+                        .join(', ') || '–'}
+                    </td>
+                    <td>
+                      <button
+                        type="button"
+                        className="text-button"
+                        onClick={() => setSelectedAccountId(account.id)}
+                      >
+                        {t('common.open')}
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <div className="server-admin-pagination">
+            <button
+              type="button"
+              className="secondary-button"
+              disabled={!canGoBack}
+              onClick={() => setOffset(Math.max(0, offset - PAGE_SIZE))}
+            >
+              {t('serverAdmin.accounts.previous')}
+            </button>
+            <span>
+              {offset + 1}–{offset + data.items.length} / {data.total}
             </span>
+            <button
+              type="button"
+              className="secondary-button"
+              disabled={!canGoForward}
+              onClick={() => setOffset(offset + PAGE_SIZE)}
+            >
+              {t('serverAdmin.accounts.next')}
+            </button>
+          </div>
+        </>
+      ) : null}
+
+      {selectedAccountId ? (
+        <div className="server-admin-selected-account">
+          <div className="server-admin-selected-account-toolbar">
+            <h3>{t('serverAdmin.accounts.detail.title')}</h3>
+            <button
+              type="button"
+              className="text-button"
+              onClick={() => setSelectedAccountId(null)}
+            >
+              {t('common.close')}
+            </button>
+          </div>
+          {detailQuery.isPending ? (
+            <p className="server-admin-muted">
+              {t('serverAdmin.accounts.detail.loading')}
+            </p>
+          ) : detailQuery.error ? (
+            <p className="status status-error" role="alert">
+              {t('serverAdmin.accounts.detail.error')}
+            </p>
+          ) : detailQuery.data ? (
+            <AccountDetail
+              account={detailQuery.data}
+              api={api}
+              onChanged={() => {
+                void detailQuery.refetch();
+                onOverviewChanged();
+              }}
+            />
           ) : null}
         </div>
+      ) : null}
 
-        <div className="server-admin-account-filters">
-          <label>
-            <span>{t('serverAdmin.accounts.status.label')}</span>
-            <select
-              value={status}
-              onChange={(event) =>
-                changeFilter(
-                  setStatus as (value: never) => void,
-                  event.target.value,
-                )
-              }
-            >
-              <option value="all">
-                {t('serverAdmin.accounts.status.all')}
-              </option>
-              <option value="active">
-                {t('serverAdmin.accounts.status.active')}
-              </option>
-              <option value="suspended">
-                {t('serverAdmin.accounts.status.suspended')}
-              </option>
-              <option value="deleted">
-                {t('serverAdmin.accounts.status.deleted')}
-              </option>
-            </select>
-          </label>
-          <label>
-            <span>{t('serverAdmin.accounts.verification.label')}</span>
-            <select
-              value={verification}
-              onChange={(event) =>
-                changeFilter(
-                  setVerification as (value: never) => void,
-                  event.target.value,
-                )
-              }
-            >
-              <option value="all">
-                {t('serverAdmin.accounts.verification.all')}
-              </option>
-              <option value="verified">
-                {t('serverAdmin.accounts.verification.verified')}
-              </option>
-              <option value="unverified">
-                {t('serverAdmin.accounts.verification.unverified')}
-              </option>
-            </select>
-          </label>
-        </div>
-
-        {accountsQuery.isPending ? (
-          <p className="server-admin-muted">
-            {t('serverAdmin.accounts.loading')}
-          </p>
-        ) : accountsQuery.error ? (
-          <p className="status status-error" role="alert">
-            {t('serverAdmin.accounts.error')}
-          </p>
-        ) : data && data.items.length === 0 ? (
-          <p className="server-admin-muted">
-            {t('serverAdmin.accounts.empty')}
-          </p>
-        ) : data ? (
-          <>
-            <div className="server-admin-table-scroll">
-              <table className="server-admin-table server-admin-account-table">
-                <thead>
-                  <tr>
-                    <th scope="col">{t('serverAdmin.accounts.name')}</th>
-                    <th scope="col">{t('serverAdmin.accounts.email')}</th>
-                    <th scope="col">
-                      {t('serverAdmin.accounts.status.label')}
-                    </th>
-                    <th scope="col">
-                      {t('serverAdmin.accounts.verification.label')}
-                    </th>
-                    <th scope="col">{t('serverAdmin.accounts.sessions')}</th>
-                    <th scope="col">{t('serverAdmin.accounts.auth')}</th>
-                    <th scope="col">{t('common.open')}</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {data.items.map((account) => (
-                    <tr key={account.id}>
-                      <td>
-                        <strong>{account.displayName}</strong>
-                        <span className="server-admin-row-meta">
-                          {account.id}
-                        </span>
-                      </td>
-                      <td>{account.primaryEmail ?? '–'}</td>
-                      <td>{t(accountStatusKey(account))}</td>
-                      <td>
-                        {t(
-                          account.emailVerified
-                            ? 'serverAdmin.accounts.verification.verified'
-                            : 'serverAdmin.accounts.verification.unverified',
-                        )}
-                      </td>
-                      <td>{account.activeSessionCount}</td>
-                      <td>
-                        {account.authMethods
-                          .map((method) => authMethodLabel(method, t))
-                          .join(', ') || '–'}
-                      </td>
-                      <td>
-                        <button
-                          type="button"
-                          className="text-button"
-                          onClick={() => setSelectedAccountId(account.id)}
-                        >
-                          {t('common.open')}
-                        </button>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-            <div className="server-admin-pagination">
-              <button
-                type="button"
-                className="secondary-button"
-                disabled={!canGoBack}
-                onClick={() => setOffset(Math.max(0, offset - PAGE_SIZE))}
-              >
-                {t('serverAdmin.accounts.previous')}
-              </button>
-              <span>
-                {offset + 1}–{offset + data.items.length} / {data.total}
-              </span>
-              <button
-                type="button"
-                className="secondary-button"
-                disabled={!canGoForward}
-                onClick={() => setOffset(offset + PAGE_SIZE)}
-              >
-                {t('serverAdmin.accounts.next')}
-              </button>
-            </div>
-          </>
-        ) : null}
-
-        {selectedAccountId ? (
-          <div className="server-admin-selected-account">
-            <div className="server-admin-selected-account-toolbar">
-              <h3>{t('serverAdmin.accounts.detail.title')}</h3>
-              <button
-                type="button"
-                className="text-button"
-                onClick={() => setSelectedAccountId(null)}
-              >
-                {t('common.close')}
-              </button>
-            </div>
-            {detailQuery.isPending ? (
-              <p className="server-admin-muted">
-                {t('serverAdmin.accounts.detail.loading')}
-              </p>
-            ) : detailQuery.error ? (
-              <p className="status status-error" role="alert">
-                {t('serverAdmin.accounts.detail.error')}
-              </p>
-            ) : detailQuery.data ? (
-              <AccountDetail
-                account={detailQuery.data}
-                api={api}
-                onChanged={() => {
-                  void detailQuery.refetch();
-                  onOverviewChanged();
-                }}
-              />
-            ) : null}
-          </div>
-        ) : null}
-
-        <Link
-          className="secondary-link server-admin-accounts-activity-link"
-          to={`${SERVER_ADMIN_ROUTE}?section=activity&category=accounts`}
-        >
-          {t('serverAdmin.accounts.audit.openUnified')}
-        </Link>
-      </section>
-    </>
+      <Link
+        className="secondary-link"
+        to={`${SERVER_ADMIN_ROUTE}?section=activity&category=accounts`}
+      >
+        {t('serverAdmin.accounts.audit.openUnified')}
+      </Link>
+    </section>
   );
 }
