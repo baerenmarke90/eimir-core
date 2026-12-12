@@ -267,13 +267,15 @@ node android/store/check-listing.mjs
 It opens the public demo Space in the pinned Playwright Chromium at the large iPhone layout
 (440 × 956 points with the status bar and home indicator areas), joins as the persona Lea and only
 reads. The app language, the demo content and the saying of the day are replaced in the answers
-that browser receives, from `ios/store/locales/<locale>.json`: `captions` holds the headline and
-subline per screen, `content` maps each demo text to its translation, `dailyQuote` is the saying.
+that browser receives. `ios/store/locales/<locale>.json` holds the headline and subline per screen
+(`captions`) and the saying (`dailyQuote`). The demo texts come from the table the demo client
+itself shows to visitors with that interface language,
+`web/src/i18n/locales/demoSampleContent.<language>.json` (see `docs/DEMO-SPACE.md`).
 The shared demo is never changed. Output is 1320 × 2868 RGB PNG; derive the required 1206 × 2622
 set as above.
 
 After the demo content changes, run it with `--dump <directory>`: that writes each raw screen and
-its visible text, which shows every demo text that still lacks a line in `content`. A set is
+its visible text, which shows every demo text that still lacks a line in that table. A set is
 finished only when no screen shows text in another language. `--only <id>` recaptures single
 screens. The memories screen taps forward to a memory with a photo (`advance` in `SCREENS`); check
 that the chosen memory still has one.
