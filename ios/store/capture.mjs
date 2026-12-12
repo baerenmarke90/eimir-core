@@ -15,11 +15,13 @@
 // docs/DEMO-SPACE.md) at a 440 x 956 CSS-pixel phone layout with the store's safe areas, set in a
 // drawn iPhone or Android device frame below a localized headline on the brand background. The demo
 // banner, the tour offer and one-time hints are hidden because the installed app does not show
-// them. The capture only reads: the app language and, for locales with a `content` table, the
-// demo content and the saying of the day are replaced in the answers this browser receives, never in the shared demo.
+// them. The capture only reads: the app language and, for languages with a sample-content table,
+// the demo content and the saying of the day are replaced in the answers this browser receives,
+// never in the shared demo. The table is the one the demo client itself shows to visitors:
+// web/src/i18n/locales/demoSampleContent.<language>.json.
 //
 // --dump writes the raw app screen and its visible text per screen, to find content that still
-// needs a line in the locale's `content` table.
+// needs a line in that table.
 import fs from 'node:fs';
 import path from 'node:path';
 import zlib from 'node:zlib';
@@ -125,7 +127,10 @@ function parseArgs(argv) {
 }
 
 function readLocale(locale) {
-  return JSON.parse(fs.readFileSync(path.join(ROOT, 'ios/store/locales', `${locale}.json`), 'utf8'));
+  const text = JSON.parse(fs.readFileSync(path.join(ROOT, 'ios/store/locales', `${locale}.json`), 'utf8'));
+  const table = path.join(ROOT, 'web/src/i18n/locales', `demoSampleContent.${locale.split('-')[0]}.json`);
+  if (fs.existsSync(table)) text.content = JSON.parse(fs.readFileSync(table, 'utf8'));
+  return text;
 }
 
 function dataUrl(file, type) {

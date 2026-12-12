@@ -6,6 +6,7 @@ import { App } from './App';
 import { markNativeRuntime, useCapacitorShell } from './capacitorShell';
 import { registerNativeHaptics } from './motion/hapticsNative';
 import { isDemoModeConfigured } from './client/demoMode';
+import { installDemoSampleContent } from './client/demoSampleContent';
 import { identityBuildVariable } from './client/identityEnvironment';
 import { releaseLaunchScreenWhenPainted } from './client/launchScreen';
 import { isNativeSessionStorageAvailable } from './client/nativeSessionStorage';
@@ -18,7 +19,7 @@ import { useFloatingCreateScrollTuck } from './client/useFloatingCreateScrollTuc
 import { useStatusBarScrim } from './client/useStatusBarScrim';
 import { DemoBanner } from './components/DemoBanner';
 import { NativeSessionGate } from './components/NativeSessionGate';
-import { i18nReady, useTranslation } from './i18n';
+import { i18nReady, resolvedLocale, useTranslation } from './i18n';
 import { registerProductionServiceWorker } from './pwa';
 import { initializeTheme } from './theme';
 import './styles.css';
@@ -93,6 +94,19 @@ const nativeRestoration = isNativeSessionStorageAvailable()
   : null;
 
 const demoMode = isDemoModeConfigured();
+// The demo Space stores its sample content in German; other interface
+// languages read it from their table, fetched only here and only then.
+if (demoMode) {
+  installDemoSampleContent(window, {
+    language: resolvedLocale,
+    tables: {
+      en: () =>
+        import('./i18n/locales/demoSampleContent.en.json').then(
+          (table) => table.default,
+        ),
+    },
+  });
+}
 const demoResetTimerEnabled =
   identityBuildVariable('DEMO_RESET_TIMER') === 'true';
 const demoResetInterval = String(

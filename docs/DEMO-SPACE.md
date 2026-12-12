@@ -534,6 +534,50 @@ completed public demo data, and the natural private content still remains owner-
 Do not solve presentation problems by weakening privacy tests or adding demo-only filtering
 exceptions.
 
+## Sample content in English
+
+The demo Space stores its sample content in German. The interface follows the visitor's browser
+language, so a visitor with an English interface would otherwise read English controls around
+German memories, plans, lists and notes (#96).
+
+In demo mode the Web client therefore shows the sample content in the interface language
+(`web/src/client/demoSampleContent.ts`, installed in `web/src/main.tsx`):
+
+- The table `web/src/i18n/locales/demoSampleContent.en.json` maps each stored sample text to its
+  English line. It is loaded only in demo mode and only for an English interface; with a German
+  interface, and outside demo mode, the client requests nothing and changes nothing.
+- In the answers of the product interface a value is shown from the table when it **equals** a
+  sample text, or one line of a sample text with several lines (a note travels as one block per
+  line). A value that **begins** exactly one sample text, as the excerpts on Today and in recaps
+  do, is shown as the same number of words of its English line. Nothing else changes: a text that
+  merely contains a sample text, and everything a visitor writes, stays as stored.
+- On the way back, a value in a request that still equals the shown line is sent as its stored
+  text. Saving a sample item with an unrelated change therefore leaves the shared Space in German
+  for every other visitor.
+- When the table cannot be loaded, the demo shows the stored text; a later request tries again.
+
+The table is the single source for English sample content. `ios/store/capture.mjs` reads the same
+file for the English store screenshots.
+
+**Maintaining it.** A new or changed sample text needs its line in the table in the same pull
+request: `backend/tests/unit/test_demo_sample_content_translations.py` reads the seed modules of
+`backend/src/eimir/demo/` and fails for a sample text without a line, for a line no seed module
+uses, and for two sample texts that share an English line. A text that reads the same in both
+languages, such as a name, goes into that test's `SAME_IN_BOTH_LANGUAGES`. The test cannot see the
+sample texts a plugin seeds through `seed_demo`; they are listed in its `PLUGIN_SAMPLE_TEXTS` and
+need their line as well.
+
+**Limits.** This is a presentation of the stored German content, not a second dataset:
+
+- Search runs on the server and matches the stored German text; its results are shown in English.
+- Everything the server composes outside the product interface keeps the stored text: the data
+  copy, calendar entries written to a connected calendar, mail and push previews.
+- A visitor who types exactly a sample text, in either language, gets it treated as that sample
+  text.
+- The saying of the day is not sample content; its language is the plugin's choice.
+- The personas' names, the names of their friends and the place names that are proper names stay
+  as they are.
+
 ## Freemium / entitlement behavior
 
 The entitlement service records a space-scoped `TEST_FIXTURE` grant named `canonical-demo-pro`.
