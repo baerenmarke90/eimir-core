@@ -38,10 +38,6 @@
   font-size: 0.8125rem;
 }
 
-.server-admin-panel-privacy-note {
-  margin-bottom: 0;
-}
-
 .server-admin-storage-metrics {
   margin-top: var(--space-4);
 }

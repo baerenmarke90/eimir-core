@@ -18,7 +18,6 @@ describe('ServerAdmin areas', () => {
 
   it('maps sections to their area', () => {
     expect(areaForSection('overview')).toBe('situation');
-    expect(areaForSection('search')).toBe('people');
     expect(areaForSection('accounts')).toBe('people');
     expect(areaForSection('spaces')).toBe('people');
     expect(areaForSection('reports')).toBe('help');
@@ -32,8 +31,12 @@ describe('ServerAdmin areas', () => {
     expect(AREA_SECTIONS.help).toEqual(['reports', 'replyTemplates']);
   });
 
-  it('opens People at the search', () => {
-    expect(AREA_SECTIONS.people[0]).toBe('search');
+  it('opens People at the accounts, with the spaces second', () => {
+    expect(AREA_SECTIONS.people).toEqual(['accounts', 'spaces']);
+  });
+
+  it('sends the former search page to the accounts', () => {
+    expect(resolveServerAdminSection('search')).toBe('accounts');
   });
 
   it('opens System at Monitoring', () => {

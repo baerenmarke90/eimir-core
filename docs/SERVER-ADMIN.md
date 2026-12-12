@@ -118,7 +118,9 @@ when their condition is resolved.
 
 Where no authoritative runtime primitive exists yet, the API reports that the
 signal is not available instead of fabricating health. In particular, the
-media adapters do not expose a generic health probe.
+media adapters do not expose a generic health probe: `mediaStatus` is always
+`not_probed`, and the Situation page leaves the media store out of its service
+tiles while that is the case.
 
 ## Monitoring
 
@@ -145,6 +147,22 @@ timestamps only:
 The storage summary shows the media filesystem's used and total bytes and a
 linear "full in" estimate when the local media store is used and usage rises.
 With object storage there is no total; the page shows stored bytes only.
+
+The page reads the history as follows:
+
+- **Errors:** the number of 5xx responses in the range and their share of all
+  requests, with one bar per bucket. A range without server errors says so in
+  words and draws no chart; a range without requests says that instead.
+- **Response time:** the median of the buckets' 95th percentiles with a verdict
+  word (fast up to 250 ms, fine up to 1000 ms, slow above), and one bar per
+  bucket. The percentile comes from latency buckets, so its values are the
+  bucket limits (50, 100, 250, 500, 1000, 2500 and 5000 ms).
+- **Storage:** used bytes with the change between the first and last point of
+  the range. The history is drawn for 30 and 90 days only.
+
+Every chart starts at zero, labels its highest value and its first and last
+bucket, and reads out one bucket when it is pointed at or stepped through with
+the arrow keys.
 
 `EIMIR_HEARTBEAT_PUSH_URL` (optional) is the push-monitor URL of the operator's
 own Uptime Kuma. The worker pings it after each heartbeat while the process is
@@ -571,7 +589,11 @@ decisions 2026-11-26).
 
 ## People search and Space file
 
-ServerAdmin part 3 (#2324) adds one search and a Space file under People.
+ServerAdmin part 3 (#2324) adds one search and a Space file. The area is
+labelled Accounts: one page holds the search field and, below it, the Accounts
+list or the Spaces list. A query replaces the lists with its results, and
+opening a result clears it. The former `?section=search` link opens the
+Accounts list.
 
 - `GET /api/v1/server-admin/search?q=` matches the query against email
   addresses (as a substring, with `%` and `_` taken literally) and against a
@@ -689,8 +711,8 @@ All figures are aggregates; the overview shows no names:
   and a link to the Space file, sorted by end date with unlimited gifts last,
   capped at 50 with a total.
 
-The Google Play billing backend is mock-tested only and the Play Console is not
-set up yet; without store data the Google Play card shows a calm empty state.
+The Google Play billing backend is mock-tested only. While no subscription has
+come through Google Play, the Google Play card shows a calm empty state.
 
 ### Gift code lifecycle
 

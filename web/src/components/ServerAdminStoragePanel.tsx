@@ -105,9 +105,6 @@ export function ServerAdminStoragePanel({ api }: { api: ServerAdminApi }) {
         <div className="server-admin-section-heading">
           <div>
             <h2 id="server-storage-title">{t('serverAdmin.storage.title')}</h2>
-            <p className="server-admin-muted">
-              {t('serverAdmin.storage.body')}
-            </p>
           </div>
           <span className="server-admin-count">
             {formatNumber(storage.readyCount)}{' '}
@@ -133,10 +130,6 @@ export function ServerAdminStoragePanel({ api }: { api: ServerAdminApi }) {
             value={formatNumber(storage.thumbnailReadyCount)}
           />
         </dl>
-
-        <p className="server-admin-privacy-note server-admin-panel-privacy-note">
-          {t('serverAdmin.storage.privacy')}
-        </p>
       </section>
 
       <section
@@ -148,9 +141,6 @@ export function ServerAdminStoragePanel({ api }: { api: ServerAdminApi }) {
         <h2 id="server-storage-operations-title">
           {t('serverAdmin.storage.operationsTitle')}
         </h2>
-        <p className="server-admin-muted">
-          {t('serverAdmin.storage.operationsBody')}
-        </p>
         <dl className="server-admin-metrics server-admin-storage-metrics">
           <StorageMetric
             label={t('serverAdmin.storage.failed')}
@@ -236,9 +226,6 @@ export function ServerAdminStoragePanel({ api }: { api: ServerAdminApi }) {
         <h2 id="server-storage-growth-title">
           {t('serverAdmin.storage.growthTitle')}
         </h2>
-        <p className="server-admin-muted">
-          {t('serverAdmin.storage.growthBody')}
-        </p>
         <div className="server-admin-table-scroll">
           <table className="server-admin-table">
             <thead>

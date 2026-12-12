@@ -228,7 +228,9 @@ test('the operator sees what needs them and opens it', async ({ page }) => {
   // Return: Back restores the Situation.
   await page.goBack();
   await expect(
-    page.getByRole('heading', { name: situation.needsYouTitle }),
+    page.getByRole('heading', {
+      name: countText(situation.attention_other, 3),
+    }),
   ).toBeVisible();
 });
 
@@ -247,15 +249,26 @@ test('old links land in their area', async ({ page }) => {
   ).toHaveAttribute('aria-current', 'page');
 });
 
-test('nothing needs you and no plugin', async ({ page }) => {
+test('nothing needs you and no plugin', async ({ page }, info) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await install(page, overview({ supportReportsNew: 2 }));
   await openSignedIn(page, '/server-admin');
 
-  await expect(page.getByText(situation.nothingNeedsYou)).toBeVisible();
   await expect(
     page.getByRole('heading', { name: situation.allGood }),
   ).toBeVisible();
+  await expect(page.locator('.server-admin-needs-you')).toHaveCount(0);
+  // The server does not probe the media store, so it has no tile.
+  await expect(
+    page
+      .locator('.server-admin-service')
+      .filter({ hasText: serverAdmin.health.media }),
+  ).toHaveCount(0);
+  for (const theme of ['light', 'dark'] as const) {
+    await setTheme(page, theme);
+    await capture(page, info, `situation-calm-compact-390-${theme}.png`);
+    await expectAccessible(page);
+  }
   // Without the operator plugin there is no Help area, even with old reports.
   await expect(areaNavigation(page).getByRole('link')).toHaveCount(3);
 });

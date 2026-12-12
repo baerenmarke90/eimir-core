@@ -5228,14 +5228,12 @@
   },
   "serverAdmin": {
     "title": "Server administration",
-    "eyebrow": "eimir. operations",
-    "intro": "Operational status, account management and safe application information for this eimir. installation.",
     "backToApp": "To overview",
     "logout": "Sign out",
     "navigation": {
       "aria": "Server administration sections",
       "overview": "Overview",
-      "accounts": "Users",
+      "accounts": "Accounts",
       "spaces": "Spaces",
       "jobs": "Jobs & operations",
       "storage": "Storage",
@@ -5251,7 +5249,7 @@
     "areas": {
       "aria": "Areas",
       "situation": "Situation",
-      "people": "People",
+      "people": "Accounts",
       "help": "Help",
       "pro": "Pro",
       "system": "System",
@@ -5263,8 +5261,6 @@
       "attention_one": "{{count, number}} thing needs you",
       "attention_other": "{{count, number}} things need you",
       "serviceProblem": "A service is not answering",
-      "needsYouTitle": "Needs you",
-      "nothingNeedsYou": "Nothing needs you right now.",
       "seen": "Seen",
       "seenFailedJobs": "Mark failed jobs as seen",
       "seenReports": "Mark new reports as seen",
@@ -5284,6 +5280,9 @@
       "expiringGrant_one": "A Premium gift ends in {{count, number}} day",
       "expiringGrant_other": "A Premium gift ends in {{count, number}} days",
       "registrationsTitle": "New accounts",
+      "last24h": "24 h",
+      "last7d": "7 days",
+      "last30d": "30 days",
       "backupNotConfigured": "No backup set up",
       "silent": "silent",
       "push": "Push",
@@ -5305,20 +5304,35 @@
         "90d": "90 days"
       },
       "emptyHistory": "History is just starting. The first values appear after an hour.",
-      "errorRate": "Error rate",
-      "errorRateTrend": "Error rate in the chosen range",
+      "errors": "Errors",
+      "noErrors": "No server errors",
+      "errorCount_one": "{{count, number}} server error",
+      "errorCount_other": "{{count, number}} server errors",
+      "requestCount_one": "in {{count, number}} request",
+      "requestCount_other": "in {{count, number}} requests",
+      "errorDetail_one": "in {{count, number}} request · {{share}}",
+      "errorDetail_other": "in {{count, number}} requests · {{share}}",
+      "noRequests": "No requests in this range",
+      "errorsTrend": "Server errors in the chosen range",
       "responseTime": "Response time",
       "responseTrend": "Response time in the chosen range",
-      "responseTimeHint": "for 95 % of requests",
+      "speed": {
+        "fast": "fast",
+        "ok": "fine",
+        "slow": "slow"
+      },
+      "chartPeak": "Peak {{value}}",
       "milliseconds": "{{value}} ms",
       "noValue": "–",
       "storage": "Storage",
       "storageOf": "{{used}} of {{total}}",
       "storageUsed": "{{used}} stored",
       "storageTrend": "Storage in the chosen range",
+      "storageChange": "{{delta}} · {{range}}",
+      "storageUnchanged": "unchanged · {{range}}",
       "fullIn_one": "Full in about {{count, number}} day at this pace",
       "fullIn_other": "Full in about {{count, number}} days at this pace",
-      "servicesTitle": "Services reporting in",
+      "servicesTitle": "Services",
       "services": {
         "worker": "Worker",
         "video_worker": "Video worker",
@@ -5332,15 +5346,12 @@
         "problem": "many failures in the last hour"
       },
       "lastSeen": "last {{time}}",
-      "alertsLabel": "Send alert mails",
+      "alertsLabel": "Alerts by mail",
       "alertsSaveFailed": "The change was not saved. Please try again.",
-      "alertsBody": "To the ServerAdmins on new failures, full storage, failed deliveries, a missing backup and new reports.",
-      "pushLabel": "Send alerts as push",
-      "pushSaveFailed": "The change was not saved. Please try again.",
-      "pushBody": "The same alerts as push messages on the ServerAdmins' devices. The notice names its topic; the device's own setting decides what the lock screen shows."
+      "pushLabel": "Alerts by push",
+      "pushSaveFailed": "The change was not saved. Please try again."
     },
     "people": {
-      "title": "Find people",
       "label": "Email or ID",
       "placeholder": "Email, Account or Space ID",
       "count_one": "{{count, number}} result",
@@ -5415,7 +5426,7 @@
       "adjustStorage": "Adjust storage",
       "giftPremium": "Give Premium",
       "manageGift": "Premium gift",
-      "privacy": "Only email addresses, sign-in methods and memberships are shown, no names and no content. Every visit to this page is recorded."
+      "privacy": "Every visit to this page is recorded."
     },
     "quotaSheet": {
       "title": "Adjust storage",
@@ -5446,13 +5457,12 @@
       "give": "Give Premium"
     },
     "pro": {
-      "eyebrow": "eimir. Cloud",
       "title": "Pro & gift codes",
       "figures": {
         "spaces": "Spaces",
         "premium": "of which Pro",
         "premiumSplit": "{{play, number}} Google Play · {{gift, number}} gifted",
-        "cancellations": "Cancellations 30 d (approx.)"
+        "cancellations": "Cancellations · 30 days (approx.)"
       },
       "play": {
         "title": "Google Play subscriptions",
@@ -5460,11 +5470,10 @@
         "paymentProblem": "payment issue",
         "cancelledRunning": "cancelled, running out",
         "ended30d": "ended (30 d)",
-        "empty": "No data from Google Play yet – the Play Console is not set up yet."
+        "empty": "No subscription through Google Play yet."
       },
       "codes": {
         "title": "eimir. gift codes",
-        "body": "unlock Pro, no payment details",
         "duration": "Duration",
         "count": "Number",
         "countInvalid": "Enter a number from 1 to 100.",
@@ -5556,22 +5565,18 @@
       "enabledAccounts": "Active accounts",
       "suspendedAccounts": "Suspended accounts",
       "spaces": "Active spaces",
-      "accounts24h": "New accounts · 24 hours",
-      "accounts7d": "New accounts · 7 days",
-      "accounts30d": "New accounts · 30 days",
       "activeSessions": "Active sessions",
       "verifiedEmails": "Verified primary emails",
       "unverifiedEmails": "Unverified primary emails",
-      "mediaObjects": "Media objects",
-      "mediaBytes": "Stored media",
-      "supportReportsNew": "New reports"
+      "mediaObjects": "Media files",
+      "mediaBytes": "Stored media"
     },
     "security": {
       "title": "Security & sign-in",
       "localPassword": "Accounts with passwords",
-      "oidc": "Accounts with OIDC",
+      "oidc": "Accounts with a sign-in service",
       "passkey": "Accounts with passkeys",
-      "serverAdmins": "Resolved server administrators / allowlist"
+      "serverAdmins": "Server administrators: active / listed"
     },
     "jobs": {
       "title": "Background jobs",
@@ -5584,7 +5589,6 @@
       "failuresTitle": "Recent failed jobs",
       "noFailures": "No failed jobs.",
       "directoryTitle": "Job directory",
-      "directoryBody": "Filterable technical queue metadata. Content, error text and worker identities stay deliberately hidden.",
       "totalSuffix": "jobs",
       "loading": "Loading jobs …",
       "error": "The job directory could not be loaded.",
@@ -5602,7 +5606,6 @@
       "retryExhausted": "Maximum attempts reached",
       "previous": "Previous",
       "next": "Next",
-      "privacy": "Job payloads, raw error text, worker identities and any private account or space information inferable from them are deliberately unavailable in this view.",
       "status": {
         "label": "Status",
         "all": "All",
@@ -5633,29 +5636,25 @@
     },
     "storage": {
       "title": "Storage",
-      "body": "Aggregated technical storage and lifecycle data for media objects.",
       "loading": "Loading storage data …",
       "error": "Aggregated storage data could not be loaded.",
-      "readyObjectsSuffix": "READY objects",
-      "readyBytes": "Server-confirmed READY size",
-      "readyObjects": "READY objects",
-      "unknownSize": "READY objects without confirmed size",
-      "thumbnailReady": "READY with preview file",
-      "privacy": "Private filenames, content, previews, MIME metadata, storage paths and account or space assignments are deliberately unavailable here.",
-      "operationsTitle": "Operational notices",
-      "operationsBody": "Current technical states that may need operational attention.",
+      "readyObjectsSuffix": "finished files",
+      "readyBytes": "Confirmed size",
+      "readyObjects": "Finished files",
+      "unknownSize": "Without confirmed size",
+      "thumbnailReady": "With preview image",
+      "operationsTitle": "Irregularities",
       "failed": "Processing failed",
       "deleteFailed": "Deletion failed",
       "uploading": "Uploading",
       "validating": "Checking",
       "deleting": "Deleting",
-      "lifecycleTitle": "Lifecycle distribution",
-      "lifecycleState": "Lifecycle status",
+      "lifecycleTitle": "States",
+      "lifecycleState": "State",
       "count": "Count",
       "mediaTitle": "Media types",
       "mediaType": "Media type",
-      "growthTitle": "READY growth",
-      "growthBody": "Newly READY objects and server-confirmed bytes within broad time windows.",
+      "growthTitle": "Growth",
       "period": "Period",
       "status": {
         "pending": "Pending",
@@ -5677,11 +5676,10 @@
       }
     },
     "settings": {
-      "title": "Application controls",
-      "body": "These settings are stored in eimir. and apply immediately to this installation.",
-      "loadingTitle": "Loading application controls",
+      "title": "Settings",
+      "loadingTitle": "Loading settings",
       "loadingBody": "Querying registration and maintenance status.",
-      "errorTitle": "Application controls unavailable",
+      "errorTitle": "Settings unavailable",
       "errorBody": "The current settings could not be loaded.",
       "registrationTitle": "New registrations",
       "registrationBody": "Controls whether new accounts may be created through valid invitations. Existing accounts are unaffected.",
@@ -5690,7 +5688,6 @@
       "maintenanceConfirmEnable": "Really enable maintenance mode? Ordinary product access will be blocked until you disable it.",
       "effectiveRegistration": "Effective registration",
       "effectiveMaintenanceHint": "During maintenance, registration is unavailable regardless of the saved registration switch.",
-      "effectivePolicyHint": "Without maintenance, effective registration follows the saved registration switch.",
       "enabled": "Active",
       "disabled": "Inactive",
       "available": "Available",
@@ -5698,13 +5695,10 @@
       "updateError": "The setting could not be saved."
     },
     "accounts": {
-      "title": "User management",
-      "body": "Manage account and sign-in status without accessing private relationship content.",
+      "title": "Accounts",
       "totalSuffix": "accounts",
-      "search": "Search",
-      "searchPlaceholder": "Email or account ID",
       "loading": "Loading accounts …",
-      "error": "The account list could not be loaded.",
+      "error": "The accounts could not be loaded.",
       "empty": "No matching accounts found.",
       "name": "Name",
       "email": "Email",
@@ -5728,14 +5722,13 @@
         "unverified": "Unverified"
       },
       "detail": {
-        "title": "Account details",
-        "eyebrow": "Account management",
+        "title": "Account",
         "loading": "Loading account details …",
         "error": "Account details could not be loaded.",
         "createdAt": "Created",
         "lastSession": "Last session activity",
         "sessions": "Active sessions",
-        "memberships": "Active / historical memberships",
+        "memberships": "Spaces: active / earlier",
         "authMethods": "Sign-in methods",
         "passkeys": "Passkeys",
         "emailTitle": "Email addresses",
@@ -5748,7 +5741,7 @@
         "resendVerification": "Resend verification email",
         "verificationRequested": "Normal email verification has been requested.",
         "mailUnavailable": "No email delivery is configured for this installation.",
-        "actionsTitle": "Account actions",
+        "actionsTitle": "Actions",
         "suspend": "Suspend account",
         "unsuspend": "Unsuspend account",
         "revokeSessions": "Sign out all sessions",
@@ -5766,7 +5759,7 @@
         "confirmRevokeSessions": "Really sign out all active sessions for this account?",
         "confirmOperatorRecovery": "Create a single-use operator recovery link? Existing open recovery links for this account will become invalid.",
         "deletionTitle": "Delete account",
-        "deletionWarning": "Deletion irreversibly removes the account and cleans up private data according to the authoritative #520 lifecycle.",
+        "deletionWarning": "Deletion irreversibly removes the account and its private data.",
         "deletionPending": "Deletion was accepted on {{date}} and is completing in the background. The account can no longer be used.",
         "deletionCompleted": "Deleted on {{date}}. Personal and sign-in data are removed. A record without personal details remains for the shared history.",
         "deletionFailed": "A cleanup step failed on {{date}}. The account stays locked and unusable. Details are listed under failed jobs.",
@@ -5775,12 +5768,12 @@
       "deletionDialog": {
         "stage1Eyebrow": "Step 1 of 2 · Consequences",
         "stage1Title": "Review account deletion consequences",
-        "stage1Intro": "Account deletion uses the authoritative #520 lifecycle. Please review these consequences before continuing:",
+        "stage1Intro": "Please review these consequences before continuing:",
         "consequenceAccess": "Access to this account ends immediately and permanently.",
         "consequenceSessions": "All active sessions, passkeys and sign-in credentials are irreversibly revoked.",
-        "consequenceOwnerData": "Private content (OWNER_ONLY) is permanently deleted from the database and media storage.",
-        "consequenceSharedHistory": "Shared content in spaces follows existing retention and shared-history rules.",
-        "consequenceAsync": "Asynchronous cleanup and convergence continue in the background.",
+        "consequenceOwnerData": "Private content is permanently deleted from the database and media storage.",
+        "consequenceSharedHistory": "Shared content in spaces follows the existing retention rules.",
+        "consequenceAsync": "Cleanup continues in the background.",
         "consequenceIrreversible": "This deletion is permanent and cannot be undone.",
         "proceedToConfirm": "Continue to confirmation",
         "stage3Eyebrow": "Step 2 of 2 · Confirmation",
@@ -5797,25 +5790,20 @@
         "genericError": "Account deletion could not be completed."
       },
       "audit": {
-        "title": "Privileged account actions",
-        "body": "Technical audit history of server administrator actions. Passwords, recovery tokens and private content are not logged.",
-        "openUnified": "Show all privileged actions"
+        "openUnified": "Activity log for accounts"
       }
     },
     "spaces": {
-      "title": "Space lifecycle",
-      "body": "Shows only technical membership and lifecycle metadata. Relationship content, profiles and media stay hidden.",
+      "title": "Spaces",
       "totalSuffix": "spaces",
-      "search": "Search space",
-      "searchPlaceholder": "Exact space ID",
       "loading": "Loading spaces …",
-      "error": "Space lifecycle data could not be loaded.",
+      "error": "The spaces could not be loaded.",
       "empty": "No matching spaces found.",
       "spaceId": "Space ID",
-      "lifecycleLabel": "Lifecycle",
-      "activeMemberships": "Active memberships",
-      "historicalMemberships": "Historical memberships",
-      "lastLifecycleChange": "Last lifecycle change",
+      "lifecycleLabel": "State",
+      "activeMemberships": "Active members",
+      "historicalMemberships": "Earlier members",
+      "lastLifecycleChange": "Last change",
       "actions": "Details",
       "previous": "Previous",
       "next": "Next",
@@ -5823,19 +5811,19 @@
         "label": "Status",
         "all": "All",
         "active": "Active",
-        "inactive": "Historical / inactive",
-        "empty": "No membership",
+        "inactive": "Inactive",
+        "empty": "No members",
         "anomaly": "Anomaly"
       },
       "lifecycle": {
         "active": "Active",
-        "inactive": "Historical / inactive",
-        "empty": "No membership"
+        "inactive": "Inactive",
+        "empty": "No members"
       },
       "anomalies": {
-        "title": "Lifecycle notice",
-        "noMemberships": "This space has no membership rows.",
-        "tooManyActive": "This space has more active memberships than the domain maximum allows."
+        "title": "Notice",
+        "noMemberships": "This space has no member entries.",
+        "tooManyActive": "This space has more active members than allowed."
       },
       "detail": {
         "loading": "Loading space details …",
@@ -5844,8 +5832,7 @@
       }
     },
     "activity": {
-      "title": "Privileged activity log",
-      "body": "Server administrator changes to settings, accounts and spaces. The log contains only technical metadata and no private relationship content.",
+      "title": "Activity log",
       "loadingBody": "Querying privileged actions …",
       "errorBody": "Privileged actions could not be loaded.",
       "empty": "No privileged actions match the selected filters.",
@@ -5920,7 +5907,6 @@
     },
     "templates": {
       "title": "Reply templates",
-      "body": "Saved replies for reports. All ServerAdmins share the same templates.",
       "chipsTitle": "Reply with a template",
       "emptyHint": "No reply templates yet.",
       "emptyLink": "Create a template",
@@ -5962,7 +5948,6 @@
     },
     "reports": {
       "title": "Reports",
-      "body": "Problem and feedback reports from the app. The list shows the start of the note; you see the full text in the opened report.",
       "anonymousFooter": "Whoever reports stays anonymous here.",
       "filter": {
         "label": "Filter reports by status",
@@ -6035,7 +6020,7 @@
         "failureReference": "Failure reference",
         "requestId": "Request ID",
         "accountId": "Account ID",
-        "accountHint": "Find the account in user management with this ID.",
+        "accountHint": "Find the account under \"Accounts\" with this ID.",
         "none": "–",
         "stateTitle": "Triage status",
         "stateSaved": "Status saved: {{state}}.",

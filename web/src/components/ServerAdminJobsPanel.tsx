@@ -109,9 +109,6 @@ export function ServerAdminJobsPanel({ api }: { api: ServerAdminApi }) {
           <h2 id="server-jobs-directory-title">
             {t('serverAdmin.jobs.directoryTitle')}
           </h2>
-          <p className="server-admin-muted">
-            {t('serverAdmin.jobs.directoryBody')}
-          </p>
         </div>
         {data ? (
           <span className="server-admin-count">
@@ -299,10 +296,6 @@ export function ServerAdminJobsPanel({ api }: { api: ServerAdminApi }) {
           </div>
         </>
       ) : null}
-
-      <p className="server-admin-privacy-note server-admin-panel-privacy-note">
-        {t('serverAdmin.jobs.privacy')}
-      </p>
     </section>
   );
 }

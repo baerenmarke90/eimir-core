@@ -80,11 +80,12 @@ function point(hoursAgo: number, extra: Record<string, unknown> = {}) {
     at: new Date(Date.now() - hoursAgo * 3_600_000).toISOString(),
     requests: 120,
     serverErrors: hoursAgo === 5 ? 6 : 0,
-    p95Ms: 250,
+    // Mostly fast, with one slow bucket that sets the chart's peak.
+    p95Ms: hoursAgo === 9 ? 1000 : hoursAgo % 3 === 0 ? 250 : 100,
     newAccounts: 1,
     activeSpaces: 3,
     storedBytes: 1_000_000_000,
-    diskUsedBytes: 60_000_000_000 + (24 - hoursAgo) * 100_000_000,
+    diskUsedBytes: 61_000_000_000 - hoursAgo * 20_000_000,
     diskTotalBytes: 100_000_000_000,
     failedJobs: 0,
     failedEmails: 0,
@@ -99,9 +100,12 @@ function monitoringData(
   alertsEnabled = true,
   pushEnabled = true,
 ): Monitoring {
-  const points = filled
-    ? Array.from({ length: 12 }, (_, index) => point(23 - index * 2))
-    : [];
+  // Hourly buckets for a day, daily ones beyond it, as the server sends them.
+  const points = !filled
+    ? []
+    : range === '24h'
+      ? Array.from({ length: 12 }, (_, index) => point(23 - index * 2))
+      : Array.from({ length: 30 }, (_, index) => point((29 - index) * 24 + 6));
   return {
     range,
     points,
@@ -347,8 +351,37 @@ test('Monitoring layout in Compact and Expanded, Light and Dark', async ({
   await page.setViewportSize({ width: 390, height: 844 });
   await openSignedIn(page, '/server-admin?section=monitoring');
   await expect(
-    page.getByRole('img', { name: monitoring.errorRateTrend }),
+    page.getByRole('slider', { name: monitoring.errorsTrend }),
   ).toBeVisible();
+  // Within a day the storage reads as a number with its change, no chart.
+  await expect(
+    page.getByRole('slider', { name: monitoring.storageTrend }),
+  ).toHaveCount(0);
+
+  // The response-time bars carry their peak and read out one bucket.
+  const response = page.getByRole('slider', {
+    name: monitoring.responseTrend,
+  });
+  const responseChart = page
+    .locator('.server-admin-chart')
+    .filter({ has: response });
+  await expect(responseChart.locator('.server-admin-chart-peak')).toHaveText(
+    monitoring.chartPeak.replace(
+      '{{value}}',
+      monitoring.milliseconds.replace('{{value}}', '1.000'),
+    ),
+  );
+  await expect(page.getByText(monitoring.speed.fast)).toBeVisible();
+  await response.focus();
+  await page.keyboard.press('Home');
+  await expect(
+    responseChart.locator('.server-admin-chart-axis strong'),
+  ).toContainText(monitoring.milliseconds.replace('{{value}}', '100'));
+  await capture(page, info, 'monitoring-compact-390-readout-light.png');
+  await response.blur();
+  await expect(
+    responseChart.locator('.server-admin-chart-axis strong'),
+  ).toHaveCount(0);
 
   for (const width of [360, 390, 430]) {
     await page.setViewportSize({ width, height: 844 });
@@ -366,6 +399,25 @@ test('Monitoring layout in Compact and Expanded, Light and Dark', async ({
   for (const theme of ['light', 'dark'] as const) {
     await setTheme(page, theme);
     await capture(page, info, `monitoring-expanded-1280-${theme}.png`);
+    await expectAccessible(page);
+  }
+  await setTheme(page, 'light');
+
+  // Beyond a day the storage history is drawn as well.
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.getByRole('button', { name: monitoring.ranges['30d'] }).click();
+  await expect(
+    page.getByRole('slider', { name: monitoring.storageTrend }),
+  ).toBeVisible();
+  // A range without server errors says so in words and draws no error chart.
+  await expect(page.getByText(monitoring.noErrors)).toBeVisible();
+  await expect(
+    page.getByRole('slider', { name: monitoring.errorsTrend }),
+  ).toHaveCount(0);
+  await expectReflow(page);
+  for (const theme of ['light', 'dark'] as const) {
+    await setTheme(page, theme);
+    await capture(page, info, `monitoring-compact-390-30-days-${theme}.png`);
     await expectAccessible(page);
   }
   await setTheme(page, 'light');

@@ -63,8 +63,9 @@ function Service({
 }
 
 /**
- * The ServerAdmin start page (redesign part 1): one summary line, the
- * services, and what needs the operator, each linking to its place.
+ * The ServerAdmin start page (redesign part 1): one card that either says
+ * all is well or lists what needs the operator, each item linking to its
+ * place; then the services and the registrations.
  */
 export function ServerAdminSituation({
   overview,
@@ -130,10 +131,16 @@ export function ServerAdminSituation({
       label: t('serverAdmin.health.worker'),
       ...serviceState(overview.workerStatus, t),
     },
-    {
-      label: t('serverAdmin.health.media'),
-      ...serviceState(overview.mediaStatus, t),
-    },
+    // The server does not probe the media store yet; a tile that can only
+    // say "no signal" is left out until it does.
+    ...(overview.mediaStatus === 'not_probed'
+      ? []
+      : [
+          {
+            label: t('serverAdmin.health.media'),
+            ...serviceState(overview.mediaStatus, t),
+          },
+        ]),
     {
       label: t('serverAdmin.situation.mail'),
       tone: overview.mailTransport === 'none' ? 'quiet' : 'ok',
@@ -162,28 +169,37 @@ export function ServerAdminSituation({
     },
   ];
 
+  // One live region in whichever card is shown, so "seen" is announced.
+  const seenStatus = (
+    <p className="server-admin-muted server-admin-seen-status" role="status">
+      {seenNotice === 'saved'
+        ? t('serverAdmin.situation.seenSaved')
+        : seenNotice === 'failed'
+          ? t('serverAdmin.situation.seenFailed')
+          : null}
+    </p>
+  );
+
   return (
     <>
-      <section
-        className={`server-admin-panel server-admin-panel-wide server-admin-summary is-${tone}`}
-        aria-labelledby="server-situation-summary"
-      >
-        <EimirIcon name={tone === 'ok' ? 'check' : 'benachrichtigungen'} />
-        <h2 id="server-situation-summary">{summary}</h2>
-      </section>
-
-      <section
-        className="server-admin-panel server-admin-panel-wide"
-        aria-labelledby="server-situation-needs-you"
-      >
-        <h2 id="server-situation-needs-you">
-          {t('serverAdmin.situation.needsYouTitle')}
-        </h2>
-        {items.length === 0 ? (
-          <p className="server-admin-muted">
-            {t('serverAdmin.situation.nothingNeedsYou')}
-          </p>
-        ) : (
+      {items.length === 0 ? (
+        <section
+          className={`server-admin-panel server-admin-panel-wide server-admin-summary is-${tone}`}
+          aria-labelledby="server-situation-summary"
+        >
+          <EimirIcon name={tone === 'ok' ? 'check' : 'benachrichtigungen'} />
+          <h2 id="server-situation-summary">{summary}</h2>
+          {seenStatus}
+        </section>
+      ) : (
+        <section
+          className="server-admin-panel server-admin-panel-wide"
+          aria-labelledby="server-situation-summary"
+        >
+          <div className="server-admin-needs-you-heading">
+            <EimirIcon name="benachrichtigungen" />
+            <h2 id="server-situation-summary">{summary}</h2>
+          </div>
           <ul className="server-admin-needs-you">
             {items.map((item) => (
               <li key={item.id} className="server-admin-needs-you-item">
@@ -232,15 +248,9 @@ export function ServerAdminSituation({
               </li>
             ))}
           </ul>
-        )}
-        <p className="server-admin-muted" role="status">
-          {seenNotice === 'saved'
-            ? t('serverAdmin.situation.seenSaved')
-            : seenNotice === 'failed'
-              ? t('serverAdmin.situation.seenFailed')
-              : null}
-        </p>
-      </section>
+          {seenStatus}
+        </section>
+      )}
 
       <section
         className="server-admin-panel"
@@ -270,15 +280,15 @@ export function ServerAdminSituation({
         </h2>
         <dl className="server-admin-registrations">
           <div>
-            <dt>{t('serverAdmin.usage.accounts24h')}</dt>
+            <dt>{t('serverAdmin.situation.last24h')}</dt>
             <dd>{number.format(overview.accountsLast24h)}</dd>
           </div>
           <div>
-            <dt>{t('serverAdmin.usage.accounts7d')}</dt>
+            <dt>{t('serverAdmin.situation.last7d')}</dt>
             <dd>{number.format(overview.accountsLast7d)}</dd>
           </div>
           <div>
-            <dt>{t('serverAdmin.usage.accounts30d')}</dt>
+            <dt>{t('serverAdmin.situation.last30d')}</dt>
             <dd>{number.format(overview.accountsLast30d)}</dd>
           </div>
         </dl>

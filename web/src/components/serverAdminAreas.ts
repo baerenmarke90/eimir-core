@@ -16,7 +16,6 @@ export const SERVER_ADMIN_SECTIONS = [
   'activity',
   'monitoring',
   'replyTemplates',
-  'search',
   'pro',
 ] as const;
 
@@ -35,7 +34,7 @@ export const AREA_SECTIONS: Record<
   readonly ServerAdminSection[]
 > = {
   situation: ['overview'],
-  people: ['search', 'accounts', 'spaces'],
+  people: ['accounts', 'spaces'],
   help: ['reports', 'replyTemplates'],
   pro: ['pro'],
   system: ['monitoring', 'jobs', 'storage', 'security', 'activity', 'settings'],
@@ -44,6 +43,8 @@ export const AREA_SECTIONS: Record<
 export function resolveServerAdminSection(
   value: string | null,
 ): ServerAdminSection {
+  // The search was a page of its own; it now sits above both lists.
+  if (value === 'search') return 'accounts';
   return SERVER_ADMIN_SECTIONS.includes(value as ServerAdminSection)
     ? (value as ServerAdminSection)
     : 'overview';

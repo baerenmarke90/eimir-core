@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import type { ServerAdminApi } from '../api/generated/apis/ServerAdminApi';
 import type { ServerAdminAccountDetail } from '../api/generated/models/ServerAdminAccountDetail';
@@ -20,18 +20,18 @@ function formatDate(value: Date | null): string {
   }).format(value);
 }
 
-function authMethodLabel(method: string): string {
+function authMethodLabel(method: string, t: (key: string) => string): string {
   switch (method) {
     case 'LOCAL_PASSWORD':
-      return 'Passwort';
+      return t('serverAdmin.spaceFile.auth.password');
     case 'OIDC':
-      return 'OIDC';
+      return t('serverAdmin.spaceFile.auth.oidc');
     case 'PASSKEY':
-      return 'Passkey';
+      return t('serverAdmin.spaceFile.auth.passkey');
     case 'MAGIC_LINK':
-      return 'Magic Link';
+      return t('serverAdmin.spaceFile.auth.magicLink');
     default:
-      return method;
+      return t('serverAdmin.spaceFile.auth.other');
   }
 }
 
@@ -210,7 +210,6 @@ function AccountDetail({
     <div className="server-admin-account-detail">
       <div className="server-admin-account-detail-heading">
         <div>
-          <p className="eyebrow">{t('serverAdmin.accounts.detail.eyebrow')}</p>
           <h3>{account.displayName}</h3>
           <p className="server-admin-muted server-admin-actor-id">
             {account.id}
@@ -247,7 +246,11 @@ function AccountDetail({
         </div>
         <div className="server-admin-metric">
           <dt>{t('serverAdmin.accounts.detail.authMethods')}</dt>
-          <dd>{account.authMethods.map(authMethodLabel).join(', ') || '–'}</dd>
+          <dd>
+            {account.authMethods
+              .map((method) => authMethodLabel(method, t))
+              .join(', ') || '–'}
+          </dd>
         </div>
         <div className="server-admin-metric">
           <dt>{t('serverAdmin.accounts.detail.passkeys')}</dt>
@@ -502,7 +505,6 @@ export function ServerAdminAccountsPanel({
   initialAccountId?: string | null;
 }) {
   const { t } = useTranslation();
-  const [search, setSearch] = useState('');
   const [status, setStatus] = useState<
     'all' | 'active' | 'suspended' | 'deleted'
   >('all');
@@ -517,15 +519,16 @@ export function ServerAdminAccountsPanel({
         : null,
   );
 
+  // A result of the search above opens its Account while this list is shown.
+  useEffect(() => {
+    if (initialAccountId && UUID_PATTERN.test(initialAccountId)) {
+      setSelectedAccountId(initialAccountId);
+    }
+  }, [initialAccountId]);
+
   const accountRequest = useMemo(
-    () => ({
-      query: search.trim() || undefined,
-      status,
-      verification,
-      limit: PAGE_SIZE,
-      offset,
-    }),
-    [offset, search, status, verification],
+    () => ({ status, verification, limit: PAGE_SIZE, offset }),
+    [offset, status, verification],
   );
   const accountsQuery = useQuery({
     queryKey: ['server-admin', 'accounts', accountRequest],
@@ -559,14 +562,7 @@ export function ServerAdminAccountsPanel({
         aria-labelledby="server-accounts-title"
       >
         <div className="server-admin-section-heading">
-          <div>
-            <h2 id="server-accounts-title">
-              {t('serverAdmin.accounts.title')}
-            </h2>
-            <p className="server-admin-muted">
-              {t('serverAdmin.accounts.body')}
-            </p>
-          </div>
+          <h2 id="server-accounts-title">{t('serverAdmin.accounts.title')}</h2>
           {data ? (
             <span className="server-admin-count">
               {data.total} {t('serverAdmin.accounts.totalSuffix')}
@@ -575,18 +571,6 @@ export function ServerAdminAccountsPanel({
         </div>
 
         <div className="server-admin-account-filters">
-          <label>
-            <span>{t('serverAdmin.accounts.search')}</span>
-            <input
-              type="search"
-              value={search}
-              onChange={(event) => {
-                setOffset(0);
-                setSearch(event.target.value);
-              }}
-              placeholder={t('serverAdmin.accounts.searchPlaceholder')}
-            />
-          </label>
           <label>
             <span>{t('serverAdmin.accounts.status.label')}</span>
             <select
@@ -687,8 +671,9 @@ export function ServerAdminAccountsPanel({
                       </td>
                       <td>{account.activeSessionCount}</td>
                       <td>
-                        {account.authMethods.map(authMethodLabel).join(', ') ||
-                          '–'}
+                        {account.authMethods
+                          .map((method) => authMethodLabel(method, t))
+                          .join(', ') || '–'}
                       </td>
                       <td>
                         <button
@@ -760,15 +745,9 @@ export function ServerAdminAccountsPanel({
             ) : null}
           </div>
         ) : null}
-      </section>
 
-      <section className="server-admin-panel server-admin-panel-wide">
-        <h2>{t('serverAdmin.accounts.audit.title')}</h2>
-        <p className="server-admin-muted">
-          {t('serverAdmin.accounts.audit.body')}
-        </p>
         <Link
-          className="secondary-link"
+          className="secondary-link server-admin-accounts-activity-link"
           to={`${SERVER_ADMIN_ROUTE}?section=activity&category=accounts`}
         >
           {t('serverAdmin.accounts.audit.openUnified')}

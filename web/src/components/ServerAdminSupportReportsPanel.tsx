@@ -300,7 +300,6 @@ export function ServerAdminSupportReportsPanel({
           <h2 id="server-reports-title" ref={headingRef} tabIndex={-1}>
             {t('serverAdmin.reports.title')}
           </h2>
-          <p className="server-admin-muted">{t('serverAdmin.reports.body')}</p>
         </div>
       </div>
 

@@ -1884,7 +1884,7 @@
     "server-admin-monitoring.spec.ts": {
       "roots": [
         "web/src/components/ServerAdminMonitoringPanel.tsx",
-        "web/src/components/Sparkline.tsx",
+        "web/src/components/ServerAdminHistoryChart.tsx",
         "web/src/components/ServerAdminPage.tsx",
         "web/src/components/ServerAdminPage.css",
         "web/src/components/ServerAdminAreaNavigation.tsx",

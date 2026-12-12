@@ -220,9 +220,6 @@ export function ServerAdminReplyTemplatesPanel({
           <h2 id="server-templates-title">
             {t('serverAdmin.templates.title')}
           </h2>
-          <p className="server-admin-muted">
-            {t('serverAdmin.templates.body')}
-          </p>
         </div>
       </div>
 

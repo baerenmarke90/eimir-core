@@ -127,9 +127,13 @@ describe('ServerAdminSituation', () => {
         jobsFailedUnseen: 1,
       }),
     );
+    // The summary sentence heads the list; there is no second heading.
     expect(
       screen.getByRole('heading', {
-        name: serverAdmin.situation.needsYouTitle,
+        name: serverAdmin.situation.attention_other.replace(
+          '{{count, number}}',
+          '2',
+        ),
       }),
     ).toBeTruthy();
     const links = screen
@@ -216,9 +220,9 @@ describe('ServerAdminSituation', () => {
   it('reads as calm when nothing needs the operator', () => {
     renderSituation(overview());
     expect(
-      screen.getByText(serverAdmin.situation.nothingNeedsYou),
+      screen.getByRole('heading', { name: serverAdmin.situation.allGood }),
     ).toBeTruthy();
-    expect(screen.getByText(serverAdmin.situation.allGood)).toBeTruthy();
+    expect(screen.queryAllByRole('listitem')).toHaveLength(0);
   });
 
   it('shows a silent worker as a problem', () => {

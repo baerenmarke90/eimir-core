@@ -29,6 +29,7 @@ import { ServerAdminSpacesPanel } from './ServerAdminSpacesPanel';
 import { ServerAdminStoragePanel } from './ServerAdminStoragePanel';
 import { Snackbar } from './Snackbar';
 import {
+  areaForSection,
   availableSection,
   resolveServerAdminSection,
   type ServerAdminSection,
@@ -163,7 +164,6 @@ export function ServerAdminSettingsPanel({
       aria-labelledby="server-settings-title"
     >
       <h2 id="server-settings-title">{t('serverAdmin.settings.title')}</h2>
-      <p className="server-admin-muted">{t('serverAdmin.settings.body')}</p>
       <div className="server-admin-setting-list">
         <div className="server-admin-setting-row">
           <div>
@@ -222,11 +222,11 @@ export function ServerAdminSettingsPanel({
           )}
         </strong>
       </div>
-      <p className="server-admin-muted">
-        {settings.maintenanceMode
-          ? t('serverAdmin.settings.effectiveMaintenanceHint')
-          : t('serverAdmin.settings.effectivePolicyHint')}
-      </p>
+      {settings.maintenanceMode ? (
+        <p className="server-admin-muted">
+          {t('serverAdmin.settings.effectiveMaintenanceHint')}
+        </p>
+      ) : null}
       {mutationError ? (
         <p className="status status-error" role="alert">
           {t('serverAdmin.settings.updateError')}
@@ -359,7 +359,6 @@ export function ServerAdminActivityPanel({
       <div className="server-admin-section-heading">
         <div>
           <h2 id="server-activity-title">{t('serverAdmin.activity.title')}</h2>
-          <p className="server-admin-muted">{t('serverAdmin.activity.body')}</p>
         </div>
         {data ? (
           <span className="server-admin-count">
@@ -581,18 +580,6 @@ function OverviewContent({
               value={formatNumber(overview.activeSpaceCount)}
             />
             <Metric
-              label={t('serverAdmin.usage.accounts24h')}
-              value={formatNumber(overview.accountsLast24h)}
-            />
-            <Metric
-              label={t('serverAdmin.usage.accounts7d')}
-              value={formatNumber(overview.accountsLast7d)}
-            />
-            <Metric
-              label={t('serverAdmin.usage.accounts30d')}
-              value={formatNumber(overview.accountsLast30d)}
-            />
-            <Metric
               label={t('serverAdmin.usage.activeSessions')}
               value={formatNumber(overview.activeSessionCount)}
             />
@@ -611,10 +598,6 @@ function OverviewContent({
             <Metric
               label={t('serverAdmin.usage.mediaBytes')}
               value={formatBytes(overview.mediaStoredBytes)}
-            />
-            <Metric
-              label={t('serverAdmin.usage.supportReportsNew')}
-              value={formatNumber(overview.supportReportsNew)}
             />
           </dl>
         </section>
@@ -929,6 +912,9 @@ export function ServerAdminPage({
     }
     if (section === 'accounts') {
       void queryClient.invalidateQueries({
+        queryKey: ['server-admin', 'search'],
+      });
+      void queryClient.invalidateQueries({
         queryKey: ['server-admin', 'accounts'],
       });
       void queryClient.invalidateQueries({
@@ -936,13 +922,10 @@ export function ServerAdminPage({
       });
       return;
     }
-    if (section === 'search') {
+    if (section === 'spaces') {
       void queryClient.invalidateQueries({
         queryKey: ['server-admin', 'search'],
       });
-      return;
-    }
-    if (section === 'spaces') {
       void queryClient.invalidateQueries({
         queryKey: ['server-admin', 'spaces'],
       });
@@ -993,11 +976,7 @@ export function ServerAdminPage({
 
       <main id="server-admin-main" className="server-admin-main" tabIndex={-1}>
         <div className="server-admin-heading-row">
-          <div>
-            <p className="eyebrow">{t('serverAdmin.eyebrow')}</p>
-            <h1>{t('serverAdmin.title')}</h1>
-            <p className="server-admin-intro">{t('serverAdmin.intro')}</p>
-          </div>
+          <h1>{t('serverAdmin.title')}</h1>
           <button
             type="button"
             onClick={refreshCurrentSection}
@@ -1019,12 +998,15 @@ export function ServerAdminPage({
           />
 
           <div className="server-admin-grid">
-            <ServerAdminSubNavigation
-              activeSection={section}
-              confirmLeave={
-                section === 'reports' ? confirmLeaveReports : undefined
-              }
-            />
+            {/* Accounts and Spaces switch below their shared search field. */}
+            {areaForSection(section) === 'people' ? null : (
+              <ServerAdminSubNavigation
+                activeSection={section}
+                confirmLeave={
+                  section === 'reports' ? confirmLeaveReports : undefined
+                }
+              />
+            )}
             {helpSection ? (
               supportReportsAvailable ? (
                 <Suspense
@@ -1177,27 +1159,26 @@ export function ServerAdminPage({
               <ServerAdminStoragePanel api={apis.serverAdmin} />
             ) : null}
 
-            {section === 'search' ? (
-              <ServerAdminPeopleSearch api={apis.serverAdmin} />
-            ) : null}
-
-            {section === 'accounts' ? (
-              <ServerAdminAccountsPanel
-                api={apis.serverAdmin}
-                initialAccountId={searchParams.get('account')}
-                onOverviewChanged={() =>
-                  void queryClient.invalidateQueries({
-                    queryKey: ['server-admin', 'overview'],
-                  })
-                }
-              />
-            ) : null}
-
-            {section === 'spaces' ? (
-              <ServerAdminSpacesPanel
-                api={apis.serverAdmin}
-                initialSpaceId={searchParams.get('space')}
-              />
+            {section === 'accounts' || section === 'spaces' ? (
+              <ServerAdminPeopleSearch api={apis.serverAdmin}>
+                <ServerAdminSubNavigation activeSection={section} />
+                {section === 'accounts' ? (
+                  <ServerAdminAccountsPanel
+                    api={apis.serverAdmin}
+                    initialAccountId={searchParams.get('account')}
+                    onOverviewChanged={() =>
+                      void queryClient.invalidateQueries({
+                        queryKey: ['server-admin', 'overview'],
+                      })
+                    }
+                  />
+                ) : (
+                  <ServerAdminSpacesPanel
+                    api={apis.serverAdmin}
+                    initialSpaceId={searchParams.get('space')}
+                  />
+                )}
+              </ServerAdminPeopleSearch>
             ) : null}
 
             {section === 'pro' ? (
@@ -1248,9 +1229,11 @@ export function ServerAdminPage({
           </div>
         </div>
 
-        <p className="server-admin-privacy-note">
-          {t('serverAdmin.privacyNote')}
-        </p>
+        {section === 'security' ? (
+          <p className="server-admin-privacy-note">
+            {t('serverAdmin.privacyNote')}
+          </p>
+        ) : null}
       </main>
       {/* Copy feedback of the Pro area; the app shell's snackbar is not mounted here. */}
       <Snackbar />

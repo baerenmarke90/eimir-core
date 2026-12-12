@@ -7,8 +7,9 @@ import AxeBuilder from '../support/axe';
 import { installMocks } from '../support/storyTimelineFixture';
 
 /*
- * ServerAdmin › People (redesign part 3, #2324): one search over Accounts and
- * Spaces, the Space file and the individual Cloud storage quota. The routes
+ * ServerAdmin › Accounts (redesign part 3, #2324): one search above the
+ * Accounts and Spaces lists, the Space file and the individual Cloud storage
+ * quota. The routes
  * are mocked with their live contract; audit, escaping and quota enforcement
  * are covered by the backend tests.
  */
@@ -107,6 +108,19 @@ const spaceSummary = {
   anomalyCodes: [],
 };
 
+const accountSummary = {
+  id: ACCOUNT_ID,
+  displayName: PARTNER_NAME,
+  primaryEmail: 'lena@example.com',
+  emailVerified: true,
+  createdAt: '2026-03-01T10:00:00Z',
+  disabledAt: null,
+  deletionStatus: null,
+  authMethods: ['PASSKEY'],
+  activeSessionCount: 1,
+  activeMembershipCount: 1,
+};
+
 type Override = {
   quotaBytes: number;
   effectiveUntil: string | null;
@@ -201,24 +215,15 @@ async function install(page: Page) {
       recorded.searches.push(url.searchParams.get('q') ?? '');
       return route.fulfill({
         json: {
-          accounts: [
-            {
-              id: ACCOUNT_ID,
-              displayName: PARTNER_NAME,
-              primaryEmail: 'lena@example.com',
-              emailVerified: true,
-              createdAt: '2026-03-01T10:00:00Z',
-              disabledAt: null,
-              deletionStatus: null,
-              authMethods: ['PASSKEY'],
-              activeSessionCount: 1,
-              activeMembershipCount: 1,
-            },
-          ],
+          accounts: [accountSummary],
           spaces: [spaceSummary],
         },
       });
     }
+    if (method === 'GET' && pathname === '/api/v1/server-admin/accounts')
+      return route.fulfill({
+        json: { items: [accountSummary], total: 1, limit: 25, offset: 0 },
+      });
     if (method === 'GET' && pathname === '/api/v1/server-admin/spaces')
       return route.fulfill({
         json: { items: [spaceSummary], total: 1, limit: 25, offset: 0 },
@@ -332,17 +337,38 @@ test('the operator finds a Space, sets an individual quota and removes it again'
   const recorded = await install(page);
   await openSignedIn(page, '/server-admin?section=search');
 
-  // Open: People starts at the search and marks itself current.
+  // Open: the former search link lands on the one Accounts page, which
+  // marks itself current and shows the search above the account list.
   await expect(
     areaNavigation(page).getByRole('link', { name: areas.people }),
   ).toHaveAttribute('aria-current', 'page');
-  await expect(page.getByText(people.hint)).toBeVisible();
+  const lists = page.getByRole('navigation', {
+    name: serverAdmin.subNavigation.aria,
+  });
+  await expect(
+    lists.getByRole('link', { name: serverAdmin.navigation.accounts }),
+  ).toHaveAttribute('aria-current', 'page');
+  await expect(page.getByRole('searchbox')).toHaveCount(1);
+  await expect(
+    page.getByRole('heading', { name: serverAdmin.accounts.title }),
+  ).toBeVisible();
+  await expect(page.getByText(people.hint)).toHaveCount(0);
 
-  // Interact: an email part finds the Space; no name is shown.
-  await page.getByRole('searchbox', { name: people.label }).fill('lena');
+  // Interact: one character asks for more; an email part finds the Space and
+  // replaces the lists. No name is shown.
+  const search = page.getByRole('searchbox', { name: people.label });
+  await search.fill('l');
+  await expect(page.getByText(people.hint)).toBeVisible();
+  await expect(lists).toHaveCount(0);
+  await search.fill('lena');
   await expect.poll(() => recorded.searches).toContain('lena');
   await page.getByRole('link', { name: /Space 019b…9ab/ }).click();
   await expect(page).toHaveURL(/[?&]space=019b2e1a/);
+  // Opening a result clears the search and marks the Spaces list current.
+  await expect(search).toHaveValue('');
+  await expect(
+    lists.getByRole('link', { name: serverAdmin.navigation.spaces }),
+  ).toHaveAttribute('aria-current', 'page');
   await expect(
     page.getByRole('heading', { name: 'Space 019b…9ab' }),
   ).toBeVisible();
@@ -443,4 +469,62 @@ test('People search and Space file layout in Compact and Expanded, Light and Dar
   ).toBeVisible();
   await expectReflow(page);
   await capture(page, info, 'people-search-compact-360-large-text.png');
+});
+
+test('Accounts page layout in Compact and Expanded, Light and Dark', async ({
+  page,
+}, info) => {
+  await install(page);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await openSignedIn(page, '/server-admin?section=accounts');
+  await expect(
+    page.getByRole('heading', { name: serverAdmin.accounts.title }),
+  ).toBeVisible();
+
+  for (const width of [360, 390, 430]) {
+    await page.setViewportSize({ width, height: 844 });
+    await expectReflow(page);
+    for (const theme of ['light', 'dark'] as const) {
+      await setTheme(page, theme);
+      await capture(page, info, `accounts-compact-${width}-${theme}.png`);
+      await expectAccessible(page);
+    }
+    await setTheme(page, 'light');
+  }
+
+  await page.setViewportSize({ width: 1280, height: 820 });
+  await expectReflow(page);
+  for (const theme of ['light', 'dark'] as const) {
+    await setTheme(page, theme);
+    await capture(page, info, `accounts-expanded-1280-${theme}.png`);
+    await expectAccessible(page);
+  }
+  await setTheme(page, 'light');
+
+  // The other list is one tap away and keeps the same search field.
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page
+    .getByRole('navigation', { name: serverAdmin.subNavigation.aria })
+    .getByRole('link', { name: serverAdmin.navigation.spaces })
+    .click();
+  await expect(
+    page.getByRole('heading', { name: serverAdmin.spaces.title }),
+  ).toBeVisible();
+  await expect(page.getByRole('searchbox')).toHaveCount(1);
+  for (const theme of ['light', 'dark'] as const) {
+    await setTheme(page, theme);
+    await capture(page, info, `spaces-compact-390-${theme}.png`);
+    await expectAccessible(page);
+  }
+  await setTheme(page, 'light');
+
+  await page.getByRole('searchbox', { name: people.label }).fill('lena');
+  await expect(
+    page.getByRole('link', { name: /lena@example.com/ }),
+  ).toBeVisible();
+  for (const theme of ['light', 'dark'] as const) {
+    await setTheme(page, theme);
+    await capture(page, info, `accounts-search-compact-390-${theme}.png`);
+    await expectAccessible(page);
+  }
 });

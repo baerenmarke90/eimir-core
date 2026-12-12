@@ -11,7 +11,11 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { ServerAdminApi } from '../api/generated/apis/ServerAdminApi';
 import type { ServerAdminMonitoring } from '../api/generated/models/ServerAdminMonitoring';
 import serverAdmin from '../i18n/locales/serverAdmin';
-import { ServerAdminMonitoringPanel } from './ServerAdminMonitoringPanel';
+import {
+  ServerAdminMonitoringPanel,
+  storageChange,
+  typicalResponseTime,
+} from './ServerAdminMonitoringPanel';
 
 const monitoring = serverAdmin.monitoring;
 
@@ -76,6 +80,47 @@ function renderPanel(get = vi.fn(), put = vi.fn(), putPush = vi.fn()) {
   return { get, put };
 }
 
+describe('monitoring figures', () => {
+  it('reads the storage change from the first and last point', () => {
+    expect(storageChange([])).toBeNull();
+    expect(storageChange([point('2026-11-26T08:00:00Z')])).toBeNull();
+    expect(
+      storageChange([
+        point('2026-11-25T00:00:00Z', { diskUsedBytes: 40 }),
+        point('2026-11-26T00:00:00Z', { diskUsedBytes: 65 }),
+      ]),
+    ).toBe(25);
+    // Without a disk reading the stored media bytes stand in.
+    expect(
+      storageChange([
+        point('2026-11-25T00:00:00Z', {
+          diskUsedBytes: null,
+          storedBytes: 900,
+        }),
+        point('2026-11-26T00:00:00Z', {
+          diskUsedBytes: null,
+          storedBytes: 700,
+        }),
+      ]),
+    ).toBe(-200);
+  });
+
+  it('takes the median of the measured buckets as the typical response time', () => {
+    expect(typicalResponseTime([])).toBeNull();
+    expect(
+      typicalResponseTime([point('2026-11-26T08:00:00Z', { p95Ms: null })]),
+    ).toBeNull();
+    expect(
+      typicalResponseTime([
+        point('2026-11-26T06:00:00Z', { p95Ms: 2500 }),
+        point('2026-11-26T07:00:00Z', { p95Ms: 100 }),
+        point('2026-11-26T08:00:00Z', { p95Ms: null }),
+        point('2026-11-26T09:00:00Z', { p95Ms: 250 }),
+      ]),
+    ).toBe(250);
+  });
+});
+
 describe('ServerAdminMonitoringPanel', () => {
   afterEach(() => cleanup());
 
@@ -109,6 +154,118 @@ describe('ServerAdminMonitoringPanel', () => {
       await screen.findByText(
         monitoring.fullIn_other.replace('{{count, number}}', '40'),
       ),
+    ).toBeTruthy();
+  });
+
+  it('says in words that there were no server errors, without a chart', async () => {
+    renderPanel(
+      vi.fn().mockResolvedValue(
+        data({
+          points: [
+            point('2026-11-26T08:00:00Z', { serverErrors: 0 }),
+            point('2026-11-26T09:00:00Z', { serverErrors: 0 }),
+          ],
+        }),
+      ),
+    );
+    expect(await screen.findByText(monitoring.noErrors)).toBeTruthy();
+    expect(
+      screen.getByText(
+        monitoring.requestCount_other.replace('{{count, number}}', '200'),
+      ),
+    ).toBeTruthy();
+    expect(
+      screen.queryByRole('slider', { name: monitoring.errorsTrend }),
+    ).toBeNull();
+  });
+
+  it('counts server errors and draws them per bucket', async () => {
+    renderPanel(
+      vi.fn().mockResolvedValue(
+        data({
+          points: [
+            point('2026-11-26T08:00:00Z', { serverErrors: 0 }),
+            point('2026-11-26T09:00:00Z', { serverErrors: 3 }),
+          ],
+        }),
+      ),
+    );
+    expect(
+      await screen.findByText(
+        monitoring.errorCount_other.replace('{{count, number}}', '3'),
+      ),
+    ).toBeTruthy();
+    expect(
+      screen.getByRole('slider', { name: monitoring.errorsTrend }),
+    ).toBeTruthy();
+  });
+
+  it('says so when the range had no requests', async () => {
+    renderPanel(
+      vi.fn().mockResolvedValue(
+        data({
+          points: [
+            point('2026-11-26T08:00:00Z', {
+              requests: 0,
+              serverErrors: 0,
+              p95Ms: null,
+            }),
+          ],
+        }),
+      ),
+    );
+    expect(await screen.findByText(monitoring.noRequests)).toBeTruthy();
+    expect(
+      screen.queryByRole('slider', { name: monitoring.responseTrend }),
+    ).toBeNull();
+  });
+
+  it('gives the typical response time a verdict and the chart its peak', async () => {
+    renderPanel(
+      vi.fn().mockResolvedValue(
+        data({
+          points: [
+            point('2026-11-26T07:00:00Z', { p95Ms: 100 }),
+            point('2026-11-26T08:00:00Z', { p95Ms: 100 }),
+            point('2026-11-26T09:00:00Z', { p95Ms: 500 }),
+          ],
+        }),
+      ),
+    );
+    const verdict = (await screen.findByText(monitoring.speed.fast)).closest(
+      'strong',
+    );
+    expect(verdict?.textContent).toContain(
+      monitoring.milliseconds.replace('{{value}}', '100'),
+    );
+    expect(
+      screen.getByText(
+        monitoring.chartPeak.replace(
+          '{{value}}',
+          monitoring.milliseconds.replace('{{value}}', '500'),
+        ),
+      ),
+    ).toBeTruthy();
+  });
+
+  it('draws the storage history only beyond a day', async () => {
+    const points = [
+      point('2026-11-25T00:00:00Z', { diskUsedBytes: 50 }),
+      point('2026-11-26T00:00:00Z', { diskUsedBytes: 60 }),
+    ];
+    const get = vi.fn(({ range }: { range: string }) =>
+      Promise.resolve(data({ range, points } as never)),
+    );
+    renderPanel(get);
+    await screen.findByText(monitoring.speed.fast);
+    expect(
+      screen.queryByRole('slider', { name: monitoring.storageTrend }),
+    ).toBeNull();
+    fireEvent.click(
+      screen.getByRole('button', { name: monitoring.ranges['30d'] }),
+    );
+    expect(
+      await screen.findByRole('slider', { name: monitoring.storageTrend }),
     ).toBeTruthy();
   });
 

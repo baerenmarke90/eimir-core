@@ -188,9 +188,6 @@ function GiftCodesCard({
           <h3 id="server-admin-pro-codes-title">
             {t('serverAdmin.pro.codes.title')}
           </h3>
-          <p className="server-admin-muted">
-            {t('serverAdmin.pro.codes.body')}
-          </p>
         </div>
       </div>
 
@@ -451,7 +448,6 @@ export function ServerAdminProPanel({
   return (
     <>
       <header className="server-admin-panel-wide server-admin-pro-heading">
-        <p className="eyebrow">{t('serverAdmin.pro.eyebrow')}</p>
         <h2>{t('serverAdmin.pro.title')}</h2>
       </header>
       <div className="server-admin-pro-column">

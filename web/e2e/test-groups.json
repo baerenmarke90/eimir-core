@@ -798,12 +798,12 @@
     "server-admin-monitoring.spec.ts": {
       "disposition": "PR_CRITICAL",
       "baselineTests": 3,
-      "reason": "ServerAdmin monitoring (#2317): System > Monitoring opens with a calm empty history on a fresh installation, the range switch asks the server for 30 days and marks itself pressed, the alert mail switch and the separate alert push switch (#2314) each write exactly one settings change and keep it when another range is read; the Situation's no-backup item on Cloud leads to Monitoring; with history the error-rate, response-time and storage lines render in Compact 360/390/430 and Expanded 1280, Light/Dark with axe, reduced motion and 200 % text without horizontal overflow."
+      "reason": "ServerAdmin monitoring (#2317): System > Monitoring opens with a calm empty history on a fresh installation, the range switch asks the server for 30 days and marks itself pressed, the alert mail switch and the separate alert push switch (#2314) each write exactly one settings change and keep it when another range is read; the Situation's no-backup item on Cloud leads to Monitoring; with history the server errors read as a count with bars per bucket, the response time carries its verdict word and bars from zero with the peak labelled, the focused chart reads out one bucket from the keyboard, storage reads as a number with its change within a day and adds its history for 30 days, in Compact 360/390/430 and Expanded 1280, Light/Dark with axe, reduced motion and 200 % text without horizontal overflow."
     },
     "server-admin-people.spec.ts": {
       "disposition": "PR_CRITICAL",
-      "baselineTests": 2,
-      "reason": "ServerAdmin People and the Space file (#2324): People opens at one search and marks itself current, an email part finds the Space without showing any name, the Space file shows members by email, plan, storage by media type and history; the storage sheet warns below the current usage, saves an individual 80 GB quota once and the file shows it, and removing it brings the plan's storage back; the Space file and the storage sheet in Compact 360/390/430 and Expanded 1280, Light/Dark with axe, reduced motion and 200 % text without horizontal overflow, and the search results at 200 % text."
+      "baselineTests": 3,
+      "reason": "ServerAdmin Accounts and the Space file (#2324): the former search link lands on the one Accounts page, which marks itself current and shows a single search field above the Accounts and Spaces lists; one character asks for more, an email part finds the Space without showing any name and replaces the lists, and opening the result clears the search; the Space file shows members by email, plan, storage by media type and history; the storage sheet warns below the current usage, saves an individual 80 GB quota once and the file shows it, and removing it brings the plan's storage back; the Accounts list in Compact 360/390/430 and Expanded 1280, the Spaces list and the search results at 390, the Space file and the storage sheet in Compact 360/390/430 and Expanded 1280, all in Light/Dark with axe, reduced motion and 200 % text without horizontal overflow, and the search results at 200 % text."
     },
     "server-admin-pro.spec.ts": {
       "disposition": "PR_CRITICAL",
@@ -813,7 +813,7 @@
     "server-admin-situation.spec.ts": {
       "disposition": "PR_CRITICAL",
       "baselineTests": 4,
-      "reason": "ServerAdmin Situation and areas (#2315): the operator sees the summary and the Needs you queue (new reports with the plugin, failed jobs, a Space near its Cloud quota), opens failed jobs into System > Jobs with the area and page marked current and returns with Back; an old ?section=activity link lands in System > Activity; without the operator plugin there is no Help area and a calm empty queue; a missing worker signal never reads as available; Compact 360/390/430 bottom bar and Expanded 1280 side list in Light/Dark with axe, reduced motion and 200 % text without horizontal overflow."
+      "reason": "ServerAdmin Situation and areas (#2315): the operator sees one card whose heading counts what needs them, above its queue (new reports with the plugin, failed jobs, a Space near its Cloud quota), opens failed jobs into System > Jobs with the area and page marked current and returns with Back; an old ?section=activity link lands in System > Activity; without the operator plugin there is no Help area, the card says all is well without a queue, and the unprobed media store has no service tile; a missing worker signal never reads as available; Compact 360/390/430 bottom bar and Expanded 1280 side list in Light/Dark with axe, reduced motion and 200 % text without horizontal overflow."
     },
     "server-admin-support-reports.spec.ts": {
       "disposition": "PR_CRITICAL",

@@ -4,24 +4,47 @@ import type { ServerAdminApi } from '../api/generated/apis/ServerAdminApi';
 import type { ServerAdminMonitoring } from '../api/generated/models/ServerAdminMonitoring';
 import { formatBytes } from '../client/formatBytes';
 import { resolvedLocale, useTranslation } from '../i18n';
-import { Sparkline } from './Sparkline';
+import { EimirIcon } from './EimirIcon';
+import {
+  type HistoryChartPoint,
+  ServerAdminHistoryChart,
+} from './ServerAdminHistoryChart';
 import { UiState } from './UiState';
 
 type MonitoringRange = '24h' | '30d' | '90d';
 const RANGES: MonitoringRange[] = ['24h', '30d', '90d'];
 
-function errorRate(points: ServerAdminMonitoring['points']): number | null {
-  const requests = points.reduce((sum, point) => sum + point.requests, 0);
-  if (requests === 0) return null;
-  return points.reduce((sum, point) => sum + point.serverErrors, 0) / requests;
+/** A 95th percentile up to this many milliseconds reads as fast. */
+const FAST_MS = 250;
+/** Above this many milliseconds the page says slow. */
+const SLOW_MS = 1000;
+
+function speed(p95Ms: number): 'fast' | 'ok' | 'slow' {
+  return p95Ms <= FAST_MS ? 'fast' : p95Ms <= SLOW_MS ? 'ok' : 'slow';
 }
 
-function lastValue(values: Array<number | null>): number | null {
-  for (let index = values.length - 1; index >= 0; index -= 1) {
-    const value = values[index];
-    if (value !== null) return value;
-  }
-  return null;
+/** Stored bytes at the end of the range minus its start; null below two points. */
+export function storageChange(
+  points: ServerAdminMonitoring['points'],
+): number | null {
+  if (points.length < 2) return null;
+  const bytes = (point: ServerAdminMonitoring['points'][number]) =>
+    point.diskUsedBytes ?? point.storedBytes;
+  return bytes(points[points.length - 1]) - bytes(points[0]);
+}
+
+/**
+ * The response time most buckets of the range had: the median of their
+ * 95th percentiles. One slow hour moves the chart's peak, not this verdict.
+ */
+export function typicalResponseTime(
+  points: ServerAdminMonitoring['points'],
+): number | null {
+  const measured = points
+    .map((point) => point.p95Ms)
+    .filter((value): value is number => value !== null)
+    .sort((left, right) => left - right);
+  return measured.length ? measured[Math.floor(measured.length / 2)] : null;
 }
 
 /**
@@ -89,8 +112,37 @@ export function ServerAdminMonitoringPanel({ api }: { api: ServerAdminApi }) {
 
   const data = query.data;
   const points = data?.points ?? [];
-  const rate = errorRate(points);
-  const p95 = lastValue(points.map((point) => point.p95Ms));
+  const requests = points.reduce((sum, point) => sum + point.requests, 0);
+  const errors = points.reduce((sum, point) => sum + point.serverErrors, 0);
+  const p95 = typicalResponseTime(points);
+  const stored = storageChange(points);
+  const bucketTime = new Intl.DateTimeFormat(
+    resolvedLocale(),
+    range === '24h'
+      ? { weekday: 'short', hour: '2-digit', minute: '2-digit' }
+      : { day: 'numeric', month: 'short' },
+  );
+  const formatTime = (at: Date) => bucketTime.format(at);
+  const peakLabel = (value: string) =>
+    t('serverAdmin.monitoring.chartPeak', { value });
+  const milliseconds = (value: number | null) =>
+    value === null
+      ? t('serverAdmin.monitoring.noValue')
+      : t('serverAdmin.monitoring.milliseconds', {
+          value: number.format(value),
+        });
+  const errorPoints: HistoryChartPoint[] = points.map((point) => ({
+    at: point.at,
+    value: point.requests ? point.serverErrors : null,
+  }));
+  const responsePoints: HistoryChartPoint[] = points.map((point) => ({
+    at: point.at,
+    value: point.p95Ms,
+  }));
+  const storagePoints: HistoryChartPoint[] = points.map((point) => ({
+    at: point.at,
+    value: point.diskUsedBytes ?? point.storedBytes,
+  }));
 
   return (
     <section
@@ -142,46 +194,78 @@ export function ServerAdminMonitoringPanel({ api }: { api: ServerAdminApi }) {
           ) : (
             <div className="server-admin-monitoring-cards">
               <div className="server-admin-monitoring-card">
-                <span className="eyebrow">
-                  {t('serverAdmin.monitoring.errorRate')}
+                <span className="server-admin-monitoring-label">
+                  {t('serverAdmin.monitoring.errors')}
                 </span>
-                <strong>
-                  {rate === null
-                    ? t('serverAdmin.monitoring.noValue')
-                    : percent.format(rate)}
-                </strong>
-                <Sparkline
-                  tone="danger"
-                  label={t('serverAdmin.monitoring.errorRateTrend')}
-                  values={points.map((point) =>
-                    point.requests ? point.serverErrors / point.requests : null,
-                  )}
-                />
+                {requests === 0 ? (
+                  <strong>{t('serverAdmin.monitoring.noRequests')}</strong>
+                ) : errors === 0 ? (
+                  <>
+                    <strong className="server-admin-monitoring-verdict is-ok">
+                      <EimirIcon name="check" />
+                      {t('serverAdmin.monitoring.noErrors')}
+                    </strong>
+                    <span className="server-admin-muted">
+                      {t('serverAdmin.monitoring.requestCount', {
+                        count: requests,
+                      })}
+                    </span>
+                  </>
+                ) : (
+                  <>
+                    <strong>
+                      {t('serverAdmin.monitoring.errorCount', {
+                        count: errors,
+                      })}
+                    </strong>
+                    <span className="server-admin-muted">
+                      {t('serverAdmin.monitoring.errorDetail', {
+                        count: requests,
+                        share: percent.format(errors / requests),
+                      })}
+                    </span>
+                    <ServerAdminHistoryChart
+                      tone="danger"
+                      label={t('serverAdmin.monitoring.errorsTrend')}
+                      points={errorPoints}
+                      peakLabel={peakLabel}
+                      formatValue={(value) =>
+                        value === null
+                          ? t('serverAdmin.monitoring.noValue')
+                          : number.format(value)
+                      }
+                      formatTime={formatTime}
+                    />
+                  </>
+                )}
               </div>
               <div className="server-admin-monitoring-card">
-                <span className="eyebrow">
+                <span className="server-admin-monitoring-label">
                   {t('serverAdmin.monitoring.responseTime')}
                 </span>
-                <strong>
-                  {p95 === null
-                    ? t('serverAdmin.monitoring.noValue')
-                    : t('serverAdmin.monitoring.milliseconds', {
-                        value: number.format(p95),
-                      })}
+                <strong className="server-admin-monitoring-verdict">
+                  {milliseconds(p95)}
+                  {p95 === null ? null : (
+                    <span
+                      className={`server-admin-monitoring-speed is-${speed(p95)}`}
+                    >
+                      {t(`serverAdmin.monitoring.speed.${speed(p95)}`)}
+                    </span>
+                  )}
                 </strong>
-                <Sparkline
+                <ServerAdminHistoryChart
                   label={t('serverAdmin.monitoring.responseTrend')}
-                  values={points.map((point) => point.p95Ms)}
+                  points={responsePoints}
+                  peakLabel={peakLabel}
+                  formatValue={milliseconds}
+                  formatTime={formatTime}
                 />
-                <span className="server-admin-muted">
-                  {t('serverAdmin.monitoring.responseTimeHint')}
-                </span>
               </div>
             </div>
           )}
 
           <div className="server-admin-monitoring-storage">
-            <span className="eyebrow">
+            <span className="server-admin-monitoring-label">
               {t('serverAdmin.monitoring.storage')}
             </span>
             <strong>
@@ -195,14 +279,32 @@ export function ServerAdminMonitoringPanel({ api }: { api: ServerAdminApi }) {
                     total: formatBytes(data.storage.totalBytes),
                   })}
             </strong>
-            {points.length > 1 ? (
-              <Sparkline
+            {stored === null ? null : (
+              <span className="server-admin-muted">
+                {stored === 0
+                  ? t('serverAdmin.monitoring.storageUnchanged', {
+                      range: t(`serverAdmin.monitoring.ranges.${range}`),
+                    })
+                  : t('serverAdmin.monitoring.storageChange', {
+                      delta: `${stored > 0 ? '+' : '−'}${formatBytes(Math.abs(stored))}`,
+                      range: t(`serverAdmin.monitoring.ranges.${range}`),
+                    })}
+              </span>
+            )}
+            {/* Within a day the bars would all be the same height. */}
+            {range === '24h' ? null : (
+              <ServerAdminHistoryChart
                 label={t('serverAdmin.monitoring.storageTrend')}
-                values={points.map(
-                  (point) => point.diskUsedBytes ?? point.storedBytes,
-                )}
+                points={storagePoints}
+                peakLabel={peakLabel}
+                formatValue={(value) =>
+                  value === null
+                    ? t('serverAdmin.monitoring.noValue')
+                    : formatBytes(value)
+                }
+                formatTime={formatTime}
               />
-            ) : null}
+            )}
             {data.storage.fullInDays !== null &&
             data.storage.fullInDays !== undefined ? (
               <span className="server-admin-muted">
@@ -245,17 +347,10 @@ export function ServerAdminMonitoringPanel({ api }: { api: ServerAdminApi }) {
               <label htmlFor="server-monitoring-alerts">
                 <strong>{t('serverAdmin.monitoring.alertsLabel')}</strong>
               </label>
-              <span
-                id="server-monitoring-alerts-help"
-                className="server-admin-muted"
-              >
-                {t('serverAdmin.monitoring.alertsBody')}
-              </span>
             </span>
             <input
               id="server-monitoring-alerts"
               type="checkbox"
-              aria-describedby="server-monitoring-alerts-help"
               checked={alertsDraft ?? data.alertsEnabled}
               disabled={alerts.isPending}
               onChange={(event) => alerts.mutate(event.target.checked)}
@@ -272,17 +367,10 @@ export function ServerAdminMonitoringPanel({ api }: { api: ServerAdminApi }) {
               <label htmlFor="server-monitoring-push">
                 <strong>{t('serverAdmin.monitoring.pushLabel')}</strong>
               </label>
-              <span
-                id="server-monitoring-push-help"
-                className="server-admin-muted"
-              >
-                {t('serverAdmin.monitoring.pushBody')}
-              </span>
             </span>
             <input
               id="server-monitoring-push"
               type="checkbox"
-              aria-describedby="server-monitoring-push-help"
               checked={pushDraft ?? data.pushEnabled}
               disabled={push.isPending}
               onChange={(event) => push.mutate(event.target.checked)}
