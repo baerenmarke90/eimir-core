@@ -12,6 +12,7 @@ from starlette.types import ASGIApp, Message, Receive, Scope, Send
 from eimir.core.clock import now
 from eimir.core.ids import new_id
 from eimir.monitoring import requests as request_metrics
+from eimir.monitoring import server_errors
 from eimir.observability.context import (
     set_correlation_id,
     set_request_id,
@@ -23,6 +24,22 @@ _ACCESS_LOG = logging.getLogger("eimir.access")
 
 def _is_valid_request_id(value: str) -> bool:
     return bool(_REQUEST_ID_PATTERN.match(value))
+
+
+def _observe(
+    scope: Scope,
+    path: str,
+    status_code: int,
+    duration_ms: float,
+    raised: BaseException | None,
+    *,
+    with_route: bool,
+) -> None:
+    """Count the finished request; a server error also leaves its row."""
+    at = now()
+    request_metrics.observe(path, status_code, duration_ms, at)
+    if request_metrics.counts_path(path):
+        server_errors.observe(scope, status_code, at, raised=raised, with_route=with_route)
 
 
 class RequestIdMiddleware:
@@ -73,11 +90,13 @@ class RequestLoggingMiddleware:
 
         start_time = time.monotonic()
         status_code = 500
+        raised: BaseException | None = None
         path = scope.get("path", "")
         if re.fullmatch(r"/api/v1/spaces/[^/]+/gentle-prompts(?:/.*)?", path):
             # Own-use receipts and suggestion actions must not become a log-based
             # behavioral history. Request IDs and normal security checks remain.
-            # They still count, without their path, in the monitoring totals.
+            # They still count, without their path, in the monitoring totals,
+            # and a server error there is recorded without its route.
             async def counting_send(message: Message) -> None:
                 nonlocal status_code
                 if message["type"] == "http.response.start":
@@ -86,9 +105,17 @@ class RequestLoggingMiddleware:
 
             try:
                 await self.app(scope, receive, counting_send)
+            except BaseException as exc:
+                raised = exc
+                raise
             finally:
-                request_metrics.observe(
-                    path, status_code, (time.monotonic() - start_time) * 1000, now()
+                _observe(
+                    scope,
+                    path,
+                    status_code,
+                    (time.monotonic() - start_time) * 1000,
+                    raised,
+                    with_route=False,
                 )
             return
         method = scope.get("method", "")
@@ -101,9 +128,12 @@ class RequestLoggingMiddleware:
 
         try:
             await self.app(scope, receive, send_wrapper)
+        except BaseException as exc:
+            raised = exc
+            raise
         finally:
             duration_ms = round((time.monotonic() - start_time) * 1000, 2)
-            request_metrics.observe(path, status_code, duration_ms, now())
+            _observe(scope, path, status_code, duration_ms, raised, with_route=True)
             _ACCESS_LOG.info(
                 "%s %s -> %d (%.2fms)",
                 method,

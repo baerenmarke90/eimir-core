@@ -12267,6 +12267,69 @@
         "uq_rule_preferences_account_space_rule": "CREATE UNIQUE INDEX uq_rule_preferences_account_space_rule ON public.rule_preferences USING btree (account_id, space_id, rule_key)"
       }
     },
+    "server_error_events": {
+      "columns": {
+        "error_kind": {
+          "default": null,
+          "generated": null,
+          "identity": null,
+          "nullable": true,
+          "type": "character varying(128)"
+        },
+        "id": {
+          "default": null,
+          "generated": null,
+          "identity": null,
+          "nullable": false,
+          "type": "uuid"
+        },
+        "method": {
+          "default": null,
+          "generated": null,
+          "identity": null,
+          "nullable": false,
+          "type": "character varying(16)"
+        },
+        "occurred_at": {
+          "default": null,
+          "generated": null,
+          "identity": null,
+          "nullable": false,
+          "type": "timestamp with time zone"
+        },
+        "request_id": {
+          "default": null,
+          "generated": null,
+          "identity": null,
+          "nullable": true,
+          "type": "character varying(64)"
+        },
+        "route": {
+          "default": null,
+          "generated": null,
+          "identity": null,
+          "nullable": true,
+          "type": "character varying(255)"
+        },
+        "status": {
+          "default": null,
+          "generated": null,
+          "identity": null,
+          "nullable": false,
+          "type": "integer"
+        }
+      },
+      "constraints": {
+        "pk_server_error_events": {
+          "definition": "PRIMARY KEY (id)",
+          "kind": "p"
+        }
+      },
+      "indexes": {
+        "ix_server_error_events_occurred_at": "CREATE INDEX ix_server_error_events_occurred_at ON public.server_error_events USING btree (occurred_at)",
+        "pk_server_error_events": "CREATE UNIQUE INDEX pk_server_error_events ON public.server_error_events USING btree (id)"
+      }
+    },
     "shared_notes": {
       "columns": {
         "created_at": {

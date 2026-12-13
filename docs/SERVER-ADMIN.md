@@ -128,9 +128,11 @@ tiles while that is the case.
 ## Monitoring
 
 `GET /api/v1/server-admin/monitoring?range=24h|30d|90d` returns history points
-(hourly for 24 h, daily for 30/90 days), a storage summary and service states.
-The data comes from five tables that hold counts, bytes, durations, timestamps
-and job names only:
+(hourly for 24 h, daily for 30/90 days), the latest server errors of the range,
+a storage summary and service states. The data comes from six tables. Five hold
+counts, bytes, durations, timestamps and job names only; the sixth,
+`server_error_events`, also names the route and the request id of a failed
+request:
 
 - `worker_heartbeats`: each worker process writes its row every 60 seconds from
   a small thread, together with the last time its loop made progress. A process
@@ -147,6 +149,7 @@ and job names only:
   failed email and push deliveries); kept for 90 days.
 - `monitoring_alert_states`: see the alert job.
 - `backup_signals`: see [Backup signal](#backup-signal).
+- `server_error_events`: see [Latest server errors](#latest-server-errors).
 
 The storage summary shows the media filesystem's used and total bytes and a
 linear "full in" estimate when the local media store is used and usage rises.
@@ -157,6 +160,8 @@ The page reads the history as follows:
 - **Errors:** the number of 5xx responses in the range and their share of all
   requests, with one bar per bucket. A range without server errors says so in
   words and draws no chart; a range without requests says that instead.
+- **Latest server errors:** below the two cards, the newest failed requests of
+  the range; see [Latest server errors](#latest-server-errors).
 - **Response time:** the median of the buckets' 95th percentiles with a verdict
   word (fast up to 250 ms, fine up to 1000 ms, slow above), and one bar per
   bucket. The percentile comes from latency buckets, so its values are the
@@ -178,6 +183,49 @@ process a stable heartbeat name (default: the host name).
 turns the alert mails on or off, and `PUT /api/v1/server-admin/settings/monitoring-push`
 turns the same alerts as app push on or off (#2314); both are on by default and
 both changes are recorded in the privileged audit like the other settings.
+
+### Latest server errors
+
+The counters say how many responses failed; `server_error_events` says which.
+Each response with a status of 500 or above on a counted path (health probes
+are not counted) leaves one row:
+
+| Column | Content |
+| --- | --- |
+| `occurred_at` | when the response was sent |
+| `method` | the HTTP method |
+| `route` | the route as declared, for example `/api/v1/spaces/{space_id}/memories/{memory_id}`; never the requested path. Empty when no route matched, and for routes that are deliberately kept out of the access log |
+| `status` | the response status |
+| `error_kind` | the exception class of an unhandled error (`IntegrityError`), or the problem code of a handled one (`HTTP_503`); never a message |
+| `request_id` | the id the log line of the same request carries (`X-Request-ID`) |
+
+A row holds no path, query string, account, Space, message text or request
+content. The request id links it to the log line of the same request and to
+nothing else; the log is where the full cause stands, for as long as the
+operator keeps it.
+
+Recording never disturbs the request: the row is written from a background
+thread, and a row that cannot be written is dropped with a warning. It is
+bounded three ways: one API process records at most 20 errors of one minute
+(the counters stay exact), the hourly `monitoring_history` job drops rows after
+30 days, and it keeps at most the newest 5,000.
+
+The monitoring route returns the newest 50 errors of the chosen range, newest
+first. The page lists them below the two cards: a table on wide screens, one
+card per error on a phone. A range without server errors has no list. A range
+whose errors were counted before this table existed, or beyond the per-minute
+cap, says that no details were recorded.
+
+To find the cause, search the log of the API process for the request id (the
+service is `api` on Self-Hosted and `cloud-api` on eimir. Cloud):
+
+```sh
+docker compose --profile self-hosted --env-file .env logs api | grep 01a26eca-8fbf-7fa0-8ccb-b7fcd162610c
+```
+
+The log of a container ends with the container, so a redeploy that replaces it
+drops the cause while the row stays. Keep the log elsewhere (a Docker logging
+driver, journald) when causes must outlive a redeploy.
 
 ### Backup signal
 

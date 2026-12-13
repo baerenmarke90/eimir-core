@@ -49,8 +49,8 @@ export function typicalResponseTime(
 
 /**
  * System › Monitoring (ServerAdmin redesign part 2, #2317): history of the
- * chosen range, storage, which services still report, and the two alert
- * switches: mails and app push (#2314 part 2b).
+ * chosen range, the latest server errors (#101), storage, which services
+ * still report, and the two alert switches: mails and app push (#2314 part 2b).
  */
 export function ServerAdminMonitoringPanel({ api }: { api: ServerAdminApi }) {
   const { t } = useTranslation();
@@ -109,9 +109,16 @@ export function ServerAdminMonitoringPanel({ api }: { api: ServerAdminApi }) {
     dateStyle: 'short',
     timeStyle: 'short',
   });
+  // With seconds: the time is what the matching log line is found by.
+  const errorTime = new Intl.DateTimeFormat(resolvedLocale(), {
+    dateStyle: 'short',
+    timeStyle: 'medium',
+  });
 
   const data = query.data;
   const points = data?.points ?? [];
+  // A server from before this list existed sends none.
+  const latestErrors = data?.latestServerErrors ?? [];
   const requests = points.reduce((sum, point) => sum + point.requests, 0);
   const errors = points.reduce((sum, point) => sum + point.serverErrors, 0);
   const p95 = typicalResponseTime(points);
@@ -263,6 +270,72 @@ export function ServerAdminMonitoringPanel({ api }: { api: ServerAdminApi }) {
               </div>
             </div>
           )}
+
+          {latestErrors.length > 0 ? (
+            <div className="server-admin-monitoring-latest-errors">
+              <h3>{t('serverAdmin.monitoring.latestErrors')}</h3>
+              <div className="server-admin-table-scroll">
+                <table className="server-admin-table server-admin-table-cards">
+                  <thead>
+                    <tr>
+                      <th scope="col">
+                        {t('serverAdmin.monitoring.errorRequest')}
+                      </th>
+                      <th scope="col">
+                        {t('serverAdmin.monitoring.errorTime')}
+                      </th>
+                      <th scope="col">
+                        {t('serverAdmin.monitoring.errorKind')}
+                      </th>
+                      <th scope="col">
+                        {t('serverAdmin.monitoring.errorRequestId')}
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {latestErrors.map((error, index) => (
+                      <tr
+                        key={`${error.occurredAt.toISOString()}-${error.requestId ?? index}`}
+                      >
+                        <td>
+                          <strong className="server-admin-error-request">
+                            {error.route
+                              ? `${error.method} ${error.route}`
+                              : `${error.method} · ${t('serverAdmin.monitoring.errorRouteUnknown')}`}
+                          </strong>
+                        </td>
+                        <td data-label={t('serverAdmin.monitoring.errorTime')}>
+                          {errorTime.format(error.occurredAt)}
+                        </td>
+                        <td data-label={t('serverAdmin.monitoring.errorKind')}>
+                          {error.errorKind
+                            ? `${error.errorKind} · ${error.status}`
+                            : error.status}
+                        </td>
+                        <td
+                          data-label={t(
+                            'serverAdmin.monitoring.errorRequestId',
+                          )}
+                        >
+                          <span className="server-admin-row-meta">
+                            {error.requestId ??
+                              t('serverAdmin.monitoring.noValue')}
+                          </span>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          ) : errors > 0 ? (
+            <div className="server-admin-monitoring-latest-errors">
+              <h3>{t('serverAdmin.monitoring.latestErrors')}</h3>
+              <p className="server-admin-muted">
+                {t('serverAdmin.monitoring.latestErrorsNone')}
+              </p>
+            </div>
+          ) : null}
 
           <div className="server-admin-monitoring-storage">
             <span className="server-admin-monitoring-label">

@@ -1,17 +1,22 @@
 """Monitoring storage (ServerAdmin redesign part 2, #2317).
 
 Rows hold counts, bytes, durations and timestamps only: no route, account,
-Space or request identifiers ever reach these tables.
+Space or request identifiers ever reach these tables. The one exception is
+``server_error_events`` (#101), which names the route template and the request
+id of a failed request so that an operator can follow it up; it still holds no
+path, account, Space or content.
 """
 
 from __future__ import annotations
 
 from datetime import datetime
+from uuid import UUID
 
 from sqlalchemy import BigInteger, CheckConstraint, DateTime, Integer, String
 from sqlalchemy.dialects import postgresql
 from sqlalchemy.orm import Mapped, mapped_column
 
+from eimir.core.ids import new_id
 from eimir.db.base import Base
 
 WORKER_ROLES = ("worker", "video-worker")
@@ -73,6 +78,30 @@ class OperationalMetricHour(Base):
     failed_jobs: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
     failed_emails: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
     failed_pushes: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+
+
+class ServerErrorEvent(Base):
+    """One response with a status of 500 or above.
+
+    ``route`` is the route as declared (``/api/v1/memories/{memory_id}``),
+    never the requested path; ``error_kind`` is an exception class or a
+    problem code, never a message; ``request_id`` is the id the log line of
+    the same request carries.
+    """
+
+    __tablename__ = "server_error_events"
+
+    id: Mapped[UUID] = mapped_column(
+        postgresql.UUID(as_uuid=True), primary_key=True, default=new_id
+    )
+    occurred_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, index=True
+    )
+    method: Mapped[str] = mapped_column(String(16), nullable=False)
+    route: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    status: Mapped[int] = mapped_column(Integer, nullable=False)
+    error_kind: Mapped[str | None] = mapped_column(String(128), nullable=True)
+    request_id: Mapped[str | None] = mapped_column(String(64), nullable=True)
 
 
 class MonitoringAlertState(Base):

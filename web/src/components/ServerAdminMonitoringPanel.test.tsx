@@ -25,6 +25,7 @@ function data(
   return {
     range: '24h',
     points: [],
+    latestServerErrors: [],
     storage: { usedBytes: 0, totalBytes: null, fullInDays: null },
     services: [
       {
@@ -203,6 +204,77 @@ describe('ServerAdminMonitoringPanel', () => {
     expect(
       screen.getByRole('slider', { name: monitoring.errorsTrend }),
     ).toBeTruthy();
+  });
+
+  it('lists the latest server errors with route, kind and request id', async () => {
+    renderPanel(
+      vi.fn().mockResolvedValue(
+        data({
+          points: [point('2026-11-26T09:00:00Z', { serverErrors: 2 })],
+          latestServerErrors: [
+            {
+              occurredAt: new Date('2026-11-26T09:41:07Z'),
+              method: 'POST',
+              route: '/api/v1/spaces/{space_id}/memories',
+              status: 500,
+              errorKind: 'IntegrityError',
+              requestId: 'req-42',
+            },
+            {
+              occurredAt: new Date('2026-11-26T09:12:30Z'),
+              method: 'GET',
+              route: null,
+              status: 503,
+              errorKind: null,
+              requestId: null,
+            },
+          ],
+        }),
+      ),
+    );
+
+    expect(
+      await screen.findByRole('heading', { name: monitoring.latestErrors }),
+    ).toBeTruthy();
+    const [, first, second] = screen.getAllByRole('row');
+    expect(first.textContent).toContain(
+      'POST /api/v1/spaces/{space_id}/memories',
+    );
+    expect(first.textContent).toContain('IntegrityError · 500');
+    expect(first.textContent).toContain('req-42');
+    expect(second.textContent).toContain(
+      `GET · ${monitoring.errorRouteUnknown}`,
+    );
+    expect(second.textContent).toContain('503');
+    expect(screen.queryByText(monitoring.latestErrorsNone)).toBeNull();
+  });
+
+  it('says so when errors were counted but none was recorded', async () => {
+    renderPanel(
+      vi.fn().mockResolvedValue(
+        data({
+          points: [point('2026-11-26T09:00:00Z', { serverErrors: 4 })],
+        }),
+      ),
+    );
+
+    expect(await screen.findByText(monitoring.latestErrorsNone)).toBeTruthy();
+    expect(screen.queryByRole('table')).toBeNull();
+  });
+
+  it('shows no list of errors when the range had none', async () => {
+    renderPanel(
+      vi.fn().mockResolvedValue(
+        data({
+          points: [point('2026-11-26T09:00:00Z', { serverErrors: 0 })],
+        }),
+      ),
+    );
+
+    expect(await screen.findByText(monitoring.noErrors)).toBeTruthy();
+    expect(
+      screen.queryByRole('heading', { name: monitoring.latestErrors }),
+    ).toBeNull();
   });
 
   it('says so when the range had no requests', async () => {

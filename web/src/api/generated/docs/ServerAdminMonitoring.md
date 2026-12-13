@@ -7,6 +7,7 @@
 Name | Type
 ------------ | -------------
 `alertsEnabled` | boolean
+`latestServerErrors` | [Array&lt;ServerAdminServerError&gt;](ServerAdminServerError.md)
 `points` | [Array&lt;ServerAdminMonitoringPoint&gt;](ServerAdminMonitoringPoint.md)
 `pushEnabled` | boolean
 `range` | string
@@ -21,6 +22,7 @@ import type { ServerAdminMonitoring } from ''
 // TODO: Update the object below with actual values
 const example = {
   "alertsEnabled": null,
+  "latestServerErrors": null,
   "points": null,
   "pushEnabled": null,
   "range": null,

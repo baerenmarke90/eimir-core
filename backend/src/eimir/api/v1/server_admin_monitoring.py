@@ -1,7 +1,8 @@
 """ServerAdmin monitoring history and service states (redesign part 2, #2317).
 
-Reads only the aggregate monitoring tables and heartbeat rows: counts, bytes,
-durations and timestamps. Nothing here can reach couple content.
+Reads only the monitoring tables and heartbeat rows: counts, bytes, durations,
+timestamps and, for a failed request, its route template, error kind and
+request id (#101). Nothing here can reach couple content.
 """
 
 from __future__ import annotations
@@ -18,7 +19,7 @@ from eimir.api.deps import CurrentServerAdmin, DbSession
 from eimir.api.errors import problem_responses
 from eimir.api.schema import ApiModel
 from eimir.core.clock import now
-from eimir.monitoring import heartbeat
+from eimir.monitoring import heartbeat, server_errors
 from eimir.monitoring.models import OperationalMetricHour
 from eimir.monitoring.status import (
     backup_status,
@@ -35,6 +36,8 @@ _RANGES: dict[MonitoringRange, timedelta] = {
     "30d": timedelta(days=30),
     "90d": timedelta(days=90),
 }
+LATEST_SERVER_ERRORS = 50
+"""How many of the newest server errors of the range the page lists."""
 
 
 class ServerAdminMonitoringPoint(ApiModel):
@@ -64,9 +67,21 @@ class ServerAdminServiceState(ApiModel):
     last_seen_at: datetime | None
 
 
+class ServerAdminServerError(ApiModel):
+    """One failed request: where and how it failed, never who made it."""
+
+    occurred_at: datetime
+    method: str
+    route: str | None
+    status: int
+    error_kind: str | None
+    request_id: str | None
+
+
 class ServerAdminMonitoring(ApiModel):
     range: MonitoringRange
     points: list[ServerAdminMonitoringPoint]
+    latest_server_errors: list[ServerAdminServerError]
     storage: ServerAdminMonitoringStorage
     services: list[ServerAdminServiceState]
     alerts_enabled: bool
@@ -174,6 +189,17 @@ def get_server_admin_monitoring(
     return ServerAdminMonitoring(
         range=range_,
         points=points,
+        latest_server_errors=[
+            ServerAdminServerError(
+                occurred_at=error.occurred_at,
+                method=error.method,
+                route=error.route,
+                status=error.status,
+                error_kind=error.error_kind,
+                request_id=error.request_id,
+            )
+            for error in server_errors.latest(session, at - _RANGES[range_], LATEST_SERVER_ERRORS)
+        ],
         storage=_storage(points),
         services=[
             ServerAdminServiceState(key="worker", status=worker_status, last_seen_at=worker_seen),
