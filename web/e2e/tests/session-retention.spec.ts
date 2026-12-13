@@ -363,3 +363,121 @@ for (const rejected of [false, true]) {
     }
   });
 }
+
+test('a second tab opens signed in and the tabs sign out together', async ({
+  context,
+  page,
+}) => {
+  const retainedKey = 'eimir-session-retained-v1';
+  let refreshes = 0;
+  let signOuts = 0;
+  await context.route('**/api/v1/**', async (route) => {
+    if (await fulfillDefaultAppIcon(route)) return;
+    if (await fulfillUnconfiguredPhotoSources(route)) return;
+    const path = new URL(route.request().url()).pathname;
+    const json = (body: unknown, status = 200) =>
+      route.fulfill({ status, json: body });
+    if (
+      path === '/api/v1/instance/status' ||
+      path === '/api/v1/auth/instance-access'
+    ) {
+      return json({
+        maintenanceMode: false,
+        registrationAvailable: true,
+        accountCreation: 'self_service',
+        selfServiceSignupAvailable: true,
+        auth: {
+          localPassword: false,
+          magicLink: true,
+          oidc: false,
+          passkey: false,
+        },
+      });
+    }
+    if (path === '/api/v1/auth/refresh') {
+      refreshes += 1;
+      return json({ code: 'UNAUTHENTICATED', title: 'Unavailable' }, 401);
+    }
+    if (path === '/api/v1/auth/sign-out') {
+      signOuts += 1;
+      return route.fulfill({ status: 204 });
+    }
+    if (path === '/api/v1/auth/me') return json(account);
+    if (path === '/api/v1/auth/capabilities')
+      return json({ serverAdmin: false });
+    if (path === '/api/v1/auth/memberships')
+      return json([
+        { accountId: account.id, spaceId, status: 'ACTIVE', role: 'MEMBER' },
+      ]);
+    const space = {
+      id: spaceId,
+      createdAt: '2026-10-01T12:00:00Z',
+      partners: [account],
+    };
+    if (path === '/api/v1/spaces') return json([space]);
+    if (path === `/api/v1/spaces/${spaceId}`) return json(space);
+    if (path.includes('/profile-identity/'))
+      return json({
+        accountId: account.id,
+        displayName: 'Alex',
+        profileAttachmentId: null,
+        version: 1,
+      });
+    if (path.endsWith('/partner-nickname'))
+      return json({ nickname: null, version: 0 });
+    return json({ code: 'NOT_FOUND', title: 'Not found' }, 404);
+  });
+  await page.goto('/');
+  await page.evaluate(
+    ({ account, spaceId, sessionKey }) => {
+      window.sessionStorage.setItem(
+        sessionKey,
+        JSON.stringify({
+          account,
+          spaceId,
+          tokens: {
+            accessToken: 'first-tab-access',
+            refreshToken: 'first-tab-refresh',
+            accessExpiresAt: new Date(Date.now() + 3_600_000).toISOString(),
+            refreshExpiresAt: new Date(Date.now() + 86_400_000).toISOString(),
+          },
+        }),
+      );
+    },
+    { account, spaceId, sessionKey },
+  );
+  await page.goto('/more/settings');
+  await expect(page.locator('.product-shell')).toBeVisible();
+  await expect
+    .poll(() => page.evaluate((key) => localStorage.getItem(key), retainedKey))
+    .not.toBeNull();
+
+  // A new tab has no copy of its own: it starts from the retained session.
+  const second = await context.newPage();
+  await second.setViewportSize({ width: 390, height: 844 });
+  await second.goto('/more');
+  await expect(second.locator('.product-shell')).toBeVisible();
+  expect(
+    await second.evaluate(
+      (key) => JSON.parse(sessionStorage.getItem(key)!).tokens.refreshToken,
+      sessionKey,
+    ),
+  ).toBe('first-tab-refresh');
+
+  await second.getByRole('button', { name: de.header.logout }).click();
+  await expect.poll(() => signOuts).toBe(1);
+  await expect(second.locator('.product-shell')).toHaveCount(0);
+
+  // The first tab follows without a reload, and a third tab opens signed out.
+  await expect(page.locator('.product-shell')).toHaveCount(0);
+  await expect
+    .poll(() => page.evaluate((key) => sessionStorage.getItem(key), sessionKey))
+    .toBeNull();
+  const third = await context.newPage();
+  await third.goto('/more/settings');
+  await expect(third.locator('.product-shell')).toHaveCount(0);
+  expect(
+    await third.evaluate((key) => localStorage.getItem(key), retainedKey),
+  ).toBeNull();
+  expect(refreshes).toBe(0);
+});

@@ -1006,8 +1006,8 @@ rejected both by domain validation and by direct ORM binding.
 The current instance-scoped session envelope is durably retained only on Android,
 in app-private no-backup storage encrypted with Android Keystore AES/GCM. The
 configured API base URL binds both the file namespace and authenticated
-ciphertext; another instance cannot decrypt that envelope. No plaintext durable
-Web-storage fallback is used, and browser/PWA credentials remain tab-scoped.
+ciphertext; another instance cannot decrypt that envelope. The native apps use no
+plaintext durable Web-storage fallback. Browsers follow their own rule, below.
 
 The Web session facade serializes writes, persists refresh rotation before
 returning it, clears on sign-out or definitive 401, and guards late native reads
@@ -1016,6 +1016,43 @@ failure does not discard the credential. Foreground/reconnect checks and bounded
 transport retry maintain the existing 15-minute access / 60-day sliding refresh /
 180-day hard session-family policy. This feature does not issue non-expiring
 tokens, bypass revocation or extend the backend's absolute family lifetime.
+
+### Browser credential retention (#103)
+
+A browser stays signed in until sign-out (Product Owner decision, 2026-12-13).
+This replaces the earlier rule that browser/PWA credentials are tab-scoped, under
+which every new tab and every browser start asked for a new sign-in.
+
+Each tab still works from its own copy in `sessionStorage`. The Web session
+facade keeps one more copy of the same record (account view, tokens, Space id)
+in the origin's `localStorage`. A new tab or a restarted browser starts from it
+when its refresh credential has not expired; an expired or unreadable copy is
+removed. The native apps and demo mode never read or write it.
+
+- **Exposure.** Scripts of the origin could already read the tab copy; the
+  Content-Security-Policy is unchanged. What changes is retention on the device:
+  whoever opens the same browser profile later is signed in. Sign-out is the
+  control on a shared computer, and the server's sliding and absolute limits,
+  revocation, replay detection and recent-authentication requirements still
+  apply.
+- **Sign-out.** Sign-out, account deletion and a definitive 401/403 remove the
+  retained copy of that account. Other open tabs of the account end their
+  session when they see it removed. An account signed in from another tab keeps
+  its own copy.
+- **Rotation across tabs.** The server revokes a session family when a consumed
+  refresh token is presented again. One tab at a time refreshes, under a Web Lock
+  of the origin, and looks at the retained copy first: a generation another tab
+  stored is taken over instead of sending the old token. A tab that missed a
+  rotation takes the current generation before it refreshes or stores session
+  metadata, and never writes its older tokens over newer ones.
+- **Unavailable storage.** When `localStorage` is unavailable or refuses a
+  write, the tab keeps its tab-scoped session and stops using the retained copy
+  for that page load.
+
+A cookie that scripts cannot read (`HttpOnly`) for the refresh credential was
+considered. It needs new server routes, CSRF protection and a rule for
+Self-Hosted setups whose API has another origin, and remains a possible later
+hardening.
 
 The place picker and Memory map load vector basemap data from OpenFreeMap only
 after explicit map intent, with a visible service notice and attribution. The

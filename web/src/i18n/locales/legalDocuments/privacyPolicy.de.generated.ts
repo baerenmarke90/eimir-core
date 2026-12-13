@@ -4,14 +4,14 @@ import type { LegalDocument } from '../../../legal/legalDocument';
 export const privacyPolicyDe: LegalDocument = {
   document: 'privacy-policy',
   locale: 'de-DE',
-  version: '2026-12-11',
+  version: '2026-12-13',
   status: 'published',
   title: 'Datenschutzhinweise für eimir.',
   placeholders: [],
   blocks: [
     {
       kind: 'paragraph',
-      content: [{ kind: 'text', text: 'Fassung vom 11. Dezember 2026' }],
+      content: [{ kind: 'text', text: 'Fassung vom 13. Dezember 2026' }],
     },
     {
       kind: 'heading',
@@ -985,7 +985,7 @@ export const privacyPolicyDe: LegalDocument = {
             [
               {
                 kind: 'text',
-                text: 'deine Anmeldung, in der Web-App im Sitzungsspeicher des Browsers, bis du dich abmeldest oder den Tab schließt, und in der Android-App verschlüsselt mit einem Schlüssel aus dem Schlüsselspeicher deines Geräts,',
+                text: 'deine Anmeldung: in der Web-App im Speicher des Browsers, bis du dich abmeldest. Sie bleibt erhalten, wenn du den Tab oder den Browser schließt; an einem Gerät, das auch andere nutzen, melde dich deshalb ab. Ist die Sitzung abgelaufen (Abschnitt 3), entfernt eimir. die Anmeldung beim nächsten Öffnen. In der Android-App liegt sie verschlüsselt mit einem Schlüssel aus dem Schlüsselspeicher deines Geräts,',
               },
             ],
             [

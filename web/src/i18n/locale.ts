@@ -1,4 +1,8 @@
 import {
+  restoreRetainedSession,
+  TAB_SESSION_KEY,
+} from '../client/browserSessionRetention';
+import {
   localeCatalog,
   type SupportedLocale,
   supportedLocales,
@@ -6,7 +10,7 @@ import {
 
 export const DEFAULT_LOCALE = 'de';
 export const AUTOMATIC_LANGUAGE = 'auto';
-export const SESSION_LANGUAGE_KEY = 'eimir-session-v1';
+export const SESSION_LANGUAGE_KEY = TAB_SESSION_KEY;
 export const SESSION_LANGUAGE_EVENT = 'eimir:session-language';
 
 export function resolveSupportedLocale(
@@ -65,6 +69,8 @@ export function languageName(locale: string, displayLocale: string): string {
 /** Only the currently signed-in session may supply an override at first paint. */
 export function initialLanguage(): SupportedLocale {
   if (typeof window !== 'undefined') {
+    // A new tab of a signed-in browser paints in the account's language.
+    restoreRetainedSession();
     try {
       const stored = JSON.parse(
         window.sessionStorage.getItem(SESSION_LANGUAGE_KEY) ?? 'null',

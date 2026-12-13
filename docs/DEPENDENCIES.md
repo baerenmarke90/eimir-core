@@ -508,9 +508,10 @@ The wrapper adds **no** direct Room, WorkManager, Kotlin, or Compose dependency.
 holds no independent product state: cache and read models live in the Web client.
 The current Android session envelope is retained in app-private no-backup storage
 using Android Keystore, standard AES/GCM and AtomicFile through the bounded
-`NativeSessionStorage` Capacitor adapter (#1357). No dependency is added. Web/PWA
-credentials remain sessionStorage-only, and the existing Web session facade owns
-credential rotation, logout and expiry.
+`NativeSessionStorage` Capacitor adapter (#1357). No dependency is added. In the
+native apps the WebView copy stays sessionStorage-only; browsers also retain the
+session in `localStorage` (#103, platform storage and Web Locks, no dependency).
+The existing Web session facade owns credential rotation, logout and expiry.
 The shared push bridge binds native work to an opaque activation ID and a local
 Account/API-instance snapshot; FCM's installation ID is a transport target, never
 the Account identity. The authenticated Web client owns registration/revocation.
