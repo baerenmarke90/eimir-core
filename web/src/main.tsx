@@ -13,7 +13,10 @@ import { isNativeSessionStorageAvailable } from './client/nativeSessionStorage';
 import { startNativeSystemTheme } from './client/nativeSystemTheme';
 import { startSystemColors } from './client/systemColors';
 import { planPathFromCalendarLink } from './client/routes';
-import { restoreNativeSession } from './client/sessionPersistence';
+import {
+  observeRetainedSession,
+  restoreNativeSession,
+} from './client/sessionPersistence';
 import { useControlPressFeedback } from './client/useControlPressFeedback';
 import { useFloatingCreateScrollTuck } from './client/useFloatingCreateScrollTuck';
 import { useStatusBarScrim } from './client/useStatusBarScrim';
@@ -92,6 +95,9 @@ const queryClient = new QueryClient({
 const nativeRestoration = isNativeSessionStorageAvailable()
   ? restoreNativeSession()
   : null;
+// A browser follows the session of its other tabs; the native apps and the
+// demo keep no retained session and observe nothing.
+observeRetainedSession();
 
 const demoMode = isDemoModeConfigured();
 // The demo Space stores its sample content in German; other interface

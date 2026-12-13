@@ -417,7 +417,8 @@ available; a definitive 401/403 ends the session. The backend's 60-day sliding
 inactivity window and 180-day absolute session-family limit remain authoritative,
 as do explicit revocation, replay detection and recent-auth requirements.
 
-Browser/PWA sessions retain their existing tab-scoped sessionStorage behavior.
+Browser/PWA sessions are retained by the browser rule in `docs/SECURITY.md`
+(#103), which the native apps do not use.
 Real Android process restart, in-place update, logout/relaunch and Keystore
 failure acceptance must still be checked on a device; JVM cryptography and Web
 bridge tests do not establish those physical outcomes.

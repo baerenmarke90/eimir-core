@@ -59,7 +59,9 @@ class ProjectIdentityMigrationContractTest(unittest.TestCase):
         self.assertFalse((ROOT / "capacitor-android").exists())
         self.assertFalse((android / "api" / "generated").exists())
         self.assertFalse(
-            (android / "app/src/main/java/de/eimir/app/LegacyNativeDataCleanup.java").exists()
+            (
+                android / "app/src/main/java/de/eimir/app/LegacyNativeDataCleanup.java"
+            ).exists()
         )
         main_activity = read("android/app/src/main/java/de/eimir/app/MainActivity.java")
         self.assertNotIn("LegacyNativeDataCleanup", main_activity)
@@ -67,10 +69,16 @@ class ProjectIdentityMigrationContractTest(unittest.TestCase):
     def test_browser_state_has_canonical_write_and_legacy_read_keys(self) -> None:
         session = read("web/src/client/sessionPersistence.ts")
         locale = read("web/src/i18n/locale.ts")
-        self.assertIn("SESSION_LANGUAGE_KEY = 'eimir-session-v1'", locale)
+        # The key names live with the retained browser session (#103); the
+        # session facade and the first-paint language read the same constants.
+        retention = read("web/src/client/browserSessionRetention.ts")
+        self.assertIn("TAB_SESSION_KEY = 'eimir-session-v1'", retention)
+        self.assertIn("LEGACY_TAB_SESSION_KEY = 'sidebyside-session-v1'", retention)
+        self.assertIn("RETAINED_SESSION_KEY = 'eimir-session-retained-v1'", retention)
+        self.assertIn("SESSION_LANGUAGE_KEY = TAB_SESSION_KEY", locale)
         self.assertIn("SESSION_STORAGE_KEY = SESSION_LANGUAGE_KEY", session)
         self.assertIn("from '../i18n/locale'", session)
-        self.assertIn("LEGACY_SESSION_STORAGE_KEY = 'sidebyside-session-v1'", session)
+        self.assertIn("LEGACY_SESSION_STORAGE_KEY = LEGACY_TAB_SESSION_KEY", session)
         self.assertIn("setItem(SESSION_STORAGE_KEY", session)
         self.assertIn("removeItem(LEGACY_SESSION_STORAGE_KEY", session)
 

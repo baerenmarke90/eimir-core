@@ -31,7 +31,9 @@
   let explicit;
   try {
     const stored = JSON.parse(
-      sessionStorage.getItem('eimir-session-v1') || 'null',
+      sessionStorage.getItem('eimir-session-v1') ||
+        localStorage.getItem('eimir-session-retained-v1') ||
+        'null',
     );
     if (
       stored?.account?.id &&

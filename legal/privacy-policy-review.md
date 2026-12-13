@@ -12,6 +12,8 @@ Version `2026-12-10` adds App Store purchases (§§ 18, 20, 21.6, 22); see
 [App Store purchases (2026-12-10)](#app-store-purchases-2026-12-10).
 Version `2026-12-11` adds iOS push notifications through APNs (§§ 12.3, 12.5, 20, 21.6); see
 [iOS push notifications (2026-12-11)](#ios-push-notifications-2026-12-11).
+Version `2026-12-13` describes that a browser stays signed in (§ 15.2); see
+[Browser sign-in retention (2026-12-13)](#browser-sign-in-retention-2026-12-13).
 This file is not legal advice and is not shown to users. It records where each
 statement comes from, which facts the operator must supply and which decisions
 are open, so that the reviewer can check the draft against the product instead
@@ -70,7 +72,7 @@ Where a feature is not yet available, the draft says so explicitly.
 | 12 | Push on Android only (no browser Web Push): FCM wake payload `type`+`activationId`, or UnifiedPush; auto-init off; FID cleanup; Google's 180-day deletion statement | `docs/PRIVACY-MODEL.md` (#565), `android/app/build.gradle`, `AndroidManifest.xml` |
 | 13 | Link previews: explicit action, server-side fetch, nothing persisted | `backend/src/eimir/api/v1/link_previews.py` |
 | 14 | Copy on request (draft-12, ADR 0020; personal copy includes own support reports and replies, #2245): free, machine-readable, shared and personal scopes, credentials and one-time messages not included; the self-service Transfer Bundle and its 24-hour export files are gone | `docs/decisions/0020-remove-transfer-bundle-self-service.md`, `docs/FREEMIUM-FEATURE-MATRIX.md` |
-| 15 | Browser storage: session in `sessionStorage` (Android: Keystore-encrypted); IndexedDB read cache of shared content and drafts, each at most seven days; image cache bounded to 2000 items (Android: every image AES-GCM sealed under a Keystore-wrapped per-login key); small `localStorage` preferences; service worker caches static files only; everything cleared on sign-out; Android `allowBackup=false` | `web/src/client/sessionPersistence.ts`, `productReadCache.ts`, `durableMediaStore.ts`, `memoryDiaryDraft.ts`, `web/public/service-worker.js`, `NativeSessionStoragePlugin.java` |
+| 15 | Browser storage: session in `sessionStorage` and, in browsers, retained in `localStorage` until sign-out (Android: Keystore-encrypted); IndexedDB read cache of shared content and drafts, each at most seven days; image cache bounded to 2000 items (Android: every image AES-GCM sealed under a Keystore-wrapped per-login key); small `localStorage` preferences; service worker caches static files only; everything cleared on sign-out; Android `allowBackup=false` | `web/src/client/sessionPersistence.ts`, `browserSessionRetention.ts`, `productReadCache.ts`, `durableMediaStore.ts`, `memoryDiaryDraft.ts`, `web/public/service-worker.js`, `NativeSessionStoragePlugin.java` |
 | 16 | Application access log: method, path, status, duration, request ID; no IP or payload. The Web nginx disables its access log for API and health routes; static file requests use the stock log format, and the ingress may log client IPs | `backend/src/eimir/observability/middleware.py`, `web/nginx.conf` |
 | 16 | Rate limiting: SHA-256 of the lower-cased key (email or IPv4 / IPv6 /64), pruned after one day | `backend/src/eimir/auth/rate_limit.py`, `passkey_abuse.py` |
 | 16 | Restore re-applies accepted Account deletions from a pseudonymous journal before traffic resumes; the journal is kept as long as older backups exist | `docs/m6/ACCOUNT-DELETION-RETENTION.md` § 7 |
@@ -231,6 +233,29 @@ mirroring Google Play. Version `2026-12-10` describes it:
 - Worded conditionally („Wird dir … angeboten“): the App Store channel is off until the operator
   configures it; the Apple Developer account does not exist yet. The effective date moves to the
   merge day if the change merges on another day.
+
+## Browser sign-in retention (2026-12-13)
+
+§ 15.2 said the Web app keeps the sign-in in the browser's session storage until sign-out or
+until the tab is closed. Since #103 a browser stays signed in until sign-out (Product Owner
+decision, 2026-12-13). Version `2026-12-13` describes it:
+
+- The Web app keeps the session record (account view, tokens, Space id) in the origin's
+  `localStorage` in addition to the tab's `sessionStorage`. Closing the tab or the browser keeps
+  it. Sign-out, account deletion and a rejected refresh remove it; a record whose refresh
+  credential has expired is removed on the next page load. Source:
+  `web/src/client/browserSessionRetention.ts`, `web/src/client/sessionPersistence.ts`.
+- The session lifetime is unchanged and already stated in § 3.4 and § 22 (60 days without use,
+  180 days at most); § 15.2 points to § 3.
+- The sentence advises signing out on a device other people use. That is guidance, not a
+  description of processing.
+- The native apps and demo mode do not use the retained record. The sentence still names only
+  the Android app for the encrypted native storage; the iOS app is not named there. That gap is
+  older than this version and is left for a separate change.
+- No recipient, purpose or category of data changes: the record stays on the person's device.
+  Whether this is a material change under § 25, which promises notice in advance, is a Product
+  Owner decision; this version gives no separate notice.
+- The effective date moves to the merge day if the change merges on another day.
 
 ## iOS push notifications (2026-12-11)
 

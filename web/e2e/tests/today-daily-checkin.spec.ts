@@ -1228,7 +1228,9 @@ test('a hidden partner value never arrives, reduced motion shows values at once'
   });
   await reduced.emulateMedia({ reducedMotion: 'reduce' });
   await reduced.setViewportSize({ width: 390, height: 844 });
-  await signIn(reduced);
+  // A second tab of the same browser opens signed in (#103).
+  await reduced.goto('/today');
+  await expect(reduced).toHaveURL(/\/today$/);
   await expect(
     reduced
       .getByTestId('wir-checkin-partner-badge')

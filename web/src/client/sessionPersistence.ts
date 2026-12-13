@@ -8,6 +8,17 @@ import {
   hasNativeVideoTransfers,
   observeNativeVideoTransfers,
 } from './backgroundVideoUploads';
+import {
+  clearRetainedSession,
+  isSessionRetained,
+  LEGACY_TAB_SESSION_KEY,
+  RETAINED_SESSION_KEY,
+  readRetainedSession,
+  restoreRetainedSession,
+  retainedIdentity,
+  SESSION_REFRESH_LOCK,
+  writeRetainedSession,
+} from './browserSessionRetention';
 import { loadReferenceClientConfig } from './config';
 import { clearDiaryBackgroundPreferences } from './diaryBackground';
 import { clearFailureReference } from './failureReference';
@@ -29,7 +40,7 @@ import { clearWirDistanceSeen } from './wirDistanceSeen';
 import { clearWirReelStylePreferences } from './wirReelStyle';
 
 export const SESSION_STORAGE_KEY = SESSION_LANGUAGE_KEY;
-export const LEGACY_SESSION_STORAGE_KEY = 'sidebyside-session-v1';
+export const LEGACY_SESSION_STORAGE_KEY = LEGACY_TAB_SESSION_KEY;
 
 const inFlightRefreshes = new Map<string, Promise<TokenView>>();
 let nativeWrites: Promise<void> = Promise.resolve();
@@ -43,6 +54,11 @@ export type SessionOwner = {
   refreshApiBaseUrl?: string;
 };
 let sessionOwner: SessionOwner | null = null;
+/**
+ * Refresh tokens this page has seen rotated away. With several tabs a late
+ * write can carry one that is more than one generation old.
+ */
+const consumedRefreshTokens = new Set<string>();
 const refreshListeners = new Set<
   (tokens: TokenView | null, previousRefreshToken: string) => void
 >();
@@ -194,6 +210,14 @@ export type StoredSession = {
 };
 
 export function storeSession(session: StoredSession): Promise<void> {
+  const known = loadStoredSession();
+  // A write on this tab's own generation carries metadata, not a new sign-in.
+  // Another tab may have rotated since; its tokens must survive this write.
+  if (
+    known?.account.id === session.account.id &&
+    known.tokens.refreshToken === session.tokens.refreshToken
+  )
+    adoptRetainedGeneration();
   const current = loadStoredSession();
   if (
     current?.account.id === session.account.id &&
@@ -218,6 +242,12 @@ export function storeSession(session: StoredSession): Promise<void> {
     currentSessionTokens(sessionOwner)
   ) {
     session = { ...session, tokens: sessionOwner.tokens };
+  }
+  if (
+    current?.account.id === session.account.id &&
+    consumedRefreshTokens.has(session.tokens.refreshToken)
+  ) {
+    session = { ...session, tokens: current.tokens };
   }
   return persistSession(session);
 }
@@ -261,6 +291,8 @@ function persistSession(
       spaceId: session.spaceId ?? null,
     });
     window.sessionStorage.setItem(SESSION_STORAGE_KEY, serialized);
+    writeRetainedSession(serialized);
+    if (rotatedFrom) consumedRefreshTokens.add(rotatedFrom);
     window.dispatchEvent?.(new Event(SESSION_LANGUAGE_EVENT));
     if (
       sessionOwner?.accountId === session.account.id &&
@@ -297,6 +329,7 @@ function persistSession(
 
 export function loadStoredSession(): StoredSession | null {
   if (typeof window === 'undefined' || !window.sessionStorage) return null;
+  restoreRetainedSession();
   try {
     const canonical = window.sessionStorage.getItem(SESSION_STORAGE_KEY);
     const raw =
@@ -344,16 +377,129 @@ export function clearStoredSession(): Promise<void> {
   clearFailureReference();
   clearRetrospectiveDismissal();
   sessionOwner = null;
+  consumedRefreshTokens.clear();
   try {
     if (typeof window !== 'undefined') {
+      const outgoing =
+        window.sessionStorage?.getItem(SESSION_STORAGE_KEY) ??
+        window.sessionStorage?.getItem(LEGACY_SESSION_STORAGE_KEY) ??
+        null;
       window.sessionStorage?.removeItem(SESSION_STORAGE_KEY);
       window.sessionStorage?.removeItem(LEGACY_SESSION_STORAGE_KEY);
+      forgetRetainedSession(outgoing);
       window.dispatchEvent?.(new Event(SESSION_LANGUAGE_EVENT));
     }
   } catch {
     // Storage might be disabled in restrictive environments.
   }
   return persistNativeSnapshot(null);
+}
+
+/**
+ * Sign-out ends the retained session of the account that signs out. Another
+ * account signed in from another tab keeps its own.
+ */
+function forgetRetainedSession(outgoing: string | null): void {
+  const retained = readRetainedSession();
+  if (retained === null) return;
+  const kept = retainedIdentity(retained);
+  if (
+    !kept ||
+    retained === outgoing ||
+    kept.accountId === retainedIdentity(outgoing)?.accountId
+  )
+    clearRetainedSession();
+}
+
+/**
+ * Takes over the token generation another tab of the same account stored.
+ * Every tab writes each generation to the retained copy, so a differing one
+ * there is the newer one. Returns the refresh token this tab held before.
+ */
+function adoptRetainedGeneration(): string | null {
+  if (!isSessionRetained()) return null;
+  const own = loadStoredSession();
+  if (!own) return null;
+  const raw = readRetainedSession();
+  const retained = retainedIdentity(raw);
+  if (
+    !raw ||
+    !retained ||
+    retained.accountId !== own.account.id ||
+    retained.refreshToken === own.tokens.refreshToken ||
+    retained.refreshExpiresAt <= Date.now()
+  )
+    return null;
+  const tokens = parseStoredTokens(
+    (JSON.parse(raw) as { tokens?: unknown }).tokens,
+  );
+  if (!tokens) return null;
+  const previous = own.tokens.refreshToken;
+  // The login keeps its identity across the rotation another tab made.
+  captureSessionOwner(own.tokens.accessToken);
+  void persistSession(
+    { account: own.account, tokens, spaceId: own.spaceId },
+    previous,
+    loadReferenceClientConfig().apiBaseUrl,
+  );
+  if (loadStoredSession()?.tokens.refreshToken === tokens.refreshToken) {
+    for (const listener of refreshListeners) listener(tokens, previous);
+  }
+  return previous;
+}
+
+/**
+ * Follows the other tabs of this browser: a rotation there becomes this tab's
+ * generation, and a sign-out of this account there ends the session here.
+ */
+export function observeRetainedSession(): () => void {
+  if (typeof window === 'undefined' || !isSessionRetained())
+    return () => undefined;
+  const follow = (event: StorageEvent) => {
+    if (
+      event.key !== RETAINED_SESSION_KEY ||
+      event.storageArea !== window.localStorage
+    )
+      return;
+    // A removal can be reported after the other tab has signed in again.
+    if (event.newValue !== null || readRetainedSession() !== null) {
+      adoptRetainedGeneration();
+      return;
+    }
+    const own = loadStoredSession();
+    if (!own || retainedIdentity(event.oldValue)?.accountId !== own.account.id)
+      return;
+    void clearStoredSession();
+    if (!loadStoredSession()) {
+      for (const listener of refreshListeners)
+        listener(null, own.tokens.refreshToken);
+    }
+  };
+  window.addEventListener('storage', follow);
+  return () => window.removeEventListener('storage', follow);
+}
+
+/** One tab at a time talks to the server about a refresh token. */
+function withRefreshLock<T>(run: () => Promise<T>): Promise<T> {
+  const locks =
+    isSessionRetained() && typeof navigator !== 'undefined'
+      ? navigator.locks
+      : undefined;
+  return locks ? locks.request(SESSION_REFRESH_LOCK, run) : run();
+}
+
+/** The current tokens when `refreshToken` is this login's consumed generation. */
+function tokensAfterRotation(
+  apiBaseUrl: string,
+  refreshToken: string,
+): TokenView | null {
+  const stored = loadStoredSession();
+  const owner = stored ? captureSessionOwner(stored.tokens.accessToken) : null;
+  return owner?.previousTokens?.refreshToken === refreshToken &&
+    owner.refreshApiBaseUrl === apiBaseUrl &&
+    currentSessionTokens(owner)
+    ? owner.tokens
+    : null;
 }
 
 export function hasStoredSession(): boolean {
@@ -386,19 +532,20 @@ export async function refreshSessionTokens(
   const existingRefresh = inFlightRefreshes.get(refreshKey);
   if (existingRefresh) return existingRefresh;
 
-  const stored = loadStoredSession();
-  const owner = stored ? captureSessionOwner(stored.tokens.accessToken) : null;
-  if (
-    owner?.previousTokens?.refreshToken === refreshToken &&
-    owner.refreshApiBaseUrl === apiBaseUrl &&
-    currentSessionTokens(owner)
-  ) {
-    // A queued timer/resume callback may outlive the completed promise. Sending
-    // that consumed token again would correctly revoke the entire server family.
-    return owner.tokens;
-  }
+  // A queued timer/resume callback may outlive the completed promise. Sending
+  // that consumed token again would correctly revoke the entire server family.
+  const rotated = tokensAfterRotation(apiBaseUrl, refreshToken);
+  if (rotated) return rotated;
 
-  const refreshPromise = (async () => {
+  const refreshPromise = withRefreshLock(async () => {
+    // Another tab may have used this token while this one slept or waited for
+    // the lock. Its generation is in the retained copy; the server would treat
+    // a second request with the old token as replay.
+    const taken =
+      adoptRetainedGeneration() === refreshToken
+        ? (loadStoredSession()?.tokens ?? null)
+        : tokensAfterRotation(apiBaseUrl, refreshToken);
+    if (taken) return taken;
     try {
       const apis = createReferenceApis(apiBaseUrl);
       const newTokens = await apis.auth.refreshApiV1AuthRefreshPost({
@@ -443,7 +590,7 @@ export async function refreshSessionTokens(
       }
       throw normalized;
     }
-  })();
+  });
 
   inFlightRefreshes.set(refreshKey, refreshPromise);
   try {

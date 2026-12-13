@@ -1,15 +1,15 @@
 ---
 document: privacy-policy
 locale: de-DE
-version: 2026-12-11
+version: 2026-12-13
 status: published
-effective: 2026-12-11
+effective: 2026-12-13
 legal_review: not-performed
 ---
 
 # Datenschutzhinweise für eimir.
 
-Fassung vom 11. Dezember 2026
+Fassung vom 13. Dezember 2026
 
 ## Das Wichtigste in Kürze
 
@@ -146,7 +146,7 @@ Fügst du einen Link ein und lässt dir eine Vorschau anzeigen, ruft unser Serve
 
 1. eimir. legt Daten im Speicher deines Browsers oder der App ab, soweit das für die Funktionen nötig ist, die du nutzt (§ 25 Abs. 2 Nr. 2 TDDDG). Wir setzen keine Techniken ein, die dich für Werbung oder Analyse wiedererkennen. Ein Cookie setzen wir nur für die Anmeldung bei Google Fotos (Abschnitt 10).
 2. Im Einzelnen legt eimir. auf deinem Gerät ab:
-   - deine Anmeldung, in der Web-App im Sitzungsspeicher des Browsers, bis du dich abmeldest oder den Tab schließt, und in der Android-App verschlüsselt mit einem Schlüssel aus dem Schlüsselspeicher deines Geräts,
+   - deine Anmeldung: in der Web-App im Speicher des Browsers, bis du dich abmeldest. Sie bleibt erhalten, wenn du den Tab oder den Browser schließt; an einem Gerät, das auch andere nutzen, melde dich deshalb ab. Ist die Sitzung abgelaufen (Abschnitt 3), entfernt eimir. die Anmeldung beim nächsten Öffnen. In der Android-App liegt sie verschlüsselt mit einem Schlüssel aus dem Schlüsselspeicher deines Geräts,
    - gemeinsame Inhalte, die du zuletzt angesehen hast, höchstens sieben Tage lang, damit eimir. schnell lädt und sie kurz auch ohne Verbindung lesbar bleiben; „Nur für mich“-Inhalte legt eimir. dort nicht ab,
    - bereits geladene Bilddateien ohne feste Altersgrenze, bis zu 2.000 Medieneinträge. Bei knappem Speicher entfernt die App die am längsten ungenutzten Bilder. Im Browser und auf iOS werden dafür nur gemeinsame Bilder dauerhaft gespeichert. Private Bilder bleiben dort im Arbeitsspeicher. Android speichert gemeinsame und private Bilder verschlüsselt mit einem Schlüssel für deine aktuelle Anmeldung. Ob du ein Bild offline noch sehen kannst, hängt vom zugehörigen, höchstens sieben Tage gültigen Inhalt ab. Videos und Audiodateien werden nicht in diesem Bildspeicher abgelegt,
    - Entwürfe, die du noch nicht gespeichert hast, einschließlich ausgewählter Fotos, höchstens sieben Tage lang, damit nichts verloren geht,
