@@ -508,6 +508,7 @@ export * from './ServerAdminPrivilegedAuditPage';
 export * from './ServerAdminRecoveryEmailResult';
 export * from './ServerAdminRecoveryProof';
 export * from './ServerAdminSearchResult';
+export * from './ServerAdminServerError';
 export * from './ServerAdminServiceState';
 export * from './ServerAdminSessionRevocationResult';
 export * from './ServerAdminSettingUpdate';

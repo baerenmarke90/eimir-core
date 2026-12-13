@@ -27,6 +27,13 @@ import {
     ServerAdminServiceStateToJSON,
     ServerAdminServiceStateToJSONTyped,
 } from './ServerAdminServiceState';
+import type { ServerAdminServerError } from './ServerAdminServerError';
+import {
+    ServerAdminServerErrorFromJSON,
+    ServerAdminServerErrorFromJSONTyped,
+    ServerAdminServerErrorToJSON,
+    ServerAdminServerErrorToJSONTyped,
+} from './ServerAdminServerError';
 import type { ServerAdminMonitoringStorage } from './ServerAdminMonitoringStorage';
 import {
     ServerAdminMonitoringStorageFromJSON,
@@ -47,6 +54,12 @@ export interface ServerAdminMonitoring {
      * @memberof ServerAdminMonitoring
      */
     alertsEnabled: boolean;
+    /**
+     * 
+     * @type {Array<ServerAdminServerError>}
+     * @memberof ServerAdminMonitoring
+     */
+    latestServerErrors: Array<ServerAdminServerError>;
     /**
      * 
      * @type {Array<ServerAdminMonitoringPoint>}
@@ -96,6 +109,7 @@ export type ServerAdminMonitoringRangeEnum = typeof ServerAdminMonitoringRangeEn
  */
 export function instanceOfServerAdminMonitoring(value: object): value is ServerAdminMonitoring {
     if (!('alertsEnabled' in value) || value['alertsEnabled'] === undefined) return false;
+    if (!('latestServerErrors' in value) || value['latestServerErrors'] === undefined) return false;
     if (!('points' in value) || value['points'] === undefined) return false;
     if (!('pushEnabled' in value) || value['pushEnabled'] === undefined) return false;
     if (!('range' in value) || value['range'] === undefined) return false;
@@ -115,6 +129,7 @@ export function ServerAdminMonitoringFromJSONTyped(json: any, ignoreDiscriminato
     return {
         
         'alertsEnabled': json['alertsEnabled'],
+        'latestServerErrors': ((json['latestServerErrors'] as Array<any>).map(ServerAdminServerErrorFromJSON)),
         'points': ((json['points'] as Array<any>).map(ServerAdminMonitoringPointFromJSON)),
         'pushEnabled': json['pushEnabled'],
         'range': json['range'],
@@ -135,6 +150,7 @@ export function ServerAdminMonitoringToJSONTyped(value?: ServerAdminMonitoring |
     return {
         
         'alertsEnabled': value['alertsEnabled'],
+        'latestServerErrors': ((value['latestServerErrors'] as Array<any>).map(ServerAdminServerErrorToJSON)),
         'points': ((value['points'] as Array<any>).map(ServerAdminMonitoringPointToJSON)),
         'pushEnabled': value['pushEnabled'],
         'range': value['range'],

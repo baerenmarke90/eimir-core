@@ -25,6 +25,7 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from eimir.api.schema import ApiModel
 from eimir.core.errors import DomainError, ErrorCode
+from eimir.monitoring import server_errors
 
 log = logging.getLogger(__name__)
 
@@ -108,7 +109,9 @@ def _is_api_v1_path(path: str) -> bool:
 
 def register_error_handlers(app: FastAPI) -> None:
     @app.exception_handler(DomainError)
-    async def _domain(_: Request, exc: DomainError) -> JSONResponse:
+    async def _domain(request: Request, exc: DomainError) -> JSONResponse:
+        if exc.status >= 500:
+            server_errors.note_kind(request.scope, exc.code)
         response = problem(exc.status, exc.type, exc.title, exc.detail, exc.code)
         if exc.retry_after_seconds is not None:
             # Standard HTTP signal (RFC 9110 §10.2.3), not a body-shape change:
@@ -145,6 +148,8 @@ def register_error_handlers(app: FastAPI) -> None:
         # Preserve the existing behavior for all other framework errors and
         # for paths outside /api/v1.
         type_, title = _STATUS_TYPES.get(exc.status_code, ("error", "Error"))
+        if exc.status_code >= 500:
+            server_errors.note_kind(request.scope, f"HTTP_{exc.status_code}")
         return problem(
             exc.status_code,
             type_,

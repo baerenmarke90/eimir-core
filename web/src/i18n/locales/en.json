@@ -5318,6 +5318,13 @@
       "errorDetail_other": "in {{count, number}} requests · {{share}}",
       "noRequests": "No requests in this range",
       "errorsTrend": "Server errors in the chosen range",
+      "latestErrors": "Latest server errors",
+      "latestErrorsNone": "No details were recorded for these errors.",
+      "errorRequest": "Request",
+      "errorTime": "Time",
+      "errorKind": "Error",
+      "errorRequestId": "Request ID",
+      "errorRouteUnknown": "route not recorded",
       "responseTime": "Response time",
       "responseTrend": "Response time in the chosen range",
       "speed": {

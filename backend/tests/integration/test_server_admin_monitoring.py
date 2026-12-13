@@ -9,9 +9,11 @@ from sqlalchemy import select
 
 from eimir.administration.models import InstanceAdministrationEvent
 from eimir.api.v1 import server_admin as server_admin_api
+from eimir.api.v1 import server_admin_monitoring as server_admin_monitoring_api
 from eimir.config import Deployment, MediaStoreBackend, get_settings
 from eimir.core.clock import now
 from eimir.identity.models import AccountEmail
+from eimir.monitoring import server_errors
 from eimir.monitoring.models import BackupSignal, OperationalMetricHour, WorkerHeartbeat
 from eimir.monitoring.status import BACKUP_STALE_AFTER
 from tests.conftest import auth, make_account, requires_database, sign_in
@@ -85,6 +87,76 @@ def test_empty_history_is_calm(client, session, admin_token, monkeypatch) -> Non
     assert worker["status"] == "no_heartbeat_signal"
     backup = next(service for service in payload["services"] if service["key"] == "backup")
     assert backup == {"key": "backup", "status": "not_configured", "lastSeenAt": None}
+
+
+def test_latest_server_errors_of_the_range_newest_first(  # type: ignore[no-untyped-def]
+    client, session, admin_token, monkeypatch
+) -> None:
+    _use(monkeypatch, media_store=MediaStoreBackend.S3)
+    at = now()
+    for age, request_id in (
+        (timedelta(days=3), "three-days"),
+        (timedelta(hours=5), "five-hours"),
+        (timedelta(minutes=10), "ten-minutes"),
+    ):
+        server_errors.store(
+            session,
+            server_errors.ServerError(
+                occurred_at=at - age,
+                method="POST",
+                route="/api/v1/spaces/{space_id}/memories",
+                status=500,
+                error_kind="IntegrityError",
+                request_id=request_id,
+            ),
+        )
+
+    day = client.get("/api/v1/server-admin/monitoring?range=24h", headers=auth(admin_token)).json()
+    assert [error["requestId"] for error in day["latestServerErrors"]] == [
+        "ten-minutes",
+        "five-hours",
+    ]
+    assert day["latestServerErrors"][0] == {
+        "occurredAt": day["latestServerErrors"][0]["occurredAt"],
+        "method": "POST",
+        "route": "/api/v1/spaces/{space_id}/memories",
+        "status": 500,
+        "errorKind": "IntegrityError",
+        "requestId": "ten-minutes",
+    }
+
+    month = client.get(
+        "/api/v1/server-admin/monitoring?range=30d", headers=auth(admin_token)
+    ).json()
+    assert [error["requestId"] for error in month["latestServerErrors"]] == [
+        "ten-minutes",
+        "five-hours",
+        "three-days",
+    ]
+
+
+def test_the_list_of_server_errors_is_bounded(client, session, admin_token, monkeypatch) -> None:  # type: ignore[no-untyped-def]
+    _use(monkeypatch, media_store=MediaStoreBackend.S3)
+    at = now()
+    for minutes in range(server_admin_monitoring_api.LATEST_SERVER_ERRORS + 5):
+        server_errors.store(
+            session,
+            server_errors.ServerError(
+                occurred_at=at - timedelta(minutes=minutes),
+                method="GET",
+                route=None,
+                status=503,
+                error_kind=None,
+                request_id=None,
+            ),
+        )
+
+    payload = client.get(
+        "/api/v1/server-admin/monitoring?range=24h", headers=auth(admin_token)
+    ).json()
+
+    assert len(payload["latestServerErrors"]) == server_admin_monitoring_api.LATEST_SERVER_ERRORS
+    assert payload["latestServerErrors"][0]["route"] is None
 
 
 def test_24h_returns_hourly_points(client, session, admin_token, monkeypatch) -> None:  # type: ignore[no-untyped-def]

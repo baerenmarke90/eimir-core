@@ -610,6 +610,14 @@
 }
 
 .server-admin-actor-id,
+.server-admin-monitoring-latest-errors {
+  min-width: 0;
+}
+
+.server-admin-error-request {
+  overflow-wrap: anywhere;
+}
+
 .server-admin-row-meta {
   overflow-wrap: anywhere;
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;

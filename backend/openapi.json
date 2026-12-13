@@ -19278,6 +19278,13 @@
             "title": "Alertsenabled",
             "type": "boolean"
           },
+          "latestServerErrors": {
+            "items": {
+              "$ref": "#/components/schemas/ServerAdminServerError"
+            },
+            "title": "Latestservererrors",
+            "type": "array"
+          },
           "points": {
             "items": {
               "$ref": "#/components/schemas/ServerAdminMonitoringPoint"
@@ -19312,6 +19319,7 @@
         "required": [
           "range",
           "points",
+          "latestServerErrors",
           "storage",
           "services",
           "alertsEnabled",
@@ -19956,6 +19964,67 @@
           "spaces"
         ],
         "title": "ServerAdminSearchResult",
+        "type": "object"
+      },
+      "ServerAdminServerError": {
+        "description": "One failed request: where and how it failed, never who made it.",
+        "properties": {
+          "errorKind": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Errorkind"
+          },
+          "method": {
+            "title": "Method",
+            "type": "string"
+          },
+          "occurredAt": {
+            "format": "date-time",
+            "title": "Occurredat",
+            "type": "string"
+          },
+          "requestId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Requestid"
+          },
+          "route": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Route"
+          },
+          "status": {
+            "title": "Status",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "occurredAt",
+          "method",
+          "route",
+          "status",
+          "errorKind",
+          "requestId"
+        ],
+        "title": "ServerAdminServerError",
         "type": "object"
       },
       "ServerAdminServiceState": {

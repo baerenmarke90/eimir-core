@@ -95,6 +95,38 @@ function point(hoursAgo: number, extra: Record<string, unknown> = {}) {
   };
 }
 
+/** What three failed requests leave: never a path, an account or a text. */
+function latestServerErrors() {
+  const at = (minutesAgo: number) =>
+    new Date(Date.now() - minutesAgo * 60_000).toISOString();
+  return [
+    {
+      occurredAt: at(12),
+      method: 'POST',
+      route: '/api/v1/spaces/{space_id}/memories/{memory_id}/attachments',
+      status: 500,
+      errorKind: 'IntegrityError',
+      requestId: '01a26eca-8fbf-7fa0-8ccb-b7fcd162610c',
+    },
+    {
+      occurredAt: at(47),
+      method: 'GET',
+      route: '/api/v1/media/{attachment_id}',
+      status: 503,
+      errorKind: 'MEDIA_STORE_UNAVAILABLE',
+      requestId: '01a26eca-d359-7f60-94a6-f6b117b501c0',
+    },
+    {
+      occurredAt: at(301),
+      method: 'PUT',
+      route: null,
+      status: 500,
+      errorKind: null,
+      requestId: null,
+    },
+  ];
+}
+
 function monitoringData(
   range: string,
   filled: boolean,
@@ -114,6 +146,8 @@ function monitoringData(
   return {
     range,
     points,
+    // The mocked errors lie in the last day, like the counted ones.
+    latestServerErrors: filled && range === '24h' ? latestServerErrors() : [],
     storage: filled
       ? {
           usedBytes: 61_000_000_000,
@@ -301,6 +335,9 @@ test('the operator reads monitoring, switches the range and turns alert mails an
   // Open: a fresh installation shows a calm empty history, not zero lines.
   await expect(page.getByText(monitoring.emptyHistory)).toBeVisible();
   await expect(
+    page.getByRole('heading', { name: monitoring.latestErrors }),
+  ).toHaveCount(0);
+  await expect(
     areaNavigation(page).getByRole('link', { name: areas.system }),
   ).toHaveAttribute('aria-current', 'page');
 
@@ -426,6 +463,20 @@ test('Monitoring layout in Compact and Expanded, Light and Dark', async ({
     page.getByRole('slider', { name: monitoring.storageTrend }),
   ).toHaveCount(0);
 
+  // The count is followed by which requests failed: route template, kind
+  // and the id of the log line.
+  await expect(
+    page.getByRole('heading', { name: monitoring.latestErrors }),
+  ).toBeVisible();
+  const failed = page.getByRole('row').filter({
+    hasText: 'POST /api/v1/spaces/{space_id}/memories/{memory_id}/attachments',
+  });
+  await expect(failed).toContainText('IntegrityError · 500');
+  await expect(failed).toContainText('01a26eca-8fbf-7fa0-8ccb-b7fcd162610c');
+  await expect(
+    page.getByRole('row').filter({ hasText: monitoring.errorRouteUnknown }),
+  ).toContainText('PUT');
+
   // The response-time bars carry their peak and read out one bucket.
   const response = page.getByRole('slider', {
     name: monitoring.responseTrend,
@@ -461,6 +512,22 @@ test('Monitoring layout in Compact and Expanded, Light and Dark', async ({
     }
     await setTheme(page, 'light');
   }
+
+  // On a phone each failed request is a card: the request, then its facts.
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page
+    .getByRole('heading', { name: monitoring.latestErrors })
+    .evaluate((heading) => heading.scrollIntoView({ block: 'start' }));
+  for (const theme of ['light', 'dark'] as const) {
+    await setTheme(page, theme);
+    await capture(
+      page,
+      info,
+      `monitoring-latest-errors-compact-390-${theme}.png`,
+    );
+  }
+  await setTheme(page, 'light');
+  await page.evaluate(() => window.scrollTo(0, 0));
 
   await page.setViewportSize({ width: 1280, height: 820 });
   await expectReflow(page);

@@ -3,7 +3,8 @@
 Each API process counts its requests per minute in memory and hands a finished
 minute to a background thread, which adds it to ``request_metric_minutes``.
 The additive upsert lets several processes share one row per minute. Only
-counts and latency buckets are kept: no path, account or request id.
+counts and latency buckets are kept: no path, account or request id. What a
+failed request leaves beyond its count is in ``server_errors.py``.
 """
 
 from __future__ import annotations

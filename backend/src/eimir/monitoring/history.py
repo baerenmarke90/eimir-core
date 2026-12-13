@@ -3,7 +3,8 @@
 A self-scheduling job in the existing queue (pattern of
 ``daily_checkins/retention.py``) turns the per-minute request rows and the
 operational tables into one row per hour, kept for 90 days. It also prunes
-the minute rows and the heartbeats of processes that no longer exist.
+the minute rows, the recorded server errors and the heartbeats of processes
+that no longer exist.
 """
 
 from __future__ import annotations
@@ -31,7 +32,7 @@ from eimir.identity.models import Account
 from eimir.jobs import queue
 from eimir.jobs.models import Job, JobStatus
 from eimir.jobs.worker import JobRegistry, registry
-from eimir.monitoring import heartbeat
+from eimir.monitoring import heartbeat, server_errors
 from eimir.monitoring.models import OperationalMetricHour, RequestMetricMinute
 from eimir.monitoring.requests import LATENCY_BUCKETS_MS
 from eimir.relationship.models import Membership, MembershipStatus
@@ -185,13 +186,14 @@ def snapshot_hour(session: Session, hour: datetime, settings: Settings) -> Opera
 
 
 def prune(session: Session, at: datetime) -> None:
-    """Drop minute rows after 48 hours, hour rows after 90 days, old heartbeats."""
+    """Drop minute rows after 48 hours, hour rows after 90 days, old errors and heartbeats."""
     session.execute(
         delete(RequestMetricMinute).where(RequestMetricMinute.minute < at - MINUTE_RETENTION)
     )
     session.execute(
         delete(OperationalMetricHour).where(OperationalMetricHour.hour < at - HOUR_RETENTION)
     )
+    server_errors.prune(session, at)
     heartbeat.prune(session, at)
 
 
