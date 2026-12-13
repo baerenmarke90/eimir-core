@@ -37,6 +37,14 @@ VOLUME_NAME_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.-]*$")
 UUID_RE = r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"
 MEDIA_PATH_RE = re.compile(rf"^spaces/{UUID_RE}/attachments/{UUID_RE}/(?:original|thumbnail)$")
 MEDIA_MOUNT_PATH = "/eimir-recovery-media"
+# ServerAdmin shows the last backup a job reported (docs/SERVER-ADMIN.md); this
+# helper reports under its own name. The database clock sets the time.
+BACKUP_SIGNAL_SOURCE = "self-hosted-recovery"
+RECORD_BACKUP_SIGNAL_SQL = (
+    "INSERT INTO backup_signals (source, last_success_at) "
+    f"VALUES ('{BACKUP_SIGNAL_SOURCE}', now()) "
+    "ON CONFLICT (source) DO UPDATE SET last_success_at = EXCLUDED.last_success_at"
+)
 
 
 class RecoveryError(RuntimeError):
@@ -474,6 +482,23 @@ def create_backup(target: ComposeTarget, output: Path) -> None:
                 raise restart_error
 
     print(f"Backup created successfully: {resolved_output}")
+    _record_backup_signal(target)
+
+
+def _record_backup_signal(target: ComposeTarget) -> None:
+    """Tell ServerAdmin that a backup succeeded. Never fails the backup.
+
+    The signal is written after the dump, so the archive itself still holds the
+    previous one. A release older than the signal has no table for it.
+    """
+    try:
+        _psql(target, RECORD_BACKUP_SIGNAL_SQL)
+    except RecoveryError:
+        print(
+            "The backup is complete, but ServerAdmin could not be told about it "
+            "(the running release may predate the backup signal).",
+            file=sys.stderr,
+        )
 
 
 @dataclass(frozen=True)

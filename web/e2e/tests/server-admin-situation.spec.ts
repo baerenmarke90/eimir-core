@@ -66,6 +66,7 @@ function overview(overrides: Overview = {}): Overview {
     emailFailuresLastHour: 0,
     pushFailuresLastHour: 0,
     backupStatus: 'not_configured',
+    lastBackupAt: null,
     storagePressure: [],
     storagePressureCount: 0,
     supportReportsNew: 0,
@@ -109,15 +110,71 @@ async function install(page: Page, data: Overview) {
       return route.fulfill({ json: data });
     if (pathname === '/api/v1/server-admin/jobs')
       return route.fulfill({
-        json: { items: [], total: 0, limit: 25, offset: 0 },
+        json: { items: JOBS, total: JOBS.length, limit: 25, offset: 0 },
       });
     if (pathname.startsWith('/api/v1/server-admin/activity'))
       return route.fulfill({
-        json: { items: [], total: 0, limit: 25, offset: 0 },
+        json: { items: ACTIVITY, total: ACTIVITY.length, limit: 25, offset: 0 },
       });
     return route.fallback();
   });
 }
+
+const JOBS = [
+  {
+    id: '019b2e1a-7c3d-7f00-8a11-00000000j001',
+    kind: 'mail.dispatch',
+    status: 'FAILED',
+    attempts: 5,
+    maxAttempts: 5,
+    createdAt: '2026-11-26T08:00:00Z',
+    runAfter: '2026-11-26T08:00:00Z',
+    finishedAt: '2026-11-26T08:20:00Z',
+    pendingAgeSeconds: null,
+    delayed: false,
+    exhausted: true,
+  },
+  {
+    id: '019b2e1a-7c3d-7f00-8a11-00000000j002',
+    kind: 'attachment.video.transcode',
+    status: 'PENDING',
+    attempts: 0,
+    maxAttempts: 3,
+    createdAt: '2026-11-26T09:00:00Z',
+    runAfter: '2026-11-26T09:00:00Z',
+    finishedAt: null,
+    pendingAgeSeconds: 1200,
+    delayed: true,
+    exhausted: false,
+  },
+];
+
+const ACTIVITY = [
+  {
+    id: '019b2e1a-7c3d-7f00-8a11-00000000a001',
+    action: 'registration_enabled',
+    category: 'settings',
+    actorId: '019b2e1a-7c3d-7f00-8a11-0000000000aa',
+    targetAccountId: null,
+    targetSpaceId: null,
+    previousValue: true,
+    newValue: false,
+    effectCount: null,
+    createdAt: '2026-11-26T09:30:00Z',
+  },
+  {
+    id: '019b2e1a-7c3d-7f00-8a11-00000000a002',
+    action: 'account_suspended',
+    category: 'accounts',
+    actorId: '019b2e1a-7c3d-7f00-8a11-0000000000aa',
+    targetAccountId: '019b2e1a-7c3d-7f00-8a11-0000000000bb',
+    targetSpaceId: null,
+    previousValue: null,
+    newValue: null,
+    effectCount: 2,
+    createdAt: '2026-11-26T09:10:00Z',
+  },
+];
 
 /** Opens a route and signs in; the app returns to it after the sign-in. */
 async function openSignedIn(page: Page, route: string) {
@@ -228,7 +285,9 @@ test('the operator sees what needs them and opens it', async ({ page }) => {
   // Return: Back restores the Situation.
   await page.goBack();
   await expect(
-    page.getByRole('heading', { name: situation.needsYouTitle }),
+    page.getByRole('heading', {
+      name: countText(situation.attention_other, 3),
+    }),
   ).toBeVisible();
 });
 
@@ -247,15 +306,91 @@ test('old links land in their area', async ({ page }) => {
   ).toHaveAttribute('aria-current', 'page');
 });
 
-test('nothing needs you and no plugin', async ({ page }) => {
+test('wide tables read as one card per row on Compact', async ({
+  page,
+}, info) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await install(page, overview());
+  await openSignedIn(page, '/server-admin?section=jobs');
+
+  // Compact: the header row is out of sight, each value carries its label.
+  const jobs = page.locator('.server-admin-jobs-table');
+  await expect(jobs.getByRole('row')).toHaveCount(JOBS.length + 1);
+  const header = await jobs.locator('thead').boundingBox();
+  expect(header?.height ?? 0).toBeLessThanOrEqual(1);
+  const labels = await jobs
+    .locator('tbody tr')
+    .first()
+    .locator('td[data-label]')
+    .evaluateAll((cells) =>
+      cells.map((cell) => getComputedStyle(cell, '::before').content),
+    );
+  expect(labels).toEqual(
+    [
+      serverAdmin.jobs.status.label,
+      serverAdmin.jobs.attempts,
+      serverAdmin.jobs.createdAt,
+      serverAdmin.jobs.runAfter,
+      serverAdmin.jobs.pendingAge,
+      serverAdmin.jobs.finishedAt,
+    ].map((label) => JSON.stringify(label)),
+  );
+  for (const width of [360, 390, 430]) {
+    await page.setViewportSize({ width, height: 844 });
+    await expectReflow(page);
+  }
+  await page.setViewportSize({ width: 390, height: 844 });
+  await jobs.scrollIntoViewIfNeeded();
+  for (const theme of ['light', 'dark'] as const) {
+    await setTheme(page, theme);
+    await capture(page, info, `jobs-cards-compact-390-${theme}.png`);
+    await expectAccessible(page);
+  }
+  await setTheme(page, 'light');
+
+  await page
+    .getByRole('navigation', { name: serverAdmin.subNavigation.aria })
+    .getByRole('link', { name: serverAdmin.navigation.activity })
+    .click();
+  const activity = page.locator('.server-admin-table-cards');
+  await expect(activity.getByRole('row')).toHaveCount(ACTIVITY.length + 1);
+  await expectReflow(page);
+  await activity.scrollIntoViewIfNeeded();
+  for (const theme of ['light', 'dark'] as const) {
+    await setTheme(page, theme);
+    await capture(page, info, `activity-cards-compact-390-${theme}.png`);
+    await expectAccessible(page);
+  }
+  await setTheme(page, 'light');
+
+  // Expanded keeps the table with its visible header row.
+  await page.setViewportSize({ width: 1280, height: 820 });
+  const wideHeader = await activity.locator('thead').boundingBox();
+  expect(wideHeader?.height ?? 0).toBeGreaterThan(20);
+  await expectReflow(page);
+  await capture(page, info, 'activity-table-expanded-1280-light.png');
+});
+
+test('nothing needs you and no plugin', async ({ page }, info) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await install(page, overview({ supportReportsNew: 2 }));
   await openSignedIn(page, '/server-admin');
 
-  await expect(page.getByText(situation.nothingNeedsYou)).toBeVisible();
   await expect(
     page.getByRole('heading', { name: situation.allGood }),
   ).toBeVisible();
+  await expect(page.locator('.server-admin-needs-you')).toHaveCount(0);
+  // The server does not probe the media store, so it has no tile.
+  await expect(
+    page
+      .locator('.server-admin-service')
+      .filter({ hasText: serverAdmin.health.media }),
+  ).toHaveCount(0);
+  for (const theme of ['light', 'dark'] as const) {
+    await setTheme(page, theme);
+    await capture(page, info, `situation-calm-compact-390-${theme}.png`);
+    await expectAccessible(page);
+  }
   // Without the operator plugin there is no Help area, even with old reports.
   await expect(areaNavigation(page).getByRole('link')).toHaveCount(3);
 });

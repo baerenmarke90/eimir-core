@@ -2,6 +2,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import type { ReactNode } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import type { ServerAdminApi } from '../api/generated/apis/ServerAdminApi';
+import serverAdmin from '../i18n/locales/serverAdmin';
 import { ServerAdminJobsPanel } from './ServerAdminJobsPanel';
 import { ServerAdminStoragePanel } from './ServerAdminStoragePanel';
 
@@ -63,7 +64,6 @@ describe('ServerAdmin observability drill-downs', () => {
     expect(html).toContain('job-safe-id');
     expect(html).toContain('Ausgeschöpft');
     expect(html).toContain('Maximale Versuche erreicht');
-    expect(html).toContain('Job-Payloads');
     expect(html).not.toContain('last_error');
     expect(html).not.toContain('locked_by');
   });
@@ -119,11 +119,11 @@ describe('ServerAdmin observability drill-downs', () => {
     );
 
     expect(html).toContain('Speicher');
-    expect(html).toContain('Lifecycle-Verteilung');
-    expect(html).toContain('READY-Wachstum');
+    expect(html).toContain(serverAdmin.storage.lifecycleTitle);
+    expect(html).toContain(serverAdmin.storage.growthTitle);
+    expect(html).not.toContain('READY');
     expect(html).toContain('Bilder');
     expect(html).toContain('Videos');
-    expect(html).toContain('Private Dateinamen');
     expect(html).not.toContain('Original-Dateiname');
     expect(html).not.toContain('Download');
     expect(html).not.toContain('Storage-Key');

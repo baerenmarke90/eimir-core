@@ -104,6 +104,7 @@ function overview(): Record<string, unknown> {
     emailFailuresLastHour: 0,
     pushFailuresLastHour: 0,
     backupStatus: 'ok',
+    lastBackupAt: '2026-11-26T02:30:00Z',
     storagePressure: [],
     storagePressureCount: 0,
     supportReportsNew: 0,

@@ -60,6 +60,7 @@ function overview(
     emailFailuresLastHour: 0,
     pushFailuresLastHour: 0,
     backupStatus: 'not_configured',
+    lastBackupAt: null,
     storagePressure: [],
     storagePressureCount: 0,
     supportReportsNew: 0,
@@ -127,9 +128,13 @@ describe('ServerAdminSituation', () => {
         jobsFailedUnseen: 1,
       }),
     );
+    // The summary sentence heads the list; there is no second heading.
     expect(
       screen.getByRole('heading', {
-        name: serverAdmin.situation.needsYouTitle,
+        name: serverAdmin.situation.attention_other.replace(
+          '{{count, number}}',
+          '2',
+        ),
       }),
     ).toBeTruthy();
     const links = screen
@@ -216,9 +221,9 @@ describe('ServerAdminSituation', () => {
   it('reads as calm when nothing needs the operator', () => {
     renderSituation(overview());
     expect(
-      screen.getByText(serverAdmin.situation.nothingNeedsYou),
+      screen.getByRole('heading', { name: serverAdmin.situation.allGood }),
     ).toBeTruthy();
-    expect(screen.getByText(serverAdmin.situation.allGood)).toBeTruthy();
+    expect(screen.queryAllByRole('listitem')).toHaveLength(0);
   });
 
   it('shows a silent worker as a problem', () => {
@@ -246,6 +251,46 @@ describe('ServerAdminSituation', () => {
     expect(selfHosted?.textContent).toContain(
       serverAdmin.situation.backupUnknown,
     );
+  });
+
+  it('shows a reported backup as current and a late one as overdue', () => {
+    renderSituation(
+      overview({
+        deployment: 'cloud',
+        backupStatus: 'ok',
+        lastBackupAt: new Date(),
+      }),
+    );
+    const current = screen
+      .getByText(serverAdmin.situation.backup)
+      .closest('.server-admin-service');
+    expect(current?.textContent).toContain(serverAdmin.situation.backupOk);
+    expect(current?.className).toContain('is-ok');
+    cleanup();
+
+    renderSituation(
+      overview({
+        deployment: 'self_hosted',
+        backupStatus: 'stale',
+        lastBackupAt: new Date(Date.now() - 3 * 86_400_000),
+        warningCodes: ['backup_stale'],
+      }),
+    );
+    const late = screen
+      .getByText(serverAdmin.situation.backup)
+      .closest('.server-admin-service');
+    expect(late?.textContent).toContain(serverAdmin.situation.backupLate);
+    expect(late?.className).toContain('is-problem');
+    expect(
+      screen.getByRole('link', {
+        name: new RegExp(
+          serverAdmin.situation.backupStale_other.replace(
+            '{{count, number}}',
+            '3',
+          ),
+        ),
+      }),
+    ).toBeTruthy();
   });
 
   it('never shows a missing worker signal as available', () => {

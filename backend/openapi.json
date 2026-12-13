@@ -19479,7 +19479,11 @@
             "type": "string"
           },
           "backupStatus": {
-            "const": "not_configured",
+            "enum": [
+              "not_configured",
+              "ok",
+              "stale"
+            ],
             "title": "Backupstatus",
             "type": "string"
           },
@@ -19541,6 +19545,18 @@
           "jobsRunning": {
             "title": "Jobsrunning",
             "type": "integer"
+          },
+          "lastBackupAt": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lastbackupat"
           },
           "lastSuccessfulJobAt": {
             "anyOf": [
@@ -19740,6 +19756,7 @@
           "emailFailuresLastHour",
           "pushFailuresLastHour",
           "backupStatus",
+          "lastBackupAt",
           "storagePressureCount",
           "storagePressure",
           "expiringAdminGrantCount",
@@ -19948,7 +19965,8 @@
               "worker",
               "video_worker",
               "email",
-              "push"
+              "push",
+              "backup"
             ],
             "title": "Key",
             "type": "string"

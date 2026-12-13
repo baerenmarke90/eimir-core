@@ -31,6 +31,20 @@ class WorkerHeartbeat(Base):
     __table_args__ = (CheckConstraint("role IN ('worker', 'video-worker')", name="role_valid"),)
 
 
+class BackupSignal(Base):
+    """The last successful run one backup job reported.
+
+    eimir. makes no backups itself. A backup job records each success here with
+    one SQL statement (see ``docs/SERVER-ADMIN.md``); the row holds the job's
+    own name and a time, nothing about the data it saved.
+    """
+
+    __tablename__ = "backup_signals"
+
+    source: Mapped[str] = mapped_column(String(64), primary_key=True)
+    last_success_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+
+
 class RequestMetricMinute(Base):
     """API requests of one minute, summed over all API processes."""
 

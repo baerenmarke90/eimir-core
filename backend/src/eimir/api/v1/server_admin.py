@@ -57,7 +57,12 @@ from eimir.identity.models import (
 from eimir.jobs.models import Job, JobStatus
 from eimir.mail import sender as mail_sender
 from eimir.monitoring import heartbeat
-from eimir.monitoring.status import failed_deliveries_since
+from eimir.monitoring.status import (
+    BackupStatus,
+    backup_status,
+    failed_deliveries_since,
+    last_backup_at,
+)
 from eimir.plugins.loader import loaded_plugins
 from eimir.relationship import service as relationship_service
 from eimir.relationship.models import (
@@ -158,7 +163,8 @@ class ServerAdminOverview(ApiModel):
     video_worker_status: str
     email_failures_last_hour: int
     push_failures_last_hour: int
-    backup_status: Literal["not_configured"]
+    backup_status: BackupStatus
+    last_backup_at: datetime | None
     storage_pressure_count: int
     storage_pressure: list[ServerAdminStoragePressureItem]
     expiring_admin_grant_count: int
@@ -892,8 +898,13 @@ def get_server_admin_overview(
         warning_codes.append("storage_quota_pressure")
     if expiring_admin_grant_count:
         warning_codes.append("admin_grants_expiring")
-    # No backup signal exists yet (#2317); on Cloud that is a risk to name.
-    if settings.deployment is Deployment.CLOUD:
+    # eimir. makes no backups itself: a backup job reports each success. On
+    # Cloud a missing report is a risk to name; a late one is a risk anywhere.
+    backup_at = last_backup_at(session)
+    backup = backup_status(backup_at, current_time)
+    if backup == "stale":
+        warning_codes.append("backup_stale")
+    elif backup == "not_configured" and settings.deployment is Deployment.CLOUD:
         warning_codes.append("backup_not_configured")
 
     return ServerAdminOverview(
@@ -953,7 +964,8 @@ def get_server_admin_overview(
         video_worker_status=video_worker_status,
         email_failures_last_hour=email_failures,
         push_failures_last_hour=push_failures,
-        backup_status="not_configured",
+        backup_status=backup,
+        last_backup_at=backup_at,
         storage_pressure_count=storage_pressure_count,
         storage_pressure=[
             ServerAdminStoragePressureItem(space_id=space_id, used_bytes=used, quota_bytes=quota)

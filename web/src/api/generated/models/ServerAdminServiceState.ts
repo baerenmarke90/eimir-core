@@ -47,7 +47,8 @@ export const ServerAdminServiceStateKeyEnum = {
     worker: 'worker',
     video_worker: 'video_worker',
     email: 'email',
-    push: 'push'
+    push: 'push',
+    backup: 'backup'
 } as const;
 export type ServerAdminServiceStateKeyEnum = typeof ServerAdminServiceStateKeyEnum[keyof typeof ServerAdminServiceStateKeyEnum];
 

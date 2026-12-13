@@ -58,13 +58,13 @@
 }
 
 /* Long German compounds break instead of widening the page at large text. */
-.server-admin-heading-row > div {
+.server-admin-heading-row h1 {
   min-width: 0;
+  margin: 0;
   overflow-wrap: anywhere;
   hyphens: auto;
 }
 
-.server-admin-heading-row h1,
 .server-admin-account-detail-heading h3,
 .server-admin-selected-account-toolbar h3 {
   margin: var(--space-1) 0 var(--space-2);
@@ -74,7 +74,6 @@
   margin-bottom: var(--space-2);
 }
 
-.server-admin-intro,
 .server-admin-muted,
 .server-admin-privacy-note,
 .server-admin-row-meta {
@@ -184,14 +183,16 @@
   padding: 0 var(--space-4);
   border-radius: var(--radius-pill);
   background: var(--color-surface-subtle);
-  color: var(--color-text);
+  color: var(--color-text-secondary);
   font-weight: 600;
   text-decoration: none;
 }
 
+/* The current page inverts, so it stands out in every design and theme:
+   the brand fill sat one shade from the resting pills in Dark. */
 .server-admin-subnav-link[aria-current="page"] {
-  background: var(--color-brand-strong);
-  color: var(--color-on-accent);
+  background: var(--color-text);
+  color: var(--color-background);
 }
 
 @media (max-width: 52.4375rem) {
@@ -277,6 +278,36 @@
 .server-admin-summary h2,
 .server-admin-summary .eimir-icon {
   color: inherit;
+}
+
+/* The summary is a flex row; its live region takes its own line and no
+   room while it is empty. */
+.server-admin-summary {
+  flex-wrap: wrap;
+}
+
+.server-admin-seen-status {
+  flex-basis: 100%;
+  margin: 0;
+}
+
+.server-admin-seen-status:empty {
+  display: none;
+}
+
+.server-admin-needs-you-heading {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-bottom: var(--space-3);
+}
+
+.server-admin-needs-you-heading h2 {
+  margin: 0;
+}
+
+.server-admin-needs-you-heading .eimir-icon {
+  color: var(--color-warning);
 }
 
 .server-admin-needs-you {
@@ -789,6 +820,76 @@
     flex-direction: column;
   }
 
+  /* Wide tables read as one card per row: the first cell is the card's
+     title, every other cell carries its column heading as a label. The
+     header row stays for assistive technology only. */
+  .server-admin-table-cards,
+  .server-admin-table-cards thead,
+  .server-admin-table-cards tbody,
+  .server-admin-table-cards tr,
+  .server-admin-table-cards th,
+  .server-admin-table-cards td {
+    display: block;
+  }
+
+  .server-admin-table-cards thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .server-admin-table-cards tr {
+    padding-block: var(--space-3);
+    border-bottom: 1px solid var(--color-border-subtle);
+  }
+
+  .server-admin-table-cards tr:last-child {
+    border-bottom: 0;
+  }
+
+  .server-admin-table-cards td {
+    padding: var(--space-1) 0;
+    border-bottom: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .server-admin-table-cards td:first-child {
+    font-weight: 600;
+  }
+
+  .server-admin-table-cards td[data-label] {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    gap: var(--space-1) var(--space-3);
+    align-items: start;
+  }
+
+  /* Whatever a cell holds stacks in the value column, beside its label. */
+  .server-admin-table-cards td[data-label] > * {
+    grid-column: 2;
+    justify-self: start;
+  }
+
+  .server-admin-table-cards td[data-label]::before {
+    content: attr(data-label);
+    color: var(--color-text-secondary);
+    font-family: var(--font-ui);
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+
+  /* Stacked under its heading the count keeps its own width. */
+  .server-admin-section-heading {
+    gap: var(--space-2);
+  }
+
+  .server-admin-section-heading .server-admin-count {
+    align-self: flex-start;
+  }
+
   .server-admin-topbar-actions {
     justify-content: space-between;
   }
@@ -886,17 +987,111 @@
   font-size: var(--type-title-size);
 }
 
-.server-admin-sparkline {
+.server-admin-monitoring-label {
+  color: var(--color-text-secondary);
+  font-weight: 600;
+}
+
+.server-admin-monitoring-verdict {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.server-admin-monitoring-verdict.is-ok .eimir-icon {
+  color: var(--color-success);
+}
+
+/* The word carries the verdict; the dot only repeats it. */
+.server-admin-monitoring-speed {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--color-text-secondary);
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.server-admin-monitoring-speed::before {
+  content: "";
+  width: 0.625rem;
+  height: 0.625rem;
+  border-radius: var(--radius-pill);
+  background: var(--color-success);
+}
+
+.server-admin-monitoring-speed.is-ok::before {
+  background: var(--color-warning);
+}
+
+.server-admin-monitoring-speed.is-slow::before {
+  background: var(--color-error);
+}
+
+/* History bars (they replace the unlabelled line of #2317). */
+.server-admin-chart {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0;
+  color: var(--color-text-secondary);
+  font-size: 0.8125rem;
+}
+
+.server-admin-chart-peak {
+  justify-self: end;
+}
+
+.server-admin-chart-plot {
+  height: 6rem;
+  border-top: var(--border-divider-width) dashed var(--color-border);
+  border-bottom: var(--border-divider-width) solid var(--color-border);
+  touch-action: pan-y;
+  cursor: crosshair;
+}
+
+.server-admin-chart-plot:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: var(--space-1);
+}
+
+.server-admin-chart-plot svg {
+  display: block;
   width: 100%;
-  height: 2.5rem;
+  height: 100%;
 }
 
-.server-admin-sparkline path {
-  stroke: var(--color-shared);
+.server-admin-chart-plot rect {
+  fill: var(--color-shared);
 }
 
-.server-admin-sparkline.is-danger path {
-  stroke: var(--color-error);
+.server-admin-chart.is-danger rect {
+  fill: var(--color-error);
+}
+
+.server-admin-chart-plot rect.is-empty {
+  fill: var(--color-border);
+}
+
+.server-admin-chart-plot rect.is-active {
+  fill: var(--color-text);
+}
+
+/* The invisible column that takes the pointer for its bucket. */
+.server-admin-chart-plot rect.is-target {
+  fill: transparent;
+}
+
+.server-admin-chart-axis {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-2);
+  min-height: 1.25rem;
+}
+
+.server-admin-chart-axis strong {
+  color: var(--color-text);
+  font-size: inherit;
 }
 
 .server-admin-monitoring-services {
@@ -929,7 +1124,7 @@
 }
 
 .server-admin-monitoring-services
-  :is(.is-silent, .is-problem)
+  :is(.is-silent, .is-problem, .is-stale)
   .server-admin-service-dot {
   background: var(--color-error);
 }

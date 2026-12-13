@@ -208,5 +208,31 @@ class ComposeSubprocessEnvironmentTest(unittest.TestCase):
         self.assertEqual(mock_run.call_args.kwargs["env"]["COMPOSE_PROFILES"], "self-hosted")
 
 
+class BackupSignalTests(unittest.TestCase):
+    """A successful backup tells ServerAdmin; a failed report never fails it."""
+
+    def test_reports_under_its_own_name_with_the_database_clock(self) -> None:
+        target = mock.Mock()
+        with mock.patch.object(self_hosted_recovery, "_psql", return_value="") as psql:
+            self_hosted_recovery._record_backup_signal(target)
+        psql.assert_called_once_with(target, self_hosted_recovery.RECORD_BACKUP_SIGNAL_SQL)
+        statement = self_hosted_recovery.RECORD_BACKUP_SIGNAL_SQL
+        self.assertIn("INSERT INTO backup_signals (source, last_success_at)", statement)
+        self.assertIn("VALUES ('self-hosted-recovery', now())", statement)
+        self.assertIn("ON CONFLICT (source) DO UPDATE", statement)
+
+    def test_a_release_without_the_table_does_not_fail_the_backup(self) -> None:
+        with (
+            mock.patch.object(
+                self_hosted_recovery,
+                "_psql",
+                side_effect=self_hosted_recovery.RecoveryError("failed"),
+            ),
+            mock.patch("sys.stderr", new_callable=io.StringIO) as stderr,
+        ):
+            self_hosted_recovery._record_backup_signal(mock.Mock())
+        self.assertIn("ServerAdmin could not be told", stderr.getvalue())
+
+
 if __name__ == "__main__":
     unittest.main()

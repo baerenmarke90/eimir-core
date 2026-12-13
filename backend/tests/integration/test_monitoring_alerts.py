@@ -18,7 +18,7 @@ from eimir.identity.models import AccountEmail
 from eimir.jobs.models import Job, JobStatus
 from eimir.mail import MailMessage
 from eimir.monitoring import alerts
-from eimir.monitoring.models import MonitoringAlertState
+from eimir.monitoring.models import BackupSignal, MonitoringAlertState
 from eimir.support_reports.models import SupportReport
 from eimir.support_reports.payload import ClientContext, SupportReportPayload
 from tests.conftest import make_account, make_space, requires_database
@@ -311,6 +311,18 @@ def test_no_recipient_without_a_verified_allow_listed_address(session: Session, 
     assert _run(session, now(), outbox) == ["failed_jobs"]
     assert outbox == []
     assert _pushes(session) == []
+
+
+def test_a_reported_backup_ends_the_missing_backup_alert(session: Session, outbox) -> None:  # type: ignore[no-untyped-def]
+    _admin(session)
+    # Also a late report: the job exists, so "no backup set up" would be wrong.
+    session.add(BackupSignal(source="nightly", last_success_at=now() - timedelta(days=30)))
+    session.flush()
+
+    assert _run(session, now(), outbox, "cloud") == []
+    assert outbox == []
+    state = session.get(MonitoringAlertState, "backup_not_configured")
+    assert state is not None and state.active_since is None
 
 
 def test_first_run_without_autoflush_stores_each_condition_once(session: Session, outbox) -> None:  # type: ignore[no-untyped-def]

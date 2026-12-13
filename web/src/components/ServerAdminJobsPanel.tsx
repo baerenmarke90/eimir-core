@@ -109,9 +109,6 @@ export function ServerAdminJobsPanel({ api }: { api: ServerAdminApi }) {
           <h2 id="server-jobs-directory-title">
             {t('serverAdmin.jobs.directoryTitle')}
           </h2>
-          <p className="server-admin-muted">
-            {t('serverAdmin.jobs.directoryBody')}
-          </p>
         </div>
         {data ? (
           <span className="server-admin-count">
@@ -214,7 +211,7 @@ export function ServerAdminJobsPanel({ api }: { api: ServerAdminApi }) {
       ) : data ? (
         <>
           <div className="server-admin-table-scroll">
-            <table className="server-admin-table server-admin-jobs-table">
+            <table className="server-admin-table server-admin-table-cards server-admin-jobs-table">
               <thead>
                 <tr>
                   <th scope="col">{t('serverAdmin.jobs.kind')}</th>
@@ -233,7 +230,7 @@ export function ServerAdminJobsPanel({ api }: { api: ServerAdminApi }) {
                       <strong>{job.kind}</strong>
                       <span className="server-admin-row-meta">{job.id}</span>
                     </td>
-                    <td>
+                    <td data-label={t('serverAdmin.jobs.status.label')}>
                       <div className="server-admin-job-state">
                         <span
                           className={`server-admin-badge ${jobStatusClass(job.status)}`}
@@ -252,7 +249,7 @@ export function ServerAdminJobsPanel({ api }: { api: ServerAdminApi }) {
                         ) : null}
                       </div>
                     </td>
-                    <td>
+                    <td data-label={t('serverAdmin.jobs.attempts')}>
                       {formatNumber(job.attempts)} /{' '}
                       {formatNumber(job.maxAttempts)}
                       {job.status === 'FAILED' ? (
@@ -265,10 +262,18 @@ export function ServerAdminJobsPanel({ api }: { api: ServerAdminApi }) {
                         </span>
                       ) : null}
                     </td>
-                    <td>{formatDate(job.createdAt)}</td>
-                    <td>{formatDate(job.runAfter)}</td>
-                    <td>{formatPendingAge(job.pendingAgeSeconds, t)}</td>
-                    <td>{formatDate(job.finishedAt)}</td>
+                    <td data-label={t('serverAdmin.jobs.createdAt')}>
+                      {formatDate(job.createdAt)}
+                    </td>
+                    <td data-label={t('serverAdmin.jobs.runAfter')}>
+                      {formatDate(job.runAfter)}
+                    </td>
+                    <td data-label={t('serverAdmin.jobs.pendingAge')}>
+                      {formatPendingAge(job.pendingAgeSeconds, t)}
+                    </td>
+                    <td data-label={t('serverAdmin.jobs.finishedAt')}>
+                      {formatDate(job.finishedAt)}
+                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -299,10 +304,6 @@ export function ServerAdminJobsPanel({ api }: { api: ServerAdminApi }) {
           </div>
         </>
       ) : null}
-
-      <p className="server-admin-privacy-note server-admin-panel-privacy-note">
-        {t('serverAdmin.jobs.privacy')}
-      </p>
     </section>
   );
 }

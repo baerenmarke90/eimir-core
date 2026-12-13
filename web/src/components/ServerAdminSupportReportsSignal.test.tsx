@@ -67,6 +67,7 @@ function overview(
     emailFailuresLastHour: 0,
     pushFailuresLastHour: 0,
     backupStatus: 'not_configured',
+    lastBackupAt: null,
     storagePressure: [],
     storagePressureCount: 0,
     expiringAdminGrants: [],
@@ -138,17 +139,18 @@ describe('ServerAdmin support report signal', () => {
         serverAdmin.situation.reports_other.replace('{{count, number}}', '3'),
       ),
     ).toBeTruthy();
-    const label = screen.getByText(serverAdmin.usage.supportReportsNew);
-    expect(label.closest('div')?.textContent).toContain('3');
   });
 
-  it('shows the zero count and no warning when nothing is waiting', async () => {
+  it('shows no report row and no warning when nothing is waiting', async () => {
     api.getOverview.mockResolvedValue(overview());
 
     renderOverview();
 
-    const label = await screen.findByText(serverAdmin.usage.supportReportsNew);
-    expect(label.closest('div')?.textContent).toContain('0');
+    expect(
+      await screen.findByRole('heading', {
+        name: serverAdmin.situation.allGood,
+      }),
+    ).toBeTruthy();
     expect(
       screen.queryByText(serverAdmin.warnings.supportReportsUnread),
     ).toBeNull();

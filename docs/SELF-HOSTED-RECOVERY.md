@@ -98,6 +98,11 @@ python3 scripts/self_hosted_recovery.py backup \
 Keep the maintenance interval free of direct/operator database writers. API and worker
 are unavailable while the stable snapshot is created.
 
+After a successful archive the helper records the time in the `backup_signals` table
+under the name `self-hosted-recovery`, so ServerAdmin shows when the last backup ran
+(`SERVER-ADMIN.md`, "Backup signal"). The record is written after the dump, and a
+release older than the signal only prints a note: neither affects the archive.
+
 A successful command proves archive structure, source revision capture and component
 hashes at creation time. It does not prove offsite durability, encryption-key recovery,
 retention or a later restore. Independently protect the newest deletion journal; never

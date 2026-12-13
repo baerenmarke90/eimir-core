@@ -20,7 +20,12 @@ from eimir.api.schema import ApiModel
 from eimir.core.clock import now
 from eimir.monitoring import heartbeat
 from eimir.monitoring.models import OperationalMetricHour
-from eimir.monitoring.status import delivery_status, failed_deliveries_since
+from eimir.monitoring.status import (
+    backup_status,
+    delivery_status,
+    failed_deliveries_since,
+    last_backup_at,
+)
 
 router = APIRouter(prefix="/server-admin", tags=["server-admin"])
 
@@ -54,7 +59,7 @@ class ServerAdminMonitoringStorage(ApiModel):
 
 
 class ServerAdminServiceState(ApiModel):
-    key: Literal["worker", "video_worker", "email", "push"]
+    key: Literal["worker", "video_worker", "email", "push", "backup"]
     status: str
     last_seen_at: datetime | None
 
@@ -164,6 +169,7 @@ def get_server_admin_monitoring(
     worker_status, worker_seen = heartbeat.worker_state(session, "worker", at)
     video_status, video_seen = heartbeat.worker_state(session, "video-worker", at)
     emails, pushes = failed_deliveries_since(session, at - timedelta(hours=1))
+    backup_at = last_backup_at(session)
     switches = administration.get_settings(session)
     return ServerAdminMonitoring(
         range=range_,
@@ -176,6 +182,10 @@ def get_server_admin_monitoring(
             ),
             ServerAdminServiceState(key="email", status=delivery_status(emails), last_seen_at=None),
             ServerAdminServiceState(key="push", status=delivery_status(pushes), last_seen_at=None),
+            # ``ok``, ``stale`` or ``not_configured``; the time of the last report.
+            ServerAdminServiceState(
+                key="backup", status=backup_status(backup_at, at), last_seen_at=backup_at
+            ),
         ],
         alerts_enabled=bool(switches.monitoring_alerts_enabled),
         push_enabled=bool(switches.monitoring_push_enabled),

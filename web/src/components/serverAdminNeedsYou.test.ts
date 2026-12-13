@@ -51,6 +51,7 @@ function overview(
     emailFailuresLastHour: 0,
     pushFailuresLastHour: 0,
     backupStatus: 'not_configured',
+    lastBackupAt: null,
     storagePressure: [],
     storagePressureCount: 0,
     supportReportsNew: 0,
@@ -190,6 +191,32 @@ describe('buildNeedsYouItems', () => {
     expect(item.titleKey).toBe('serverAdmin.situation.backupNotConfigured');
     expect(item.href).toBe('/server-admin?section=monitoring');
     expect(item.tone).toBe('danger');
+  });
+
+  it('says how many days a late backup is late', () => {
+    const [item] = buildNeedsYouItems(
+      overview({
+        backupStatus: 'stale',
+        lastBackupAt: new Date(NOW.getTime() - 3.5 * 86_400_000),
+        warningCodes: ['backup_stale'],
+      }),
+      NOW,
+    );
+    expect(item.titleKey).toBe('serverAdmin.situation.backupStale');
+    expect(item.titleValues).toEqual({ count: 3 });
+    expect(item.href).toBe('/server-admin?section=monitoring');
+    expect(item.tone).toBe('danger');
+
+    // Late starts after a day and a half; that still reads as one day.
+    const [early] = buildNeedsYouItems(
+      overview({
+        backupStatus: 'stale',
+        lastBackupAt: new Date(NOW.getTime() - 37 * 3_600_000),
+        warningCodes: ['backup_stale'],
+      }),
+      NOW,
+    );
+    expect(early.titleValues).toEqual({ count: 1 });
   });
 
   it('links configuration warnings to the page that fixes them', () => {

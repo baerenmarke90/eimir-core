@@ -41,7 +41,6 @@ export function ServerAdminSpacesPanel({
   initialSpaceId?: string | null;
 }) {
   const { t } = useTranslation();
-  const [search, setSearch] = useState('');
   const [status, setStatus] = useState<SpaceFilter>('all');
   const [offset, setOffset] = useState(0);
   const [selectedSpaceId, setSelectedSpaceId] = useState<string | null>(() =>
@@ -50,13 +49,8 @@ export function ServerAdminSpacesPanel({
   const detailHeadingRef = useRef<HTMLHeadingElement | null>(null);
 
   const request = useMemo(
-    () => ({
-      query: search.trim() || undefined,
-      status,
-      limit: PAGE_SIZE,
-      offset,
-    }),
-    [offset, search, status],
+    () => ({ status, limit: PAGE_SIZE, offset }),
+    [offset, status],
   );
   const spacesQuery = useQuery({
     queryKey: ['server-admin', 'spaces', request],
@@ -80,28 +74,13 @@ export function ServerAdminSpacesPanel({
         aria-labelledby="server-spaces-title"
       >
         <div className="server-admin-panel-heading">
-          <div>
-            <h2 id="server-spaces-title">{t('serverAdmin.spaces.title')}</h2>
-            <p className="server-admin-muted">{t('serverAdmin.spaces.body')}</p>
-          </div>
+          <h2 id="server-spaces-title">{t('serverAdmin.spaces.title')}</h2>
           <span className="server-admin-count">
             {total} {t('serverAdmin.spaces.totalSuffix')}
           </span>
         </div>
 
         <div className="server-admin-account-filters">
-          <label>
-            {t('serverAdmin.spaces.search')}
-            <input
-              type="search"
-              value={search}
-              placeholder={t('serverAdmin.spaces.searchPlaceholder')}
-              onChange={(event) => {
-                setSearch(event.target.value);
-                setOffset(0);
-              }}
-            />
-          </label>
           <label>
             {t('serverAdmin.spaces.status.label')}
             <select
@@ -140,7 +119,7 @@ export function ServerAdminSpacesPanel({
           <p className="server-admin-muted">{t('serverAdmin.spaces.empty')}</p>
         ) : (
           <div className="server-admin-table-scroll">
-            <table className="server-admin-table">
+            <table className="server-admin-table server-admin-table-cards">
               <thead>
                 <tr>
                   <th scope="col">{t('serverAdmin.spaces.spaceId')}</th>
@@ -161,16 +140,26 @@ export function ServerAdminSpacesPanel({
                 {spacesQuery.data?.items.map((space) => (
                   <tr key={space.id}>
                     <td className="server-admin-actor-id">{space.id}</td>
-                    <td>
+                    <td data-label={t('serverAdmin.spaces.lifecycleLabel')}>
                       <span
                         className={`server-admin-badge ${space.anomalyCodes.length > 0 ? 'is-warning' : 'is-ok'}`}
                       >
                         {lifecycleLabel(space.lifecycleStatus, t)}
                       </span>
                     </td>
-                    <td>{space.activeMembershipCount}</td>
-                    <td>{space.historicalMembershipCount}</td>
-                    <td>{formatDate(space.lastMembershipChangeAt)}</td>
+                    <td data-label={t('serverAdmin.spaces.activeMemberships')}>
+                      {space.activeMembershipCount}
+                    </td>
+                    <td
+                      data-label={t('serverAdmin.spaces.historicalMemberships')}
+                    >
+                      {space.historicalMembershipCount}
+                    </td>
+                    <td
+                      data-label={t('serverAdmin.spaces.lastLifecycleChange')}
+                    >
+                      {formatDate(space.lastMembershipChangeAt)}
+                    </td>
                     <td>
                       <button
                         type="button"
