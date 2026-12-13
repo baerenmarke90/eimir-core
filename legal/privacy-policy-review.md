@@ -14,6 +14,8 @@ Version `2026-12-11` adds iOS push notifications through APNs (§§ 12.3, 12.5, 
 [iOS push notifications (2026-12-11)](#ios-push-notifications-2026-12-11).
 Version `2026-12-13` describes that a browser stays signed in (§ 15.2); see
 [Browser sign-in retention (2026-12-13)](#browser-sign-in-retention-2026-12-13).
+Version `2026-12-14` names the iOS app's sign-in storage (§ 15.2); see
+[iOS sign-in storage (2026-12-14)](#ios-sign-in-storage-2026-12-14).
 This file is not legal advice and is not shown to users. It records where each
 statement comes from, which facts the operator must supply and which decisions
 are open, so that the reviewer can check the draft against the product instead
@@ -72,7 +74,7 @@ Where a feature is not yet available, the draft says so explicitly.
 | 12 | Push on Android only (no browser Web Push): FCM wake payload `type`+`activationId`, or UnifiedPush; auto-init off; FID cleanup; Google's 180-day deletion statement | `docs/PRIVACY-MODEL.md` (#565), `android/app/build.gradle`, `AndroidManifest.xml` |
 | 13 | Link previews: explicit action, server-side fetch, nothing persisted | `backend/src/eimir/api/v1/link_previews.py` |
 | 14 | Copy on request (draft-12, ADR 0020; personal copy includes own support reports and replies, #2245): free, machine-readable, shared and personal scopes, credentials and one-time messages not included; the self-service Transfer Bundle and its 24-hour export files are gone | `docs/decisions/0020-remove-transfer-bundle-self-service.md`, `docs/FREEMIUM-FEATURE-MATRIX.md` |
-| 15 | Browser storage: session in `sessionStorage` and, in browsers, retained in `localStorage` until sign-out (Android: Keystore-encrypted); IndexedDB read cache of shared content and drafts, each at most seven days; image cache bounded to 2000 items (Android: every image AES-GCM sealed under a Keystore-wrapped per-login key); small `localStorage` preferences; service worker caches static files only; everything cleared on sign-out; Android `allowBackup=false` | `web/src/client/sessionPersistence.ts`, `browserSessionRetention.ts`, `productReadCache.ts`, `durableMediaStore.ts`, `memoryDiaryDraft.ts`, `web/public/service-worker.js`, `NativeSessionStoragePlugin.java` |
+| 15 | Browser storage: session in `sessionStorage` and, in browsers, retained in `localStorage` until sign-out (Android: Keystore-encrypted; iOS: Keychain item bound to the device); IndexedDB read cache of shared content and drafts, each at most seven days; image cache bounded to 2000 items (Android: every image AES-GCM sealed under a Keystore-wrapped per-login key); small `localStorage` preferences; service worker caches static files only; everything cleared on sign-out; Android `allowBackup=false` | `web/src/client/sessionPersistence.ts`, `browserSessionRetention.ts`, `productReadCache.ts`, `durableMediaStore.ts`, `memoryDiaryDraft.ts`, `web/public/service-worker.js`, `NativeSessionStoragePlugin.java`, `ios/App/App/IosSessionStorage.swift` |
 | 16 | Application access log: method, path, status, duration, request ID; no IP or payload. The Web nginx disables its access log for API and health routes; static file requests use the stock log format, and the ingress may log client IPs | `backend/src/eimir/observability/middleware.py`, `web/nginx.conf` |
 | 16 | Rate limiting: SHA-256 of the lower-cased key (email or IPv4 / IPv6 /64), pruned after one day | `backend/src/eimir/auth/rate_limit.py`, `passkey_abuse.py` |
 | 16 | Restore re-applies accepted Account deletions from a pseudonymous journal before traffic resumes; the journal is kept as long as older backups exist | `docs/m6/ACCOUNT-DELETION-RETENTION.md` § 7 |
@@ -256,6 +258,27 @@ decision, 2026-12-13). Version `2026-12-13` describes it:
   Whether this is a material change under § 25, which promises notice in advance, is a Product
   Owner decision; this version gives no separate notice.
 - The effective date moves to the merge day if the change merges on another day.
+
+## iOS sign-in storage (2026-12-14)
+
+§ 15.2 named only the Android app for the native storage of the sign-in, although the iOS app
+is in the App Store since 2026-12-11. Version `2026-12-14` adds it (Product Owner decision,
+2026-12-13). The product is unchanged.
+
+- The iOS app keeps the session record as a generic-password item in the Keychain, one item
+  per instance address. The Keychain is encrypted by iOS. Source:
+  `ios/App/App/IosSessionStorage.swift`.
+- The item is written with `kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly`: it is not part
+  of iCloud Keychain and is not restored to another device. The sentence states this as "is
+  not transferred to other devices".
+- The item is removed on sign-out (`clear`). A Keychain item can outlive an uninstall; the app
+  deletes one left by an earlier installation on its first start (`clearPriorInstallation`).
+  The policy does not describe this.
+- Not changed and still Android-only: § 15.3 says that the Android app excludes its data from
+  automatic device backups. What an iOS device backup contains of the app's other local data
+  has not been reviewed.
+- No recipient, purpose or category of data changes. The effective date moves to the merge
+  day if the change merges on another day.
 
 ## iOS push notifications (2026-12-11)
 
