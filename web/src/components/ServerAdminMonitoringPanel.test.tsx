@@ -251,13 +251,11 @@ describe('ServerAdminMonitoringPanel', () => {
 
   it('says so when errors were counted but none was recorded', async () => {
     renderPanel(
-      vi
-        .fn()
-        .mockResolvedValue(
-          data({
-            points: [point('2026-11-26T09:00:00Z', { serverErrors: 4 })],
-          }),
-        ),
+      vi.fn().mockResolvedValue(
+        data({
+          points: [point('2026-11-26T09:00:00Z', { serverErrors: 4 })],
+        }),
+      ),
     );
 
     expect(await screen.findByText(monitoring.latestErrorsNone)).toBeTruthy();
@@ -266,13 +264,11 @@ describe('ServerAdminMonitoringPanel', () => {
 
   it('shows no list of errors when the range had none', async () => {
     renderPanel(
-      vi
-        .fn()
-        .mockResolvedValue(
-          data({
-            points: [point('2026-11-26T09:00:00Z', { serverErrors: 0 })],
-          }),
-        ),
+      vi.fn().mockResolvedValue(
+        data({
+          points: [point('2026-11-26T09:00:00Z', { serverErrors: 0 })],
+        }),
+      ),
     );
 
     expect(await screen.findByText(monitoring.noErrors)).toBeTruthy();
