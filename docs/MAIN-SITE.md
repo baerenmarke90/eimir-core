@@ -73,7 +73,9 @@ call to action with the App Store and Google Play links and a note on what Pro c
 the home pages and of each other. Copy follows the marketing rules: couples only, the reader addressed
 informally, the other person named with the gendered German pair, only features production offers, Pro
 features marked, no "Space", no end-to-end claim, no Google Photos or Google Calendar.
-`tools/ci/test_main_site.py` checks the tags, the sitemap, the store links and the forbidden words.
+Every footer links the Instagram profile `@eimirapp` as a plain link with `rel="me"`: no embed, widget or
+tracking parameter.
+`tools/ci/test_main_site.py` checks the tags, the sitemap, the store links, the Instagram link and the forbidden words.
 
 ## Product preview
 

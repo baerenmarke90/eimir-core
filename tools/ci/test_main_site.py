@@ -40,6 +40,8 @@ import build_main_site
 # The only third-party pages the site may link to: the app's own store listings.
 APP_STORE_LISTING = "https://apps.apple.com/app/eimir/id6844996649"
 STORE_LISTINGS = (APP_STORE_LISTING, "https://play.google.com/store/apps/details?id=de.eimir.app")
+# The one social profile the pages link to: a plain link, no embed, widget or tracking parameter.
+INSTAGRAM_PROFILE = "https://www.instagram.com/eimirapp/"
 
 DECLARATION = re.compile(r"(--color-[a-z0-9-]+)\s*:\s*([^;]+);")
 
@@ -140,9 +142,11 @@ class MainSiteTests(unittest.TestCase):
             for target in re.findall(r'href="(https?://[^"]+)"', text):
                 self.assertTrue(
                     target.startswith(("https://app.eimir.de", "https://eimir.de", "https://demo.eimir.de"))
-                    or target in STORE_LISTINGS,
+                    or target in STORE_LISTINGS
+                    or target == INSTAGRAM_PROFILE,
                     f"{name}: unexpected external link {target}",
                 )
+            self.assertIn(f'<a href="{INSTAGRAM_PROFILE}" rel="me">Instagram</a>', text, name)
         css = (SITE / "assets/site.css").read_text()
         self.assertNotIn("http", re.sub(r"/\*.*?\*/", "", css, flags=re.S), "no remote CSS resources")
 
