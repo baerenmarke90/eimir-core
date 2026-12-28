@@ -106,10 +106,10 @@ dependencies {
     implementation "androidx.coordinatorlayout:coordinatorlayout:$androidxCoordinatorLayoutVersion"
     implementation "androidx.core:core-splashscreen:$coreSplashScreenVersion"
     implementation 'org.unifiedpush.android:connector:3.3.6'
-    implementation platform('com.google.firebase:firebase-bom:35.2.0')
+    implementation platform('com.google.firebase:firebase-bom:35.3.0')
     implementation 'com.google.firebase:firebase-messaging'
     implementation 'com.google.firebase:firebase-installations'
-    implementation 'com.nimbusds:nimbus-jose-jwt:10.11'
+    implementation 'com.nimbusds:nimbus-jose-jwt:10.11.1'
     // Passkeys through Credential Manager; the Play services provider serves Android 13 and older.
     implementation 'androidx.credentials:credentials:1.5.0'
     implementation 'androidx.credentials:credentials-play-services-auth:1.5.0'
