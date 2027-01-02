@@ -238,7 +238,7 @@ Picker-only access and bounds transport without persisting refresh tokens.
 | app-store-server-library | 3.1.2 | PyPI | MIT |
 | joserfc | 1.7.7 | PyPI | BSD-3-Clause |
 | webauthn | 3.0.0 | PyPI | BSD-3-Clause |
-| pillow | 13.0.0 | PyPI | MIT-CMU |
+| pillow | 13.1.0 | PyPI | MIT-CMU |
 | pillow-heif | 1.8.1 | PyPI | BSD-3-Clause |
 
 ## Backend — Pro plugin runtime (`backend/pro`)
@@ -342,6 +342,19 @@ collect static translation keys. The test now parses TS/TSX with `parseSync` fro
 (oxc). `rolldown` is already installed through Vite 8; it is declared as an explicit exact-pinned
 development dependency so the test does not rely on a transitive package. The extracted keys were
 compared with the previous compiler-API result over all 262 sources (2450 keys, identical lines).
+
+### January 2027 audit maintenance
+
+The 2027-01-02 audits reported
+[GHSA-rr9w-vmjp-9cg9](https://github.com/advisories/GHSA-rr9w-vmjp-9cg9) in Pillow
+13.0.0 and two high advisories in the development-only `tar` 8.0.5
+([GHSA-q6pp-gp3x-fc7h](https://github.com/advisories/GHSA-q6pp-gp3x-fc7h),
+[GHSA-qxp6-2fh7-hvwj](https://github.com/advisories/GHSA-qxp6-2fh7-hvwj)).
+The direct Pillow minimum and the lock are updated to 13.1.0, a security release.
+The raised minimum also keeps a distribution with its own lock from composing with
+this revision until it has followed. `tar` reaches the tree only through
+`@capacitor/cli`, which unpacks its bundled project templates with it; the existing
+override now selects 8.2.3. No audit exclusion is added.
 
 ### October 2026 audit maintenance
 
