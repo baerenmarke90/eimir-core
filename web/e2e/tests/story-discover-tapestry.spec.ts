@@ -1030,6 +1030,9 @@ for (const [width, theme] of [
   test(`Diary categories, red hearts and single-date headings at ${width} ${theme}`, async ({
     page,
   }, info) => {
+    // The heading names the year only for an earlier year, so the clock has to
+    // stay in the year of the fixtures.
+    await page.clock.setFixedTime(new Date('2026-10-30T12:00:00Z'));
     const unexpected = await installDiscoverApiMocks(page);
     const emotions = [
       'LOVED',
